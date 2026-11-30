@@ -82,6 +82,68 @@
   .mini{border:1px solid var(--line-strong);background:none;border-radius:3px;padding:6px 10px;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
   .mini:hover{border-color:var(--accent);color:var(--accent)}
   .mini.danger:hover,.danger-btn:hover{border-color:var(--danger)!important;color:var(--danger)!important}
+  /* add-investor card */
+  .inv-card{padding:36px 38px}
+  @media(max-width:560px){.inv-card{padding:26px 18px}}
+  .inv-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;margin-top:6px}
+  @media(max-width:860px){.inv-grid{grid-template-columns:1fr}}
+  .grp-k{display:flex;align-items:center;gap:10px;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);font-weight:500;margin-bottom:16px}
+  .grp-k span{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.66rem;letter-spacing:0}
+  .lbl-hint{font-style:normal;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:300}
+  .in-pre{display:flex;border:1px solid var(--line);border-radius:3px;background:#fff;overflow:hidden}
+  .in-pre:focus-within{border-color:var(--accent)}
+  .in-pre span{display:flex;align-items:center;padding:0 12px;background:var(--accent-faint);color:var(--muted);font-size:.86rem;border-right:1px solid var(--line)}
+  .in-pre input{border:0!important;flex:1;min-width:0}
+  .cred-panel{background:linear-gradient(180deg,#fbf7ef,#f6efe2);border:1px solid var(--accent-line);border-radius:var(--r);padding:22px 22px 18px}
+  .login-id{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dashed var(--accent-line);padding-bottom:12px;margin-bottom:16px}
+  .login-id small{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .login-id b{font-weight:500;font-size:.98rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  .login-id b.ph{color:var(--muted);font-weight:300}
+  .pw-input{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:3px;background:#fff;overflow:hidden}
+  .pw-input:focus-within{border-color:var(--accent)}
+  .pw-input input{border:0!important;flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:1rem!important;letter-spacing:.06em;padding:13px 14px;color:var(--ink);background:transparent}
+  .pw-input input:focus{outline:none}
+  .ic-btn{border:0;border-left:1px solid var(--line);background:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .ic-btn svg{width:18px;height:18px}
+  .ic-btn:hover{color:var(--accent);background:var(--accent-faint)}
+  .ic-btn.done{color:#4c7a3c}
+  .pw-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+  .pw-meter{flex:1;height:4px;border-radius:4px;background:rgba(27,23,18,.08);overflow:hidden}
+  .pw-meter i{display:block;height:100%;width:0;border-radius:4px;background:#b07070;transition:width .3s,background .3s}
+  .gen-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent-line);background:#fff;border-radius:999px;padding:6px 12px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:500}
+  .gen-btn svg{width:13px;height:13px}
+  .gen-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .pw-help{font-size:.74rem;color:var(--muted);margin-top:6px}
+  .pw-help.ok{color:#4c7a3c}
+  .switch{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:.84rem;color:var(--ink-2);cursor:pointer;line-height:1.4}
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .switch .track{flex:none;width:38px;height:22px;border-radius:999px;background:rgba(27,23,18,.18);position:relative;transition:background .25s}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(16px)}
+  .switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+  .inv-actions{border-top:1px solid var(--line);margin-top:28px;padding-top:22px}
+  .inv-actions .btn-solid{padding:15px 30px}
+
+  /* share-login card */
+  .cred-card{border:1px solid #bcd2b3;background:linear-gradient(180deg,#f2f7ee,#eaf2e4);border-radius:var(--r);padding:24px 26px;margin-bottom:24px}
+  .cred-head{display:flex;gap:14px;align-items:flex-start}
+  .cred-head > div{flex:1}
+  .cred-head h3{font-family:var(--serif);font-size:1.6rem;font-weight:500;line-height:1.1}
+  .cred-head p{font-size:.84rem;color:var(--ink-2);margin-top:2px}
+  .cred-tick{flex:none;width:40px;height:40px;border-radius:50%;background:#4c7a3c;color:#fff;display:flex;align-items:center;justify-content:center}
+  .cred-tick svg{width:20px;height:20px}
+  .cred-card .x{border:1px solid rgba(27,23,18,.2);background:none;width:34px;height:34px;border-radius:50%;font-size:1.2rem;line-height:1;color:var(--muted)}
+  .cred-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  @media(max-width:760px){.cred-grid{grid-template-columns:1fr}}
+  .cred-grid div{background:#fff;border:1px solid rgba(76,122,60,.25);border-radius:4px;padding:12px 14px}
+  .cred-grid dt{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .cred-grid dd{font-size:1rem;color:var(--ink);word-break:break-all}
+  .cred-grid dd.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;font-weight:500}
+  .cred-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .sec-tabs{overflow-y:hidden;scrollbar-width:none}
+  .sec-tabs::-webkit-scrollbar{display:none}
   .pw-row{display:flex;gap:8px}
   .pw-row input{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
   .pw-row .mini{flex:none}
@@ -182,20 +244,70 @@
 
     <!-- ===== INVESTORS ===== -->
     <section id="secInvestors" hidden>
-      <form class="card" id="invForm" novalidate>
-        <h2>Add an <em>investor.</em></h2>
-        <p class="sub">Set their password here, then share the mobile number and password with them. They sign in at <b>sripadhainfrawish.com/login</b>.</p>
-        <div class="fields">
-          <div class="field"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150"></div>
-          <div class="field"><label for="iv-mobile">Mobile number *</label><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="9876543210"></div>
-          <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200"></div>
-          <div class="field"><label for="iv-notes">Notes (admin only)</label><input id="iv-notes" maxlength="1000"></div>
-          <div class="field"><label for="iv-pass">Password *</label>
-            <div class="pw-row"><input id="iv-pass" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="At least 8 characters, letters + numbers"><button type="button" class="mini" data-gen="iv-pass">Generate</button></div></div>
-          <label class="consent-row field"><input type="checkbox" id="iv-must" checked> Ask them to change it at first sign-in</label>
-          <div class="field full"><label>Projects</label><div class="chk-group" id="iv-projects"></div></div>
+      <!-- shown after an investor is created: the details to share with them -->
+      <div class="cred-card" id="credCard" hidden>
+        <div class="cred-head">
+          <span class="cred-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <div><h3 id="credTitle">Investor created.</h3><p>Share these login details with them. This password is shown only now.</p></div>
+          <button type="button" class="x" id="credClose" aria-label="Close">×</button>
         </div>
-        <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Create Investor</button></div>
+        <dl class="cred-grid">
+          <div><dt>Sign-in page</dt><dd>sripadhainfrawish.com/login</dd></div>
+          <div><dt>Mobile number</dt><dd id="credMobile"></dd></div>
+          <div><dt>Password</dt><dd class="mono" id="credPass"></dd></div>
+        </dl>
+        <div class="cred-actions">
+          <button type="button" class="btn btn-solid btn-sm" id="credCopy">Copy login details</button>
+          <a class="btn btn-line btn-sm" id="credWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <button type="button" class="btn btn-line btn-sm" id="credOpen">Manage investor</button>
+        </div>
+      </div>
+
+      <form class="card inv-card" id="invForm" novalidate autocomplete="off">
+        <div class="inv-card-head">
+          <div><h2>Add an <em>investor.</em></h2>
+          <p class="sub">Create their account, choose their projects, and share the login with them.</p></div>
+        </div>
+
+        <div class="inv-grid">
+          <div class="inv-col">
+            <div class="grp-k"><span>1</span> Investor details</div>
+            <div class="fields">
+              <div class="field full"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150" placeholder="e.g. Ravi Kumar"></div>
+              <div class="field"><label for="iv-mobile">Mobile number *</label>
+                <div class="in-pre"><span>+91</span><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="98765 43210"></div></div>
+              <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200" placeholder="optional"></div>
+              <div class="field full"><label for="iv-notes">Notes <i class="lbl-hint">(only admins see this)</i></label><input id="iv-notes" maxlength="1000" placeholder="optional"></div>
+            </div>
+          </div>
+
+          <div class="inv-col cred-panel">
+            <div class="grp-k"><span>2</span> Login credentials</div>
+            <div class="login-id"><small>Login ID</small><b id="ivLoginId">Mobile number</b></div>
+            <div class="field">
+              <label for="iv-pass">Password *</label>
+              <div class="pw-input">
+                <input id="iv-pass" type="text" maxlength="200" autocomplete="new-password" spellcheck="false" placeholder="Type a password or generate one">
+                <button type="button" class="ic-btn" data-eye="iv-pass" title="Hide / show" aria-label="Hide or show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" class="ic-btn" data-copy="iv-pass" title="Copy" aria-label="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              </div>
+              <div class="pw-meta">
+                <div class="pw-meter" id="ivMeter"><i></i></div>
+                <button type="button" class="gen-btn" data-gen="iv-pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> Generate new</button>
+              </div>
+              <p class="pw-help" id="ivPwHelp">At least 8 characters with letters and numbers.</p>
+            </div>
+            <label class="switch"><input type="checkbox" id="iv-must" checked><span class="track"></span> Ask them to set their own password at first sign-in</label>
+          </div>
+        </div>
+
+        <div class="grp-k" style="margin-top:28px"><span>3</span> Projects</div>
+        <div class="chk-group" id="iv-projects"></div>
+
+        <div class="form-actions inv-actions">
+          <button class="btn btn-solid" type="submit" id="ivCreate">Create Investor</button>
+          <button class="btn btn-line btn-sm" type="button" id="ivClear">Clear</button>
+        </div>
       </form>
       <div class="toolbar"><input class="search" id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
       <div class="list" id="invList"></div>
@@ -570,6 +682,8 @@ async function loadInvestors(){
   if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
   projects = rp.data.items || []; investors = ru.data.items || [];
   projectChecks($('iv-projects'), checkedIds($('iv-projects')));
+  if (!$('iv-pass').value) { $('iv-pass').value = makePassword(); }   // a ready-made password; the admin can type over it
+  updatePwUi(); updateLoginId();
   renderInvestors();
 }
 function renderInvestors(){
@@ -592,14 +706,78 @@ $('invForm').addEventListener('submit', async e => {
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value,
     password: $('iv-pass').value, mustChange: $('iv-must').checked, projectIds: checkedIds($('iv-projects')) };
   if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
-  if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate).', 'err');
+  if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate new).', 'err');
+  $('ivCreate').disabled = true;
   const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
+  $('ivCreate').disabled = false;
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
-  $('invForm').reset(); $('iv-must').checked = true; projectChecks($('iv-projects'));
-  flash(`${r.data.item.name} created. Share their login with them: mobile ${r.data.item.mobile} and the password you set, at sripadhainfrawish.com/login.`);
+  showCredentials(r.data.item, body.password);
+  clearInvForm();
   await loadInvestors();
-  openDrawer(r.data.item.id);
+});
+
+/* ---------- add-investor form helpers ---------- */
+function pwStrength(p){
+  let s = 0;
+  if (p.length >= 8) s++; if (p.length >= 11) s++;
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+  if (/[0-9]/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++;
+  return pwOk(p) ? Math.max(2, s) : Math.min(1, s);
+}
+function updatePwUi(){
+  const p = $('iv-pass').value, s = pwStrength(p);
+  const bar = $('ivMeter').firstElementChild;
+  bar.style.width = (p ? Math.max(12, s * 20) : 0) + '%';
+  bar.style.background = s >= 4 ? '#4c7a3c' : s >= 2 ? '#c2943f' : '#b07070';
+  const help = $('ivPwHelp');
+  help.textContent = !p ? 'At least 8 characters with letters and numbers.' : pwOk(p) ? (s >= 4 ? 'Strong password.' : 'Good password.') : 'Needs at least 8 characters with letters and numbers.';
+  help.classList.toggle('ok', pwOk(p));
+}
+function updateLoginId(){
+  let d = $('iv-mobile').value.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  $('ivLoginId').textContent = d || 'Mobile number';
+  $('ivLoginId').classList.toggle('ph', !d);
+}
+function clearInvForm(){
+  $('invForm').reset(); $('iv-must').checked = true;
+  $('iv-pass').type = 'text'; $('iv-pass').value = makePassword();
+  projectChecks($('iv-projects'));
+  updatePwUi(); updateLoginId();
+}
+$('iv-pass').addEventListener('input', updatePwUi);
+$('iv-mobile').addEventListener('input', updateLoginId);
+$('ivClear').addEventListener('click', clearInvForm);
+
+document.addEventListener('click', async e => {
+  const eye = e.target.closest('[data-eye]'), cp = e.target.closest('[data-copy]');
+  if (eye) { const i = $(eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }
+  if (cp) {
+    const v = $(cp.dataset.copy).value; if (!v) return;
+    try { await navigator.clipboard.writeText(v); cp.classList.add('done'); setTimeout(() => cp.classList.remove('done'), 1500); } catch {}
+  }
+});
+
+/* ---------- share-login card ---------- */
+let credFor = null;
+function showCredentials(u, password){
+  credFor = u.id;
+  $('credTitle').textContent = `${u.name} is ready to sign in.`;
+  $('credMobile').textContent = u.mobile;
+  $('credPass').textContent = password;
+  const msg = `Hello ${u.name},\n\nYour Sripadha Infrawish investor account is ready.\n\nSign in: https://www.sripadhainfrawish.com/login\nMobile number: ${u.mobile}\nPassword: ${password}\n\n` +
+    (u.mustChangePassword ? 'You will be asked to set your own password when you first sign in.\n\n' : '') + '— Sripadha Infrawish';
+  $('credCard').dataset.msg = msg;
+  $('credWa').href = 'https://wa.me/' + (u.mobile.length === 10 ? '91' + u.mobile : u.mobile) + '?text=' + encodeURIComponent(msg);
+  $('credCard').hidden = false;
+  $('credCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('credClose').addEventListener('click', () => { $('credCard').hidden = true; $('credPass').textContent = ''; });
+$('credOpen').addEventListener('click', () => { if (credFor) openDrawer(credFor); });
+$('credCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('credCard').dataset.msg); $('credCopy').textContent = 'Copied ✓'; setTimeout(() => $('credCopy').textContent = 'Copy login details', 1800); }
+  catch { flash('Could not copy automatically. Select the details and copy them.', 'err'); }
 });
 $('invList').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDrawer(b.dataset.open); });
 
@@ -646,7 +824,11 @@ function makePassword(){
   const pick = (s, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => s[x % s.length]).join('');
   return pick(U, 1) + pick(L, 5) + '@' + pick(D, 4);   // e.g. Kmvpqr@4829 — easy to read out over the phone
 }
-document.addEventListener('click', e => { const g = e.target.closest('[data-gen]'); if (g) { const i = $(g.dataset.gen); i.value = makePassword(); i.focus(); i.select(); } });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-gen]'); if (!g) return;
+  const i = $(g.dataset.gen); i.type = 'text'; i.value = makePassword(); i.focus(); i.select();
+  if (i.id === 'iv-pass') updatePwUi();
+});
 
 $('pwSetForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
