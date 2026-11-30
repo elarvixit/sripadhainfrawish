@@ -259,7 +259,6 @@
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
-      <button type="button" data-sec="add-investor"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.4 0 2.6.3 3.7 1"/><path d="M18 14v6M15 17h6"/></svg>Add investor</button>
     </nav>
 
     <div class="side-foot">
@@ -313,14 +312,8 @@
       <div class="list" id="projList"></div>
     </section>
 
-    <!-- ===== ALL INVESTORS ===== -->
+    <!-- ===== ALL INVESTORS (the add form and the share card open here, above the list) ===== -->
     <section id="secInvestors" hidden>
-      <div class="toolbar"><input class="search" id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
-      <div class="list" id="invList"></div>
-    </section>
-
-    <!-- ===== ADD INVESTOR ===== -->
-    <section id="secAddInvestor" hidden>
       <!-- shown after an investor is created: the details to share with them -->
       <div class="cred-card" id="credCard" hidden>
         <div class="cred-head">
@@ -340,7 +333,12 @@
         </div>
       </div>
 
-      <form class="card inv-card" id="invForm" novalidate autocomplete="off">
+      <form class="card inv-card proj-form" id="invForm" novalidate autocomplete="off" hidden>
+        <div class="proj-form-head">
+          <div><h2>New <em>investor.</em></h2><p class="sub">Create their account, tag their projects and share the login with them.</p></div>
+          <button type="button" class="x" id="ivClose" aria-label="Close">×</button>
+        </div>
+
                 <div class="inv-grid">
           <div class="inv-col">
             <div class="grp-k"><span>1</span> Investor details</div>
@@ -378,10 +376,13 @@
 
         <div class="form-actions inv-actions">
           <button class="btn btn-solid" type="submit" id="ivCreate">Create Investor</button>
-          <button class="btn btn-line btn-sm" type="button" id="ivClear">Clear</button>
+          <button class="btn btn-line btn-sm" type="button" id="ivClear">Cancel</button>
         </div>
       </form>
+      <div class="toolbar"><input class="search" id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
+      <div class="list" id="invList"></div>
     </section>
+
 
     <!-- ===== ENQUIRIES ===== -->
     <section id="secEnquiries">
@@ -664,8 +665,7 @@ $('btnCsv').addEventListener('click', () => {
 const SECTIONS = {
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
-  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'add-investor'], load: () => loadInvestors() },
-  'add-investor': { el: $('secAddInvestor'), kicker: 'Investors', title: 'Add an <em>investor.</em>', sub: 'Create their account and share the login details with them.', load: () => loadInvestors() }
+  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() }
 };
 let section = 'enquiries';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
@@ -679,6 +679,7 @@ function openSection(name){
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
   if (name !== 'projects') closeProjectForm();
+  if (name !== 'investors') closeInvestorForm();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
@@ -689,7 +690,9 @@ function openSection(name){
 }
 $('headAction').addEventListener('click', () => {
   const go = $('headAction').dataset.go;
-  if (go === 'new-project') openProjectForm(); else openSection(go);
+  if (go === 'new-project') openProjectForm();
+  else if (go === 'new-investor') openInvestorForm();
+  else openSection(go);
 });
 
 /* menu counts */
@@ -811,7 +814,7 @@ function renderInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const rows = investors.filter(u => !q || [u.name, u.mobile, u.email].some(v => String(v || '').toLowerCase().includes(q)));
   $('cntInv').textContent = investors.length;
-  if (!rows.length) { $('invList').innerHTML = `<div class="empty">${investors.length ? 'No investors match your search.' : 'No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="add-investor" style="margin-top:16px">+ Add your first investor</button>'}</div>`; return; }
+  if (!rows.length) { $('invList').innerHTML = `<div class="empty">${investors.length ? 'No investors match your search.' : 'No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button>'}</div>`; return; }
   $('invList').innerHTML = rows.map(u => `<article class="row simple">
     <div>
       <h3>${esc(u.name)}${!u.active ? '<span class="pill-off">Inactive</span>' : u.mustChangePassword ? '<span class="pill-warn">Must change password</span>' : ''}</h3>
@@ -834,8 +837,8 @@ $('invForm').addEventListener('submit', async e => {
   $('ivCreate').disabled = false;
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
+  closeInvestorForm();
   showCredentials(r.data.item, body.password);
-  clearInvForm();
   await loadInvestors();
 });
 
@@ -870,7 +873,22 @@ function clearInvForm(){
 }
 $('iv-pass').addEventListener('input', updatePwUi);
 $('iv-mobile').addEventListener('input', updateLoginId);
-$('ivClear').addEventListener('click', clearInvForm);
+/* the add form lives at the top of All investors */
+function openInvestorForm(){
+  clearInvForm();
+  $('credCard').hidden = true;
+  $('invForm').hidden = false;
+  $('headAction').hidden = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => $('iv-name').focus(), 250);
+}
+function closeInvestorForm(){
+  $('invForm').hidden = true;
+  clearInvForm();
+  if (section === 'investors') $('headAction').hidden = false;
+}
+$('ivClear').addEventListener('click', closeInvestorForm);
+$('ivClose').addEventListener('click', closeInvestorForm);
 
 document.addEventListener('click', async e => {
   const eye = e.target.closest('[data-eye]'), cp = e.target.closest('[data-copy]');
@@ -904,7 +922,7 @@ $('credCopy').addEventListener('click', async () => {
 $('invList').addEventListener('click', e => {
   const b = e.target.closest('[data-open]'), g = e.target.closest('[data-go]');
   if (b) openDrawer(b.dataset.open);
-  if (g) openSection(g.dataset.go);
+  if (g) openInvestorForm();
 });
 
 /* ---------- investor panel ---------- */
