@@ -324,6 +324,24 @@
   .howto li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--accent-faint);color:#8a5a2e;font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center}
   .howto b{color:#1b1712;font-weight:500}
 
+  /* ===== Add / edit project page ===== */
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media(max-width:640px){.seg{grid-template-columns:1fr}}
+  .seg button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid rgba(27,23,18,.14);background:#fff;border-radius:10px;padding:14px 16px;transition:border-color .2s,box-shadow .2s,background .2s}
+  .seg button b{font-weight:500;font-size:.95rem;color:var(--ink)}
+  .seg button small{font-size:.76rem;color:var(--muted)}
+  .seg button:hover{border-color:var(--accent-line)}
+  .seg button.on{border-color:var(--accent);background:#fcf7ee;box-shadow:0 0 0 3px var(--accent-faint)}
+  .seg .dot{width:10px;height:10px;border-radius:50%;margin-bottom:4px}
+  .seg .dot.up{background:#c2943f}.seg .dot.on{background:#4c7a3c}.seg .dot.done{background:#1f3b6c}
+  .add-sec textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:3px;padding:13px 15px;font-family:inherit;font-size:.92rem;font-weight:300;color:var(--ink);resize:vertical;min-height:120px}
+  .add-sec textarea:focus{outline:none;border-color:var(--accent)}
+  .char-n{display:block;text-align:right;font-size:.72rem;color:var(--muted);margin-top:6px}
+  .pv-k-light{color:#8a6a3f;margin-bottom:-6px}
+  .pv-pcard{pointer-events:none;box-shadow:0 24px 50px -30px rgba(60,40,20,.55);border-color:var(--accent-line)}
+  .pv-pcard h3.ph{color:#b3a993}
+  .pv-pcard .pdesc:empty{display:none}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -478,26 +496,65 @@
 
     <div class="notice" id="secNotice" hidden role="status"></div>
 
-    <!-- ===== ALL PROJECTS (the add / edit form opens here, above the list) ===== -->
+    <!-- ===== ALL PROJECTS (list view; + Add project / Edit switch this section to the project page) ===== -->
     <section id="secProjects" hidden>
-      <form class="card proj-form" id="projForm" novalidate hidden>
-        <div class="proj-form-head">
-          <h2 id="projFormTitle">New <em>project.</em></h2>
-          <button type="button" class="x" id="projClose" aria-label="Close">×</button>
+      <div class="add-page" id="projAddPage" hidden>
+        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="projBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All projects</button><span class="sep">/</span><b id="projCrumb">Add project</b></nav>
+        <div class="add-grid">
+          <form class="add-form" id="projForm" novalidate autocomplete="off">
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">1</span><div><h3 id="projFormTitle">Project details</h3><p>The name and place investors will recognise.</p></div></header>
+              <div class="fields">
+                <div class="field full"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
+                <div class="field full"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur, near Isha Adiyogi"></div>
+              </div>
+            </section>
+
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">2</span><div><h3>Status</h3><p>Where the project stands today.</p></div></header>
+              <input type="hidden" id="pj-status" value="upcoming">
+              <div class="seg" id="pjStatusSeg" role="radiogroup" aria-label="Project status">
+                <button type="button" role="radio" data-st="upcoming"><i class="dot up"></i><b>Upcoming</b><small>Announced, not started</small></button>
+                <button type="button" role="radio" data-st="ongoing"><i class="dot on"></i><b>Ongoing</b><small>Work in progress</small></button>
+                <button type="button" role="radio" data-st="completed"><i class="dot done"></i><b>Completed</b><small>Handed over</small></button>
+              </div>
+            </section>
+
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">3</span><div><h3>Description</h3><p>A short note tagged investors see in their portal.</p></div></header>
+              <div class="field"><textarea id="pj-desc" maxlength="2000" rows="5" placeholder="e.g. 25+ acres of wellness-themed farmland beside a lake, 5 minutes from Isha Adiyogi."></textarea>
+                <span class="char-n" id="pjDescN">0 / 2000</span></div>
+            </section>
+
+            <div class="add-actions">
+              <button class="btn btn-solid" type="submit" id="projSave">Add Project</button>
+              <button class="btn btn-line btn-sm" type="button" id="projCancel">Cancel</button>
+            </div>
+          </form>
+
+          <aside class="add-side">
+            <div class="pv-k pv-k-light">Card preview</div>
+            <article class="pcard pv-pcard">
+              <div class="pcard-top"><span class="st-pill upcoming" id="ppStatus">Upcoming</span></div>
+              <div class="pcard-body">
+                <h3 id="ppName">Project name</h3>
+                <div class="ploc" id="ppLocWrap" hidden><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="ppLoc"></span></div>
+                <div class="pdesc" id="ppDesc"></div>
+              </div>
+              <div class="pcard-foot"><span class="inv-n"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg><span id="ppInv">0 investors</span></span></div>
+            </article>
+            <div class="howto">
+              <div class="pv-k">What happens next</div>
+              <ol>
+                <li><b>Save the project.</b> It appears in All projects.</li>
+                <li><b>Tag investors.</b> In All investors, open <i>Manage</i> and tick this project.</li>
+                <li><b>File documents.</b> When uploading an investor's documents, choose this project.</li>
+              </ol>
+            </div>
+          </aside>
         </div>
-        <p class="sub">Projects can be tagged to investors, and documents can be filed under a project.</p>
-        <div class="fields f3">
-          <div class="field"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
-          <div class="field"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur"></div>
-          <div class="field"><label for="pj-status">Status</label>
-            <select id="pj-status"><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select></div>
-          <div class="field full"><label for="pj-desc">Description</label><textarea id="pj-desc" maxlength="2000" rows="3" placeholder="Short note shown to tagged investors"></textarea></div>
-        </div>
-        <div class="form-actions inv-actions">
-          <button class="btn btn-solid" type="submit" id="projSave">Add Project</button>
-          <button class="btn btn-line btn-sm" type="button" id="projCancel">Cancel</button>
-        </div>
-      </form>
+      </div>
+
       <div class="pgrid" id="projList"></div>
     </section>
 
@@ -908,7 +965,7 @@ function openSection(name){
   $('dashKicker').textContent = s.kicker;
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
-  if (name !== 'projects') closeProjectForm();
+  closeProjectForm();
   closeInvestorForm();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
@@ -959,13 +1016,10 @@ async function loadProjects(){
 function renderProjects(){
   $('cntProj').textContent = projects.length;
   if (!projects.length) {
-    // while the form is open the empty box would only repeat the same prompt
-    $('projList').innerHTML = $('projForm').hidden
-      ? '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>'
-      : '';
+    $('projList').innerHTML = '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>';
     return;
   }
-  $('projList').innerHTML = projects.map(p => `<article class="pcard${p.id === editingProject ? ' editing' : ''}" data-id="${esc(p.id)}">
+  $('projList').innerHTML = projects.map(p => `<article class="pcard" data-id="${esc(p.id)}">
     <div class="pcard-top">
       <span class="st-pill ${esc(p.status)}">${esc(STATUS_LABEL[p.status] || p.status)}</span>
     </div>
@@ -980,27 +1034,61 @@ function renderProjects(){
     </div>
   </article>`).join('');
 }
-/* the add / edit form lives at the top of All projects */
+/* + Add project / Edit switch the Projects section to its own project page */
+let projPageOpen = false;
+function setProjectView(open, p){
+  projPageOpen = open;
+  $('projAddPage').hidden = !open;
+  $('projList').hidden = open;
+  $('headAction').hidden = open;
+  $('dashKicker').textContent = open ? (p ? 'Projects · Edit' : 'Projects · New') : 'Projects';
+  $('dashTitle').innerHTML = open ? (p ? 'Edit <em>project.</em>' : 'Add a <em>project.</em>') : 'All <em>projects.</em>';
+  $('dashSub').textContent = open ? (p ? 'Update the details below and save.' : 'Create a project, then tag investors to it.') : SECTIONS.projects.sub;
+  $('projCrumb').textContent = p ? 'Edit ' + p.name : 'Add project';
+}
+function setStatus(v){
+  $('pj-status').value = v;
+  $('pjStatusSeg').querySelectorAll('button').forEach(b => { const on = b.dataset.st === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  updateProjPreview();
+}
+$('pjStatusSeg').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) setStatus(b.dataset.st); });
+function updateProjPreview(){
+  const name = $('pj-name').value.trim(), loc = $('pj-loc').value.trim(), desc = $('pj-desc').value.trim(), st = $('pj-status').value;
+  $('ppName').textContent = name || 'Project name'; $('ppName').classList.toggle('ph', !name);
+  $('ppLoc').textContent = loc; $('ppLocWrap').hidden = !loc;
+  $('ppDesc').textContent = desc;
+  $('ppStatus').className = 'st-pill ' + st; $('ppStatus').textContent = STATUS_LABEL[st] || st;
+  $('pjDescN').textContent = $('pj-desc').value.length + ' / 2000';
+}
+$('projForm').addEventListener('input', updateProjPreview);
 function openProjectForm(p){
   editingProject = p ? p.id : null;
   $('projForm').reset();
-  if (p) { $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-status').value = p.status; $('pj-desc').value = p.description || ''; }
-  $('projFormTitle').innerHTML = p ? 'Edit <em>project.</em>' : 'New <em>project.</em>';
+  if (p) { $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-desc').value = p.description || ''; }
   $('projSave').textContent = p ? 'Save Changes' : 'Add Project';
-  $('projForm').hidden = false;
-  $('headAction').hidden = true;
-  renderProjects();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  setTimeout(() => $('pj-name').focus(), 250);
+  $('ppInv').textContent = p ? `${p.investors} investor${p.investors === 1 ? '' : 's'}` : '0 investors';
+  setStatus(p ? p.status : 'upcoming');
+  note($('secNotice'), '');
+  setProjectView(true, p);
+  if (!history.state || history.state.adminView !== 'project') history.pushState({ adminView: 'project' }, '', p ? '#edit-project' : '#add-project');
+  window.scrollTo(0, 0);
+  setTimeout(() => $('pj-name').focus(), 150);
 }
 function closeProjectForm(){
+  if (!projPageOpen) return;
   editingProject = null;
-  $('projForm').reset(); $('projForm').hidden = true;
-  renderProjects();
-  if (section === 'projects') $('headAction').hidden = false;
+  $('projForm').reset();
+  setProjectView(false);
+  if (history.state && history.state.adminView === 'project') history.replaceState(null, '', location.pathname);
 }
-$('projCancel').addEventListener('click', closeProjectForm);
-$('projClose').addEventListener('click', closeProjectForm);
+async function backToProjects(){
+  closeProjectForm();
+  if (section !== 'projects') openSection('projects'); else await loadProjects();
+  window.scrollTo(0, 0);
+}
+$('projCancel').addEventListener('click', backToProjects);
+$('projBack').addEventListener('click', backToProjects);
+window.addEventListener('popstate', () => { if (projPageOpen) backToProjects(); });
 $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
@@ -1011,9 +1099,8 @@ $('projForm').addEventListener('submit', async e => {
   $('projSave').disabled = false;
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not save the project.', 'err');
-  closeProjectForm();
-  flash(wasEditing ? `"${body.name.trim()}" updated.` : `"${body.name.trim()}" added. You can now tag investors to it.`);
-  loadProjects();
+  await backToProjects();
+  flash(wasEditing ? `"${body.name.trim()}" updated.` : `"${body.name.trim()}" added. Tag investors to it from All investors → Manage.`);
 });
 $('projList').addEventListener('click', async e => {
   const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]'), add = e.target.closest('[data-go]');
@@ -1149,6 +1236,7 @@ function setInvestorView(adding){
 }
 function openInvestorForm(){
   clearInvForm(); updatePreview();
+  note($('secNotice'), '');
   setInvestorView(true);
   if (!history.state || history.state.adminView !== 'add-investor') history.pushState({ adminView: 'add-investor' }, '', '#add-investor');
   window.scrollTo(0, 0);
