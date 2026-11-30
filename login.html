@@ -29,48 +29,27 @@
       <!-- SIGN IN -->
       <form id="signinForm" novalidate>
         <h1>Welcome <em>back.</em></h1>
-        <p class="lead">Sign in to view and update your investor profile.</p>
+        <p class="lead">Sign in with your registered mobile number to see your projects and documents.</p>
         <div class="notice" id="notice" hidden role="alert"></div>
         <div class="fields">
-          <div class="field full"><label for="si-email">Email</label><input id="si-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
+          <div class="field full"><label for="si-mobile">Mobile number</label><input id="si-mobile" type="tel" inputmode="tel" required autocomplete="username" placeholder="98765 43210"></div>
           <div class="field full"><label for="si-pass">Password</label><input id="si-pass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
         </div>
         <button class="btn btn-solid" type="submit" style="width:100%;margin-top:26px">Sign In</button>
-        <div class="auth-links">
-          <button type="button" class="linkbtn" data-show="resetForm">Forgot password?</button>
-          <button type="button" class="linkbtn" data-show="signupForm">First time here? Create account</button>
-        </div>
+        <p class="auth-foot">First time? Use the password shared by the Sripadha team; you'll be asked to set your own.<br>Forgot your password? Contact us and we'll reset it.</p>
       </form>
 
-      <!-- SIGN UP -->
-      <form id="signupForm" hidden novalidate>
-        <h1>Create your <em>account.</em></h1>
-        <p class="lead">Use the email you shared with Sripadha Infrawish so we can link your investments.</p>
+      <!-- FIRST SIGN-IN: SET PASSWORD -->
+      <form id="setForm" hidden novalidate>
+        <h1>Set your <em>password.</em></h1>
+        <p class="lead">For your security, choose your own password. The one shared with you will stop working.</p>
         <div class="notice" id="notice2" hidden role="alert"></div>
         <div class="fields">
-          <div class="field full"><label for="su-name">Full name</label><input id="su-name" type="text" required autocomplete="name" placeholder="As on your PAN card"></div>
-          <div class="field full"><label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
-          <div class="field full"><label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters"></div>
-          <div class="field full"><label for="su-pass2">Confirm password</label><input id="su-pass2" type="password" required minlength="8" autocomplete="new-password" placeholder="Repeat password"></div>
+          <div class="field full"><label for="sp-new">New password</label><input id="sp-new" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+          <div class="field full"><label for="sp-new2">Confirm new password</label><input id="sp-new2" type="password" required minlength="8" autocomplete="new-password" placeholder="Repeat password"></div>
         </div>
-        <button class="btn btn-solid" type="submit" style="width:100%;margin-top:26px">Create Account</button>
-        <div class="auth-links">
-          <button type="button" class="linkbtn" data-show="signinForm">Already have an account? Sign in</button>
-        </div>
-      </form>
-
-      <!-- RESET -->
-      <form id="resetForm" hidden novalidate>
-        <h1>Reset <em>password.</em></h1>
-        <p class="lead">Enter your email and we'll send you a link to set a new password.</p>
-        <div class="notice" id="notice3" hidden role="alert"></div>
-        <div class="fields">
-          <div class="field full"><label for="rs-email">Email</label><input id="rs-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
-        </div>
-        <button class="btn btn-solid" type="submit" style="width:100%;margin-top:26px">Send Reset Link</button>
-        <div class="auth-links">
-          <button type="button" class="linkbtn" data-show="signinForm">← Back to sign in</button>
-        </div>
+        <p class="auth-foot" style="text-align:left;margin-top:12px">Use letters and numbers.</p>
+        <button class="btn btn-solid" type="submit" style="width:100%;margin-top:18px">Save &amp; Continue</button>
       </form>
     </div>
   </div>
@@ -78,96 +57,56 @@
 
 <footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Investor portal · Secure sign-in</p></div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
-<script src="/assets/supabase-config.js"></script>
 <script>
-document.getElementById('year').textContent = new Date().getFullYear();
-
-const cfg = window.SRIPADHA_SUPABASE || {};
-const forms = ['signinForm','signupForm','resetForm'].map(id => document.getElementById(id));
-const notices = { signinForm:'notice', signupForm:'notice2', resetForm:'notice3' };
+(() => {
+const $ = id => document.getElementById(id);
+$('year').textContent = new Date().getFullYear();
 const PORTAL = '/portal';
+let firstPassword = '';
 
-function show(id){
-  forms.forEach(f => f.hidden = f.id !== id);
-  forms.forEach(f => say(f.id, ''));
-  const first = document.getElementById(id).querySelector('input');
-  if (first) first.focus();
-}
-function say(formId, msg, kind){
-  const el = document.getElementById(notices[formId]);
-  el.hidden = !msg; el.textContent = msg || '';
-  el.className = 'notice' + (kind ? ' ' + kind : '');
-}
+function say(el, msg, kind){ el.hidden = !msg; el.textContent = msg || ''; el.className = 'notice' + (kind ? ' ' + kind : ''); }
 function busy(form, on){
   const b = form.querySelector('button[type=submit]');
   b.disabled = on; b.dataset.label = b.dataset.label || b.textContent;
   b.textContent = on ? 'Please wait…' : b.dataset.label;
 }
-document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => show(b.dataset.show)));
-
-if (!cfg.url || !cfg.anonKey){
-  forms.forEach(f => f.querySelectorAll('input,button').forEach(el => el.disabled = true));
-  say('signinForm', 'The investor portal is being activated. Please check back shortly.', '');
-} else {
-  const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-
-  // Already signed in? Go straight to the portal.
-  sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(PORTAL); });
-
-  // Friendly message after sign-up confirmation / recovery redirect.
-  const p = new URLSearchParams(location.search);
-  if (p.get('confirmed')) say('signinForm', 'Your email is confirmed. Please sign in.', 'ok');
-  if (p.get('signedout')) say('signinForm', 'You have been signed out.', '');
-
-  document.getElementById('signinForm').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target;
-    if (!f.reportValidity()) return;
-    busy(f, true); say(f.id, '');
-    const { error } = await sb.auth.signInWithPassword({
-      email: f.querySelector('#si-email').value.trim(),
-      password: f.querySelector('#si-pass').value
-    });
-    busy(f, false);
-    if (error){
-      const m = /confirm/i.test(error.message) ? 'Please confirm your email first — check your inbox for the confirmation link.' : 'Incorrect email or password.';
-      return say(f.id, m, 'err');
-    }
-    location.replace(PORTAL);
-  });
-
-  document.getElementById('signupForm').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target;
-    if (!f.reportValidity()) return;
-    const pass = f.querySelector('#su-pass').value, pass2 = f.querySelector('#su-pass2').value;
-    if (pass !== pass2) return say(f.id, 'Passwords do not match.', 'err');
-    busy(f, true); say(f.id, '');
-    const { data, error } = await sb.auth.signUp({
-      email: f.querySelector('#su-email').value.trim(),
-      password: pass,
-      options: {
-        data: { full_name: f.querySelector('#su-name').value.trim() },
-        emailRedirectTo: location.origin + '/login?confirmed=1'
-      }
-    });
-    busy(f, false);
-    if (error) return say(f.id, error.message, 'err');
-    if (data.session){ location.replace(PORTAL); return; }
-    say(f.id, 'Account created. Please check your email and click the confirmation link, then sign in.', 'ok');
-  });
-
-  document.getElementById('resetForm').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target;
-    if (!f.reportValidity()) return;
-    busy(f, true); say(f.id, '');
-    const { error } = await sb.auth.resetPasswordForEmail(f.querySelector('#rs-email').value.trim(), {
-      redirectTo: location.origin + PORTAL
-    });
-    busy(f, false);
-    if (error) return say(f.id, error.message, 'err');
-    say(f.id, 'If an account exists for that email, a reset link is on its way.', 'ok');
-  });
+async function api(path, body){
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', credentials:'same-origin', headers: body ? { 'Content-Type':'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let data = {}; try { data = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, data };
 }
+function showSet(){ $('signinForm').hidden = true; $('setForm').hidden = false; $('sp-new').focus(); }
+
+// already signed in?
+api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSet(); else location.replace(PORTAL); } });
+if (new URLSearchParams(location.search).get('signedout')) say($('notice'), 'You have been signed out.', '');
+
+$('signinForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const mobile = $('si-mobile').value.trim(), password = $('si-pass').value;
+  if (!mobile || !password) return say($('notice'), 'Enter your mobile number and password.', 'err');
+  busy(f, true); say($('notice'), '');
+  const r = await api('/api/user/login', { mobile, password });
+  busy(f, false);
+  if (!r.ok) return say($('notice'), r.data.error || 'Sign-in failed. Please try again.', 'err');
+  if (r.data.mustReset) { firstPassword = password; $('si-pass').value = ''; return showSet(); }
+  location.replace(PORTAL);
+});
+
+$('setForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const next = $('sp-new').value, next2 = $('sp-new2').value;
+  if (next !== next2) return say($('notice2'), 'The passwords do not match.', 'err');
+  if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return say($('notice2'), 'Use at least 8 characters, with letters and numbers.', 'err');
+  if (!firstPassword) { $('setForm').hidden = true; $('signinForm').hidden = false; return say($('notice'), 'Please sign in again with the password shared with you.', ''); }
+  busy(f, true);
+  const r = await api('/api/user/password', { current: firstPassword, next });
+  busy(f, false);
+  if (!r.ok) return say($('notice2'), r.data.error || 'Could not save your password.', 'err');
+  firstPassword = '';
+  location.replace(PORTAL);
+});
+})();
 </script>
 </body>
 </html>

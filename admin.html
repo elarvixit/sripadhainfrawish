@@ -45,6 +45,43 @@
   .del{border:1px solid var(--line-strong);background:none;border-radius:3px;padding:8px 12px;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
   .del:hover{border-color:var(--danger);color:var(--danger)}
   .empty{border:1px dashed var(--accent-line);border-radius:var(--r);padding:60px 20px;text-align:center;color:var(--muted)}
+  .sec-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:26px;overflow-x:auto}
+  .sec-tabs button{border:0;background:none;padding:12px 18px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .sec-tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+  .field textarea,.field select{background:#fff;border:1px solid var(--line);border-radius:3px;padding:12px 14px;font-family:inherit;font-size:.92rem;font-weight:300;color:var(--ink);width:100%}
+  .field textarea:focus{outline:none;border-color:var(--accent)}
+  .form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+  .chk-group{display:flex;flex-wrap:wrap;gap:8px}
+  .chk-group label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;font-size:.82rem;cursor:pointer;background:#fff;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:300}
+  .chk-group label:has(input:checked){border-color:var(--accent);background:var(--accent-faint)}
+  .chk-group .none{font-size:.82rem;color:var(--muted)}
+  .row.simple{grid-template-columns:1fr auto}
+  @media(max-width:760px){.row.simple{grid-template-columns:1fr}}
+  .row .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+  .tag{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--accent-line);color:var(--accent);margin:0 6px 6px 0}
+  .tag.st-upcoming{background:#f3ead9}.tag.st-ongoing{background:#e3ecdc;color:#4c7a3c;border-color:#bcd2b3}.tag.st-completed{background:#e6e9f0;color:#1f3b6c;border-color:#c2cbe0}
+  .pill-warn{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2e;background:#f6ecdd;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+  .pill-off{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a3f3f;background:#f3e1e1;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+  .drawer-bg{position:fixed;inset:0;background:rgba(22,19,14,.45);z-index:40}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);z-index:41;overflow-y:auto;padding:30px 32px 60px;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35)}
+  @media(max-width:560px){.drawer{padding:24px 18px 50px}}
+  .drawer-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+  .drawer-head h2{font-size:2rem}
+  .dw-meta{font-size:.8rem;color:var(--muted)}
+  .drawer .x{border:1px solid var(--line-strong);background:none;width:40px;height:40px;border-radius:50%;font-size:1.4rem;line-height:1;color:var(--muted)}
+  .drawer h3{font-family:var(--serif);font-size:1.4rem;margin:8px 0 14px}
+  .dw-block{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
+  .consent-row{flex-direction:row!important;align-items:center;gap:10px!important;font-size:.86rem}
+  .up-form{border:1px dashed var(--accent-line);border-radius:var(--r);padding:16px;margin-bottom:16px;background:var(--card)}
+  .up-status{font-size:.8rem;color:var(--muted)}
+  .doc-list{display:flex;flex-direction:column;gap:8px}
+  .doc{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--card)}
+  .doc b{font-weight:500;display:block}
+  .doc small{color:var(--muted);font-size:.74rem}
+  .doc .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .mini{border:1px solid var(--line-strong);background:none;border-radius:3px;padding:6px 10px;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+  .mini:hover{border-color:var(--accent);color:var(--accent)}
+  .mini.danger:hover,.danger-btn:hover{border-color:var(--danger)!important;color:var(--danger)!important}
   .pw-card{max-width:520px}
   .pw-rules{font-size:.76rem;color:var(--muted-dark);margin-top:10px}
   body:not(.auth) .pw-rules{color:var(--muted)}
@@ -107,11 +144,59 @@
     <div class="p-head">
       <div>
         <div class="kicker">Administration</div>
-        <h1>Website <em>enquiries.</em></h1>
+        <h1 id="dashTitle">Website <em>enquiries.</em></h1>
       </div>
       <p class="meta" id="loadedAt"></p>
     </div>
 
+    <nav class="sec-tabs" role="tablist">
+      <button type="button" class="on" data-sec="enquiries">Enquiries</button>
+      <button type="button" data-sec="projects">Projects</button>
+      <button type="button" data-sec="investors">Investors</button>
+    </nav>
+
+    <div class="notice" id="secNotice" hidden role="status"></div>
+
+    <!-- ===== PROJECTS ===== -->
+    <section id="secProjects" hidden>
+      <form class="card" id="projForm" novalidate>
+        <h2 id="projFormTitle">Add a <em>project.</em></h2>
+        <p class="sub">Projects can be tagged to investors, and documents can be filed under a project.</p>
+        <div class="fields">
+          <div class="field"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
+          <div class="field"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur"></div>
+          <div class="field"><label for="pj-status">Status</label>
+            <select id="pj-status"><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select></div>
+          <div class="field full"><label for="pj-desc">Description</label><textarea id="pj-desc" maxlength="2000" rows="3" placeholder="Short note shown to tagged investors"></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-solid btn-sm" type="submit" id="projSave">Add Project</button>
+          <button class="btn btn-line btn-sm" type="button" id="projCancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="list" id="projList"></div>
+    </section>
+
+    <!-- ===== INVESTORS ===== -->
+    <section id="secInvestors" hidden>
+      <form class="card" id="invForm" novalidate>
+        <h2>Add an <em>investor.</em></h2>
+        <p class="sub">They sign in at <b>/login</b> with this mobile number and the default investor password, then choose their own password.</p>
+        <div class="fields">
+          <div class="field"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150"></div>
+          <div class="field"><label for="iv-mobile">Mobile number *</label><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="9876543210"></div>
+          <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200"></div>
+          <div class="field"><label for="iv-notes">Notes (admin only)</label><input id="iv-notes" maxlength="1000"></div>
+          <div class="field full"><label>Projects</label><div class="chk-group" id="iv-projects"></div></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Create Investor</button></div>
+      </form>
+      <div class="toolbar"><input class="search" id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
+      <div class="list" id="invList"></div>
+    </section>
+
+    <!-- ===== ENQUIRIES ===== -->
+    <section id="secEnquiries">
     <div class="stats">
       <div class="stat"><b id="stTotal">0</b><span>Total</span></div>
       <div class="stat"><b id="stInv">0</b><span>Investors</span></div>
@@ -134,8 +219,53 @@
 
     <div class="notice err" id="dashNotice" hidden role="alert"></div>
     <div class="list" id="list"><div class="loading">Loading…</div></div>
+    </section>
   </div>
 </main>
+
+<!-- ===== INVESTOR DETAIL PANEL ===== -->
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Investor details">
+  <div class="drawer-head">
+    <div><div class="kicker">Investor</div><h2 id="dwTitle"></h2><p class="dw-meta" id="dwMeta"></p></div>
+    <button type="button" class="x" id="dwClose" aria-label="Close">×</button>
+  </div>
+  <div class="notice" id="dwNotice" hidden role="status"></div>
+
+  <form id="dwForm" novalidate>
+    <h3>Details &amp; projects</h3>
+    <div class="fields">
+      <div class="field"><label for="dw-name">Full name *</label><input id="dw-name" maxlength="150"></div>
+      <div class="field"><label for="dw-mobile">Mobile number *</label><input id="dw-mobile" inputmode="tel" maxlength="20"></div>
+      <div class="field"><label for="dw-email">Email</label><input id="dw-email" type="email" maxlength="200"></div>
+      <div class="field"><label for="dw-notes">Notes (admin only)</label><input id="dw-notes" maxlength="1000"></div>
+      <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
+      <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
+    </div>
+    <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Save Changes</button></div>
+  </form>
+
+  <div class="dw-block">
+    <h3>Documents</h3>
+    <form id="upForm" class="up-form" novalidate>
+      <div class="fields">
+        <div class="field"><label for="up-title">Title *</label><input id="up-title" maxlength="200" placeholder="e.g. Sale agreement"></div>
+        <div class="field"><label for="up-project">Project</label><select id="up-project"></select></div>
+        <div class="field full"><label for="up-file">File * (PDF, image, Word or Excel, up to 25 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit" id="upBtn">Upload</button><span class="up-status" id="upStatus"></span></div>
+    </form>
+    <div class="doc-list" id="dwDocs"></div>
+  </div>
+
+  <div class="dw-block danger">
+    <h3>Account</h3>
+    <div class="form-actions">
+      <button type="button" class="btn btn-line btn-sm" id="dwReset">Reset password to default</button>
+      <button type="button" class="btn btn-line btn-sm danger-btn" id="dwDelete">Delete investor</button>
+    </div>
+  </div>
+</aside>
 
 <footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
 
@@ -240,8 +370,9 @@ const LABELS = {
 
 async function openDash(message){
   show('dash');
-  note($('dashNotice'), message || '', message ? 'ok' : '');
-  await load();
+  note($('dashNotice'), '');
+  openSection(section);
+  if (message) flash(message);
 }
 
 async function load(){
@@ -321,6 +452,262 @@ $('btnCsv').addEventListener('click', () => {
   a.download = `sripadha-enquiries-${new Date().toISOString().slice(0,10)}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* =====================================================================
+   Sections: Enquiries / Projects / Investors
+   ===================================================================== */
+const SECTIONS = {
+  enquiries: { el: $('secEnquiries'), title: 'Website <em>enquiries.</em>', load: () => load() },
+  projects:  { el: $('secProjects'),  title: 'Manage <em>projects.</em>',   load: () => loadProjects() },
+  investors: { el: $('secInvestors'), title: 'Manage <em>investors.</em>',  load: () => loadInvestors() }
+};
+let section = 'enquiries';
+document.querySelectorAll('.sec-tabs button').forEach(b => b.addEventListener('click', () => openSection(b.dataset.sec)));
+function openSection(name){
+  section = name;
+  document.querySelectorAll('.sec-tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === name));
+  Object.entries(SECTIONS).forEach(([k, s]) => s.el.hidden = k !== name);
+  $('dashTitle').innerHTML = SECTIONS[name].title;
+  note($('secNotice'), '');
+  SECTIONS[name].load();
+}
+const flash = (msg, kind = 'ok') => { note($('secNotice'), msg, kind); if (kind === 'ok') setTimeout(() => note($('secNotice'), ''), 4000); };
+const guard = r => { if (r.status === 401) { show('login'); return false; } if (r.status === 403 && r.data.mustReset) { openReset(true); return false; } return true; };
+const STATUS_LABEL = { upcoming:'Upcoming', ongoing:'Ongoing', completed:'Completed' };
+const fmtSize = n => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
+
+/* ---------- projects ---------- */
+let projects = [], editingProject = null;
+async function loadProjects(){
+  $('projList').innerHTML = '<div class="loading">Loading…</div>';
+  const r = await api('/api/admin/projects');
+  if (!guard(r)) return;
+  if (!r.ok) { $('projList').innerHTML = ''; return flash(r.data.error || 'Could not load projects.', 'err'); }
+  projects = r.data.items || [];
+  renderProjects();
+}
+function renderProjects(){
+  if (!projects.length) { $('projList').innerHTML = '<div class="empty">No projects yet. Add the first one above.</div>'; return; }
+  $('projList').innerHTML = projects.map(p => `<article class="row simple">
+    <div>
+      <h3>${esc(p.name)}</h3>
+      <div><span class="tag st-${esc(p.status)}">${esc(STATUS_LABEL[p.status] || p.status)}</span>${p.location ? `<span class="tag">${esc(p.location)}</span>` : ''}<span class="tag">${p.investors} investor${p.investors === 1 ? '' : 's'}</span></div>
+      ${p.description ? `<div class="msg">${esc(p.description)}</div>` : ''}
+    </div>
+    <div class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></div>
+  </article>`).join('');
+}
+function resetProjectForm(){
+  editingProject = null;
+  $('projForm').reset();
+  $('projFormTitle').innerHTML = 'Add a <em>project.</em>';
+  $('projSave').textContent = 'Add Project';
+  $('projCancel').hidden = true;
+}
+$('projCancel').addEventListener('click', resetProjectForm);
+$('projForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
+  if (!body.name.trim()) return flash('Enter a project name.', 'err');
+  const r = await api('/api/admin/projects' + (editingProject ? '?id=' + encodeURIComponent(editingProject) : ''), { method: editingProject ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+  if (!guard(r)) return;
+  if (!r.ok) return flash(r.data.error || 'Could not save the project.', 'err');
+  flash(editingProject ? 'Project updated.' : 'Project added.');
+  resetProjectForm(); loadProjects();
+});
+$('projList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]');
+  if (ed) {
+    const p = projects.find(x => x.id === ed.dataset.pedit); if (!p) return;
+    editingProject = p.id;
+    $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-status').value = p.status; $('pj-desc').value = p.description || '';
+    $('projFormTitle').innerHTML = 'Edit <em>project.</em>'; $('projSave').textContent = 'Save Project'; $('projCancel').hidden = false;
+    $('projForm').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  if (del) {
+    const p = projects.find(x => x.id === del.dataset.pdel); if (!p) return;
+    if (!confirm(`Delete the project "${p.name}"?\n\nIt will be untagged from ${p.investors} investor(s). Their documents are kept, just without a project.`)) return;
+    const r = await api('/api/admin/projects?id=' + encodeURIComponent(p.id), { method:'DELETE' });
+    if (!guard(r)) return;
+    if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
+    flash('Project deleted.'); loadProjects();
+  }
+});
+
+/* ---------- investors ---------- */
+let investors = [], current = null;
+const projectChecks = (wrap, selected = []) => {
+  wrap.innerHTML = projects.length
+    ? projects.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${selected.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')
+    : '<span class="none">No projects yet — add them in the Projects tab.</span>';
+};
+const checkedIds = wrap => [...wrap.querySelectorAll('input:checked')].map(i => i.value);
+const projectName = id => projects.find(p => p.id === id)?.name || '';
+
+async function loadInvestors(){
+  $('invList').innerHTML = '<div class="loading">Loading…</div>';
+  const [rp, ru] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users')]);
+  if (!guard(rp) || !guard(ru)) return;
+  if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
+  projects = rp.data.items || []; investors = ru.data.items || [];
+  projectChecks($('iv-projects'), checkedIds($('iv-projects')));
+  renderInvestors();
+}
+function renderInvestors(){
+  const q = $('invQ').value.trim().toLowerCase();
+  const rows = investors.filter(u => !q || [u.name, u.mobile, u.email].some(v => String(v || '').toLowerCase().includes(q)));
+  if (!rows.length) { $('invList').innerHTML = `<div class="empty">${investors.length ? 'No investors match.' : 'No investors yet. Create the first one above.'}</div>`; return; }
+  $('invList').innerHTML = rows.map(u => `<article class="row simple">
+    <div>
+      <h3>${esc(u.name)}${!u.active ? '<span class="pill-off">Inactive</span>' : u.usingDefaultPassword ? '<span class="pill-warn">Default password</span>' : ''}</h3>
+      <div class="contact"><a href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a>${u.email ? `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : ''}</div>
+      <div>${u.projectIds.map(id => `<span class="tag">${esc(projectName(id))}</span>`).join('') || '<span class="tag" style="opacity:.6">No projects</span>'}<span class="tag">${u.documents} document${u.documents === 1 ? '' : 's'}</span></div>
+      <div class="when" style="margin-top:4px">${u.lastLoginAt ? 'Last sign-in ' + esc(fmtDate(u.lastLoginAt)) : 'Never signed in'}</div>
+    </div>
+    <div class="acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button></div>
+  </article>`).join('');
+}
+$('invQ').addEventListener('input', renderInvestors);
+$('invForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, projectIds: checkedIds($('iv-projects')) };
+  if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
+  const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
+  if (!guard(r)) return;
+  if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
+  $('invForm').reset(); projectChecks($('iv-projects'));
+  flash(`${r.data.item.name} created. They can sign in at /login with mobile ${r.data.item.mobile} and the default investor password.`);
+  await loadInvestors();
+  openDrawer(r.data.item.id);
+});
+$('invList').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDrawer(b.dataset.open); });
+
+/* ---------- investor panel ---------- */
+const dwNote = (msg, kind = 'ok') => note($('dwNotice'), msg, kind);
+function closeDrawer(){ $('drawer').hidden = true; $('drawerBg').hidden = true; document.body.style.overflow = ''; current = null; }
+$('dwClose').addEventListener('click', closeDrawer);
+$('drawerBg').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+
+function openDrawer(id){
+  const u = investors.find(x => x.id === id); if (!u) return;
+  current = u;
+  $('dwTitle').textContent = u.name;
+  $('dwMeta').textContent = `Mobile ${u.mobile} · ${u.usingDefaultPassword ? 'still on the default password' : 'password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
+  $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || '';
+  $('dw-active').checked = u.active;
+  projectChecks($('dw-projects'), u.projectIds);
+  $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
+  if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
+  $('upForm').reset(); $('upStatus').textContent = '';
+  if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
+  dwNote('');
+  $('drawer').hidden = false; $('drawerBg').hidden = false; document.body.style.overflow = 'hidden';
+  $('drawer').scrollTop = 0;
+  loadDocs();
+}
+
+$('dwForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!current) return;
+  const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')) };
+  const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
+  if (!guard(r)) return;
+  if (!r.ok) return dwNote(r.data.error || 'Could not save.', 'err');
+  investors = investors.map(x => x.id === current.id ? r.data.item : x);
+  renderInvestors(); openDrawer(current.id); dwNote('Saved.');
+});
+
+$('dwReset').addEventListener('click', async () => {
+  if (!current || !confirm(`Reset ${current.name}'s password to the default investor password?\n\nThey will be signed out and must choose a new password at their next sign-in.`)) return;
+  const r = await api('/api/admin/users?action=reset&id=' + encodeURIComponent(current.id), { method:'POST' });
+  if (!guard(r)) return;
+  if (!r.ok) return dwNote(r.data.error || 'Could not reset.', 'err');
+  current.usingDefaultPassword = true; renderInvestors(); openDrawer(current.id);
+  dwNote('Password reset. They can now sign in with the default investor password.');
+});
+
+$('dwDelete').addEventListener('click', async () => {
+  if (!current) return;
+  if (!confirm(`Delete ${current.name}?\n\nThis permanently removes the account and all ${current.documents} of their documents. It cannot be undone.`)) return;
+  const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'DELETE' });
+  if (!guard(r)) return;
+  if (!r.ok) return dwNote(r.data.error || 'Could not delete.', 'err');
+  const name = current.name; closeDrawer(); flash(`${name} deleted.`); loadInvestors();
+});
+
+/* ---------- documents ---------- */
+async function loadDocs(){
+  if (!current) return;
+  $('dwDocs').innerHTML = '<div class="loading" style="padding:20px 0">Loading…</div>';
+  const r = await api('/api/admin/documents?user=' + encodeURIComponent(current.id));
+  if (!guard(r)) return;
+  if (!r.ok) { $('dwDocs').innerHTML = ''; return dwNote(r.data.error || 'Could not load documents.', 'err'); }
+  const docs = r.data.items || [];
+  $('dwDocs').innerHTML = docs.length ? docs.map(d => `<div class="doc">
+    <div><b>${esc(d.title)}</b><small>${esc(d.project || 'No project')} · ${esc(d.file_name)} · ${esc(fmtSize(d.size_bytes))} · ${esc(fmtDate(d.uploaded_at))}</small></div>
+    <div class="acts"><button type="button" class="mini" data-dview="${esc(d.id)}">View</button><button type="button" class="mini" data-ddl="${esc(d.id)}">Download</button><button type="button" class="mini danger" data-ddel="${esc(d.id)}" data-title="${esc(d.title)}">Delete</button></div>
+  </div>`).join('') : '<div class="empty" style="padding:24px">No documents yet for this investor.</div>';
+}
+
+$('dwDocs').addEventListener('click', async e => {
+  const v = e.target.closest('[data-dview]'), dl = e.target.closest('[data-ddl]'), del = e.target.closest('[data-ddel]');
+  if (v || dl) {
+    const id = (v || dl).dataset.dview || (v || dl).dataset.ddl;
+    const win = v ? window.open('', '_blank') : null;
+    const r = await api('/api/admin/documents?id=' + encodeURIComponent(id) + (dl ? '&download=1' : ''));
+    if (!r.ok) { if (win) win.close(); return dwNote(r.data.error || 'Could not open the document.', 'err'); }
+    if (win) win.location = r.data.url; else location.href = r.data.url;
+  }
+  if (del) {
+    if (!confirm(`Delete the document "${del.dataset.title}"? The investor will no longer see it.`)) return;
+    const r = await api('/api/admin/documents?id=' + encodeURIComponent(del.dataset.ddel), { method:'DELETE' });
+    if (!guard(r)) return;
+    if (!r.ok) return dwNote(r.data.error || 'Could not delete.', 'err');
+    current.documents = Math.max(0, current.documents - 1); renderInvestors();
+    dwNote('Document deleted.'); loadDocs();
+  }
+});
+
+const TYPE_BY_EXT = { pdf:'application/pdf', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', doc:'application/msword',
+  docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+$('up-file').addEventListener('change', () => {
+  const f = $('up-file').files[0];
+  if (f && !$('up-title').value.trim()) $('up-title').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+});
+$('upForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!current) return;
+  const f = $('up-file').files[0], title = $('up-title').value.trim();
+  if (!title || !f) return dwNote('Add a title and choose a file.', 'err');
+  const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
+  if (!Object.values(TYPE_BY_EXT).includes(contentType)) return dwNote('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
+  if (f.size > 25 * 1024 * 1024) return dwNote('Files must be smaller than 25 MB.', 'err');
+
+  const meta = { userId: current.id, projectId: $('up-project').value || null, title, fileName: f.name, contentType, size: f.size };
+  $('upBtn').disabled = true; dwNote('');
+  try {
+    $('upStatus').textContent = 'Preparing…';
+    const start = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'start' }) });
+    if (!guard(start)) return;
+    if (!start.ok) throw new Error(start.data.error || 'Could not start the upload.');
+
+    $('upStatus').textContent = 'Uploading ' + fmtSize(f.size) + '…';
+    const put = await fetch(start.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type': contentType, 'x-upsert':'false' }, body: f });
+    if (!put.ok) throw new Error('Upload failed (' + put.status + '). Please try again.');
+
+    $('upStatus').textContent = 'Saving…';
+    const fin = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'finish', path: start.data.path }) });
+    if (!fin.ok) throw new Error(fin.data.error || 'Could not save the document.');
+
+    $('upForm').reset(); if (current.projectIds.length === 1) $('up-project').value = current.projectIds[0];
+    $('upStatus').textContent = '';
+    current.documents += 1; renderInvestors();
+    dwNote(`"${title}" uploaded. ${current.name} can see it in their portal.`);
+    loadDocs();
+  } catch (err) {
+    $('upStatus').textContent = ''; dwNote(err.message, 'err');
+  } finally { $('upBtn').disabled = false; }
 });
 
 boot();

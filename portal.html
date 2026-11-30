@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Profile — Sripadha Infrawish Investors</title>
+<title>My Portfolio — Sripadha Infrawish Investors</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -11,6 +11,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/portal.css">
+<style>
+  .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .proj{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:24px 24px 22px}
+  .proj h3{font-size:1.6rem;margin-bottom:6px}
+  .proj .loc{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+  .proj p{font-size:.88rem;color:var(--ink-2)}
+  .st{display:inline-block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px;border:1px solid var(--accent-line);color:var(--accent)}
+  .st.ongoing{color:#4c7a3c;border-color:#bcd2b3;background:#eef4ea}.st.completed{color:#1f3b6c;border-color:#c2cbe0;background:#eef1f6}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .filters button{border:1px solid var(--line-strong);background:none;border-radius:999px;padding:7px 14px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .docs{display:flex;flex-direction:column;gap:10px}
+  .doc{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:16px 18px}
+  .doc .ic{flex:none;width:42px;height:42px;border-radius:8px;background:var(--accent-faint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.62rem;letter-spacing:.08em;font-weight:500;text-transform:uppercase}
+  .doc .info{flex:1;min-width:0}
+  .doc b{display:block;font-weight:500;font-size:.96rem;overflow:hidden;text-overflow:ellipsis}
+  .doc small{color:var(--muted);font-size:.76rem}
+  .doc .acts{display:flex;gap:8px;flex:none}
+  @media(max-width:560px){.doc{flex-wrap:wrap}.doc .acts{width:100%}.doc .acts .btn{flex:1}}
+  .empty{border:1px dashed var(--accent-line);border-radius:var(--r);padding:44px 20px;text-align:center;color:var(--muted);font-size:.9rem}
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:44px 0 18px}
+  .section-h h2{font-size:1.9rem}
+  .pw-modal-bg{position:fixed;inset:0;background:rgba(22,19,14,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pw-modal{background:var(--bg);border-radius:var(--r);max-width:440px;width:100%;padding:34px 30px}
+</style>
 </head>
 <body>
 
@@ -28,232 +53,121 @@
 
 <main class="p-main">
   <div class="wrap">
-    <div class="loading" id="loading">Loading your profile…</div>
+    <div class="loading" id="loading">Loading your portfolio…</div>
 
     <div id="app" hidden>
       <div class="p-head">
         <div>
-          <div class="kicker">Investor Profile</div>
+          <div class="kicker">Investor Portal</div>
           <h1 id="greet">Welcome.</h1>
-          <p class="lead" style="margin:0">Keep your details current so our team can reach you and share documents securely.</p>
+          <p class="lead" style="margin:0">Your projects with Sripadha Infrawish, and the documents our team has shared with you.</p>
         </div>
-        <p class="meta" id="updated"></p>
       </div>
+      <div class="notice" id="notice" hidden role="status"></div>
 
-      <div class="notice" id="topNotice" hidden role="alert"></div>
+      <div class="section-h"><h2>Your <em>projects.</em></h2></div>
+      <div class="proj-grid" id="projects"></div>
 
-      <!-- password panel (shown on recovery or on request) -->
-      <section class="card" id="pwCard" hidden>
-        <h2>Set a new <em>password.</em></h2>
-        <p class="sub">Choose a password of at least 8 characters.</p>
-        <form id="pwForm" novalidate>
-          <div class="fields">
-            <div class="field"><label for="pw1">New password</label><input id="pw1" type="password" minlength="8" required autocomplete="new-password"></div>
-            <div class="field"><label for="pw2">Confirm password</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password"></div>
-          </div>
-          <div style="display:flex;gap:16px;align-items:center;margin-top:22px;flex-wrap:wrap">
-            <button class="btn btn-solid" type="submit">Update Password</button>
-            <button class="linkbtn" type="button" id="pwCancel">Cancel</button>
-            <span class="p-actions status" id="pwStatus" style="position:static;border:0;padding:0;background:none"></span>
-          </div>
-        </form>
-      </section>
-
-      <form id="profileForm" novalidate>
-        <section class="card">
-          <h2>Personal <em>details.</em></h2>
-          <p class="sub">Your name and contact information.</p>
-          <div class="fields">
-            <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" autocomplete="name" placeholder="As on your PAN card"></div>
-            <div class="field"><label for="email">Email (login)</label><input id="email" type="email" readonly></div>
-            <div class="field"><label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" pattern="^\+?[0-9 \-]{10,15}$"><span class="hint">10-digit number, with or without +91</span></div>
-            <div class="field"><label for="date_of_birth">Date of birth</label><input id="date_of_birth" name="date_of_birth" type="date" autocomplete="bday"></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Identity <em>documents.</em></h2>
-          <p class="sub">Required for KYC and registration of your investments. Stored securely and visible only to you and the Sripadha Infrawish team.</p>
-          <div class="fields">
-            <div class="field"><label for="aadhaar_number">Aadhaar number</label><input id="aadhaar_number" name="aadhaar_number" type="text" inputmode="numeric" maxlength="12" pattern="^[0-9]{12}$" placeholder="12 digits"><span class="hint">12 digits, no spaces</span></div>
-            <div class="field"><label for="pan_number">PAN number</label><input id="pan_number" name="pan_number" type="text" maxlength="10" pattern="^[A-Z]{5}[0-9]{4}[A-Z]$" placeholder="ABCDE1234F" style="text-transform:uppercase"><span class="hint">Format: ABCDE1234F</span></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Emergency <em>contact.</em></h2>
-          <p class="sub">Someone we can reach if we cannot reach you.</p>
-          <div class="fields">
-            <div class="field"><label for="emergency_contact_name">Contact name</label><input id="emergency_contact_name" name="emergency_contact_name" type="text" placeholder="Name &amp; relationship"></div>
-            <div class="field"><label for="emergency_contact_number">Contact number</label><input id="emergency_contact_number" name="emergency_contact_number" type="tel" inputmode="tel" placeholder="+91 98765 43210" pattern="^\+?[0-9 \-]{10,15}$"></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Family <em>details.</em></h2>
-          <p class="sub">So we can remember the moments that matter to you.</p>
-          <div class="fields">
-            <div class="field"><label for="anniversary_date">Wedding anniversary</label><input id="anniversary_date" name="anniversary_date" type="date"></div>
-            <div class="field"><label for="spouse_name">Spouse name</label><input id="spouse_name" name="spouse_name" type="text"></div>
-            <div class="field"><label for="spouse_birthday">Spouse birthday</label><input id="spouse_birthday" name="spouse_birthday" type="date"></div>
-            <div class="field"><label for="number_of_kids">Number of kids</label><input id="number_of_kids" name="number_of_kids" type="number" min="0" max="12" step="1" value="0"></div>
-            <div class="field full">
-              <label>Kids' names &amp; birthdays</label>
-              <div id="kids"></div>
-              <p class="kids-empty" id="kidsEmpty">Set the number of kids above to add their details.</p>
-            </div>
-          </div>
-        </section>
-
-        <div class="p-actions">
-          <button class="btn btn-solid" type="submit" id="saveBtn">Save Changes</button>
-          <span class="status" id="status" aria-live="polite"></span>
-        </div>
-      </form>
+      <div class="section-h"><h2>Your <em>documents.</em></h2></div>
+      <div class="filters" id="filters"></div>
+      <div class="docs" id="docs"></div>
     </div>
   </div>
 </main>
 
-<footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Your information is protected and never shared with third parties.</p></div></footer>
+<div class="pw-modal-bg" id="pwModal" hidden>
+  <form class="pw-modal" id="pwForm" novalidate>
+    <div class="kicker">Account</div>
+    <h2 style="font-size:2rem;margin-bottom:8px">Change <em>password.</em></h2>
+    <div class="notice" id="pwNotice" hidden role="alert"></div>
+    <div class="fields" style="margin-top:16px">
+      <div class="field full"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password"></div>
+      <div class="field full"><label for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters, letters and numbers"></div>
+      <div class="field full"><label for="pw-new2">Confirm new password</label><input id="pw-new2" type="password" autocomplete="new-password"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
+      <button class="btn btn-solid btn-sm" type="submit">Save Password</button>
+      <button class="btn btn-line btn-sm" type="button" id="pwCancel">Cancel</button>
+    </div>
+  </form>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
-<script src="/assets/supabase-config.js"></script>
+<footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Need help? Contact the Sripadha team.</p></div></footer>
+
 <script>
-document.getElementById('year').textContent = new Date().getFullYear();
-const cfg = window.SRIPADHA_SUPABASE || {};
-if (!cfg.url || !cfg.anonKey){ location.replace('/login'); throw new Error('portal not configured'); }
-const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-
+(() => {
 const $ = id => document.getElementById(id);
-const FIELDS = ['full_name','mobile','date_of_birth','aadhaar_number','pan_number','emergency_contact_name','emergency_contact_number','anniversary_date','spouse_name','spouse_birthday'];
-let user = null, recovering = false;
+$('year').textContent = new Date().getFullYear();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
+const fmtSize = n => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const EXT = t => ({ 'application/pdf':'PDF', 'image/jpeg':'JPG', 'image/png':'PNG', 'image/webp':'IMG' }[t] || (/word/.test(t || '') ? 'DOC' : /sheet|excel/.test(t || '') ? 'XLS' : 'FILE'));
+const STATUS = { upcoming:'Upcoming', ongoing:'Ongoing', completed:'Completed' };
+function say(el, msg, kind){ el.hidden = !msg; el.textContent = msg || ''; el.className = 'notice' + (kind ? ' ' + kind : ''); }
+async function api(path, body){
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', credentials:'same-origin', headers: body ? { 'Content-Type':'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let data = {}; try { data = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, data };
+}
 
-/* ---------- auth gate ---------- */
-sb.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY'){ recovering = true; showPw(true, 'Please set a new password to finish resetting your account.'); }
-  if (event === 'SIGNED_OUT') location.replace('/login?signedout=1');
-});
+let docs = [], filter = 'all';
+async function load(){
+  const r = await api('/api/user/me');
+  if (!r.ok || r.data.mustReset) return location.replace('/login');
+  const me = r.data;
+  $('who').textContent = me.name;
+  $('greet').innerHTML = 'Welcome, <em>' + esc(me.name.split(' ')[0]) + '.</em>';
 
-(async function init(){
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session){
-    // Give the recovery/confirm hash a moment to be exchanged for a session.
-    if (location.hash.includes('access_token') || location.hash.includes('type=recovery')){
-      await new Promise(r => setTimeout(r, 1200));
-      const again = await sb.auth.getSession();
-      if (!again.data.session) return location.replace('/login');
-      return start(again.data.session.user);
-    }
-    return location.replace('/login');
-  }
-  start(session.user);
-})();
+  $('projects').innerHTML = me.projects.length ? me.projects.map(p => `<article class="proj">
+    <span class="st ${esc(p.status)}">${esc(STATUS[p.status] || p.status)}</span>
+    <h3>${esc(p.name)}</h3>
+    ${p.location ? `<div class="loc">${esc(p.location)}</div>` : ''}
+    ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+  </article>`).join('') : '<div class="empty">No projects are linked to your account yet.</div>';
 
-async function start(u){
-  user = u;
-  $('who').textContent = u.email;
-  $('email').value = u.email;
-  const { data, error } = await sb.from('investor_profiles').select('*').eq('id', u.id).maybeSingle();
-  if (error){ notice('Could not load your profile: ' + error.message, 'err'); }
-  const p = data || {};
-  FIELDS.forEach(k => { $(k).value = p[k] || ''; });
-  if (!p.full_name && u.user_metadata && u.user_metadata.full_name) $('full_name').value = u.user_metadata.full_name;
-  const kids = Array.isArray(p.kids) ? p.kids : [];
-  $('number_of_kids').value = p.number_of_kids != null ? p.number_of_kids : kids.length;
-  renderKids(kids);
-  const name = ($('full_name').value || '').trim().split(' ')[0];
-  $('greet').innerHTML = name ? 'Welcome, <em>' + esc(name) + '.</em>' : 'Welcome.';
-  $('updated').textContent = p.updated_at ? 'Last updated ' + fmtDate(p.updated_at) : 'Profile not yet completed';
+  docs = me.documents;
+  const projNames = [...new Set(docs.map(d => d.project).filter(Boolean))];
+  $('filters').innerHTML = projNames.length > 1 || (projNames.length && docs.some(d => !d.project))
+    ? ['all', ...projNames].map(n => `<button type="button" data-f="${esc(n)}" class="${n === filter ? 'on' : ''}">${n === 'all' ? 'All' : esc(n)}</button>`).join('') : '';
+  renderDocs();
   $('loading').hidden = true; $('app').hidden = false;
 }
-
-/* ---------- kids rows ---------- */
-function renderKids(list){
-  const wrap = $('kids'); wrap.innerHTML = '';
-  list.forEach((k, i) => wrap.appendChild(kidRow(k, i)));
-  $('kidsEmpty').hidden = list.length > 0;
+function renderDocs(){
+  const rows = docs.filter(d => filter === 'all' || d.project === filter);
+  $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
+    <div class="ic">${EXT(d.type)}</div>
+    <div class="info"><b>${esc(d.title)}</b><small>${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
+    <div class="acts"><button type="button" class="btn btn-line btn-sm" data-view="${esc(d.id)}">View</button><button type="button" class="btn btn-solid btn-sm" data-dl="${esc(d.id)}">Download</button></div>
+  </div>`).join('') : '<div class="empty">No documents have been shared with you yet. Our team will add them here.</div>';
 }
-function kidRow(k, i){
-  const row = document.createElement('div'); row.className = 'kid-row';
-  row.innerHTML =
-    '<div class="field"><label>Child ' + (i+1) + ' name</label><input type="text" data-kid-name placeholder="Name"></div>' +
-    '<div class="field"><label>Birthday</label><input type="date" data-kid-dob></div>' +
-    '<button type="button" class="rm" aria-label="Remove child">✕</button>';
-  row.querySelector('[data-kid-name]').value = k.name || '';
-  row.querySelector('[data-kid-dob]').value = k.birthday || '';
-  row.querySelector('.rm').addEventListener('click', () => { row.remove(); syncCount(); relabel(); });
-  return row;
-}
-function readKids(){
-  return [...$('kids').querySelectorAll('.kid-row')].map(r => ({
-    name: r.querySelector('[data-kid-name]').value.trim(),
-    birthday: r.querySelector('[data-kid-dob]').value || null
-  }));
-}
-function syncCount(){ const n = $('kids').children.length; $('number_of_kids').value = n; $('kidsEmpty').hidden = n > 0; }
-function relabel(){ [...$('kids').querySelectorAll('.kid-row')].forEach((r, i) => r.querySelector('label').textContent = 'Child ' + (i+1) + ' name'); }
-$('number_of_kids').addEventListener('change', () => {
-  let n = Math.max(0, Math.min(12, parseInt($('number_of_kids').value || '0', 10) || 0));
-  $('number_of_kids').value = n;
-  const cur = readKids();
-  while (cur.length < n) cur.push({});
-  renderKids(cur.slice(0, n));
+$('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
+$('docs').addEventListener('click', async e => {
+  const v = e.target.closest('[data-view]'), dl = e.target.closest('[data-dl]');
+  if (!v && !dl) return;
+  const id = (v || dl).dataset.view || (v || dl).dataset.dl;
+  const win = v ? window.open('', '_blank') : null;
+  const r = await api('/api/user/document?id=' + encodeURIComponent(id) + (dl ? '&download=1' : ''));
+  if (r.status === 401) { if (win) win.close(); return location.replace('/login'); }
+  if (!r.ok) { if (win) win.close(); return say($('notice'), r.data.error || 'Could not open the document.', 'err'); }
+  if (win) win.location = r.data.url; else location.href = r.data.url;
 });
 
-/* ---------- save ---------- */
-$('pan_number').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
-$('aadhaar_number').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,12); });
+$('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); location.replace('/login?signedout=1'); });
 
-$('profileForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.target;
-  if (!f.reportValidity()) return status('Please correct the highlighted fields.', 'err');
-  const kids = readKids();
-  const row = { id: user.id, email: user.email, kids, number_of_kids: kids.length };
-  FIELDS.forEach(k => { const v = $(k).value.trim(); row[k] = v === '' ? null : v; });
-  $('saveBtn').disabled = true; status('Saving…');
-  const { data, error } = await sb.from('investor_profiles').upsert(row, { onConflict: 'id' }).select('updated_at').single();
-  $('saveBtn').disabled = false;
-  if (error){
-    const msg = /pan_format/.test(error.message) ? 'PAN must look like ABCDE1234F.'
-              : /aadhaar_format/.test(error.message) ? 'Aadhaar must be exactly 12 digits.'
-              : error.message;
-    return status('Could not save: ' + msg, 'err');
-  }
-  status('Saved.', 'ok');
-  $('updated').textContent = 'Last updated ' + fmtDate(data.updated_at);
-  const name = ($('full_name').value || '').trim().split(' ')[0];
-  $('greet').innerHTML = name ? 'Welcome, <em>' + esc(name) + '.</em>' : 'Welcome.';
-  setTimeout(() => status(''), 3500);
-});
-
-/* ---------- password ---------- */
-function showPw(on, msg){ $('pwCard').hidden = !on; if (on){ notice(msg || '', msg ? '' : null); $('pw1').focus(); } }
-$('pwBtn').addEventListener('click', () => showPw(true));
-$('pwCancel').addEventListener('click', () => { showPw(false); notice(''); });
+$('pwBtn').addEventListener('click', () => { $('pwForm').reset(); say($('pwNotice'), ''); $('pwModal').hidden = false; $('pw-cur').focus(); });
+$('pwCancel').addEventListener('click', () => $('pwModal').hidden = true);
 $('pwForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const a = $('pw1').value, b = $('pw2').value;
-  if (a.length < 8) return pwStatus('Use at least 8 characters.', 'err');
-  if (a !== b) return pwStatus('Passwords do not match.', 'err');
-  pwStatus('Updating…');
-  const { error } = await sb.auth.updateUser({ password: a });
-  if (error) return pwStatus(error.message, 'err');
-  pwStatus('Password updated.', 'ok');
-  $('pw1').value = $('pw2').value = '';
-  recovering = false;
-  setTimeout(() => { showPw(false); notice(''); }, 1500);
+  const current = $('pw-cur').value, next = $('pw-new').value;
+  if (next !== $('pw-new2').value) return say($('pwNotice'), 'The new passwords do not match.', 'err');
+  if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return say($('pwNotice'), 'Use at least 8 characters, with letters and numbers.', 'err');
+  const r = await api('/api/user/password', { current, next });
+  if (!r.ok) return say($('pwNotice'), r.data.error || 'Could not change the password.', 'err');
+  $('pwModal').hidden = true; say($('notice'), 'Password changed.', 'ok');
 });
 
-/* ---------- sign out ---------- */
-$('signout').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('/login?signedout=1'); });
-
-/* ---------- helpers ---------- */
-function status(m, kind){ const s = $('status'); s.textContent = m; s.className = 'status' + (kind ? ' ' + kind : ''); }
-function pwStatus(m, kind){ const s = $('pwStatus'); s.textContent = m; s.className = 'status' + (kind ? ' ' + kind : ''); }
-function notice(m, kind){ const n = $('topNotice'); n.hidden = !m; n.textContent = m || ''; n.className = 'notice' + (kind ? ' ' + kind : ''); }
-function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmtDate(iso){ try { return new Date(iso).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }); } catch(e){ return iso; } }
+load();
+})();
 </script>
 </body>
 </html>

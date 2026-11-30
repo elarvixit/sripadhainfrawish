@@ -6,6 +6,11 @@
 
 export const T_ENQUIRIES = 'sripadhainfrawish_enquiries';
 export const T_ADMIN = 'sripadhainfrawish_admin_credentials';
+export const T_PROJECTS = 'sripadhainfrawish_projects';
+export const T_USERS = 'sripadhainfrawish_users';
+export const T_USER_PROJECTS = 'sripadhainfrawish_user_projects';
+export const T_DOCUMENTS = 'sripadhainfrawish_documents';
+export const BUCKET = 'sripadhainfrawish-documents';
 
 /* Which slice of data this deployment uses: live site = production, preview links = preview. */
 export const DATA_ENV = ['production', 'preview', 'development'].includes(process.env.DATA_ENV)
@@ -19,26 +24,57 @@ function config() {
   return { url, key };
 }
 
-/* db('GET', 'table?select=*&env=eq.production') etc. Returns parsed JSON (or null for empty bodies). */
-export async function db(method, pathAndQuery, body, extraHeaders = {}) {
+function authHeaders(key) {
+  // legacy service_role keys are JWTs and also go in Authorization; new sb_secret_… keys go in apikey only
+  return { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}) };
+}
+
+async function call(base, method, pathAndQuery, body, extraHeaders) {
   const { url, key } = config();
-  const r = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+  const r = await fetch(`${url}/${base}/${pathAndQuery}`, {
     method,
-    headers: {
-      apikey: key,
-      // legacy service_role keys are JWTs and also go in Authorization; new sb_secret_… keys go in apikey only
-      ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      ...extraHeaders
-    },
+    headers: { ...authHeaders(key), 'Content-Type': 'application/json', Accept: 'application/json', ...extraHeaders },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const text = await r.text();
   if (!r.ok) {
-    const err = new Error(`Supabase ${method} ${pathAndQuery.split('?')[0]} failed: ${r.status} ${text.slice(0, 300)}`);
+    const err = new Error(`Supabase ${method} ${base}/${pathAndQuery.split('?')[0]} failed: ${r.status} ${text.slice(0, 300)}`);
     err.status = r.status;
     throw err;
   }
   return text ? JSON.parse(text) : null;
+}
+
+/* db('GET', 'table?select=*&env=eq.production') etc. Returns parsed JSON (or null for empty bodies). */
+export const db = (method, pathAndQuery, body, extraHeaders = {}) => call('rest/v1', method, pathAndQuery, body, extraHeaders);
+
+/* ---------- Storage (private bucket) ---------- */
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+
+/* A one-time URL the browser can PUT the file to directly (keeps big files off our functions). */
+export async function signedUploadUrl(path) {
+  const { url } = config();
+  const r = await call('storage/v1', 'POST', `object/upload/sign/${BUCKET}/${enc(path)}`, {});
+  return `${url}/storage/v1${r.url}`;
+}
+
+/* A short-lived download link; `downloadName` makes the browser save it under that name. */
+export async function signedDownloadUrl(path, downloadName, seconds = 300) {
+  const { url } = config();
+  const r = await call('storage/v1', 'POST', `object/sign/${BUCKET}/${enc(path)}`, { expiresIn: seconds });
+  const link = `${url}/storage/v1${r.signedURL || r.signedUrl}`;
+  return downloadName ? `${link}&download=${encodeURIComponent(downloadName)}` : link;
+}
+
+/* True when the object exists in the bucket. */
+export async function objectExists(path) {
+  const dir = path.split('/').slice(0, -1).join('/');
+  const name = path.split('/').pop();
+  const list = await call('storage/v1', 'POST', `object/list/${BUCKET}`, { prefix: dir, search: name, limit: 5 });
+  return Array.isArray(list) && list.some(o => o.name === name);
+}
+
+export async function removeObjects(paths) {
+  if (!paths.length) return;
+  await call('storage/v1', 'DELETE', `object/${BUCKET}`, { prefixes: paths });
 }

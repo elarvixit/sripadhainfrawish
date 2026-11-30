@@ -92,25 +92,28 @@ export function credVersion(cred) {
   return cred ? crypto.createHash('sha256').update(cred.hash).digest('base64url').slice(0, 12) : 'default';
 }
 
-/* ---------- signed session cookie ---------- */
-function sessionKey() {
+/* ---------- signed session cookies (admin: sr_admin, investors: sr_user) ---------- */
+function sessionKey(purpose) {
   const seed = process.env.SESSION_SECRET || '';
   if (seed.length < 32) throw new Error('SESSION_SECRET is missing or shorter than 32 characters');
-  return crypto.createHash('sha256').update('sripadha-admin-session|' + DATA_ENV + '|' + seed).digest();
+  return crypto.createHash('sha256').update(`sripadha-${purpose}-session|` + DATA_ENV + '|' + seed).digest();
 }
 
-function sign(payload) {
+function sign(payload, purpose) {
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const mac = crypto.createHmac('sha256', sessionKey()).update(body).digest('base64url');
+  const mac = crypto.createHmac('sha256', sessionKey(purpose)).update(body).digest('base64url');
   return body + '.' + mac;
 }
 
-function unsign(token) {
+function unsign(token, purpose) {
   if (!token || !token.includes('.')) return null;
   const [body, mac] = token.split('.');
-  const want = crypto.createHmac('sha256', sessionKey()).update(body).digest('base64url');
+  const want = crypto.createHmac('sha256', sessionKey(purpose)).update(body).digest('base64url');
   if (mac.length !== want.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(want))) return null;
-  try { return JSON.parse(Buffer.from(body, 'base64url').toString()); } catch { return null; }
+  try {
+    const p = JSON.parse(Buffer.from(body, 'base64url').toString());
+    return p.exp > Date.now() / 1000 ? p : null;
+  } catch { return null; }
 }
 
 function isLocal(req) {
@@ -118,28 +121,53 @@ function isLocal(req) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
 }
 
-export function setSession(req, res, email, version) {
-  const token = sign({ e: email, v: version, exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
+function cookieHeader(req, name, value, maxAge) {
   const secure = isLocal(req) ? '' : '; Secure';
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}${secure}`);
+  return `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
+}
+
+function readCookie(req, name) {
+  const raw = String(req.headers.cookie || '');
+  const m = raw.split(/;\s*/).find(c => c.startsWith(name + '='));
+  return m ? m.slice(name.length + 1) : '';
+}
+
+export function setSession(req, res, email, version) {
+  const token = sign({ e: email, v: version, exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS }, 'admin');
+  res.setHeader('Set-Cookie', cookieHeader(req, COOKIE, token, SESSION_SECONDS));
 }
 
 export function clearSession(req, res) {
-  const secure = isLocal(req) ? '' : '; Secure';
-  res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure}`);
+  res.setHeader('Set-Cookie', cookieHeader(req, COOKIE, '', 0));
 }
 
-function readCookie(req) {
-  const raw = String(req.headers.cookie || '');
-  const m = raw.split(/;\s*/).find(c => c.startsWith(COOKIE + '='));
-  return m ? m.slice(COOKIE.length + 1) : '';
+/* investor sessions */
+const USER_COOKIE = 'sr_user';
+const USER_SESSION_SECONDS = 12 * 60 * 60;
+export function setUserSession(req, res, userId, version) {
+  const token = sign({ u: userId, v: version, exp: Math.floor(Date.now() / 1000) + USER_SESSION_SECONDS }, 'user');
+  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, token, USER_SESSION_SECONDS));
+}
+export function clearUserSession(req, res) {
+  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, '', 0));
+}
+export function readUserSession(req) {
+  return unsign(readCookie(req, USER_COOKIE), 'user');
+}
+
+/* ---------- mobile numbers: stored as digits, Indian numbers as their 10 digits ---------- */
+export function normalizeMobile(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[0-9]{6,15}$/.test(d) ? d : '';
 }
 
 /* Returns { email, cred, usingDefault } for a valid session, otherwise sends 401 and returns null. */
 export async function requireAdmin(req, res) {
-  const s = unsign(readCookie(req));
+  const s = unsign(readCookie(req, COOKIE), 'admin');
   const cfg = adminConfig();
-  if (!s || !cfg.email || s.e !== cfg.email || s.exp < Date.now() / 1000) {
+  if (!s || !cfg.email || s.e !== cfg.email) {
     send(res, 401, { error: 'Not signed in' });
     return null;
   }
@@ -147,6 +175,25 @@ export async function requireAdmin(req, res) {
   if (s.v !== credVersion(cred)) { clearSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
   return { email: cfg.email, cred, usingDefault: !cred };
 }
+
+/* Admin who has already replaced the default password — required for every data screen. */
+export async function requireAdminReady(req, res) {
+  const s = await requireAdmin(req, res);
+  if (!s) return null;
+  if (s.usingDefault) { send(res, 403, { error: 'Please set a new password first.', mustReset: true }); return null; }
+  return s;
+}
+
+/* Strong-enough new password (shared by admin and investor password changes). */
+export function passwordProblem(next, current, defaultPassword) {
+  if (typeof next !== 'string' || next.length < 8 || next.length > 200) return 'New password must be at least 8 characters.';
+  if (!/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return 'Use both letters and numbers in the new password.';
+  if (next === current) return 'The new password must be different from the current one.';
+  if (defaultPassword && safeEqual(next, defaultPassword)) return 'Do not reuse the default password.';
+  return '';
+}
+
+export const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
 
 /* Wraps a handler so setup problems (missing keys, tables not created) give a clear 503, not a crash. */
 export function withErrors(handler) {
