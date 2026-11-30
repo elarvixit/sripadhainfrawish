@@ -166,6 +166,11 @@
   .page-sub{color:var(--muted);font-size:.9rem;margin-top:6px}
   .head-acts{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .form-card-lg{max-width:820px}
+  .proj-form{border-color:var(--accent-line);box-shadow:0 18px 40px -30px rgba(70,45,20,.5);animation:formIn .25s ease}
+  .proj-form-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .proj-form .x{border:1px solid var(--line-strong);background:none;width:36px;height:36px;border-radius:50%;font-size:1.3rem;line-height:1;color:var(--muted)}
+  .row.editing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-faint)}
+  @keyframes formIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
   .side-bg{display:none}
   @media(max-width:960px){
     .admin-shell{grid-template-columns:1fr}
@@ -251,7 +256,6 @@
 
       <div class="side-k">Projects</div>
       <button type="button" data-sec="projects"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>All projects<span class="cnt" id="cntProj"></span></button>
-      <button type="button" data-sec="add-project"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add project</button>
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
@@ -286,15 +290,13 @@
 
     <div class="notice" id="secNotice" hidden role="status"></div>
 
-    <!-- ===== ALL PROJECTS ===== -->
+    <!-- ===== ALL PROJECTS (the add / edit form opens here, above the list) ===== -->
     <section id="secProjects" hidden>
-      <div class="list" id="projList"></div>
-    </section>
-
-    <!-- ===== ADD / EDIT PROJECT ===== -->
-    <section id="secAddProject" hidden>
-      <form class="card form-card-lg" id="projForm" novalidate>
-        <h2 id="projFormTitle">Project <em>details.</em></h2>
+      <form class="card proj-form" id="projForm" novalidate hidden>
+        <div class="proj-form-head">
+          <h2 id="projFormTitle">New <em>project.</em></h2>
+          <button type="button" class="x" id="projClose" aria-label="Close">×</button>
+        </div>
         <p class="sub">Projects can be tagged to investors, and documents can be filed under a project.</p>
         <div class="fields">
           <div class="field"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
@@ -308,6 +310,7 @@
           <button class="btn btn-line btn-sm" type="button" id="projCancel">Cancel</button>
         </div>
       </form>
+      <div class="list" id="projList"></div>
     </section>
 
     <!-- ===== ALL INVESTORS ===== -->
@@ -660,25 +663,22 @@ $('btnCsv').addEventListener('click', () => {
    ===================================================================== */
 const SECTIONS = {
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
-  'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'add-project'], load: () => loadProjects() },
-  'add-project':  { el: $('secAddProject'),  kicker: 'Projects',  title: 'Add a <em>project.</em>', sub: 'Create a project, then tag investors to it from their profile.', load: () => {} },
+  'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'add-investor'], load: () => loadInvestors() },
   'add-investor': { el: $('secAddInvestor'), kicker: 'Investors', title: 'Add an <em>investor.</em>', sub: 'Create their account and share the login details with them.', load: () => loadInvestors() }
 };
 let section = 'enquiries';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
-navButtons().forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.sec === 'add-project') resetProjectForm();
-  openSection(b.dataset.sec);
-}));
+navButtons().forEach(b => b.addEventListener('click', () => openSection(b.dataset.sec)));
 function openSection(name){
   section = name;
   const s = SECTIONS[name];
   navButtons().forEach(b => b.classList.toggle('on', b.dataset.sec === name));
   Object.entries(SECTIONS).forEach(([k, x]) => x.el.hidden = k !== name);
   $('dashKicker').textContent = s.kicker;
-  $('dashTitle').innerHTML = name === 'add-project' && editingProject ? 'Edit <em>project.</em>' : s.title;
-  $('dashSub').textContent = name === 'add-project' && editingProject ? 'Update the project details below.' : s.sub;
+  $('dashTitle').innerHTML = s.title;
+  $('dashSub').textContent = s.sub;
+  if (name !== 'projects') closeProjectForm();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
@@ -687,7 +687,10 @@ function openSection(name){
   window.scrollTo(0, 0);
   s.load();
 }
-$('headAction').addEventListener('click', () => { if ($('headAction').dataset.go === 'add-project') resetProjectForm(); openSection($('headAction').dataset.go); });
+$('headAction').addEventListener('click', () => {
+  const go = $('headAction').dataset.go;
+  if (go === 'new-project') openProjectForm(); else openSection(go);
+});
 
 /* menu counts */
 async function refreshCounts(){
@@ -721,8 +724,8 @@ async function loadProjects(){
 }
 function renderProjects(){
   $('cntProj').textContent = projects.length;
-  if (!projects.length) { $('projList').innerHTML = '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="add-project" style="margin-top:16px">+ Add your first project</button></div>'; return; }
-  $('projList').innerHTML = projects.map(p => `<article class="row simple">
+  if (!projects.length) { $('projList').innerHTML = '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>'; return; }
+  $('projList').innerHTML = projects.map(p => `<article class="row simple" data-id="${esc(p.id)}">
     <div>
       <h3>${esc(p.name)}</h3>
       <div><span class="tag st-${esc(p.status)}">${esc(STATUS_LABEL[p.status] || p.status)}</span>${p.location ? `<span class="tag">${esc(p.location)}</span>` : ''}<span class="tag">${p.investors} investor${p.investors === 1 ? '' : 's'}</span></div>
@@ -731,13 +734,27 @@ function renderProjects(){
     <div class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></div>
   </article>`).join('');
 }
-function resetProjectForm(){
-  editingProject = null;
+/* the add / edit form lives at the top of All projects */
+function openProjectForm(p){
+  editingProject = p ? p.id : null;
   $('projForm').reset();
-  $('projFormTitle').innerHTML = 'Project <em>details.</em>';
-  $('projSave').textContent = 'Add Project';
+  if (p) { $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-status').value = p.status; $('pj-desc').value = p.description || ''; }
+  $('projFormTitle').innerHTML = p ? 'Edit <em>project.</em>' : 'New <em>project.</em>';
+  $('projSave').textContent = p ? 'Save Changes' : 'Add Project';
+  $('projForm').hidden = false;
+  $('headAction').hidden = true;
+  document.querySelectorAll('#projList .row').forEach(r => r.classList.toggle('editing', !!p && r.dataset.id === p.id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => $('pj-name').focus(), 250);
 }
-$('projCancel').addEventListener('click', () => { resetProjectForm(); openSection('projects'); });
+function closeProjectForm(){
+  editingProject = null;
+  $('projForm').reset(); $('projForm').hidden = true;
+  document.querySelectorAll('#projList .row.editing').forEach(r => r.classList.remove('editing'));
+  if (section === 'projects') $('headAction').hidden = false;
+}
+$('projCancel').addEventListener('click', closeProjectForm);
+$('projClose').addEventListener('click', closeProjectForm);
 $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
@@ -748,19 +765,16 @@ $('projForm').addEventListener('submit', async e => {
   $('projSave').disabled = false;
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not save the project.', 'err');
-  resetProjectForm();
-  openSection('projects');
+  closeProjectForm();
   flash(wasEditing ? `"${body.name.trim()}" updated.` : `"${body.name.trim()}" added. You can now tag investors to it.`);
+  loadProjects();
 });
 $('projList').addEventListener('click', async e => {
   const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]'), add = e.target.closest('[data-go]');
-  if (add) { resetProjectForm(); return openSection(add.dataset.go); }
+  if (add) return openProjectForm();
   if (ed) {
     const p = projects.find(x => x.id === ed.dataset.pedit); if (!p) return;
-    editingProject = p.id;
-    $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-status').value = p.status; $('pj-desc').value = p.description || '';
-    $('projSave').textContent = 'Save Changes';
-    openSection('add-project');
+    openProjectForm(p);
   }
   if (del) {
     const p = projects.find(x => x.id === del.dataset.pdel); if (!p) return;
