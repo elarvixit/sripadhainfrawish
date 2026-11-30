@@ -46,7 +46,7 @@ a{color:var(--gold);text-decoration:none;font-weight:500}
 .side{display:flex;flex-direction:column;padding:40px clamp(28px,7vw,110px) 34px}
 .side .head{display:flex;justify-content:space-between;align-items:center}.side .head img{height:48px;width:auto}
 .side .head a{font-size:12px;letter-spacing:.22em;color:var(--muted);font-weight:400}
-.side .head a.back-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:1px solid #CDBB98;border-radius:50%;background:rgba(255,255,255,.6);color:#6F522C;box-shadow:0 6px 16px -12px rgba(122,92,51,.6);transition:background-color .3s,color .3s,border-color .3s,box-shadow .3s}
+.side .head a.back-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;background:rgba(255,255,255,.6);color:#6F522C;box-shadow:0 6px 16px -12px rgba(122,92,51,.6);transition:background-color .3s,color .3s,border-color .3s,box-shadow .3s}
 .side .head a.back-btn .ar{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .side .head a.back-btn:hover{background:linear-gradient(135deg,#9A7A4A,#7A5C33);border-color:#7A5C33;color:#fff;box-shadow:0 10px 22px -12px rgba(122,92,51,.8);background-size:auto}
 .side .head a.back-btn:hover .ar{transform:translateX(-4px)}
@@ -63,7 +63,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 @media(max-width:760px){
  .wrap{display:flex;flex-direction:column;min-height:0}
  .side{display:contents}
- .side .head{order:1;padding:18px 22px}.side .head img{height:38px}.side .head a{font-size:10px;letter-spacing:.16em}.side .head a.back-btn{width:40px;height:40px}.side .head a.back-btn .ar{width:18px;height:18px}
+ .side .head{order:1;padding:18px 22px}.side .head img{height:38px}.side .head a{font-size:10px;letter-spacing:.16em}.side .head a.back-btn{height:40px;padding:0 16px 0 12px}.side .head a.back-btn .ar{width:18px;height:18px}
  .pic{order:2;margin:0 14px;height:300px}
  .pic .in{left:26px;right:22px;top:38%}.pic h1{font-size:38px;margin:0 0 10px}.pic p{display:none}
  .badge{top:24px;left:26px;font-size:10px}
@@ -147,7 +147,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
   </div>
 
   <div class="side">
-    <div class="head"><a href="/" aria-label="Sripadha Infrawish home" style="background:none"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a><a href="/" class="back-btn" aria-label="Back to site" title="Back to site"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></a></div>
+    <div class="head"><a href="/" aria-label="Sripadha Infrawish home" style="background:none"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a><a href="/" class="back-btn" aria-label="Back to site" title="Back to site"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back</a></div>
 
     <!-- SIGN IN -->
     <form class="form" id="signin" novalidate>
