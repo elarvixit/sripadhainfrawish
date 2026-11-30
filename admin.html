@@ -161,7 +161,87 @@
   .side-site{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7f7563;padding:12px 12px 0}
   .side-site:hover{color:#d9d0bd}
   .admin-main{min-width:0;display:flex;flex-direction:column}
-  .admin-inner{padding:44px 48px 80px;max-width:1180px;width:100%}
+  .admin-inner{padding:40px clamp(20px,3.2vw,52px) 80px;width:100%;max-width:1680px}
+  .admin-inner .p-head{align-items:flex-end;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .admin-inner h1{font-size:clamp(2.2rem,3.4vw,3rem);margin-bottom:4px}
+  .enq-acts{display:inline-flex;gap:8px}
+  .enq-acts[hidden]{display:none}
+
+  /* stat cards */
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .stat{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:0 1px 2px rgba(27,23,18,.04)}
+  .stat b{font-size:2rem}
+  .stat span{display:block;margin-top:4px}
+  .st-ic{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--accent-faint);color:var(--accent)}
+  .st-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .stat.s-blue .st-ic{background:#e8edf6;color:#1f3b6c}
+  .stat.s-green .st-ic{background:#e7efe3;color:#4c7a3c}
+  .stat.s-amber .st-ic{background:#f6eedd;color:#a5732c}
+
+  /* panel + table */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(27,23,18,.04);overflow:hidden}
+  .panel-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:#fcfaf5}
+  .panel-title{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+  .search-box{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;min-width:min(320px,100%)}
+  .search-box:focus-within{border-color:var(--accent)}
+  .search-box svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
+  .search-box input{border:0;outline:none;padding:10px 0;flex:1;min-width:0;font-size:.88rem;font-weight:300;background:transparent;color:var(--ink)}
+  .panel .tabs{border-color:var(--line)}
+  .dtable{width:100%;border-collapse:collapse;font-size:.88rem}
+  .dtable th{text-align:left;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:12px 18px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff}
+  .dtable td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+  .dtable tr:last-child td{border-bottom:0}
+  .dtable tbody tr:hover td{background:#fcfaf5}
+  .dtable .nm{font-family:var(--serif);font-size:1.22rem;font-weight:500;line-height:1.2}
+  .dtable .sub2{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .dtable .when-d{white-space:nowrap}
+  .dtable .when-d small{display:block;color:var(--muted);font-size:.74rem}
+  .dtable a.lnk{color:var(--accent);border-bottom:1px solid var(--accent-line)}
+  .dtable .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .dtable .chip{font-size:.72rem;border:1px solid var(--accent-line);border-radius:999px;padding:3px 10px;color:var(--ink-2);white-space:nowrap}
+  .dtable .chip i{font-style:normal;color:var(--muted)}
+  .dtable .msg-cell{max-width:320px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+  .dtable .ta-r{text-align:right;white-space:nowrap}
+  .wa{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:#3d8a4f;margin-top:4px}
+  .badge{margin-top:0}
+  .icon-del{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+  .icon-del svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-del:hover{border-color:var(--danger);color:var(--danger);background:#fbf3f3}
+  .panel .empty{border:0;border-radius:0;padding:70px 20px}
+  .panel .loading{padding:60px 0}
+  .st-pill{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .st-pill.ok{background:#e7efe3;color:#3f6a31}.st-pill.warn{background:#f6ecdd;color:#8a5a2e}.st-pill.off{background:#f3e1e1;color:#8a3f3f}
+  @media(max-width:860px){
+    .stats{grid-template-columns:1fr 1fr}
+    .dtable thead{display:none}
+    .dtable, .dtable tbody, .dtable tr, .dtable td{display:block;width:100%}
+    .dtable tr{border-bottom:1px solid var(--line);padding:14px 16px}
+    .dtable td{border:0;padding:4px 0}
+    .dtable td[data-l]::before{content:attr(data-l);display:block;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+    .dtable .ta-r{text-align:left}
+    .dtable .msg-cell{max-width:none}
+  }
+
+  /* project cards */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
+  .pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 22px 18px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(27,23,18,.04);transition:box-shadow .25s,border-color .25s,transform .25s}
+  .pcard:hover{box-shadow:0 16px 34px -22px rgba(70,45,20,.45);transform:translateY(-2px)}
+  .pcard.editing{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-faint)}
+  .pcard-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .pcard h3{font-family:var(--serif);font-size:1.55rem;font-weight:500;line-height:1.15;margin-bottom:6px}
+  .pcard .ploc{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
+  .pcard .ploc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7}
+  .pcard .pdesc{font-size:.86rem;color:var(--ink-2);margin-top:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .pcard-foot .inv-n{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink-2)}
+  .pcard-foot .inv-n svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+  .pcard-body{flex:1;padding-bottom:16px}
+  .st-pill.upcoming{background:#f6ecdd;color:#8a5a2e}.st-pill.ongoing{background:#e7efe3;color:#3f6a31}.st-pill.completed{background:#e8edf6;color:#1f3b6c}
+  .fields.f3{grid-template-columns:2fr 1.4fr 1fr}
+  .fields.f3 .field:last-child{grid-column:1/-1}
+  @media(max-width:860px){.fields.f3{grid-template-columns:1fr}}
+  .proj-form, .inv-card{max-width:none;margin-bottom:24px}
   .topbar{display:none}
   .page-sub{color:var(--muted);font-size:.9rem;margin-top:6px}
   .head-acts{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -284,7 +364,14 @@
         <h1 id="dashTitle">Website <em>enquiries.</em></h1>
         <p class="page-sub" id="dashSub"></p>
       </div>
-      <div class="head-acts"><p class="meta" id="loadedAt"></p><button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button></div>
+      <div class="head-acts">
+        <p class="meta" id="loadedAt"></p>
+        <span class="enq-acts" id="enqActs">
+          <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
+          <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export CSV</button>
+        </span>
+        <button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button>
+      </div>
     </div>
 
     <div class="notice" id="secNotice" hidden role="status"></div>
@@ -297,7 +384,7 @@
           <button type="button" class="x" id="projClose" aria-label="Close">×</button>
         </div>
         <p class="sub">Projects can be tagged to investors, and documents can be filed under a project.</p>
-        <div class="fields">
+        <div class="fields f3">
           <div class="field"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
           <div class="field"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur"></div>
           <div class="field"><label for="pj-status">Status</label>
@@ -309,7 +396,7 @@
           <button class="btn btn-line btn-sm" type="button" id="projCancel">Cancel</button>
         </div>
       </form>
-      <div class="list" id="projList"></div>
+      <div class="pgrid" id="projList"></div>
     </section>
 
     <!-- ===== ALL INVESTORS (the add form and the share card open here, above the list) ===== -->
@@ -379,35 +466,38 @@
           <button class="btn btn-line btn-sm" type="button" id="ivClear">Cancel</button>
         </div>
       </form>
-      <div class="toolbar"><input class="search" id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
-      <div class="list" id="invList"></div>
+      <div class="panel">
+        <div class="panel-bar">
+          <div class="panel-title">Investor accounts</div>
+          <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
+        </div>
+        <div id="invList"></div>
+      </div>
     </section>
 
 
     <!-- ===== ENQUIRIES ===== -->
     <section id="secEnquiries">
     <div class="stats">
-      <div class="stat"><b id="stTotal">0</b><span>Total</span></div>
-      <div class="stat"><b id="stInv">0</b><span>Investors</span></div>
-      <div class="stat"><b id="stLand">0</b><span>Landowners</span></div>
-      <div class="stat"><b id="stWeek">0</b><span>Last 7 days</span></div>
-    </div>
-
-    <div class="toolbar">
-      <div class="tabs" role="tablist">
-        <button type="button" class="on" data-f="all">All</button>
-        <button type="button" data-f="investor">Investors</button>
-        <button type="button" data-f="landowner">Landowners</button>
-      </div>
-      <div class="tools">
-        <input class="search" id="q" type="search" placeholder="Search name, mobile, email, city…">
-        <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
-        <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export CSV</button>
-      </div>
+      <div class="stat"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg></i><div><b id="stTotal">0</b><span>Total enquiries</span></div></div>
+      <div class="stat s-blue"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></i><div><b id="stInv">0</b><span>Investors</span></div></div>
+      <div class="stat s-green"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l4-9 4 5 3-4 3 8"/></svg></i><div><b id="stLand">0</b><span>Landowners</span></div></div>
+      <div class="stat s-amber"><i class="st-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><div><b id="stWeek">0</b><span>Last 7 days</span></div></div>
     </div>
 
     <div class="notice err" id="dashNotice" hidden role="alert"></div>
-    <div class="list" id="list"><div class="loading">Loading…</div></div>
+
+    <div class="panel">
+      <div class="panel-bar">
+        <div class="tabs" role="tablist">
+          <button type="button" class="on" data-f="all">All</button>
+          <button type="button" data-f="investor">Investors</button>
+          <button type="button" data-f="landowner">Landowners</button>
+        </div>
+        <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, mobile, email, city…"></div>
+      </div>
+      <div id="list"><div class="loading">Loading…</div></div>
+    </div>
     </section>
     </div>
   </main>
@@ -606,27 +696,31 @@ function render(){
 
   const rows = visible();
   if (!rows.length) {
-    $('list').innerHTML = `<div class="empty">${items.length ? 'No enquiries match this filter.' : 'No enquiries yet. New registrations from the website will appear here.'}</div>`;
+    $('list').innerHTML = `<div class="empty">${items.length ? 'No enquiries match this filter.' : 'No enquiries yet.<br>New registrations from the website forms will appear here.'}</div>`;
     return;
   }
-  $('list').innerHTML = rows.map(it => {
+  const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
+  const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }); };
+  $('list').innerHTML = `<table class="dtable"><thead><tr>
+      <th>Received</th><th>Type</th><th>Name</th><th>Contact</th><th>Details</th><th>Message</th><th></th>
+    </tr></thead><tbody>` + rows.map(it => {
     const tel = String(it.mobile || '').replace(/[^\d+]/g, '');
-    const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('');
-    return `<article class="row">
-      <div class="when">${esc(fmt(it.submittedAt))}<br><span class="badge ${esc(it.type)}">${it.type === 'landowner' ? 'Landowner' : 'Investor'}</span></div>
-      <div>
-        <h3>${esc(it.name)}</h3>
-        <div class="contact">
-          ${it.mobile ? `<a href="tel:${esc(tel)}">${esc(it.mobile)}</a>` : ''}
-          ${tel ? `<a href="https://wa.me/${esc(tel.replace(/^\+/, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-          ${it.email ? `<a href="mailto:${esc(it.email)}">${esc(it.email)}</a>` : ''}
-        </div>
-        ${facts ? `<div class="facts">${facts}</div>` : ''}
-        ${it.message ? `<div class="msg">${esc(it.message)}</div>` : ''}
-      </div>
-      <button type="button" class="del" data-id="${esc(it.id)}" data-name="${esc(it.name)}">Delete</button>
-    </article>`;
-  }).join('');
+    const waNum = tel.replace(/^\+/, '').length === 10 ? '91' + tel.replace(/^\+/, '') : tel.replace(/^\+/, '');
+    const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span class="chip"><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('');
+    return `<tr>
+      <td class="when-d" data-l="Received">${esc(day(it.submittedAt))}<small>${esc(time(it.submittedAt))}</small></td>
+      <td data-l="Type"><span class="badge ${esc(it.type)}">${it.type === 'landowner' ? 'Landowner' : 'Investor'}</span></td>
+      <td data-l="Name"><span class="nm">${esc(it.name)}</span></td>
+      <td data-l="Contact">
+        ${it.mobile ? `<a class="lnk" href="tel:${esc(tel)}">${esc(it.mobile)}</a>` : ''}
+        ${it.email ? `<span class="sub2"><a class="lnk" href="mailto:${esc(it.email)}">${esc(it.email)}</a></span>` : ''}
+        ${tel ? `<a class="wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener">● WhatsApp</a>` : ''}
+      </td>
+      <td data-l="Details"><div class="chips">${facts || '<span class="sub2">—</span>'}</div></td>
+      <td data-l="Message">${it.message ? `<div class="msg-cell" title="${esc(it.message)}">${esc(it.message)}</div>` : '<span class="sub2">—</span>'}</td>
+      <td class="ta-r"><button type="button" class="del icon-del" data-id="${esc(it.id)}" data-name="${esc(it.name)}" title="Delete" aria-label="Delete enquiry from ${esc(it.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
+    </tr>`;
+  }).join('') + '</tbody></table>';
 }
 
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -683,6 +777,7 @@ function openSection(name){
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
+  $('enqActs').hidden = name !== 'enquiries';
   note($('secNotice'), '');
   closeMenu();
   window.scrollTo(0, 0);
@@ -727,14 +822,26 @@ async function loadProjects(){
 }
 function renderProjects(){
   $('cntProj').textContent = projects.length;
-  if (!projects.length) { $('projList').innerHTML = '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>'; return; }
-  $('projList').innerHTML = projects.map(p => `<article class="row simple" data-id="${esc(p.id)}">
-    <div>
-      <h3>${esc(p.name)}</h3>
-      <div><span class="tag st-${esc(p.status)}">${esc(STATUS_LABEL[p.status] || p.status)}</span>${p.location ? `<span class="tag">${esc(p.location)}</span>` : ''}<span class="tag">${p.investors} investor${p.investors === 1 ? '' : 's'}</span></div>
-      ${p.description ? `<div class="msg">${esc(p.description)}</div>` : ''}
+  if (!projects.length) {
+    // while the form is open the empty box would only repeat the same prompt
+    $('projList').innerHTML = $('projForm').hidden
+      ? '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>'
+      : '';
+    return;
+  }
+  $('projList').innerHTML = projects.map(p => `<article class="pcard${p.id === editingProject ? ' editing' : ''}" data-id="${esc(p.id)}">
+    <div class="pcard-top">
+      <span class="st-pill ${esc(p.status)}">${esc(STATUS_LABEL[p.status] || p.status)}</span>
     </div>
-    <div class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></div>
+    <div class="pcard-body">
+      <h3>${esc(p.name)}</h3>
+      ${p.location ? `<div class="ploc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
+      ${p.description ? `<div class="pdesc">${esc(p.description)}</div>` : ''}
+    </div>
+    <div class="pcard-foot">
+      <span class="inv-n"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>${p.investors} investor${p.investors === 1 ? '' : 's'}</span>
+      <span class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></span>
+    </div>
   </article>`).join('');
 }
 /* the add / edit form lives at the top of All projects */
@@ -746,14 +853,14 @@ function openProjectForm(p){
   $('projSave').textContent = p ? 'Save Changes' : 'Add Project';
   $('projForm').hidden = false;
   $('headAction').hidden = true;
-  document.querySelectorAll('#projList .row').forEach(r => r.classList.toggle('editing', !!p && r.dataset.id === p.id));
+  renderProjects();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(() => $('pj-name').focus(), 250);
 }
 function closeProjectForm(){
   editingProject = null;
   $('projForm').reset(); $('projForm').hidden = true;
-  document.querySelectorAll('#projList .row.editing').forEach(r => r.classList.remove('editing'));
+  renderProjects();
   if (section === 'projects') $('headAction').hidden = false;
 }
 $('projCancel').addEventListener('click', closeProjectForm);
@@ -814,16 +921,28 @@ function renderInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const rows = investors.filter(u => !q || [u.name, u.mobile, u.email].some(v => String(v || '').toLowerCase().includes(q)));
   $('cntInv').textContent = investors.length;
-  if (!rows.length) { $('invList').innerHTML = `<div class="empty">${investors.length ? 'No investors match your search.' : 'No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button>'}</div>`; return; }
-  $('invList').innerHTML = rows.map(u => `<article class="row simple">
-    <div>
-      <h3>${esc(u.name)}${!u.active ? '<span class="pill-off">Inactive</span>' : u.mustChangePassword ? '<span class="pill-warn">Must change password</span>' : ''}</h3>
-      <div class="contact"><a href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a>${u.email ? `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : ''}</div>
-      <div>${u.projectIds.map(id => `<span class="tag">${esc(projectName(id))}</span>`).join('') || '<span class="tag" style="opacity:.6">No projects</span>'}<span class="tag">${u.documents} document${u.documents === 1 ? '' : 's'}</span></div>
-      <div class="when" style="margin-top:4px">${u.lastLoginAt ? 'Last sign-in ' + esc(fmtDate(u.lastLoginAt)) : 'Never signed in'}</div>
-    </div>
-    <div class="acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button></div>
-  </article>`).join('');
+  if (!rows.length) {
+    $('invList').innerHTML = investors.length ? '<div class="empty">No investors match your search.</div>'
+      : $('invForm').hidden ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
+      : '<div class="empty">No investors yet. Fill in the form above to create the first one.</div>';
+    return;
+  }
+  $('invList').innerHTML = `<table class="dtable"><thead><tr>
+      <th>Investor</th><th>Mobile (login)</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
+    </tr></thead><tbody>` + rows.map(u => {
+    const status = !u.active ? '<span class="st-pill off">Inactive</span>'
+      : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
+      : '<span class="st-pill ok">Active</span>';
+    return `<tr>
+      <td data-l="Investor"><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</td>
+      <td data-l="Mobile (login)"><a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a></td>
+      <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
+      <td data-l="Documents">${u.documents}</td>
+      <td data-l="Status">${status}</td>
+      <td data-l="Last sign-in" class="when-d">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : '<span class="sub2">Never</span>'}</td>
+      <td class="ta-r"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button></td>
+    </tr>`;
+  }).join('') + '</tbody></table>';
 }
 $('invQ').addEventListener('input', renderInvestors);
 $('invForm').addEventListener('submit', async e => {
@@ -879,12 +998,14 @@ function openInvestorForm(){
   $('credCard').hidden = true;
   $('invForm').hidden = false;
   $('headAction').hidden = true;
+  renderInvestors();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(() => $('iv-name').focus(), 250);
 }
 function closeInvestorForm(){
   $('invForm').hidden = true;
   clearInvForm();
+  renderInvestors();
   if (section === 'investors') $('headAction').hidden = false;
 }
 $('ivClear').addEventListener('click', closeInvestorForm);
