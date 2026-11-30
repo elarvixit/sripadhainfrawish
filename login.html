@@ -86,7 +86,10 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 @keyframes m-drift{from{transform:scale(1)}to{transform:scale(1.045) translate(-.6%,-.4%)}}
 .fld input{transition:border-color .3s,box-shadow .3s}
 .fld label{transition:top .28s var(--m-ease),transform .28s var(--m-ease),font-size .28s var(--m-ease),letter-spacing .28s,color .25s}
-.fld:not(.filled):not(:focus-within) label{top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.16em}
+.fld:not(.filled):not(:focus-within):not(:has(input:is(:-webkit-autofill,:autofill))) label{top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.16em}
+.fld input:is(:-webkit-autofill,:autofill){-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 1000px #fff inset;caret-color:var(--ink);animation:m-autofill .01s both}
+.fld:focus-within input:is(:-webkit-autofill,:autofill){box-shadow:0 0 0 1000px #fff inset,0 0 0 4px rgba(184,146,90,.14)}
+@keyframes m-autofill{from{opacity:.999}to{opacity:1}}
 .fld:focus-within input{border-color:#B8925A;box-shadow:0 0 0 4px rgba(184,146,90,.14)}
 .fld:focus-within label{color:#8A6A3F}
 .fld svg{transition:stroke .25s}
@@ -158,7 +161,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
       <div class="fld" id="idField">
         <span class="id-ic" id="idIcon"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span>
         <label for="idInput" id="idLabel">Mobile number</label>
-        <input id="idInput" type="tel" inputmode="numeric" autocomplete="username">
+        <input id="idInput" type="tel" inputmode="numeric" autocomplete="tel-national">
       </div>
       <div class="fld" id="pwField">
         <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
@@ -270,12 +273,14 @@ const ICONS = {
   admin: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>'
 };
 let role = 'user';
-function setRole(r, quiet){
+function setRole(r, quiet, keep){
   role = r;
   $('.role').classList.toggle('admin', r === 'admin');
   $$('.role button').forEach(b => { const on = b.dataset.role === r; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   clearErr($('#idField')); clearErr($('#pwField')); note($('#note'), '');
-  idIn.value = ''; pwIn.value = ''; sync(idIn); sync(pwIn);
+  if (!keep) { idIn.value = ''; pwIn.value = ''; }
+  sync(idIn); sync(pwIn);
+  idIn.autocomplete = r === 'admin' ? 'username' : 'tel-national';
   if (r === 'admin') { idIn.type = 'email'; idIn.removeAttribute('inputmode'); $('#idLabel').textContent = 'Email address'; }
   else { idIn.type = 'tel'; idIn.inputMode = 'numeric'; $('#idLabel').textContent = 'Mobile number'; }
   $('#idIcon').innerHTML = ICONS[r];
@@ -291,6 +296,7 @@ $$('.role button').forEach(b => b.addEventListener('click', () => { if (b.datase
 
 /* mobile: digits only, max 10 (drops a pasted +91 / 0) */
 idIn.addEventListener('input', () => {
+  if (role === 'user' && idIn.value.includes('@')) return checkAutofill();   // an autofilled or pasted email: it belongs on the Admin tab
   if (role !== 'user') return;
   let d = idIn.value.replace(/\D/g, '');
   if (d.length > 10) d = d.replace(/^(91|0)/, '');
@@ -345,6 +351,17 @@ $('#setpw').addEventListener('submit', async e => {
   firstPassword = '';
   location.replace('/portal');
 });
+
+/* ---------- browser autofill ----------
+   A saved admin email can be autofilled while the Investor tab is showing. When that happens,
+   switch to the Admin tab (keeping what was filled) instead of leaving an email in the mobile box. */
+function checkAutofill(){
+  [idIn, pwIn].forEach(sync);
+  if (role === 'user' && idIn.value.includes('@')) setRole('admin', true, true);
+}
+document.addEventListener('animationstart', e => { if (e.animationName === 'm-autofill') checkAutofill(); }, true);
+[idIn, pwIn].forEach(i => i.addEventListener('change', checkAutofill));
+[300, 1000, 2500].forEach(t => setTimeout(checkAutofill, t));
 
 /* ---------- start ---------- */
 const params = new URLSearchParams(location.search);
