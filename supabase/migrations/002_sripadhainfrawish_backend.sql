@@ -59,3 +59,6 @@ revoke all on public.sripadhainfrawish_admin_credentials from anon, authenticate
 
 grant select, insert, update, delete on public.sripadhainfrawish_enquiries         to service_role;
 grant select, insert, update, delete on public.sripadhainfrawish_admin_credentials to service_role;
+
+-- make the new tables visible to the API straight away
+notify pgrst, 'reload schema';
