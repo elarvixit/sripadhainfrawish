@@ -14,11 +14,11 @@ export default withErrors(async function handler(req, res) {
   if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
 
   const [tags, docs] = await Promise.all([
-    db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path)&user_id=eq.${u.id}`),
+    db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,deleted_at)&user_id=eq.${u.id}`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
   // project photos live in the private bucket; hand the page a one-hour link for each
-  const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(Boolean).map(async ({ image_path, ...p }) => ({
+  const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, deleted_at, ...p }) => ({
     ...p, imageUrl: image_path ? await signedDownloadUrl(image_path, null, 3600).catch(() => null) : null
   })));
   send(res, 200, {

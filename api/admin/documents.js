@@ -22,11 +22,11 @@ const safeName = n => clean(n, 150).replace(/[^\w.\- ]+/g, '_').replace(/\s+/g, 
 
 async function checkTargets(res, userId, projectId) {
   if (!isUuid(userId)) { send(res, 400, { error: 'Choose an investor.' }); return false; }
-  const [u] = await db('GET', `${T_USERS}?select=id&id=eq.${userId}&env=eq.${DATA_ENV}`);
+  const [u] = await db('GET', `${T_USERS}?select=id&id=eq.${userId}&env=eq.${DATA_ENV}&deleted_at=is.null`);
   if (!u) { send(res, 404, { error: 'Investor not found' }); return false; }
   if (projectId) {
     if (!isUuid(projectId)) { send(res, 400, { error: 'Invalid project' }); return false; }
-    const [p] = await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}`);
+    const [p] = await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`);
     if (!p) { send(res, 404, { error: 'Project not found' }); return false; }
   }
   return true;

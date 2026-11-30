@@ -1,10 +1,13 @@
 /* /api/admin/projects
    GET              — all projects with how many investors are tagged (+ a short-lived photo link)
+   GET    ?deleted=1 — projects in "Recently deleted"
    POST             — { name, location, status, description, imagePath? } create
    POST             — { step:'image', contentType, size } → { uploadUrl, path }
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
-   DELETE ?id=<id>  — delete (untags investors; their documents stay, just without a project) */
+   DELETE ?id=<id>  — move to "Recently deleted" (hidden everywhere, tags kept so a restore brings everything back)
+   PATCH  ?id=<id>&action=restore — bring a deleted project back
+   DELETE ?id=<id>&forever=1      — permanently delete a project that is in "Recently deleted" */
 import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
 import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, DATA_ENV } from '../_lib/db.js';
@@ -44,7 +47,8 @@ export default withErrors(async function handler(req, res) {
   if (!(await requireAdminReady(req, res))) return;
 
   if (req.method === 'GET') {
-    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,created_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&order=created_at.desc`);
+    const deleted = !!req.query?.deleted;
+    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,created_at,deleted_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
     const urls = await Promise.all(projects.map(p => photoUrl(p.image_path)));
     return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
   }
@@ -69,18 +73,28 @@ export default withErrors(async function handler(req, res) {
   const id = clean(req.query?.id, 60);
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
 
+  if (req.method === 'PATCH' && req.query?.action === 'restore') {
+    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, { deleted_at: null, updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+    return rows.length ? send(res, 200, { item: rows[0] }) : send(res, 404, { error: 'Not found' });
+  }
+
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
     const p = readProject(b, res); if (!p) return;
     const image = await readImage(b, res); if (image === false) return;
     const [old] = image === undefined ? [] : await db('GET', `${T_PROJECTS}?select=image_path&id=eq.${id}&env=eq.${DATA_ENV}`);
-    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { ...p, ...(image === undefined ? {} : { image_path: image }), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`, { ...p, ...(image === undefined ? {} : { image_path: image }), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
     if (!rows.length) return send(res, 404, { error: 'Not found' });
     if (old?.image_path && old.image_path !== image) await dropPhoto(old.image_path);
     return send(res, 200, { item: rows[0] });
   }
 
-  const gone = await db('DELETE', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, undefined, { Prefer: 'return=representation' });
+  if (!req.query?.forever) {
+    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`, { deleted_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+    return rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
+  }
+  // permanent: only from "Recently deleted"
+  const gone = await db('DELETE', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, undefined, { Prefer: 'return=representation' });
   if (!gone.length) return send(res, 404, { error: 'Not found' });
   await dropPhoto(gone[0].image_path);
   return send(res, 200, { ok: true });

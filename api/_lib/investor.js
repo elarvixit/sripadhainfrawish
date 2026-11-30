@@ -15,7 +15,7 @@ export const checkUserPassword = (u, password) =>
   !!(u && u.password_hash && password) && verifyPassword(password, { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash });
 
 export async function findUserByMobile(mobile) {
-  const [u] = await db('GET', `${T_USERS}?select=${COLS}&mobile=eq.${mobile}&env=eq.${DATA_ENV}&limit=1`);
+  const [u] = await db('GET', `${T_USERS}?select=${COLS}&mobile=eq.${mobile}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);
   return u || null;
 }
 
@@ -23,7 +23,7 @@ export async function findUserByMobile(mobile) {
 export async function requireUser(req, res) {
   const s = readUserSession(req);
   if (!s) { send(res, 401, { error: 'Not signed in' }); return null; }
-  const [u] = await db('GET', `${T_USERS}?select=${COLS}&id=eq.${s.u}&env=eq.${DATA_ENV}&limit=1`);
+  const [u] = await db('GET', `${T_USERS}?select=${COLS}&id=eq.${s.u}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);
   if (!u || !u.active || !u.password_hash || s.v !== userVersion(u)) { clearUserSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
   return { ...u, mustReset: !u.password_set_at };
 }

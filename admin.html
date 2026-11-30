@@ -350,6 +350,36 @@
   .pv-pcard h3.ph{color:#b3a993}
   .pv-pcard .pdesc:empty{display:none}
 
+  /* recently deleted (recover) */
+  .bin-bar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px}
+  .bin-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px;font-size:.8rem;color:var(--ink-2);white-space:nowrap;transition:border-color .2s,color .2s}
+  .bin-btn:hover{border-color:var(--accent);color:#8a5a2e}
+  .bin-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .bin-btn b{font-weight:500;background:#f3e1e1;color:#8a3f3f;border-radius:999px;padding:1px 8px;font-size:.72rem}
+  .bin-btn b.zero{background:#efece4;color:var(--muted)}
+  .bin-btn.on{background:#fcf7ee;border-color:var(--accent);color:#8a5a2e}
+  .bin-note{flex:1;font-size:.84rem;color:var(--muted)}
+  .pcard.gone .pcard-img img{filter:grayscale(1);opacity:.75}
+  .pcard.gone h3{color:var(--ink-2)}
+  .gone-when{font-size:.78rem;color:#8a3f3f}
+  .mini.good{border-color:#bcd2b3;color:#3f6a31;background:#eef4ea}
+  /* investors toolbar: search left, filters beside it, tools right */
+  #invPanel{overflow:visible}
+  #invPanel .panel-bar{border-radius:10px 10px 0 0;justify-content:flex-start;gap:10px}
+  #invList{border-radius:0 0 10px 10px;overflow-x:auto}
+  #invPanel .search-box{flex:1 1 260px;max-width:380px;min-width:200px}
+  .bar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#1f3b6c;transition:border-color .2s,background .2s}
+  .icon-btn:hover,.icon-btn[aria-expanded="true"]{border-color:#9db0d6;background:#eef2fa}
+  .icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .dl-wrap{position:relative}
+  .dl-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -18px rgba(27,23,18,.45);padding:6px}
+  .dl-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:7px;padding:10px 12px;font-size:.9rem;color:var(--ink);text-align:left}
+  .dl-menu button:hover{background:#eef2fa}
+  .dl-menu button:disabled{opacity:.5;cursor:progress}
+  .dl-menu svg{width:18px;height:18px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  @media(max-width:760px){#invPanel .search-box{max-width:none;flex:1 1 100%}.bar-right{margin-left:0;width:100%;justify-content:flex-end}}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -600,6 +630,10 @@
         </div>
       </div>
 
+      <div class="bin-bar" id="projBinBar">
+        <span class="bin-note" id="projBinNote" hidden>Deleted projects stay here until you restore them or delete them forever.</span>
+        <button type="button" class="bin-btn" id="projBinBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="projBinLabel">Recently deleted</span><b class="zero" id="projBinN">0</b></button>
+      </div>
       <div class="pgrid" id="projList"></div>
     </section>
 
@@ -705,12 +739,19 @@
 
       <div class="panel" id="invPanel">
         <div class="panel-bar">
-          <div class="panel-title">Investor accounts</div>
-          <div class="filters-row">
-            <label class="fsel"><span>Project</span><select id="invFProject"><option value="">All projects</option></select></label>
-            <label class="fsel"><span>Survey no.</span><select id="invFSurvey"><option value="">All survey numbers</option></select></label>
-            <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email, survey no.…"></div>
-            <button type="button" class="mini" id="invFClear" hidden>Clear filters</button>
+          <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email, survey no.…"></div>
+          <label class="fsel" id="invFProjectWrap"><span>Project</span><select id="invFProject"><option value="">All projects</option></select></label>
+          <label class="fsel" id="invFSurveyWrap"><span>Survey no.</span><select id="invFSurvey"><option value="">All survey numbers</option></select></label>
+          <button type="button" class="mini" id="invFClear" hidden>Clear filters</button>
+          <div class="bar-right">
+            <button type="button" class="bin-btn" id="invBinBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="invBinLabel">Recently deleted</span><b class="zero" id="invBinN">0</b></button>
+            <div class="dl-wrap" id="invDlWrap">
+              <button type="button" class="icon-btn" id="invDlBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Download investor list" title="Download"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+              <div class="dl-menu" id="invDlMenu" role="menu" hidden>
+                <button type="button" role="menuitem" data-dl="pdf"><svg viewBox="0 0 24 24" style="stroke:#c0392b"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>PDF (.pdf)</button>
+                <button type="button" role="menuitem" data-dl="xlsx"><svg viewBox="0 0 24 24" style="stroke:#1e7d45"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Excel (.xlsx)</button>
+              </div>
+            </div>
           </div>
         </div>
         <div id="invList"></div>
@@ -1061,16 +1102,37 @@ const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLoc
 /* ---------- projects ---------- */
 let projects = [], editingProject = null;
 const PH_ART = '<svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="236" cy="62" r="20"/><path d="M0 150 L70 96 L118 132 L176 78 L250 140 L320 104 L320 200 L0 200Z"/><path d="M0 176 Q80 140 160 168 T320 158 L320 200 L0 200Z"/></svg>';
+let goneProjects = [], projBin = false;
+const setBinCount = (el, n) => { el.textContent = n; el.classList.toggle('zero', !n); };
 async function loadProjects(){
   $('projList').innerHTML = '<div class="loading">Loading…</div>';
-  const r = await api('/api/admin/projects');
+  const [r, rd] = await Promise.all([api('/api/admin/projects'), api('/api/admin/projects?deleted=1')]);
   if (!guard(r)) return;
   if (!r.ok) { $('projList').innerHTML = ''; return flash(r.data.error || 'Could not load projects.', 'err'); }
   projects = r.data.items || [];
+  goneProjects = rd.ok ? (rd.data.items || []) : [];
   renderProjects();
+}
+function renderGoneProjects(){
+  $('projList').innerHTML = goneProjects.length ? goneProjects.map(p => `<article class="pcard gone">
+    <div class="pcard-img${p.imageUrl ? '' : ' none'}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy">` : PH_ART}<span class="st-pill off">Deleted</span></div>
+    <div class="pcard-in"><div class="pcard-body">
+      <h3>${esc(p.name)}</h3>
+      ${p.location ? `<div class="ploc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
+      <div class="pdesc"><span class="gone-when">Deleted ${esc(fmtDate(p.deleted_at))}</span> · ${p.investors} investor${p.investors === 1 ? '' : 's'} tagged</div>
+    </div>
+    <div class="pcard-foot"><span></span>
+      <span class="acts"><button type="button" class="mini good" data-prestore="${esc(p.id)}">Restore</button><button type="button" class="mini danger" data-pforever="${esc(p.id)}">Delete forever</button></span>
+    </div></div>
+  </article>`).join('') : '<div class="empty">Nothing here. Deleted projects will appear in this list so you can restore them.</div>';
 }
 function renderProjects(){
   $('cntProj').textContent = projects.length;
+  setBinCount($('projBinN'), goneProjects.length);
+  $('projBinBtn').classList.toggle('on', projBin); $('projBinN').hidden = projBin;
+  $('projBinLabel').textContent = projBin ? '← Back to all projects' : 'Recently deleted';
+  $('projBinNote').hidden = !projBin;
+  if (projBin) return renderGoneProjects();
   if (!projects.length) {
     $('projList').innerHTML = '<div class="empty">No projects yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-project" style="margin-top:16px">+ Add your first project</button></div>';
     return;
@@ -1096,7 +1158,7 @@ let projPageOpen = false;
 function setProjectView(open, p){
   projPageOpen = open;
   $('projAddPage').hidden = !open;
-  $('projList').hidden = open;
+  $('projList').hidden = open; $('projBinBar').hidden = open;
   $('headAction').hidden = open;
   $('dashKicker').textContent = open ? (p ? 'Projects · Edit' : 'Projects · New') : 'Projects';
   $('dashTitle').innerHTML = open ? (p ? 'Edit <em>project.</em>' : 'Add a <em>project.</em>') : 'All <em>projects.</em>';
@@ -1229,13 +1291,31 @@ $('projList').addEventListener('click', async e => {
   }
   if (del) {
     const p = projects.find(x => x.id === del.dataset.pdel); if (!p) return;
-    if (!confirm(`Delete the project "${p.name}"?\n\nIt will be untagged from ${p.investors} investor(s). Their documents are kept, just without a project.`)) return;
+    if (!confirm(`Delete the project "${p.name}"?\n\nIt will be hidden from the admin and from investors. You can bring it back any time from "Recently deleted".`)) return;
     const r = await api('/api/admin/projects?id=' + encodeURIComponent(p.id), { method:'DELETE' });
     if (!guard(r)) return;
     if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
-    flash('Project deleted.'); loadProjects();
+    await loadProjects(); flash(`"${p.name}" moved to Recently deleted. You can restore it from there.`);
+  }
+  const rs = e.target.closest('[data-prestore]'), fv = e.target.closest('[data-pforever]');
+  if (rs) {
+    const p = goneProjects.find(x => x.id === rs.dataset.prestore); if (!p) return;
+    const r = await api('/api/admin/projects?action=restore&id=' + encodeURIComponent(p.id), { method:'PATCH', body:'{}' });
+    if (!guard(r)) return;
+    if (!r.ok) return flash(r.data.error || 'Could not restore.', 'err');
+    if (goneProjects.length === 1) projBin = false;
+    await loadProjects(); flash(`"${p.name}" restored.`);
+  }
+  if (fv) {
+    const p = goneProjects.find(x => x.id === fv.dataset.pforever); if (!p) return;
+    if (!confirm(`Permanently delete "${p.name}"?\n\nThis cannot be undone. It will be untagged from ${p.investors} investor(s); their documents are kept, just without a project.`)) return;
+    const r = await api('/api/admin/projects?forever=1&id=' + encodeURIComponent(p.id), { method:'DELETE' });
+    if (!guard(r)) return;
+    if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
+    await loadProjects(); flash(`"${p.name}" permanently deleted.`);
   }
 });
+$('projBinBtn').addEventListener('click', () => { projBin = !projBin; renderProjects(); });
 
 /* ---------- investors ---------- */
 let investors = [], current = null;
@@ -1249,29 +1329,56 @@ const projectName = id => projects.find(p => p.id === id)?.name || '';
 
 async function loadInvestors(){
   $('invList').innerHTML = '<div class="loading">Loading…</div>';
-  const [rp, ru] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users')]);
+  const [rp, ru, rg] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/users?deleted=1')]);
   if (!guard(rp) || !guard(ru)) return;
   if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
   projects = rp.data.items || []; investors = ru.data.items || [];
+  goneInvestors = rg.ok ? (rg.data.items || []) : [];
+  // tags to projects sitting in Recently deleted are not shown
+  investors.forEach(u => { u.projectIds = u.projectIds.filter(id => projects.some(p => p.id === id)); });
   fillInvestorFilters();
   projectChecks($('iv-projects'), checkedIds($('iv-projects')));
   if (!$('iv-pass').value) { $('iv-pass').value = makePassword(); }   // a ready-made password; the admin can type over it
   updatePwUi(); updateLoginId();
   renderInvestors();
 }
-function renderInvestors(){
+let goneInvestors = [], invBin = false;
+function filteredInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const fp = $('invFProject').value, fs = $('invFSurvey').value;
-  const rows = investors.filter(u =>
+  return investors.filter(u =>
     (!q || [u.name, u.mobile, u.email, u.surveyNumber].some(v => String(v || '').toLowerCase().includes(q))) &&
     (!fp || (fp === '__none' ? !u.projectIds.length : u.projectIds.includes(fp))) &&
     (!fs || surveyParts(u.surveyNumber).includes(fs)));
-  $('invFClear').hidden = !(q || fp || fs);
+}
+function renderGoneInvestors(){
+  $('invList').innerHTML = goneInvestors.length ? `<table class="dtable"><thead><tr>
+      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Documents</th><th>Deleted on</th><th></th>
+    </tr></thead><tbody>` + goneInvestors.map(u => `<tr>
+      <td data-l="Investor"><div class="inv-cell"><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
+      <td data-l="Mobile (login)">${esc(u.mobile)}</td>
+      <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
+      <td data-l="Documents">${u.documents}</td>
+      <td data-l="Deleted on" class="when-d"><span class="gone-when">${esc(fmtDate(u.deletedAt))}</span></td>
+      <td class="ta-r"><span class="acts" style="display:inline-flex;gap:8px"><button type="button" class="mini good" data-irestore="${esc(u.id)}">Restore</button><button type="button" class="mini danger" data-iforever="${esc(u.id)}">Delete forever</button></span></td>
+    </tr>`).join('') + '</tbody></table>'
+    : '<div class="empty">Nothing here. Deleted investors will appear in this list so you can restore them.</div>';
+}
+function renderInvestors(){
+  const q = $('invQ').value.trim(), fp = $('invFProject').value, fs = $('invFSurvey').value;
+  const rows = filteredInvestors();
+  setBinCount($('invBinN'), goneInvestors.length);
+  $('invBinBtn').classList.toggle('on', invBin); $('invBinN').hidden = invBin;
+  $('invBinLabel').textContent = invBin ? '← Back to all investors' : 'Recently deleted';
+  ['invFProjectWrap', 'invFSurveyWrap', 'invDlWrap'].forEach(id => $(id).hidden = invBin);
+  $('invQ').closest('.search-box').hidden = invBin;
+  $('invFClear').hidden = invBin || !(q || fp || fs);
   $('cntInv').textContent = investors.length;
   $('isTotal').textContent = investors.length;
   $('isActive').textContent = investors.filter(u => u.active).length;
   $('isPending').textContent = investors.filter(u => u.active && u.mustChangePassword).length;
   $('isDocs').textContent = investors.reduce((n, u) => n + (u.documents || 0), 0);
+  if (invBin) return renderGoneInvestors();
   if (!rows.length) {
     $('invList').innerHTML = investors.length ? '<div class="empty">No investors match these filters.</div>'
       : true ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
@@ -1310,6 +1417,74 @@ function fillInvestorFilters(){
 $('invFProject').addEventListener('change', renderInvestors);
 $('invFSurvey').addEventListener('change', renderInvestors);
 $('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; renderInvestors(); });
+$('invBinBtn').addEventListener('click', () => { invBin = !invBin; renderInvestors(); });
+$('invList').addEventListener('click', async e => {
+  const rs = e.target.closest('[data-irestore]'), fv = e.target.closest('[data-iforever]');
+  if (rs) {
+    const u = goneInvestors.find(x => x.id === rs.dataset.irestore); if (!u) return;
+    const r = await api('/api/admin/users?action=restore&id=' + encodeURIComponent(u.id), { method:'PATCH', body:'{}' });
+    if (!guard(r)) return;
+    if (!r.ok) return flash(r.data.error || 'Could not restore.', 'err');
+    if (goneInvestors.length === 1) invBin = false;
+    await loadInvestors(); flash(`${u.name} restored. They can sign in again.`);
+  }
+  if (fv) {
+    const u = goneInvestors.find(x => x.id === fv.dataset.iforever); if (!u) return;
+    if (!confirm(`Permanently delete ${u.name}?\n\nThis removes the account and all ${u.documents} of their documents. It cannot be undone.`)) return;
+    const r = await api('/api/admin/users?forever=1&id=' + encodeURIComponent(u.id), { method:'DELETE' });
+    if (!guard(r)) return;
+    if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
+    await loadInvestors(); flash(`${u.name} permanently deleted.`);
+  }
+});
+
+/* download the investor list (what the filters currently show) as PDF or Excel */
+const LIBS = {
+  xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+  pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']
+};
+const libLoads = {};
+const loadLib = src => libLoads[src] || (libLoads[src] = new Promise((ok, no) => {
+  const el = document.createElement('script'); el.src = src; el.onload = ok;
+  el.onerror = () => { delete libLoads[src]; no(new Error('Could not load the download tool. Check your connection and try again.')); };
+  document.head.appendChild(el);
+}));
+function investorExport(){
+  const head = ['Investor', 'Mobile (login)', 'Email', 'Survey no.', 'Projects', 'Documents', 'Status', 'Last sign-in'];
+  const body = filteredInvestors().map(u => [u.name, u.mobile, u.email || '', u.surveyNumber || '', u.projectIds.map(projectName).filter(Boolean).join(', '), u.documents || 0,
+    !u.active ? 'Inactive' : u.mustChangePassword ? 'Must change password' : 'Active', u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never']);
+  const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return { head, body, name: 'sripadha-investors-' + stamp };
+}
+async function downloadInvestors(kind){
+  const x = investorExport();
+  if (!x.body.length) return flash('There are no investors to download.', 'err');
+  for (const src of LIBS[kind]) await loadLib(src);
+  if (kind === 'xlsx') {
+    const ws = XLSX.utils.aoa_to_sheet([x.head, ...x.body]);
+    ws['!cols'] = [26, 16, 28, 20, 34, 11, 22, 16].map(wch => ({ wch }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors');
+    XLSX.writeFile(wb, x.name + '.xlsx');
+  } else {
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    doc.setFontSize(16); doc.text('Sripadha Infrawish — Investors', 40, 44);
+    doc.setFontSize(9); doc.setTextColor(110); doc.text(x.body.length + ' investor' + (x.body.length === 1 ? '' : 's') + ' · downloaded ' + fmtDate(new Date().toISOString()), 40, 60);
+    doc.autoTable({ head: [x.head], body: x.body.map(r => r.map(String)), startY: 74, margin: { left: 40, right: 40 },
+      styles: { fontSize: 9, cellPadding: 6, overflow: 'linebreak' }, headStyles: { fillColor: [138, 106, 63], textColor: 255 }, alternateRowStyles: { fillColor: [250, 246, 238] } });
+    doc.save(x.name + '.pdf');
+  }
+}
+const closeDl = () => { $('invDlMenu').hidden = true; $('invDlBtn').setAttribute('aria-expanded', 'false'); };
+$('invDlBtn').addEventListener('click', e => { e.stopPropagation(); const open = $('invDlMenu').hidden; $('invDlMenu').hidden = !open; $('invDlBtn').setAttribute('aria-expanded', String(open)); });
+document.addEventListener('click', e => { if (!e.target.closest('#invDlWrap')) closeDl(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDl(); });
+$('invDlMenu').addEventListener('click', async e => {
+  const b = e.target.closest('[data-dl]'); if (!b) return;
+  b.disabled = true;
+  try { await downloadInvestors(b.dataset.dl); closeDl(); }
+  catch (err) { flash(err.message || 'Could not create the file.', 'err'); }
+  finally { b.disabled = false; }
+});
 $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
@@ -1511,11 +1686,11 @@ $('pwSetForm').addEventListener('submit', async e => {
 
 $('dwDelete').addEventListener('click', async () => {
   if (!current) return;
-  if (!confirm(`Delete ${current.name}?\n\nThis permanently removes the account and all ${current.documents} of their documents. It cannot be undone.`)) return;
+  if (!confirm(`Delete ${current.name}?\n\nThey will no longer be able to sign in. Their details and documents are kept, and you can bring them back any time from "Recently deleted".`)) return;
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'DELETE' });
   if (!guard(r)) return;
   if (!r.ok) return dwNote(r.data.error || 'Could not delete.', 'err');
-  const name = current.name; closeDrawer(); flash(`${name} deleted.`); loadInvestors();
+  const name = current.name; closeDrawer(); await loadInvestors(); flash(`${name} moved to Recently deleted. You can restore them from there.`);
 });
 
 /* ---------- documents ---------- */
