@@ -1,25 +1,29 @@
 /* Investor (portal user) helpers.
-   USER_DEFAULT_PASSWORD (Vercel env var) is the first-time password for every new investor.
-   It only works until that investor sets their own password. */
+   The admin sets each investor's password in /admin and shares it with them.
+   password_set_at is null while the investor still has to replace that password with their own
+   (when the admin ticked "must change at first sign-in"). */
 import crypto from 'node:crypto';
-import { send, readUserSession, clearUserSession } from './common.js';
+import { send, readUserSession, clearUserSession, verifyPassword } from './common.js';
 import { db, T_USERS, DATA_ENV } from './db.js';
 
-export const userDefaultPassword = () => process.env.USER_DEFAULT_PASSWORD || '';
+const COLS = 'id,name,mobile,email,active,password_salt,password_hash,password_set_at';
 
 /* Fingerprint of the investor's current password: changing or resetting it ends old sessions. */
-export const userVersion = u => (u.password_hash ? crypto.createHash('sha256').update(u.password_hash).digest('base64url').slice(0, 12) : 'default');
+export const userVersion = u => (u.password_hash ? crypto.createHash('sha256').update(u.password_hash).digest('base64url').slice(0, 12) : 'none');
+
+export const checkUserPassword = (u, password) =>
+  !!(u && u.password_hash && password) && verifyPassword(password, { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash });
 
 export async function findUserByMobile(mobile) {
-  const [u] = await db('GET', `${T_USERS}?select=id,name,mobile,email,active,password_salt,password_hash&mobile=eq.${mobile}&env=eq.${DATA_ENV}&limit=1`);
+  const [u] = await db('GET', `${T_USERS}?select=${COLS}&mobile=eq.${mobile}&env=eq.${DATA_ENV}&limit=1`);
   return u || null;
 }
 
-/* Returns the signed-in, active investor ({ id, name, ..., usingDefault }) or sends 401. */
+/* Returns the signed-in, active investor ({ id, name, ..., mustReset }) or sends 401. */
 export async function requireUser(req, res) {
   const s = readUserSession(req);
   if (!s) { send(res, 401, { error: 'Not signed in' }); return null; }
-  const [u] = await db('GET', `${T_USERS}?select=id,name,mobile,email,active,password_salt,password_hash&id=eq.${s.u}&env=eq.${DATA_ENV}&limit=1`);
-  if (!u || !u.active || s.v !== userVersion(u)) { clearUserSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
-  return { ...u, usingDefault: !u.password_hash };
+  const [u] = await db('GET', `${T_USERS}?select=${COLS}&id=eq.${s.u}&env=eq.${DATA_ENV}&limit=1`);
+  if (!u || !u.active || !u.password_hash || s.v !== userVersion(u)) { clearUserSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
+  return { ...u, mustReset: !u.password_set_at };
 }

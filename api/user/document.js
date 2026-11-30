@@ -6,7 +6,7 @@ import { requireUser } from '../_lib/investor.js';
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET'])) return;
   const u = await requireUser(req, res); if (!u) return;
-  if (u.usingDefault) return send(res, 403, { error: 'Please set a new password first.', mustReset: true });
+  if (u.mustReset) return send(res, 403, { error: 'Please set a new password first.', mustReset: true });
 
   const id = req.query?.id;
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });

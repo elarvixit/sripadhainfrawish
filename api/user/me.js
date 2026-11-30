@@ -7,8 +7,8 @@ export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET'])) return;
   const u = await requireUser(req, res); if (!u) return;
 
-  const profile = { name: u.name, mobile: u.mobile, email: u.email, mustReset: u.usingDefault };
-  if (u.usingDefault) return send(res, 200, { ...profile, projects: [], documents: [] });
+  const profile = { name: u.name, mobile: u.mobile, email: u.email, mustReset: u.mustReset };
+  if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
 
   const [tags, docs] = await Promise.all([
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description)&user_id=eq.${u.id}`),

@@ -1,10 +1,12 @@
 /* /api/admin/users — investor accounts
    GET                               — all investors with their project tags and document counts
-   POST                              — { name, mobile, email, notes, projectIds[] } create (password = default until first sign-in)
+   POST                              — { name, mobile, email, notes, projectIds[], password, mustChange } create
    PATCH  ?id=<id>                   — { name, mobile, email, notes, active, projectIds[] } update and re-tag
-   POST   ?id=<id>&action=reset      — reset the password back to the default
-   DELETE ?id=<id>                   — delete the investor and all of their documents */
-import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile } from '../_lib/common.js';
+   POST   ?id=<id>&action=password   — { password, mustChange } set a new password chosen by the admin
+   DELETE ?id=<id>                   — delete the investor and all of their documents
+   The admin shares the mobile number and password with the investor. With mustChange the investor
+   must replace it with their own password at their first sign-in. */
+import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, passwordProblem } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,active,password_set_at,last_login_at,created_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -12,7 +14,7 @@ const PUBLIC_COLS = `id,name,mobile,email,notes,active,password_set_at,last_logi
 function shape(u) {
   return {
     id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, active: u.active,
-    usingDefaultPassword: !u.password_set_at, passwordSetAt: u.password_set_at,
+    mustChangePassword: !u.password_set_at, passwordSetAt: u.password_set_at,
     lastLoginAt: u.last_login_at, createdAt: u.created_at,
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
     documents: u[T_DOCUMENTS]?.[0]?.count || 0
@@ -38,6 +40,15 @@ async function setTags(userId, projectIds) {
 
 const duplicate = err => err.status === 409 || /23505|duplicate key/.test(String(err.message));
 
+/* Password fields for a password the admin chose. Returns null (and sends 400) if it is too weak. */
+function passwordFields(b, res) {
+  const problem = passwordProblem(typeof b.password === 'string' ? b.password : '', '', '');
+  if (problem) { send(res, 400, { error: problem.replace('New password', 'Password') }); return null; }
+  const rec = hashPassword(b.password);
+  const now = new Date().toISOString();
+  return { password_salt: rec.salt, password_hash: rec.hash, password_set_at: b.mustChange === false ? now : null, updated_at: now };
+}
+
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET', 'POST', 'PATCH', 'DELETE'])) return;
   if (!(await requireAdminReady(req, res))) return;
@@ -52,8 +63,9 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'POST' && !id) {
     const b = jsonBody(req, res); if (!b) return;
     const u = readUser(b, res); if (!u) return;
+    const pw = passwordFields(b, res); if (!pw) return;
     let row;
-    try { [row] = await db('POST', T_USERS, { ...u, env: DATA_ENV }, { Prefer: 'return=representation' }); }
+    try { [row] = await db('POST', T_USERS, { ...u, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' }); }
     catch (err) { if (duplicate(err)) return send(res, 409, { error: 'An investor with this mobile number already exists.' }); throw err; }
     await setTags(row.id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${row.id}`);
@@ -64,8 +76,10 @@ export default withErrors(async function handler(req, res) {
   const [existing] = await db('GET', `${T_USERS}?select=id&id=eq.${id}&env=eq.${DATA_ENV}`);
   if (!existing) return send(res, 404, { error: 'Investor not found' });
 
-  if (req.method === 'POST' && req.query?.action === 'reset') {
-    await db('PATCH', `${T_USERS}?id=eq.${id}`, { password_salt: null, password_hash: null, password_set_at: null, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+  if (req.method === 'POST' && req.query?.action === 'password') {
+    const b = jsonBody(req, res); if (!b) return;
+    const pw = passwordFields(b, res); if (!pw) return;
+    await db('PATCH', `${T_USERS}?id=eq.${id}`, pw, { Prefer: 'return=minimal' });
     return send(res, 200, { ok: true });
   }
 

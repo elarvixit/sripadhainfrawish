@@ -1,7 +1,7 @@
-/* POST /api/user/login — { mobile, password } */
-import { send, onlyMethods, jsonBody, sleep, verifyPassword, safeEqual, normalizeMobile, setUserSession, withErrors } from '../_lib/common.js';
+/* POST /api/user/login — { mobile, password } (password as set by the admin, or the investor's own) */
+import { send, onlyMethods, jsonBody, sleep, normalizeMobile, setUserSession, withErrors } from '../_lib/common.js';
 import { db, T_USERS } from '../_lib/db.js';
-import { findUserByMobile, userDefaultPassword, userVersion } from '../_lib/investor.js';
+import { findUserByMobile, checkUserPassword, userVersion } from '../_lib/investor.js';
 
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
@@ -11,19 +11,13 @@ export default withErrors(async function handler(req, res) {
   const password = typeof b.password === 'string' ? b.password.slice(0, 200) : '';
   const u = mobile && password ? await findUserByMobile(mobile) : null;
 
-  let ok = false;
-  if (u && u.active) {
-    ok = u.password_hash
-      ? verifyPassword(password, { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash })
-      : !!userDefaultPassword() && safeEqual(password, userDefaultPassword());
-  }
-  if (!ok) {
+  if (!u || !checkUserPassword(u, password)) {
     await sleep(700); // slow down guessing
-    if (u && !u.active) return send(res, 403, { error: 'This account is not active. Please contact Sripadha Infrawish.' });
     return send(res, 401, { error: 'Incorrect mobile number or password.' });
   }
+  if (!u.active) return send(res, 403, { error: 'This account is not active. Please contact Sripadha Infrawish.' });
 
   await db('PATCH', `${T_USERS}?id=eq.${u.id}`, { last_login_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
   setUserSession(req, res, u.id, userVersion(u));
-  send(res, 200, { ok: true, name: u.name, mustReset: !u.password_hash });
+  send(res, 200, { ok: true, name: u.name, mustReset: !u.password_set_at });
 });

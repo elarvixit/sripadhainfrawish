@@ -82,6 +82,9 @@
   .mini{border:1px solid var(--line-strong);background:none;border-radius:3px;padding:6px 10px;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
   .mini:hover{border-color:var(--accent);color:var(--accent)}
   .mini.danger:hover,.danger-btn:hover{border-color:var(--danger)!important;color:var(--danger)!important}
+  .pw-row{display:flex;gap:8px}
+  .pw-row input{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+  .pw-row .mini{flex:none}
   .pw-card{max-width:520px}
   .pw-rules{font-size:.76rem;color:var(--muted-dark);margin-top:10px}
   body:not(.auth) .pw-rules{color:var(--muted)}
@@ -181,12 +184,15 @@
     <section id="secInvestors" hidden>
       <form class="card" id="invForm" novalidate>
         <h2>Add an <em>investor.</em></h2>
-        <p class="sub">They sign in at <b>/login</b> with this mobile number and the default investor password, then choose their own password.</p>
+        <p class="sub">Set their password here, then share the mobile number and password with them. They sign in at <b>sripadhainfrawish.com/login</b>.</p>
         <div class="fields">
           <div class="field"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150"></div>
           <div class="field"><label for="iv-mobile">Mobile number *</label><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="9876543210"></div>
           <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200"></div>
           <div class="field"><label for="iv-notes">Notes (admin only)</label><input id="iv-notes" maxlength="1000"></div>
+          <div class="field"><label for="iv-pass">Password *</label>
+            <div class="pw-row"><input id="iv-pass" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="At least 8 characters, letters + numbers"><button type="button" class="mini" data-gen="iv-pass">Generate</button></div></div>
+          <label class="consent-row field"><input type="checkbox" id="iv-must" checked> Ask them to change it at first sign-in</label>
           <div class="field full"><label>Projects</label><div class="chk-group" id="iv-projects"></div></div>
         </div>
         <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Create Investor</button></div>
@@ -258,10 +264,21 @@
     <div class="doc-list" id="dwDocs"></div>
   </div>
 
+  <div class="dw-block">
+    <h3>Set a new password</h3>
+    <form id="pwSetForm" novalidate>
+      <div class="fields">
+        <div class="field"><label for="dw-pass">New password</label>
+          <div class="pw-row"><input id="dw-pass" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="At least 8 characters, letters + numbers"><button type="button" class="mini" data-gen="dw-pass">Generate</button></div></div>
+        <label class="consent-row field"><input type="checkbox" id="dw-must" checked> Ask them to change it at next sign-in</label>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-line btn-sm">Set Password</button></div>
+    </form>
+  </div>
+
   <div class="dw-block danger">
     <h3>Account</h3>
     <div class="form-actions">
-      <button type="button" class="btn btn-line btn-sm" id="dwReset">Reset password to default</button>
       <button type="button" class="btn btn-line btn-sm danger-btn" id="dwDelete">Delete investor</button>
     </div>
   </div>
@@ -561,7 +578,7 @@ function renderInvestors(){
   if (!rows.length) { $('invList').innerHTML = `<div class="empty">${investors.length ? 'No investors match.' : 'No investors yet. Create the first one above.'}</div>`; return; }
   $('invList').innerHTML = rows.map(u => `<article class="row simple">
     <div>
-      <h3>${esc(u.name)}${!u.active ? '<span class="pill-off">Inactive</span>' : u.usingDefaultPassword ? '<span class="pill-warn">Default password</span>' : ''}</h3>
+      <h3>${esc(u.name)}${!u.active ? '<span class="pill-off">Inactive</span>' : u.mustChangePassword ? '<span class="pill-warn">Must change password</span>' : ''}</h3>
       <div class="contact"><a href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a>${u.email ? `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : ''}</div>
       <div>${u.projectIds.map(id => `<span class="tag">${esc(projectName(id))}</span>`).join('') || '<span class="tag" style="opacity:.6">No projects</span>'}<span class="tag">${u.documents} document${u.documents === 1 ? '' : 's'}</span></div>
       <div class="when" style="margin-top:4px">${u.lastLoginAt ? 'Last sign-in ' + esc(fmtDate(u.lastLoginAt)) : 'Never signed in'}</div>
@@ -572,13 +589,15 @@ function renderInvestors(){
 $('invQ').addEventListener('input', renderInvestors);
 $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, projectIds: checkedIds($('iv-projects')) };
+  const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value,
+    password: $('iv-pass').value, mustChange: $('iv-must').checked, projectIds: checkedIds($('iv-projects')) };
   if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
+  if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate).', 'err');
   const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
-  $('invForm').reset(); projectChecks($('iv-projects'));
-  flash(`${r.data.item.name} created. They can sign in at /login with mobile ${r.data.item.mobile} and the default investor password.`);
+  $('invForm').reset(); $('iv-must').checked = true; projectChecks($('iv-projects'));
+  flash(`${r.data.item.name} created. Share their login with them: mobile ${r.data.item.mobile} and the password you set, at sripadhainfrawish.com/login.`);
   await loadInvestors();
   openDrawer(r.data.item.id);
 });
@@ -595,7 +614,8 @@ function openDrawer(id){
   const u = investors.find(x => x.id === id); if (!u) return;
   current = u;
   $('dwTitle').textContent = u.name;
-  $('dwMeta').textContent = `Mobile ${u.mobile} · ${u.usingDefaultPassword ? 'still on the default password' : 'password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
+  $('dwMeta').textContent = `Mobile ${u.mobile} · ${u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
+  $('dw-pass').value = ''; $('dw-must').checked = true;
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || '';
   $('dw-active').checked = u.active;
   projectChecks($('dw-projects'), u.projectIds);
@@ -619,13 +639,25 @@ $('dwForm').addEventListener('submit', async e => {
   renderInvestors(); openDrawer(current.id); dwNote('Saved.');
 });
 
-$('dwReset').addEventListener('click', async () => {
-  if (!current || !confirm(`Reset ${current.name}'s password to the default investor password?\n\nThey will be signed out and must choose a new password at their next sign-in.`)) return;
-  const r = await api('/api/admin/users?action=reset&id=' + encodeURIComponent(current.id), { method:'POST' });
+/* passwords chosen by the admin */
+const pwOk = p => typeof p === 'string' && p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p);
+function makePassword(){
+  const L = 'abcdefghjkmnpqrstuvwxyz', U = 'ABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789';
+  const pick = (s, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => s[x % s.length]).join('');
+  return pick(U, 1) + pick(L, 5) + '@' + pick(D, 4);   // e.g. Kmvpqr@4829 — easy to read out over the phone
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-gen]'); if (g) { const i = $(g.dataset.gen); i.value = makePassword(); i.focus(); i.select(); } });
+
+$('pwSetForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!current) return;
+  const password = $('dw-pass').value, mustChange = $('dw-must').checked;
+  if (!pwOk(password)) return dwNote('Use at least 8 characters with letters and numbers (or click Generate).', 'err');
+  if (!confirm(`Set this new password for ${current.name}?\n\nTheir old password stops working and they are signed out.`)) return;
+  const r = await api('/api/admin/users?action=password&id=' + encodeURIComponent(current.id), { method:'POST', body: JSON.stringify({ password, mustChange }) });
   if (!guard(r)) return;
-  if (!r.ok) return dwNote(r.data.error || 'Could not reset.', 'err');
-  current.usingDefaultPassword = true; renderInvestors(); openDrawer(current.id);
-  dwNote('Password reset. They can now sign in with the default investor password.');
+  if (!r.ok) return dwNote(r.data.error || 'Could not set the password.', 'err');
+  current.mustChangePassword = mustChange; renderInvestors(); openDrawer(current.id);
+  dwNote(`New password set. Share it with ${current.name}; they sign in with mobile ${current.mobile}.`);
 });
 
 $('dwDelete').addEventListener('click', async () => {
