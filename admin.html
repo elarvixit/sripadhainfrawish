@@ -275,6 +275,55 @@
   .side-who{color:#c9bda4}
   .side-site{color:#a39478}
 
+  .svy{white-space:nowrap}
+  #invList, #list{overflow-x:auto}
+  @media(min-width:861px){#invList .dtable, #list .dtable{min-width:980px}}
+
+  /* ===== Add investor page ===== */
+  .crumbs{display:flex;align-items:center;gap:10px;margin:-6px 0 22px;font-size:.84rem;color:var(--muted)}
+  .crumbs b{color:var(--ink);font-weight:500}
+  .crumbs .sep{opacity:.5}
+  .crumb-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--accent);font-size:.84rem}
+  .crumb-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .crumb-back:hover{color:#5e3c1c}
+  .add-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
+  @media(max-width:1100px){.add-grid{grid-template-columns:1fr}}
+  .add-form{display:flex;flex-direction:column;gap:18px}
+  .add-sec{background:#fff;border:1px solid rgba(27,23,18,.1);border-radius:12px;padding:24px 26px;box-shadow:0 10px 26px -24px rgba(60,40,20,.5)}
+  @media(max-width:560px){.add-sec{padding:20px 16px}}
+  .add-sec-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .add-sec-h .num{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#fbf1e2,#f3e3c9);color:#8a5a2e;box-shadow:inset 0 0 0 1px rgba(138,90,46,.25);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.86rem}
+  .add-sec-h h3{font-family:var(--serif);font-size:1.45rem;font-weight:500;line-height:1.1}
+  .add-sec-h p{font-size:.82rem;color:var(--muted);margin-top:2px}
+  .add-sec .fields{gap:18px}
+  .cred-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+  @media(max-width:760px){.cred-row{grid-template-columns:1fr}}
+  .cred-row .login-id{flex-direction:column;align-items:flex-start;gap:6px;border:1px dashed var(--accent-line);border-radius:8px;padding:12px 14px;margin:0;background:#fcf8f1;justify-content:flex-start}
+  .cred-row .login-id b{font-size:1.05rem}
+  .add-sec .switch{margin-top:18px}
+  .add-sec .chk-group label{padding:9px 16px;font-size:.86rem}
+  .add-actions{display:flex;gap:12px;align-items:center;position:sticky;bottom:0;background:linear-gradient(180deg,rgba(242,238,227,0),var(--bg) 30%);padding:18px 0 6px;z-index:2}
+  .add-actions .btn-solid{padding:16px 34px}
+  .add-side{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+  @media(max-width:1100px){.add-side{position:static}}
+  .pv-card{background:linear-gradient(160deg,#1f1a13,#2b2318);color:#efe9db;border-radius:14px;padding:22px 22px 18px;box-shadow:0 24px 50px -30px rgba(30,20,10,.8)}
+  .pv-k{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:#c8a978;margin-bottom:14px}
+  .pv-top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(239,233,219,.14);margin-bottom:8px}
+  .pv-top .av{width:48px;height:48px;font-size:.95rem}
+  .pv-top b{display:block;font-family:var(--serif);font-size:1.4rem;font-weight:500;line-height:1.15;color:#fff;word-break:break-word}
+  .pv-top small{color:#a99d86;font-size:.78rem}
+  .pv-list div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed rgba(239,233,219,.12)}
+  .pv-list div:last-child{border-bottom:0}
+  .pv-list dt{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#a99d86;padding-top:3px;flex:none}
+  .pv-list dd{text-align:right;font-size:.88rem;color:#f4efe3;word-break:break-word}
+  .pv-list dd.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.05em;color:#f3d9a8}
+  .howto{background:#fff;border:1px solid rgba(27,23,18,.1);border-radius:12px;padding:20px 22px}
+  .howto .pv-k{color:#8a6a3f}
+  .howto ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px}
+  .howto li{counter-increment:s;position:relative;padding-left:34px;font-size:.84rem;color:#4f473b;line-height:1.5}
+  .howto li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--accent-faint);color:#8a5a2e;font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .howto b{color:#1b1712;font-weight:500}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -452,7 +501,7 @@
       <div class="pgrid" id="projList"></div>
     </section>
 
-    <!-- ===== ALL INVESTORS (the add form and the share card open here, above the list) ===== -->
+    <!-- ===== ALL INVESTORS (list view; + Add investor switches this section to the add page) ===== -->
     <section id="secInvestors" hidden>
       <!-- shown after an investor is created: the details to share with them -->
       <div class="cred-card" id="credCard" hidden>
@@ -473,28 +522,27 @@
         </div>
       </div>
 
-      <form class="card inv-card proj-form" id="invForm" novalidate autocomplete="off" hidden>
-        <div class="proj-form-head">
-          <div><h2>New <em>investor.</em></h2><p class="sub">Create their account, tag their projects and share the login with them.</p></div>
-          <button type="button" class="x" id="ivClose" aria-label="Close">×</button>
-        </div>
+      <!-- ===== ADD INVESTOR: its own page inside the Investors section ===== -->
+      <div class="add-page" id="invAddPage" hidden>
+        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="ivBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All investors</button><span class="sep">/</span><b>Add investor</b></nav>
+        <div class="add-grid">
+          <form class="add-form" id="invForm" novalidate autocomplete="off">
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">1</span><div><h3>Investor details</h3><p>Who this account is for.</p></div></header>
+              <div class="fields">
+                <div class="field full"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150" placeholder="e.g. Ravi Kumar"></div>
+                <div class="field"><label for="iv-mobile">Mobile number *</label>
+                  <div class="in-pre"><span>+91</span><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="98765 43210"></div></div>
+                <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200" placeholder="optional"></div>
+                <div class="field"><label for="iv-survey">Survey number(s)</label><input id="iv-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
+                <div class="field"><label for="iv-notes">Notes <i class="lbl-hint">(only admins see this)</i></label><input id="iv-notes" maxlength="1000" placeholder="optional"></div>
+              </div>
+            </section>
 
-                <div class="inv-grid">
-          <div class="inv-col">
-            <div class="grp-k"><span>1</span> Investor details</div>
-            <div class="fields">
-              <div class="field full"><label for="iv-name">Full name *</label><input id="iv-name" maxlength="150" placeholder="e.g. Ravi Kumar"></div>
-              <div class="field"><label for="iv-mobile">Mobile number *</label>
-                <div class="in-pre"><span>+91</span><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="98765 43210"></div></div>
-              <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200" placeholder="optional"></div>
-              <div class="field full"><label for="iv-survey">Survey number(s)</label><input id="iv-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
-              <div class="field full"><label for="iv-notes">Notes <i class="lbl-hint">(only admins see this)</i></label><input id="iv-notes" maxlength="1000" placeholder="optional"></div>
-            </div>
-          </div>
-
-          <div class="inv-col cred-panel">
-            <div class="grp-k"><span>2</span> Login credentials</div>
-            <div class="login-id"><small>Login ID</small><b id="ivLoginId">Mobile number</b></div>
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">2</span><div><h3>Login credentials</h3><p>They sign in with their mobile number and this password.</p></div></header>
+              <div class="cred-row">
+                <div class="login-id"><small>Login ID</small><b id="ivLoginId">Mobile number</b></div>
             <div class="field">
               <label for="iv-pass">Password *</label>
               <div class="pw-input">
@@ -508,18 +556,44 @@
               </div>
               <p class="pw-help" id="ivPwHelp">At least 8 characters with letters and numbers.</p>
             </div>
-            <label class="switch"><input type="checkbox" id="iv-must" checked><span class="track"></span> Ask them to set their own password at first sign-in</label>
-          </div>
-        </div>
+                          </div>
+              <label class="switch"><input type="checkbox" id="iv-must" checked><span class="track"></span> Ask them to set their own password at first sign-in</label>
+            </section>
 
-        <div class="grp-k" style="margin-top:28px"><span>3</span> Projects</div>
-        <div class="chk-group" id="iv-projects"></div>
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">3</span><div><h3>Projects</h3><p>Tick every project this investor is part of.</p></div></header>
+              <div class="chk-group" id="iv-projects"></div>
+            </section>
 
-        <div class="form-actions inv-actions">
-          <button class="btn btn-solid" type="submit" id="ivCreate">Create Investor</button>
-          <button class="btn btn-line btn-sm" type="button" id="ivClear">Cancel</button>
+            <div class="add-actions">
+              <button class="btn btn-solid" type="submit" id="ivCreate">Create Investor</button>
+              <button class="btn btn-line btn-sm" type="button" id="ivClear">Cancel</button>
+            </div>
+          </form>
+
+          <aside class="add-side">
+            <div class="pv-card">
+              <div class="pv-k">Login preview</div>
+              <div class="pv-top"><span class="av" id="pvAv">?</span><div><b id="pvName">New investor</b><small id="pvEmail">No email</small></div></div>
+              <dl class="pv-list">
+                <div><dt>Sign-in page</dt><dd>sripadhainfrawish.com/login</dd></div>
+                <div><dt>Login ID (mobile)</dt><dd id="pvMobile">—</dd></div>
+                <div><dt>Password</dt><dd class="mono" id="pvPass">—</dd></div>
+                <div><dt>Survey number(s)</dt><dd id="pvSurvey">—</dd></div>
+                <div><dt>Projects</dt><dd id="pvProjects">None selected</dd></div>
+              </dl>
+            </div>
+            <div class="howto">
+              <div class="pv-k">What happens next</div>
+              <ol>
+                <li><b>Create the account.</b> You'll get the login details to copy or send on WhatsApp.</li>
+                <li><b>Upload documents.</b> Open <i>Manage</i> on the investor to add land documents.</li>
+                <li><b>They sign in.</b> With their mobile number, then view their projects and documents.</li>
+              </ol>
+            </div>
+          </aside>
         </div>
-      </form>
+      </div>
       <div class="stats" id="invStats">
         <div class="stat"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg></i><div><b id="isTotal">0</b><span>Total investors</span></div></div>
         <div class="stat s-green"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></i><div><b id="isActive">0</b><span>Active</span></div></div>
@@ -527,7 +601,7 @@
         <div class="stat s-blue"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></i><div><b id="isDocs">0</b><span>Documents shared</span></div></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="invPanel">
         <div class="panel-bar">
           <div class="panel-title">Investor accounts</div>
           <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
@@ -835,7 +909,7 @@ function openSection(name){
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
   if (name !== 'projects') closeProjectForm();
-  if (name !== 'investors') closeInvestorForm();
+  closeInvestorForm();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
@@ -989,7 +1063,7 @@ function renderInvestors(){
   $('isDocs').textContent = investors.reduce((n, u) => n + (u.documents || 0), 0);
   if (!rows.length) {
     $('invList').innerHTML = investors.length ? '<div class="empty">No investors match your search.</div>'
-      : $('invForm').hidden ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
+      : true ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
       : '<div class="empty">No investors yet. Fill in the form above to create the first one.</div>';
     return;
   }
@@ -1025,9 +1099,8 @@ $('invForm').addEventListener('submit', async e => {
   $('ivCreate').disabled = false;
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
-  closeInvestorForm();
+  await backToInvestors();
   showCredentials(r.data.item, body.password);
-  await loadInvestors();
 });
 
 /* ---------- add-investor form helpers ---------- */
@@ -1061,24 +1134,59 @@ function clearInvForm(){
 }
 $('iv-pass').addEventListener('input', updatePwUi);
 $('iv-mobile').addEventListener('input', updateLoginId);
-/* the add form lives at the top of All investors */
+/* + Add investor switches the Investors section to its own "Add investor" page */
+let addPageOpen = false;
+function setInvestorView(adding){
+  addPageOpen = adding;
+  $('invAddPage').hidden = !adding;
+  $('invStats').hidden = adding;
+  $('invPanel').hidden = adding;
+  if (adding) $('credCard').hidden = true;
+  $('dashKicker').textContent = adding ? 'Investors · New' : 'Investors';
+  $('dashTitle').innerHTML = adding ? 'Add an <em>investor.</em>' : 'All <em>investors.</em>';
+  $('dashSub').textContent = adding ? 'Create the account, then share the login details with them.' : SECTIONS.investors.sub;
+  $('headAction').hidden = adding;
+}
 function openInvestorForm(){
-  clearInvForm();
-  $('credCard').hidden = true;
-  $('invForm').hidden = false;
-  $('headAction').hidden = true;
-  renderInvestors();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  setTimeout(() => $('iv-name').focus(), 250);
+  clearInvForm(); updatePreview();
+  setInvestorView(true);
+  if (!history.state || history.state.adminView !== 'add-investor') history.pushState({ adminView: 'add-investor' }, '', '#add-investor');
+  window.scrollTo(0, 0);
+  setTimeout(() => $('iv-name').focus(), 150);
 }
 function closeInvestorForm(){
-  $('invForm').hidden = true;
+  if (!addPageOpen) return;
+  setInvestorView(false);
   clearInvForm();
-  renderInvestors();
-  if (section === 'investors') $('headAction').hidden = false;
+  if (history.state && history.state.adminView === 'add-investor') history.replaceState(null, '', location.pathname);
 }
-$('ivClear').addEventListener('click', closeInvestorForm);
-$('ivClose').addEventListener('click', closeInvestorForm);
+async function backToInvestors(){
+  closeInvestorForm();
+  if (section !== 'investors') openSection('investors'); else await loadInvestors();
+  window.scrollTo(0, 0);
+}
+$('ivClear').addEventListener('click', backToInvestors);
+$('ivBack').addEventListener('click', backToInvestors);
+window.addEventListener('popstate', () => { if (addPageOpen) backToInvestors(); });
+
+/* live preview card */
+function updatePreview(){
+  const name = $('iv-name').value.trim();
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  $('pvAv').textContent = initials;
+  $('pvAv').className = 'av c' + ([...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
+  $('pvName').textContent = name || 'New investor';
+  $('pvEmail').textContent = $('iv-email').value.trim() || 'No email';
+  const m = $('ivLoginId').textContent;
+  $('pvMobile').textContent = $('ivLoginId').classList.contains('ph') ? '—' : m;
+  $('pvPass').textContent = $('iv-pass').value || '—';
+  $('pvSurvey').textContent = $('iv-survey').value.trim() || '—';
+  const picked = [...$('iv-projects').querySelectorAll('input:checked')].map(i => i.parentElement.textContent.trim());
+  $('pvProjects').textContent = picked.length ? picked.join(', ') : 'None selected';
+}
+$('invForm').addEventListener('input', updatePreview);
+$('invForm').addEventListener('change', updatePreview);
+document.addEventListener('click', e => { if (e.target.closest('[data-gen="iv-pass"]')) setTimeout(updatePreview, 0); });
 
 document.addEventListener('click', async e => {
   const eye = e.target.closest('[data-eye]'), cp = e.target.closest('[data-copy]');
