@@ -35,6 +35,25 @@
   .section-h h2{font-size:1.9rem}
   .pw-modal-bg{position:fixed;inset:0;background:rgba(22,19,14,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
   .pw-modal{background:var(--bg);border-radius:var(--r);max-width:440px;width:100%;padding:34px 30px}
+  .svy-card{display:inline-flex;align-items:baseline;gap:10px;margin-top:16px;background:#fff;border:1px solid var(--accent-line);border-radius:999px;padding:8px 16px}
+  .svy-card span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .svy-card b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .view-only{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--accent-line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .viewer{position:fixed;inset:0;z-index:80;background:#1b1712;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+  .viewer[hidden]{display:none}
+  .viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#16130e;color:#efe9db;border-bottom:1px solid rgba(239,233,219,.12)}
+  .viewer-t{min-width:0}.viewer-t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewer-t small{color:#a2977f;font-size:.72rem}
+  .viewer-tools{display:flex;align-items:center;gap:8px;flex:none}
+  .viewer-tools button{border:1px solid rgba(239,233,219,.25);background:none;color:#efe9db;width:36px;height:36px;border-radius:8px;font-size:1.1rem}
+  .viewer-tools span{font-size:.78rem;color:#cfc4ad;min-width:44px;text-align:center}
+  .viewer-tools .vw-x{margin-left:6px;font-size:1.4rem}
+  .viewer-body{flex:1;overflow:auto;padding:24px 12px}
+  .vw-pages{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .vw-page{position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff;line-height:0;max-width:100%}
+  .vw-page canvas{display:block;max-width:100%;height:auto;pointer-events:none}
+  .vw-page::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--wm);background-repeat:repeat;opacity:.16}
+  .vw-msg{color:#cfc4ad;font-size:.9rem;padding:60px 0;text-align:center;line-height:1.6}
+  @media print{body *{visibility:hidden!important}body::after{content:"Printing is not available for these documents.";visibility:visible;display:block;padding:40px;font-size:18px}}
 </style>
 </head>
 <body>
@@ -61,6 +80,7 @@
           <div class="kicker">Investor Portal</div>
           <h1 id="greet">Welcome.</h1>
           <p class="lead" style="margin:0">Your projects with Sripadha Infrawish, and the documents our team has shared with you.</p>
+          <div class="svy-card" id="svyCard" hidden><span>Survey number(s)</span><b id="svyNo"></b></div>
         </div>
       </div>
       <div class="notice" id="notice" hidden role="status"></div>
@@ -74,6 +94,15 @@
     </div>
   </div>
 </main>
+
+<!-- view-only document viewer: renders PDFs/images onto canvases, no download or print -->
+<div class="viewer" id="viewer" hidden aria-modal="true" role="dialog" aria-label="Document viewer">
+  <div class="viewer-bar">
+    <div class="viewer-t"><b id="vwTitle"></b><small>View only · not available for download</small></div>
+    <div class="viewer-tools"><button type="button" id="vwOut" aria-label="Zoom out">−</button><span id="vwZoom">100%</span><button type="button" id="vwIn" aria-label="Zoom in">+</button><button type="button" class="vw-x" id="vwClose" aria-label="Close">×</button></div>
+  </div>
+  <div class="viewer-body" id="vwBody"><div class="vw-pages" id="vwPages"></div></div>
+</div>
 
 <div class="pw-modal-bg" id="pwModal" hidden>
   <form class="pw-modal" id="pwForm" novalidate>
@@ -110,13 +139,15 @@ async function api(path, body){
   return { ok: r.ok, status: r.status, data };
 }
 
-let docs = [], filter = 'all';
+let docs = [], filter = 'all', me_ = null;
 async function load(){
   const r = await api('/api/user/me');
   if (!r.ok || r.data.mustReset) return location.replace('/login');
   const me = r.data;
   $('who').textContent = me.name;
   $('greet').innerHTML = 'Welcome, <em>' + esc(me.name.split(' ')[0]) + '.</em>';
+  me_ = me;
+  if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
 
   $('projects').innerHTML = me.projects.length ? me.projects.map(p => `<article class="proj">
     <span class="st ${esc(p.status)}">${esc(STATUS[p.status] || p.status)}</span>
@@ -137,19 +168,99 @@ function renderDocs(){
   $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
     <div class="info"><b>${esc(d.title)}</b><small>${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
-    <div class="acts"><button type="button" class="btn btn-line btn-sm" data-view="${esc(d.id)}">View</button><button type="button" class="btn btn-solid btn-sm" data-dl="${esc(d.id)}">Download</button></div>
+    <div class="acts">${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}</div>
   </div>`).join('') : '<div class="empty">No documents have been shared with you yet. Our team will add them here.</div>';
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
-$('docs').addEventListener('click', async e => {
-  const v = e.target.closest('[data-view]'), dl = e.target.closest('[data-dl]');
-  if (!v && !dl) return;
-  const id = (v || dl).dataset.view || (v || dl).dataset.dl;
-  const win = v ? window.open('', '_blank') : null;
-  const r = await api('/api/user/document?id=' + encodeURIComponent(id) + (dl ? '&download=1' : ''));
-  if (r.status === 401) { if (win) win.close(); return location.replace('/login'); }
-  if (!r.ok) { if (win) win.close(); return say($('notice'), r.data.error || 'Could not open the document.', 'err'); }
-  if (win) win.location = r.data.url; else location.href = r.data.url;
+/* ---------- view-only document viewer ----------
+   The file is fetched with a 60-second link and drawn onto canvases (PDF pages via PDF.js, images directly),
+   so there is no download link, no "save image", and printing is blocked. A watermark with the investor's
+   name and mobile is laid over every page. This deters copying; it cannot stop a screenshot. */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let pdfjsReady = null, vwScale = 1, vwDoc = null, vwImg = null, vwRun = 0;
+function loadPdfJs(){
+  if (!pdfjsReady) pdfjsReady = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = PDFJS; s.async = true;
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; ok(window.pdfjsLib); };
+    s.onerror = () => { pdfjsReady = null; fail(new Error('Viewer could not load. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+function watermark(){
+  const text = `${me_ ? me_.name + ' · ' + me_.mobile : 'Sripadha Infrawish'} · ${new Date().toLocaleDateString('en-IN')}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240"><text x="20" y="140" transform="rotate(-24 210 120)" font-family="Arial" font-size="17" fill="#6b4a22">${text.replace(/[&<>]/g, '')}</text></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
+const vwMsg = t => { $('vwPages').innerHTML = `<div class="vw-msg">${t}</div>`; };
+function pageBox(canvas){
+  const box = document.createElement('div'); box.className = 'vw-page';
+  box.style.setProperty('--wm', watermark());
+  box.appendChild(canvas); return box;
+}
+async function drawPdf(run){
+  $('vwPages').innerHTML = '';
+  const fit = Math.min(1100, $('vwBody').clientWidth - 24);
+  for (let n = 1; n <= vwDoc.numPages; n++) {
+    if (run !== vwRun) return;
+    const page = await vwDoc.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const scale = (fit / base.width) * vwScale;
+    const vp = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    c.style.width = (vp.width / (window.devicePixelRatio || 1)) + 'px';
+    $('vwPages').appendChild(pageBox(c));
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+}
+function drawImage(){
+  $('vwPages').innerHTML = '';
+  const fit = Math.min(1100, $('vwBody').clientWidth - 24) * vwScale;
+  const ratio = Math.min(1, fit / vwImg.width) ;
+  const c = document.createElement('canvas'); c.width = vwImg.width; c.height = vwImg.height;
+  c.getContext('2d').drawImage(vwImg, 0, 0);
+  c.style.width = Math.round(vwImg.width * ratio) + 'px';
+  $('vwPages').appendChild(pageBox(c));
+}
+const redraw = () => { $('vwZoom').textContent = Math.round(vwScale * 100) + '%'; if (vwDoc) drawPdf(++vwRun); else if (vwImg) drawImage(); };
+async function openViewer(id){
+  const d = docs.find(x => x.id === id); if (!d) return;
+  vwScale = 1; vwDoc = null; vwImg = null; const run = ++vwRun;
+  $('vwTitle').textContent = d.title; $('vwZoom').textContent = '100%';
+  $('viewer').hidden = false; document.body.style.overflow = 'hidden';
+  vwMsg('Loading…');
+  try {
+    const r = await api('/api/user/document?id=' + encodeURIComponent(id));
+    if (r.status === 401) return location.replace('/login');
+    if (!r.ok) throw new Error(r.data.error || 'Could not open the document.');
+    const res = await fetch(r.data.url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not load the document. Please try again.');
+    if (run !== vwRun) return;
+    if (r.data.type === 'application/pdf') {
+      const [lib, buf] = await Promise.all([loadPdfJs(), res.arrayBuffer()]);
+      vwDoc = await lib.getDocument({ data: buf }).promise;
+      await drawPdf(run);
+    } else {
+      vwImg = await createImageBitmap(await res.blob());
+      drawImage();
+    }
+  } catch (err) { if (run === vwRun) vwMsg(esc(err.message)); }
+}
+function closeViewer(){
+  vwRun++; $('viewer').hidden = true; document.body.style.overflow = '';
+  $('vwPages').innerHTML = ''; if (vwDoc) vwDoc.destroy(); vwDoc = null; vwImg = null;
+}
+$('docs').addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view); });
+$('vwClose').addEventListener('click', closeViewer);
+$('vwIn').addEventListener('click', () => { vwScale = Math.min(3, +(vwScale + .25).toFixed(2)); redraw(); });
+$('vwOut').addEventListener('click', () => { vwScale = Math.max(.5, +(vwScale - .25).toFixed(2)); redraw(); });
+$('viewer').addEventListener('contextmenu', e => e.preventDefault());
+$('viewer').addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if ($('viewer').hidden) return;
+  if (e.key === 'Escape') return closeViewer();
+  if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
 });
 
 $('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); location.replace('/login?signedout=1'); });

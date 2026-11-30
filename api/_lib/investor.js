@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { send, readUserSession, clearUserSession, verifyPassword } from './common.js';
 import { db, T_USERS, DATA_ENV } from './db.js';
 
-const COLS = 'id,name,mobile,email,active,password_salt,password_hash,password_set_at';
+const COLS = 'id,name,mobile,email,survey_number,active,password_salt,password_hash,password_set_at';
 
 /* Fingerprint of the investor's current password: changing or resetting it ends old sessions. */
 export const userVersion = u => (u.password_hash ? crypto.createHash('sha256').update(u.password_hash).digest('base64url').slice(0, 12) : 'none');

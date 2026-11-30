@@ -231,7 +231,7 @@
   .dtable td{padding:18px 20px;color:#1b1712;vertical-align:middle;border-bottom-color:rgba(27,23,18,.09)}
   .dtable tbody tr:nth-child(even) td{background:#fdfbf7}
   .dtable tbody tr:hover td{background:#f8f3e9}
-  .dtable .nm{font-size:1.3rem;color:#1b1712;font-weight:600}
+  .dtable .nm{font-size:1.22rem;color:#2a241c;font-weight:400;letter-spacing:.005em}
   .dtable .sub2{color:#5c5345;font-size:.8rem}
   .dtable a.lnk{color:#6f522c;font-weight:500;border-bottom-color:rgba(111,82,44,.35);font-variant-numeric:tabular-nums}
   .dtable a.lnk:hover{color:#4a3518;border-bottom-color:#4a3518}
@@ -255,6 +255,8 @@
   .av.c4{color:#6e4c8a;background:linear-gradient(145deg,#f5eff9,#e8ddf1);box-shadow:inset 0 0 0 1px rgba(110,76,138,.2)}
   .av.c5{color:#2b7477;background:linear-gradient(145deg,#ecf6f6,#d8ecec);box-shadow:inset 0 0 0 1px rgba(43,116,119,.2)}
   .inv-cell .nm{white-space:nowrap}
+  .svy{display:inline-block;font-size:.82rem;font-weight:500;color:#3a2f22;background:#f4eee2;border-radius:6px;padding:3px 9px;font-variant-numeric:tabular-nums}
+  .up-hint{display:block;font-size:.74rem;color:#5c5345;margin-top:6px;line-height:1.5}
   .inv-cell > div{min-width:0}
   .doc-n{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1b1712;background:#f4eee2;border-radius:999px;padding:4px 11px 4px 9px;font-size:.84rem}
   .doc-n svg{width:14px;height:14px;fill:none;stroke:#8a6a3f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -485,6 +487,7 @@
               <div class="field"><label for="iv-mobile">Mobile number *</label>
                 <div class="in-pre"><span>+91</span><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="98765 43210"></div></div>
               <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200" placeholder="optional"></div>
+              <div class="field full"><label for="iv-survey">Survey number(s)</label><input id="iv-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
               <div class="field full"><label for="iv-notes">Notes <i class="lbl-hint">(only admins see this)</i></label><input id="iv-notes" maxlength="1000" placeholder="optional"></div>
             </div>
           </div>
@@ -576,6 +579,7 @@
       <div class="field"><label for="dw-name">Full name *</label><input id="dw-name" maxlength="150"></div>
       <div class="field"><label for="dw-mobile">Mobile number *</label><input id="dw-mobile" inputmode="tel" maxlength="20"></div>
       <div class="field"><label for="dw-email">Email</label><input id="dw-email" type="email" maxlength="200"></div>
+      <div class="field"><label for="dw-survey">Survey number(s)</label><input id="dw-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
       <div class="field"><label for="dw-notes">Notes (admin only)</label><input id="dw-notes" maxlength="1000"></div>
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
@@ -589,7 +593,7 @@
       <div class="fields">
         <div class="field"><label for="up-title">Title *</label><input id="up-title" maxlength="200" placeholder="e.g. Sale agreement"></div>
         <div class="field"><label for="up-project">Project</label><select id="up-project"></select></div>
-        <div class="field full"><label for="up-file">File * (PDF, image, Word or Excel, up to 25 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"></div>
+        <div class="field full"><label for="up-file">File * (PDF or image is best, up to 25 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="up-hint">Investors can <b>view</b> PDFs and images in their portal but cannot download them. Word/Excel files are kept for admins only.</span></div>
       </div>
       <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit" id="upBtn">Upload</button><span class="up-status" id="upStatus"></span></div>
     </form>
@@ -990,7 +994,7 @@ function renderInvestors(){
     return;
   }
   $('invList').innerHTML = `<table class="dtable"><thead><tr>
-      <th>Investor</th><th>Mobile (login)</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
+      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
     </tr></thead><tbody>` + rows.map(u => {
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
       : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
@@ -1000,6 +1004,7 @@ function renderInvestors(){
     return `<tr>
       <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
       <td data-l="Mobile (login)"><a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a></td>
+      <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
       <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
       <td data-l="Status">${status}</td>
@@ -1011,7 +1016,7 @@ function renderInvestors(){
 $('invQ').addEventListener('input', renderInvestors);
 $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value,
+  const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
     password: $('iv-pass').value, mustChange: $('iv-must').checked, projectIds: checkedIds($('iv-projects')) };
   if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
   if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate new).', 'err');
@@ -1123,7 +1128,7 @@ function openDrawer(id){
   $('dwTitle').textContent = u.name;
   $('dwMeta').textContent = `Mobile ${u.mobile} · ${u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
-  $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || '';
+  $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
   $('dw-active').checked = u.active;
   projectChecks($('dw-projects'), u.projectIds);
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
@@ -1138,7 +1143,7 @@ function openDrawer(id){
 
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
-  const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')) };
+  const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')) };
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
   if (!r.ok) return dwNote(r.data.error || 'Could not save.', 'err');

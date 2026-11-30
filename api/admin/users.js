@@ -9,11 +9,11 @@
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, passwordProblem } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
-const PUBLIC_COLS = `id,name,mobile,email,notes,active,password_set_at,last_login_at,created_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
+const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,active,password_set_at,last_login_at,created_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
 
 function shape(u) {
   return {
-    id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, active: u.active,
+    id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, surveyNumber: u.survey_number, active: u.active,
     mustChangePassword: !u.password_set_at, passwordSetAt: u.password_set_at,
     lastLoginAt: u.last_login_at, createdAt: u.created_at,
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
@@ -23,6 +23,8 @@ function shape(u) {
 
 function readUser(b, res) {
   const u = { name: clean(b.name, 150), mobile: normalizeMobile(b.mobile), email: clean(b.email, 200) || null, notes: clean(b.notes, 1000) || null };
+  // only touch the survey number when the request includes it, so other edits never wipe it
+  if ('surveyNumber' in b) u.survey_number = clean(b.surveyNumber, 300) || null;
   if (!u.name) { send(res, 400, { error: 'Name is required.' }); return null; }
   if (!u.mobile) { send(res, 400, { error: 'Enter a valid mobile number (digits only, e.g. 9876543210).' }); return null; }
   if (u.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { send(res, 400, { error: 'Enter a valid email or leave it empty.' }); return null; }

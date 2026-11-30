@@ -1,7 +1,10 @@
-/* GET /api/user/document?id=<docId>[&download=1] — short-lived link to one of the investor's own documents. */
+/* GET /api/user/document?id=<docId> — a very short-lived link the portal's viewer uses to show one of the
+   investor's own documents. Investors can view only: there is no download option, the link expires in
+   60 seconds, and only PDFs and images (which the viewer can display) are served. */
 import { send, onlyMethods, withErrors, isUuid } from '../_lib/common.js';
 import { db, signedDownloadUrl, T_DOCUMENTS, DATA_ENV } from '../_lib/db.js';
 import { requireUser } from '../_lib/investor.js';
+import { VIEWABLE } from './me.js';
 
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET'])) return;
@@ -11,7 +14,10 @@ export default withErrors(async function handler(req, res) {
   const id = req.query?.id;
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
   // the user_id filter is what stops one investor opening another investor's file
-  const [d] = await db('GET', `${T_DOCUMENTS}?select=file_path,file_name&id=eq.${id}&user_id=eq.${u.id}&env=eq.${DATA_ENV}`);
+  const [d] = await db('GET', `${T_DOCUMENTS}?select=file_path,content_type&id=eq.${id}&user_id=eq.${u.id}&env=eq.${DATA_ENV}`);
   if (!d) return send(res, 404, { error: 'Document not found' });
-  send(res, 200, { url: await signedDownloadUrl(d.file_path, req.query.download ? d.file_name : null) });
+  if (!VIEWABLE.includes(d.content_type)) return send(res, 415, { error: 'This document can be viewed only at the Sripadha office. Please contact our team.' });
+
+  res.setHeader('Cache-Control', 'no-store');
+  send(res, 200, { url: await signedDownloadUrl(d.file_path, null, 60), type: d.content_type });
 });

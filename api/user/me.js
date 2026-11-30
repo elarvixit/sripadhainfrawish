@@ -3,20 +3,26 @@ import { send, onlyMethods, withErrors } from '../_lib/common.js';
 import { db, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, DATA_ENV } from '../_lib/db.js';
 import { requireUser } from '../_lib/investor.js';
 
+/* Investors only view documents in the portal's viewer; that works for PDFs and images. */
+export const VIEWABLE = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET'])) return;
   const u = await requireUser(req, res); if (!u) return;
 
-  const profile = { name: u.name, mobile: u.mobile, email: u.email, mustReset: u.mustReset };
+  const profile = { name: u.name, mobile: u.mobile, email: u.email, surveyNumber: u.survey_number || null, mustReset: u.mustReset };
   if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
 
   const [tags, docs] = await Promise.all([
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description)&user_id=eq.${u.id}`),
-    db('GET', `${T_DOCUMENTS}?select=id,title,file_name,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
+    db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
   send(res, 200, {
     ...profile,
     projects: tags.map(t => t[T_PROJECTS]).filter(Boolean),
-    documents: docs.map(d => ({ id: d.id, title: d.title, fileName: d.file_name, type: d.content_type, size: d.size_bytes, uploadedAt: d.uploaded_at, projectId: d.project_id, project: d[T_PROJECTS]?.name || null }))
+    documents: docs.map(d => ({
+      id: d.id, title: d.title, type: d.content_type, size: d.size_bytes, uploadedAt: d.uploaded_at,
+      projectId: d.project_id, project: d[T_PROJECTS]?.name || null, viewable: VIEWABLE.includes(d.content_type)
+    }))
   });
 });
