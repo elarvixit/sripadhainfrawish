@@ -276,6 +276,12 @@
   .side-site{color:#a39478}
 
   .svy{white-space:nowrap}
+  .filters-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .fsel{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px 0 12px}
+  .fsel:focus-within{border-color:var(--accent)}
+  .fsel span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
+  .fsel select{border:0;outline:none;background:transparent;padding:10px 4px;font-family:inherit;font-size:.86rem;color:var(--ink);max-width:200px;cursor:pointer}
+  @media(max-width:760px){.filters-row{width:100%;justify-content:stretch}.fsel,.filters-row .search-box{flex:1 1 100%}.fsel select{flex:1;max-width:none}}
   .dtable .chip.ref-chip{background:#eef3fb;border-color:rgba(45,79,138,.3);color:#1f3b6c}
   .dtable .chip.ref-chip i{color:#4a6390}
   #invList, #list{overflow-x:auto}
@@ -663,7 +669,12 @@
       <div class="panel" id="invPanel">
         <div class="panel-bar">
           <div class="panel-title">Investor accounts</div>
-          <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email…"></div>
+          <div class="filters-row">
+            <label class="fsel"><span>Project</span><select id="invFProject"><option value="">All projects</option></select></label>
+            <label class="fsel"><span>Survey no.</span><select id="invFSurvey"><option value="">All survey numbers</option></select></label>
+            <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="invQ" type="search" placeholder="Search name, mobile, email, survey no.…"></div>
+            <button type="button" class="mini" id="invFClear" hidden>Clear filters</button>
+          </div>
         </div>
         <div id="invList"></div>
       </div>
@@ -1142,6 +1153,7 @@ async function loadInvestors(){
   if (!guard(rp) || !guard(ru)) return;
   if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
   projects = rp.data.items || []; investors = ru.data.items || [];
+  fillInvestorFilters();
   projectChecks($('iv-projects'), checkedIds($('iv-projects')));
   if (!$('iv-pass').value) { $('iv-pass').value = makePassword(); }   // a ready-made password; the admin can type over it
   updatePwUi(); updateLoginId();
@@ -1149,14 +1161,19 @@ async function loadInvestors(){
 }
 function renderInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
-  const rows = investors.filter(u => !q || [u.name, u.mobile, u.email].some(v => String(v || '').toLowerCase().includes(q)));
+  const fp = $('invFProject').value, fs = $('invFSurvey').value;
+  const rows = investors.filter(u =>
+    (!q || [u.name, u.mobile, u.email, u.surveyNumber].some(v => String(v || '').toLowerCase().includes(q))) &&
+    (!fp || (fp === '__none' ? !u.projectIds.length : u.projectIds.includes(fp))) &&
+    (!fs || surveyParts(u.surveyNumber).includes(fs)));
+  $('invFClear').hidden = !(q || fp || fs);
   $('cntInv').textContent = investors.length;
   $('isTotal').textContent = investors.length;
   $('isActive').textContent = investors.filter(u => u.active).length;
   $('isPending').textContent = investors.filter(u => u.active && u.mustChangePassword).length;
   $('isDocs').textContent = investors.reduce((n, u) => n + (u.documents || 0), 0);
   if (!rows.length) {
-    $('invList').innerHTML = investors.length ? '<div class="empty">No investors match your search.</div>'
+    $('invList').innerHTML = investors.length ? '<div class="empty">No investors match these filters.</div>'
       : true ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
       : '<div class="empty">No investors yet. Fill in the form above to create the first one.</div>';
     return;
@@ -1182,6 +1199,17 @@ function renderInvestors(){
   }).join('') + '</tbody></table>';
 }
 $('invQ').addEventListener('input', renderInvestors);
+/* filters: by project, and by each individual survey number ("Sy. No. 45/2, 46/1A" counts as two) */
+const surveyParts = s => String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+function fillInvestorFilters(){
+  const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
+  keep($('invFProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__none">No project tagged</option>');
+  const surveys = [...new Set(investors.flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  keep($('invFSurvey'), '<option value="">All survey numbers</option>' + surveys.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
+}
+$('invFProject').addEventListener('change', renderInvestors);
+$('invFSurvey').addEventListener('change', renderInvestors);
+$('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; renderInvestors(); });
 $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
