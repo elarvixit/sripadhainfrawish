@@ -7,6 +7,8 @@ const FIELDS = {
   landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] }
 };
 
+const REFERRED_BY = ['Friend', 'Existing Investor', 'Other'];
+
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
   const b = jsonBody(req, res);
@@ -26,6 +28,22 @@ export default withErrors(async function handler(req, res) {
   if (row.mobile.replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please enter a valid mobile number' });
   if (type === 'investor' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return send(res, 400, { error: 'Please enter a valid email' });
   if (b.consent !== true) return send(res, 400, { error: 'Consent is required' });
+
+  // "Referred By" (investor form). Only written when chosen, so plain enquiries never touch these columns.
+  if (type === 'investor' && clean(b.referredBy)) {
+    const by = clean(b.referredBy, 40);
+    if (!REFERRED_BY.includes(by)) return send(res, 400, { error: 'Please choose who referred you.' });
+    row.referred_by = by;
+    if (by === 'Other') {
+      row.heard_from = clean(b.heardFrom, 200);
+      if (!row.heard_from) return send(res, 400, { error: 'Please tell us where you heard about us.' });
+    } else {
+      row.referrer_name = clean(b.referrerName, 200);
+      row.referrer_mobile = clean(b.referrerMobile, 20).replace(/\D/g, '');
+      if (!row.referrer_name) return send(res, 400, { error: `Please enter the ${by === 'Friend' ? "friend's" : "investor's"} name.` });
+      if (!/^[0-9]{10}$/.test(row.referrer_mobile)) return send(res, 400, { error: `Please enter the ${by === 'Friend' ? "friend's" : "investor's"} 10-digit mobile number.` });
+    }
+  }
 
   row.consent = true;
   row.page = clean(b.page, 300) || null;

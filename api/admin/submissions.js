@@ -3,7 +3,8 @@
 import { send, onlyMethods, requireAdmin, clean, withErrors } from '../_lib/common.js';
 import { db, T_ENQUIRIES, DATA_ENV } from '../_lib/db.js';
 
-const COLS = 'id,type,name,mobile,email,city,interest,range,location,size,ownership,discussion,message,consent,page,created_at';
+/* select=* so newer columns (referral details, migration 005) appear when present without breaking before */
+const COLS = '*';
 
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET', 'DELETE'])) return;
@@ -26,5 +27,10 @@ export default withErrors(async function handler(req, res) {
     items.push(...page);
     if (page.length < 1000) break;
   }
-  send(res, 200, { items: items.map(r => ({ ...r, submittedAt: r.created_at })) });
+  send(res, 200, { items: items.map(r => ({
+    id: r.id, type: r.type, name: r.name, mobile: r.mobile, email: r.email, city: r.city, interest: r.interest, range: r.range,
+    location: r.location, size: r.size, ownership: r.ownership, discussion: r.discussion, message: r.message,
+    referredBy: r.referred_by || null, referrerName: r.referrer_name || null, referrerMobile: r.referrer_mobile || null, heardFrom: r.heard_from || null,
+    submittedAt: r.created_at
+  })) });
 });

@@ -21,10 +21,13 @@ function shape(u) {
   };
 }
 
-function readUser(b, res) {
+function readUser(b, res, requireSurvey = false) {
   const u = { name: clean(b.name, 150), mobile: normalizeMobile(b.mobile), email: clean(b.email, 200) || null, notes: clean(b.notes, 1000) || null };
-  // only touch the survey number when the request includes it, so other edits never wipe it
-  if ('surveyNumber' in b) u.survey_number = clean(b.surveyNumber, 300) || null;
+  // survey number is required on create; on edits it is only touched when the request includes it
+  if ('surveyNumber' in b || requireSurvey) {
+    u.survey_number = clean(b.surveyNumber, 300) || null;
+    if (!u.survey_number) { send(res, 400, { error: 'Survey number(s) are required.' }); return null; }
+  }
   if (!u.name) { send(res, 400, { error: 'Name is required.' }); return null; }
   if (!u.mobile) { send(res, 400, { error: 'Enter a valid mobile number (digits only, e.g. 9876543210).' }); return null; }
   if (u.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { send(res, 400, { error: 'Enter a valid email or leave it empty.' }); return null; }
@@ -64,7 +67,7 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'POST' && !id) {
     const b = jsonBody(req, res); if (!b) return;
-    const u = readUser(b, res); if (!u) return;
+    const u = readUser(b, res, true); if (!u) return;
     const pw = passwordFields(b, res); if (!pw) return;
     let row;
     try { [row] = await db('POST', T_USERS, { ...u, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' }); }

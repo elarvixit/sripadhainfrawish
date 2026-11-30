@@ -35,11 +35,11 @@
     "postalCode": "560066",
     "addressCountry": "IN"
   },
-  "telephone": "+91-8904196431",
+  "telephone": "+91-7032738985",
   "email": "sripadhainfrawish@gmail.com",
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+91-8904196431",
+    "telephone": "+91-7032738985",
     "contactType": "customer service",
     "areaServed": "IN"
   },
@@ -621,6 +621,10 @@
   .consent span{font-size:.78rem;color:var(--muted)}
   .form-card .btn{margin-top:28px;width:100%}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .field[hidden]{display:none}
+  .field select.placeholder{color:#8f8676}
+  .field.ref-name:not([hidden]),.field.ref-src:not([hidden]),.field.ref-src-more:not([hidden]){animation:refIn .35s cubic-bezier(.16,1,.3,1)}
+  @keyframes refIn{from{opacity:0;transform:translateY(-4px)}}
   .form-err{grid-column:1/-1;margin-top:12px;font-size:.84rem;color:#8a3f3f;border:1px solid rgba(138,63,63,.4);background:rgba(138,63,63,.07);padding:10px 14px;border-radius:3px}
   .form-err[hidden]{display:none}
   .form-card button[type=submit]:disabled{opacity:.6;cursor:progress}
@@ -1025,7 +1029,7 @@
           </ol>
           <form class="fields" data-form="investor">
             <div class="field"><label for="inv-name">Name *</label><input id="inv-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
-            <div class="field"><label for="inv-mobile">Mobile *</label><input id="inv-mobile" type="tel" required autocomplete="tel" placeholder="+91"></div>
+            <div class="field"><label for="inv-mobile">Mobile *</label><input id="inv-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
             <div class="field"><label for="inv-email">Email *</label><input id="inv-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
             <div class="field"><label for="inv-city">City</label><input id="inv-city" type="text" autocomplete="address-level2" placeholder="City of residence"></div>
             <div class="field"><label for="inv-interest">Interest</label>
@@ -1034,6 +1038,19 @@
             <div class="field"><label for="inv-range">Preferred Range</label>
               <select id="inv-range"><option>Up to ₹25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 Cr +</option><option>Prefer to discuss</option></select>
             </div>
+            <!-- Referred By: Friend / Existing Investor -> their name + mobile; Other -> where they heard about us -->
+            <div class="field full"><label for="inv-ref">Referred By</label>
+              <select id="inv-ref" class="placeholder"><option value="" selected>Select</option><option>Friend</option><option>Existing Investor</option><option>Other</option></select>
+            </div>
+            <div class="field ref-name" hidden><label for="inv-ref-name">Friend's Name *</label><input id="inv-ref-name" type="text" autocomplete="off" placeholder="Friend's full name"></div>
+            <div class="field ref-name" hidden><label for="inv-ref-mobile">Friend's Mobile *</label><input id="inv-ref-mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" autocomplete="off" placeholder="10-digit mobile number"></div>
+            <div class="field full ref-src" hidden><label for="inv-ref-source">Where did you hear about us? *</label>
+              <select id="inv-ref-source" class="placeholder"><option value="" selected>Select</option>
+                <optgroup label="Social media"><option>Instagram</option><option>Facebook</option><option>YouTube</option><option>LinkedIn</option><option>WhatsApp</option></optgroup>
+                <optgroup label="Other sources"><option>Google Search</option><option>Newspaper / Magazine</option><option>Hoarding / Banner</option><option>Property Expo / Event</option><option>Something else</option></optgroup>
+              </select>
+            </div>
+            <div class="field full ref-src-more" hidden><label for="inv-ref-source-other">Please specify *</label><input id="inv-ref-source-other" type="text" autocomplete="off" placeholder="Where did you hear about us?"></div>
             <div class="field full"><label for="inv-msg">Message</label><textarea id="inv-msg" placeholder="Tell us a little about what you're looking for…"></textarea></div>
             <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
             <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish regarding opportunities and updates.</span></label>
@@ -1206,8 +1223,8 @@
           4th Floor, Block A<br>
           Pattandur Agrahara, Whitefield<br>
           Bengaluru — 560 066<br><br>
-          Phone: <a href="tel:+918904196431">+91 89041 96431</a><br>
-          WhatsApp: <a href="https://wa.me/918904196431?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener">+91 89041 96431</a><br>
+          Phone: <a href="tel:+917032738985">+91 70327 38985</a><br>
+          WhatsApp: <a href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener">+91 70327 38985</a><br>
           Email: <a href="mailto:sripadhainfrawish@gmail.com">sripadhainfrawish@gmail.com</a>
         </address>
       </div>
@@ -1225,7 +1242,7 @@
 </footer>
 
 <!-- floating -->
-<a class="float-contact" href="https://wa.me/918904196431?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
+<a class="float-contact" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
   <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z"/></svg>
 </a>
 <div class="sticky-cta">
@@ -1523,8 +1540,41 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
 });
 
 /* ---------- forms: saved through /api/submit, read on /admin ---------- */
+/* "Referred By": Friend / Existing Investor -> their name + 10-digit mobile; Other -> where they heard about us */
+(() => {
+  const $ = id => document.getElementById(id);
+  const sel = $('inv-ref'), rName = $('inv-ref-name'), rMobile = $('inv-ref-mobile');
+  const source = $('inv-ref-source'), sourceOther = $('inv-ref-source-other');
+  if (!sel) return;
+  const show = (input, on) => {            // hidden fields are cleared and not required
+    input.closest('.field').hidden = !on;
+    input.required = on;
+    if (!on) { input.value = ''; if (input.tagName === 'SELECT') input.classList.add('placeholder'); }
+  };
+  const WHO = { 'Friend': ["Friend's", "Friend's full name"], 'Existing Investor': ["Investor's", "Existing investor's full name"] };
+  sel.addEventListener('change', () => {
+    const w = WHO[sel.value], other = sel.value === 'Other';
+    sel.classList.toggle('placeholder', !sel.value);
+    show(rName, !!w); show(rMobile, !!w);
+    show(source, other);
+    if (!other) show(sourceOther, false);
+    if (w) { rName.labels[0].textContent = w[0] + ' Name *'; rMobile.labels[0].textContent = w[0] + ' Mobile *'; rName.placeholder = w[1]; }
+  });
+  source.addEventListener('change', () => { source.classList.toggle('placeholder', !source.value); show(sourceOther, source.value === 'Something else'); });
+  // mobile numbers (investor's and referrer's): digits only, exactly 10
+  [rMobile, $('inv-mobile')].forEach(m => {
+    m.addEventListener('input', () => {
+      let d = m.value.replace(/\D/g, '');
+      if (d.length > 10) d = d.replace(/^(91|0)/, '');   // pasted with +91 / 0 in front
+      m.value = d.slice(0, 10); m.setCustomValidity('');
+    });
+    m.addEventListener('invalid', () => m.setCustomValidity(m.value ? 'Enter a 10-digit mobile number (numbers only).' : 'Enter the mobile number.'));
+  });
+})();
+
 const FORM_FIELDS = {
-  investor:  { name:'inv-name', mobile:'inv-mobile', email:'inv-email', city:'inv-city', interest:'inv-interest', range:'inv-range', message:'inv-msg' },
+  investor:  { name:'inv-name', mobile:'inv-mobile', email:'inv-email', city:'inv-city', interest:'inv-interest', range:'inv-range',
+               referredBy:'inv-ref', referrerName:'inv-ref-name', referrerMobile:'inv-ref-mobile', message:'inv-msg' },
   landowner: { name:'lo-name', mobile:'lo-mobile', location:'lo-loc', size:'lo-size', ownership:'lo-own', discussion:'lo-type', message:'lo-msg' }
 };
 document.querySelectorAll('form[data-form]').forEach(form => {
@@ -1538,6 +1588,10 @@ document.querySelectorAll('form[data-form]').forEach(form => {
     const btn = form.querySelector('button[type=submit]');
     const payload = { type, consent: form.querySelector('.consent input').checked, website: form.querySelector('.hp input')?.value || '', page: location.href };
     Object.entries(FORM_FIELDS[type]).forEach(([k, id]) => { payload[k] = document.getElementById(id)?.value || ''; });
+    if (type === 'investor') {
+      const src = document.getElementById('inv-ref-source').value;
+      payload.heardFrom = src === 'Something else' ? document.getElementById('inv-ref-source-other').value : src;
+    }
 
     err.hidden = true; btn.disabled = true;
     try {

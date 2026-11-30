@@ -276,6 +276,8 @@
   .side-site{color:#a39478}
 
   .svy{white-space:nowrap}
+  .dtable .chip.ref-chip{background:#eef3fb;border-color:rgba(45,79,138,.3);color:#1f3b6c}
+  .dtable .chip.ref-chip i{color:#4a6390}
   #invList, #list{overflow-x:auto}
   @media(min-width:861px){#invList .dtable, #list .dtable{min-width:980px}}
 
@@ -591,7 +593,7 @@
                 <div class="field"><label for="iv-mobile">Mobile number *</label>
                   <div class="in-pre"><span>+91</span><input id="iv-mobile" inputmode="tel" maxlength="20" placeholder="98765 43210"></div></div>
                 <div class="field"><label for="iv-email">Email</label><input id="iv-email" type="email" maxlength="200" placeholder="optional"></div>
-                <div class="field"><label for="iv-survey">Survey number(s)</label><input id="iv-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
+                <div class="field"><label for="iv-survey">Survey number(s) *</label><input id="iv-survey" required maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
                 <div class="field"><label for="iv-notes">Notes <i class="lbl-hint">(only admins see this)</i></label><input id="iv-notes" maxlength="1000" placeholder="optional"></div>
               </div>
             </section>
@@ -710,7 +712,7 @@
       <div class="field"><label for="dw-name">Full name *</label><input id="dw-name" maxlength="150"></div>
       <div class="field"><label for="dw-mobile">Mobile number *</label><input id="dw-mobile" inputmode="tel" maxlength="20"></div>
       <div class="field"><label for="dw-email">Email</label><input id="dw-email" type="email" maxlength="200"></div>
-      <div class="field"><label for="dw-survey">Survey number(s)</label><input id="dw-survey" maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
+      <div class="field"><label for="dw-survey">Survey number(s) *</label><input id="dw-survey" required maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
       <div class="field"><label for="dw-notes">Notes (admin only)</label><input id="dw-notes" maxlength="1000"></div>
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
@@ -899,7 +901,11 @@ function render(){
     </tr></thead><tbody>` + rows.map(it => {
     const tel = String(it.mobile || '').replace(/[^\d+]/g, '');
     const waNum = tel.replace(/^\+/, '').length === 10 ? '91' + tel.replace(/^\+/, '') : tel.replace(/^\+/, '');
-    const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span class="chip"><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('');
+    const ref = !it.referredBy ? ''
+      : it.referredBy === 'Other'
+        ? `<span class="chip ref-chip"><i>Heard from:</i> ${esc(it.heardFrom || '—')}</span>`
+        : `<span class="chip ref-chip"><i>Referred by ${esc(it.referredBy === 'Friend' ? 'friend' : 'investor')}:</i> ${esc(it.referrerName || '')}${it.referrerMobile ? ` · <a class="lnk" href="tel:${esc(it.referrerMobile)}">${esc(it.referrerMobile)}</a>` : ''}</span>`;
+    const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span class="chip"><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('') + ref;
     return `<tr>
       <td class="when-d" data-l="Received">${esc(day(it.submittedAt))}<small>${esc(time(it.submittedAt))}</small></td>
       <td data-l="Type"><span class="badge ${esc(it.type)}">${it.type === 'landowner' ? 'Landowner' : 'Investor'}</span></td>
@@ -935,6 +941,7 @@ $('list').addEventListener('click', async e => {
 /* CSV for Excel: UTF-8 BOM, quoted cells, formula-looking values neutralised */
 $('btnCsv').addEventListener('click', () => {
   const cols = [['submittedAt','Submitted'],['type','Type'],['name','Name'],['mobile','Mobile'],['email','Email'],['city','City'],['interest','Interest'],['range','Range'],
+                ['referredBy','Referred by'],['referrerName','Referrer name'],['referrerMobile','Referrer mobile'],['heardFrom','Heard from'],
                 ['location','Land location'],['size','Land size'],['ownership','Ownership'],['discussion','Discussion'],['message','Message']];
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const lines = [cols.map(c => cell(c[1])).join(',')].concat(visible().map(it => cols.map(([k]) => cell(k === 'submittedAt' ? fmt(it[k]) : it[k])).join(',')));
@@ -1180,6 +1187,7 @@ $('invForm').addEventListener('submit', async e => {
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
     password: $('iv-pass').value, mustChange: $('iv-must').checked, projectIds: checkedIds($('iv-projects')) };
   if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
+  if (!body.surveyNumber.trim()) { $('iv-survey').focus(); return flash('Enter the survey number(s) for this investor.', 'err'); }
   if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate new).', 'err');
   $('ivCreate').disabled = true;
   const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
@@ -1340,6 +1348,7 @@ function openDrawer(id){
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')) };
+  if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
   if (!r.ok) return dwNote(r.data.error || 'Could not save.', 'err');
