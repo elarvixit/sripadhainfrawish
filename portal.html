@@ -12,33 +12,104 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/portal.css">
 <style>
-  .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-  .proj{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:24px 24px 22px}
+  body{background:var(--bg)}
+  .p-main{padding:34px 0 70px}
+  /* header user chip */
+  .p-header{position:sticky;top:0;z-index:20;background:rgba(242,238,227,.92);backdrop-filter:blur(10px)}
+  .p-header .who{display:inline-flex;align-items:center;gap:9px;color:var(--ink-2)}
+  .p-header .who i{flex:none;width:30px;height:30px;border-radius:50%;background:#efe3cd;color:#8a5a2e;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--serif);font-size:1rem;font-weight:500;text-transform:uppercase}
+  .p-header .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+  .hlink{background:none;border:none;padding:0;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--muted)}
+  .hlink:hover{color:var(--ink)}
+  @media(max-width:640px){.p-header .who{display:none}.p-header .logo img{height:40px}}
+
+  /* welcome banner */
+  .hero{position:relative;overflow:hidden;border-radius:14px;color:var(--ink-dark);padding:46px 46px 40px;
+    background:radial-gradient(ellipse at 88% 0%,rgba(201,160,96,.30),transparent 55%),linear-gradient(135deg,#16130e 0%,#241c13 55%,#3a2b1a 100%);
+    box-shadow:0 30px 60px -40px rgba(40,28,12,.7)}
+  .hero .ph-art{position:absolute;right:0;bottom:0;width:62%;height:100%;fill:rgba(201,160,96,.10);pointer-events:none}
+  .hero .ph-art circle{fill:rgba(201,160,96,.22)}
+  .hero > *:not(.ph-art){position:relative}
+  .hero .kicker{color:#c9a060;margin-bottom:14px}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:10px;color:#f6f1e4}
+  .hero h1 em{color:#d2ad72}
+  .hero .lead{color:#b9ad95;max-width:520px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+  .stat{border:1px solid rgba(239,233,219,.16);background:rgba(239,233,219,.05);border-radius:10px;padding:16px 18px;backdrop-filter:blur(4px);min-width:0}
+  .stat span{display:block;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:#a2977f;margin-bottom:6px}
+  .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:2rem;line-height:1.1;color:#f6f1e4}
+  .stat b.txt{font-family:var(--sans);font-size:1.02rem;font-weight:400;line-height:1.45;padding-top:6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  @media(max-width:720px){.hero{padding:32px 22px 26px;border-radius:12px}.stats{grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}.stat.wide{grid-column:1/-1}.stat b{font-size:1.7rem}}
+
+  /* sections */
+  .section-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:48px 0 20px}
+  .section-h h2{font-size:1.9rem}
+  .section-h .n{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#8a5a2e;background:#efe3cd;border-radius:999px;padding:5px 12px;white-space:nowrap}
+
+  /* project cards */
+  .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+  .proj{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(27,23,18,.04);transition:box-shadow .3s,transform .3s}
+  .proj:hover{box-shadow:0 20px 40px -26px rgba(70,45,20,.5);transform:translateY(-2px)}
+  .proj-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(160deg,#f4ead8 0%,#ead9bd 55%,#dcc49f 100%)}
+  .proj-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+  .proj:hover .proj-img img{transform:scale(1.04)}
+  .proj-img .ph-art{position:absolute;inset:0;width:100%;height:100%;fill:rgba(138,90,46,.16)}
+  .proj-img .ph-art circle{fill:rgba(255,255,255,.55)}
+  .st{position:absolute;top:14px;left:14px;display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px 5px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:#8a5a2e;box-shadow:0 4px 14px -6px rgba(27,23,18,.45)}
+  .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .st.ongoing{color:#3f6a31}.st.completed{color:#1f3b6c}
+  .proj-in{display:flex;flex-direction:column;flex:1;padding:20px 22px 18px}
   .proj h3{font-size:1.6rem;margin-bottom:6px}
-  .proj .loc{font-size:.8rem;color:var(--muted);margin-bottom:10px}
-  .proj p{font-size:.88rem;color:var(--ink-2)}
-  .st{display:inline-block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px;border:1px solid var(--accent-line);color:var(--accent)}
-  .st.ongoing{color:#4c7a3c;border-color:#bcd2b3;background:#eef4ea}.st.completed{color:#1f3b6c;border-color:#c2cbe0;background:#eef1f6}
+  .proj .loc{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);margin-bottom:12px}
+  .proj .loc svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7}
+  .proj p{font-size:.88rem;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .proj.open p{display:block}
+  .proj .more{align-self:flex-start;background:none;border:none;padding:0;margin-top:8px;font-size:.74rem;letter-spacing:.06em;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  .proj-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px}
+  .proj-foot .line{flex:1;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .doc-link{display:inline-flex;align-items:center;gap:7px;background:none;border:none;padding:0;font-size:.8rem;color:var(--ink-2)}
+  .doc-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+  button.doc-link:hover{color:var(--accent)}
+  .doc-link .go{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  /* one project: a wide card, photo beside the text */
+  @media(min-width:760px){
+    .proj-grid.one{grid-template-columns:1fr}
+    .proj-grid.one .proj{flex-direction:row}
+    .proj-grid.one .proj-img{flex:0 0 46%;aspect-ratio:auto;min-height:280px}
+    .proj-grid.one .proj-in{padding:30px 34px 26px}
+    .proj-grid.one .proj h3{font-size:2.1rem}
+    .proj-grid.one .proj p{display:block;font-size:.94rem}
+    .proj-grid.one .proj .more{display:none}
+  }
+
+  /* documents */
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .filters button{border:1px solid var(--line-strong);background:none;border-radius:999px;padding:7px 14px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .docs{display:flex;flex-direction:column;gap:10px}
-  .doc{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:16px 18px}
-  .doc .ic{flex:none;width:42px;height:42px;border-radius:8px;background:var(--accent-faint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.62rem;letter-spacing:.08em;font-weight:500;text-transform:uppercase}
+  .docs{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+  .docs.none{border:none;background:none}
+  .doc{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;transition:background .2s}
+  .doc + .doc{border-top:1px solid var(--line)}
+  .doc:hover{background:#fcf9f2}
+  .doc .ic{flex:none;width:44px;height:52px;border-radius:6px;background:#f6ecdd;color:#8a5a2e;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:.6rem;letter-spacing:.08em;font-weight:500;text-transform:uppercase;position:relative}
+  .doc .ic::before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;border-color:transparent #fff #e6d3b3 transparent;border-radius:0 0 0 3px}
   .doc .info{flex:1;min-width:0}
-  .doc b{display:block;font-weight:500;font-size:.96rem;overflow:hidden;text-overflow:ellipsis}
-  .doc small{color:var(--muted);font-size:.76rem}
+  .doc b{display:block;font-weight:500;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc small{color:var(--muted);font-size:.78rem}
   .doc .acts{display:flex;gap:8px;flex:none}
-  @media(max-width:560px){.doc{flex-wrap:wrap}.doc .acts{width:100%}.doc .acts .btn{flex:1}}
-  .empty{border:1px dashed var(--accent-line);border-radius:var(--r);padding:44px 20px;text-align:center;color:var(--muted);font-size:.9rem}
-  .section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:44px 0 18px}
-  .section-h h2{font-size:1.9rem}
-  .pw-modal-bg{position:fixed;inset:0;background:rgba(22,19,14,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
-  .pw-modal{background:var(--bg);border-radius:var(--r);max-width:440px;width:100%;padding:34px 30px}
-  .svy-card{display:inline-flex;align-items:baseline;gap:10px;margin-top:16px;background:#fff;border:1px solid var(--accent-line);border-radius:999px;padding:8px 16px}
-  .svy-card span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-  .svy-card b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  @media(max-width:560px){.doc{flex-wrap:wrap;padding:16px}.doc b{white-space:normal}.doc .acts{width:100%}.doc .acts .btn{flex:1}}
+  .empty{border:1px dashed var(--accent-line);border-radius:12px;padding:46px 20px;text-align:center;color:var(--muted);font-size:.9rem;background:rgba(255,255,255,.45)}
+  .empty svg{width:34px;height:34px;margin:0 auto 12px;fill:none;stroke:#b79a6c;stroke-width:1.3}
   .view-only{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--accent-line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+
+  /* help strip */
+  .help{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:48px;border:1px solid var(--accent-line);border-radius:12px;background:#fbf6ea;padding:24px 28px}
+  .help h3{font-size:1.5rem;margin-bottom:2px}
+  .help p{font-size:.88rem;color:var(--muted)}
+  .help .acts{display:flex;gap:10px;flex-wrap:wrap}
+  @media(max-width:560px){.help{padding:22px 20px}.help .acts{width:100%}.help .acts .btn{flex:1}}
+  .pw-modal-bg{position:fixed;inset:0;background:rgba(22,19,14,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+  .pw-modal{background:var(--bg);border-radius:12px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);max-width:440px;width:100%;padding:34px 30px}
   .viewer{position:fixed;inset:0;z-index:80;background:#1b1712;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
   .viewer[hidden]{display:none}
   .viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#16130e;color:#efe9db;border-bottom:1px solid rgba(239,233,219,.12)}
@@ -62,9 +133,9 @@
   <div class="wrap">
     <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <nav class="hright">
-      <span class="who" id="who"></span>
+      <span class="who"><i id="whoI"></i><span id="who"></span></span>
       <a href="/">Site</a>
-      <button type="button" class="linkbtn" id="pwBtn" style="text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--muted)">Password</button>
+      <button type="button" class="hlink" id="pwBtn">Password</button>
       <button type="button" class="btn btn-line btn-sm" id="signout">Sign out</button>
     </nav>
   </div>
@@ -75,22 +146,33 @@
     <div class="loading" id="loading">Loading your portfolio…</div>
 
     <div id="app" hidden>
-      <div class="p-head">
-        <div>
-          <div class="kicker">Investor Portal</div>
-          <h1 id="greet">Welcome.</h1>
-          <p class="lead" style="margin:0">Your projects with Sripadha Infrawish, and the documents our team has shared with you.</p>
-          <div class="svy-card" id="svyCard" hidden><span>Survey number(s)</span><b id="svyNo"></b></div>
+      <section class="hero">
+        <svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="236" cy="62" r="20"/><path d="M0 150 L70 96 L118 132 L176 78 L250 140 L320 104 L320 200 L0 200Z"/><path d="M0 176 Q80 140 160 168 T320 158 L320 200 L0 200Z"/></svg>
+        <div class="kicker">Investor Portal</div>
+        <h1 id="greet">Welcome.</h1>
+        <p class="lead">Your projects with Sripadha Infrawish, and the documents our team has shared with you.</p>
+        <div class="stats">
+          <div class="stat"><span>Projects</span><b id="stProj">0</b></div>
+          <div class="stat"><span>Documents</span><b id="stDocs">0</b></div>
+          <div class="stat wide" id="svyCard" hidden><span>Survey number(s)</span><b class="txt" id="svyNo"></b></div>
         </div>
-      </div>
-      <div class="notice" id="notice" hidden role="status"></div>
+      </section>
+      <div class="notice" id="notice" hidden role="status" style="margin-top:20px"></div>
 
-      <div class="section-h"><h2>Your <em>projects.</em></h2></div>
+      <div class="section-h"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
 
-      <div class="section-h"><h2>Your <em>documents.</em></h2></div>
+      <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
       <div class="filters" id="filters"></div>
       <div class="docs" id="docs"></div>
+
+      <section class="help">
+        <div><h3>Need a hand?</h3><p>Questions about your project or a document? Our team is happy to help.</p></div>
+        <div class="acts">
+          <a class="btn btn-solid btn-sm" href="tel:+917032738985">Call +91 70327 38985</a>
+          <a class="btn btn-line btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </section>
     </div>
   </div>
 </main>
@@ -121,7 +203,7 @@
   </form>
 </div>
 
-<footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Need help? Contact the Sripadha team.</p></div></footer>
+<footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Strategic land · Bengaluru</p></div></footer>
 
 <script>
 (() => {
@@ -140,38 +222,61 @@ async function api(path, body){
 }
 
 let docs = [], filter = 'all', me_ = null;
+const PH_ART = '<svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="236" cy="62" r="20"/><path d="M0 150 L70 96 L118 132 L176 78 L250 140 L320 104 L320 200 L0 200Z"/><path d="M0 176 Q80 140 160 168 T320 158 L320 200 L0 200Z"/></svg>';
+const DOC_IC = '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>';
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
   if (!r.ok || r.data.mustReset) return location.replace('/login');
   const me = r.data;
-  $('who').textContent = me.name;
+  $('who').textContent = me.name; $('whoI').textContent = (me.name.trim()[0] || '?');
   $('greet').innerHTML = 'Welcome, <em>' + esc(me.name.split(' ')[0]) + '.</em>';
   me_ = me;
   if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
-
-  $('projects').innerHTML = me.projects.length ? me.projects.map(p => `<article class="proj">
-    <span class="st ${esc(p.status)}">${esc(STATUS[p.status] || p.status)}</span>
-    <h3>${esc(p.name)}</h3>
-    ${p.location ? `<div class="loc">${esc(p.location)}</div>` : ''}
-    ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-  </article>`).join('') : '<div class="empty">No projects are linked to your account yet.</div>';
-
   docs = me.documents;
-  const projNames = [...new Set(docs.map(d => d.project).filter(Boolean))];
-  $('filters').innerHTML = projNames.length > 1 || (projNames.length && docs.some(d => !d.project))
-    ? ['all', ...projNames].map(n => `<button type="button" data-f="${esc(n)}" class="${n === filter ? 'on' : ''}">${n === 'all' ? 'All' : esc(n)}</button>`).join('') : '';
+  $('stProj').textContent = me.projects.length; $('stDocs').textContent = docs.length;
+  $('projN').hidden = !me.projects.length; $('projN').textContent = plural(me.projects.length, 'project');
+
+  $('projects').classList.toggle('one', me.projects.length === 1);
+  $('projects').innerHTML = me.projects.length ? me.projects.map(p => {
+    const n = docs.filter(d => d.projectId === p.id).length;
+    return `<article class="proj">
+    <div class="proj-img">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">` : PH_ART}<span class="st ${esc(p.status)}">${esc(STATUS[p.status] || p.status)}</span></div>
+    <div class="proj-in">
+      <h3>${esc(p.name)}</h3>
+      ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
+      ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
+      <div class="proj-foot"><div class="line">${n
+        ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
+        : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
+    </div>
+  </article>`; }).join('') : '<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>No projects are linked to your account yet.</div>';
+
+  renderFilters();
   renderDocs();
   $('loading').hidden = true; $('app').hidden = false;
 }
+function renderFilters(){
+  const projNames = [...new Set(docs.map(d => d.project).filter(Boolean))];
+  $('filters').innerHTML = projNames.length > 1 || (projNames.length && docs.some(d => !d.project))
+    ? ['all', ...projNames].map(n => `<button type="button" data-f="${esc(n)}" class="${n === filter ? 'on' : ''}">${n === 'all' ? 'All' : esc(n)}</button>`).join('') : '';
+}
 function renderDocs(){
   const rows = docs.filter(d => filter === 'all' || d.project === filter);
+  $('docsN').hidden = !docs.length; $('docsN').textContent = plural(rows.length, 'document');
+  $('docs').classList.toggle('none', !rows.length);
   $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
     <div class="info"><b>${esc(d.title)}</b><small>${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
     <div class="acts">${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}</div>
-  </div>`).join('') : '<div class="empty">No documents have been shared with you yet. Our team will add them here.</div>';
+  </div>`).join('') : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
+$('projects').addEventListener('click', e => {
+  const more = e.target.closest('[data-more]'), go = e.target.closest('[data-docs]');
+  if (more) { const open = more.closest('.proj').classList.toggle('open'); more.textContent = open ? 'Show less' : 'Read more'; }
+  if (go) { filter = go.dataset.docs; renderFilters(); renderDocs(); $('docsTop').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
 /* ---------- view-only document viewer ----------
    The file is fetched with a 60-second link and drawn onto canvases (PDF pages via PDF.js, images directly),
    so there is no download link, no "save image", and printing is blocked. A watermark with the investor's
