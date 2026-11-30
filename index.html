@@ -620,6 +620,10 @@
   .consent input{accent-color:var(--accent);margin-top:4px;width:15px;height:15px;flex:none}
   .consent span{font-size:.78rem;color:var(--muted)}
   .form-card .btn{margin-top:28px;width:100%}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-err{grid-column:1/-1;margin-top:12px;font-size:.84rem;color:#8a3f3f;border:1px solid rgba(138,63,63,.4);background:rgba(138,63,63,.07);padding:10px 14px;border-radius:3px}
+  .form-err[hidden]{display:none}
+  .form-card button[type=submit]:disabled{opacity:.6;cursor:progress}
   .form-success{display:none;text-align:center;padding:64px 20px}
   .form-success.show{display:block}
   .form-success .tick{width:60px;height:60px;border:1px solid var(--accent);border-radius:50%;margin:0 auto 26px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
@@ -1031,6 +1035,7 @@
               <select id="inv-range"><option>Up to ₹25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 Cr +</option><option>Prefer to discuss</option></select>
             </div>
             <div class="field full"><label for="inv-msg">Message</label><textarea id="inv-msg" placeholder="Tell us a little about what you're looking for…"></textarea></div>
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
             <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish regarding opportunities and updates.</span></label>
             <button type="submit" class="btn btn-solid" style="grid-column:1/-1;margin-top:14px">Register Interest <span class="ar">→</span></button>
           </form>
@@ -1072,6 +1077,7 @@
               <select id="lo-type"><option>Outright sale</option><option>Joint development</option><option>Land aggregation</option><option>Development partnership</option><option>Other</option></select>
             </div>
             <div class="field full"><label for="lo-msg">Details</label><textarea id="lo-msg" placeholder="Share any details about the land, documents available, access roads…"></textarea></div>
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
             <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish regarding this enquiry.</span></label>
             <button type="submit" class="btn btn-line" style="grid-column:1/-1;margin-top:14px">Talk to Our Land Team <span class="ar">→</span></button>
           </form>
@@ -1516,10 +1522,34 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
   });
 });
 
-/* ---------- forms (front-end only) ---------- */
+/* ---------- forms: saved through /api/submit, read on /admin ---------- */
+const FORM_FIELDS = {
+  investor:  { name:'inv-name', mobile:'inv-mobile', email:'inv-email', city:'inv-city', interest:'inv-interest', range:'inv-range', message:'inv-msg' },
+  landowner: { name:'lo-name', mobile:'lo-mobile', location:'lo-loc', size:'lo-size', ownership:'lo-own', discussion:'lo-type', message:'lo-msg' }
+};
 document.querySelectorAll('form[data-form]').forEach(form => {
-  form.addEventListener('submit', e => {
+  const type = form.dataset.form;
+  const err = document.createElement('p');
+  err.className = 'form-err'; err.setAttribute('role', 'alert'); err.hidden = true;
+  form.appendChild(err);
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
+    const btn = form.querySelector('button[type=submit]');
+    const payload = { type, consent: form.querySelector('.consent input').checked, website: form.querySelector('.hp input')?.value || '', page: location.href };
+    Object.entries(FORM_FIELDS[type]).forEach(([k, id]) => { payload[k] = document.getElementById(id)?.value || ''; });
+
+    err.hidden = true; btn.disabled = true;
+    try {
+      const r = await fetch('/api/submit', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    } catch (ex) {
+      btn.disabled = false;
+      err.textContent = ex.message === 'Failed to fetch' ? 'Network problem. Please check your connection and try again.' : ex.message;
+      err.hidden = false;
+      return;
+    }
     const card = form.closest('.form-card');
     card.querySelector('.form-live').style.display = 'none';
     card.querySelector('.form-success').classList.add('show');

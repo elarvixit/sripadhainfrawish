@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Sripadha Infrawish</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css">
+<style>
+  /* dashboard additions on top of portal.css */
+  .a-wrap{max-width:1180px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+  .stat{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:20px 22px}
+  .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:2.2rem;line-height:1;color:var(--ink)}
+  .stat span{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .tabs{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px}
+  .tabs button{border:0;background:none;padding:8px 16px;border-radius:999px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tabs button.on{background:var(--accent);color:#fff}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{border:1px solid var(--line);border-radius:3px;padding:10px 14px;background:#fff;font-size:.88rem;font-weight:300;min-width:240px}
+  .search:focus{outline:none;border-color:var(--accent)}
+  @media(max-width:560px){.search{min-width:0;width:100%}.tools{width:100%}}
+
+  .list{display:flex;flex-direction:column;gap:12px}
+  .row{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:20px 22px;display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:start}
+  @media(max-width:760px){.row{grid-template-columns:1fr;gap:10px}}
+  .row .when{font-size:.78rem;color:var(--muted);line-height:1.5}
+  .badge{display:inline-block;margin-top:6px;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;font-weight:500}
+  .badge.investor{background:#1f3b6c}.badge.landowner{background:#4c7a3c}
+  .row h3{font-family:var(--serif);font-size:1.45rem;font-weight:500;margin-bottom:4px}
+  .contact{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.86rem;margin-bottom:8px}
+  .contact a{color:var(--accent);border-bottom:1px solid var(--accent-line)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .facts span{font-size:.72rem;border:1px solid var(--accent-line);border-radius:999px;padding:4px 11px;color:var(--ink-2)}
+  .facts span i{font-style:normal;color:var(--muted)}
+  .msg{font-size:.86rem;color:var(--ink-2);white-space:pre-wrap;border-left:2px solid var(--accent-line);padding-left:12px;margin-top:8px}
+  .del{border:1px solid var(--line-strong);background:none;border-radius:3px;padding:8px 12px;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .del:hover{border-color:var(--danger);color:var(--danger)}
+  .empty{border:1px dashed var(--accent-line);border-radius:var(--r);padding:60px 20px;text-align:center;color:var(--muted)}
+  .pw-card{max-width:520px}
+  .pw-rules{font-size:.76rem;color:var(--muted-dark);margin-top:10px}
+  body:not(.auth) .pw-rules{color:var(--muted)}
+</style>
+</head>
+<body class="auth">
+
+<header class="p-header">
+  <div class="wrap a-wrap">
+    <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <nav class="hright">
+      <span class="who" id="who" hidden></span>
+      <button type="button" class="linkbtn" id="btnChangePw" hidden>Change password</button>
+      <button type="button" class="linkbtn" id="btnLogout" hidden>Sign out</button>
+      <a href="/" id="backLink">← Back to site</a>
+    </nav>
+  </div>
+</header>
+
+<!-- SIGN IN -->
+<main class="auth-main" id="viewLogin" hidden>
+  <div class="auth-card">
+    <div class="kicker">Administration</div>
+    <form id="loginForm" novalidate>
+      <h1>Admin <em>sign in.</em></h1>
+      <p class="lead">Enquiries from the website's investor and landowner forms.</p>
+      <div class="notice err" id="loginNotice" hidden role="alert"></div>
+      <div class="fields">
+        <div class="field full"><label for="lg-email">Email</label><input id="lg-email" type="email" required autocomplete="username" placeholder="admin email"></div>
+        <div class="field full"><label for="lg-pass">Password</label><input id="lg-pass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      </div>
+      <button class="btn btn-solid" type="submit" style="width:100%;margin-top:26px">Sign In</button>
+    </form>
+  </div>
+</main>
+
+<!-- SET / CHANGE PASSWORD -->
+<main class="auth-main" id="viewReset" hidden>
+  <div class="auth-card pw-card">
+    <div class="kicker" id="resetKicker">First sign-in</div>
+    <form id="resetForm" novalidate>
+      <h1 id="resetTitle">Set your <em>password.</em></h1>
+      <p class="lead" id="resetLead">You signed in with the default password. Choose your own password to continue; the default one will stop working.</p>
+      <div class="notice" id="resetNotice" hidden role="alert"></div>
+      <div class="fields">
+        <div class="field full"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" required autocomplete="current-password"></div>
+        <div class="field full"><label for="pw-new">New password</label><input id="pw-new" type="password" required minlength="10" autocomplete="new-password"></div>
+        <div class="field full"><label for="pw-new2">Confirm new password</label><input id="pw-new2" type="password" required minlength="10" autocomplete="new-password"></div>
+      </div>
+      <p class="pw-rules">At least 10 characters, with letters and numbers.</p>
+      <button class="btn btn-solid" type="submit" style="width:100%;margin-top:22px">Save Password</button>
+      <div class="auth-links"><button type="button" class="linkbtn" id="resetCancel" hidden>← Back to dashboard</button></div>
+    </form>
+  </div>
+</main>
+
+<!-- DASHBOARD -->
+<main class="p-main" id="viewDash" hidden>
+  <div class="wrap a-wrap">
+    <div class="p-head">
+      <div>
+        <div class="kicker">Administration</div>
+        <h1>Website <em>enquiries.</em></h1>
+      </div>
+      <p class="meta" id="loadedAt"></p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>Total</span></div>
+      <div class="stat"><b id="stInv">0</b><span>Investors</span></div>
+      <div class="stat"><b id="stLand">0</b><span>Landowners</span></div>
+      <div class="stat"><b id="stWeek">0</b><span>Last 7 days</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-f="all">All</button>
+        <button type="button" data-f="investor">Investors</button>
+        <button type="button" data-f="landowner">Landowners</button>
+      </div>
+      <div class="tools">
+        <input class="search" id="q" type="search" placeholder="Search name, mobile, email, city…">
+        <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
+        <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="notice err" id="dashNotice" hidden role="alert"></div>
+    <div class="list" id="list"><div class="loading">Loading…</div></div>
+  </div>
+</main>
+
+<footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const views = { login: $('viewLogin'), reset: $('viewReset'), dash: $('viewDash') };
+function show(name){
+  Object.entries(views).forEach(([k, el]) => el.hidden = k !== name);
+  document.body.classList.toggle('auth', name !== 'dash');
+  const inside = name !== 'login';
+  $('who').hidden = !inside; $('btnLogout').hidden = !inside;
+  $('btnChangePw').hidden = name !== 'dash';
+}
+function note(el, text, kind){ el.textContent = text; el.className = 'notice' + (kind ? ' ' + kind : ''); el.hidden = !text; }
+
+async function api(path, opts = {}){
+  const r = await fetch(path, {
+    credentials: 'same-origin',
+    ...opts,
+    headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }
+  });
+  let data = {}; try { data = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, data };
+}
+
+/* ---------- boot ---------- */
+let forced = false;
+async function boot(){
+  const r = await api('/api/admin/me');
+  if (!r.ok) return show('login');
+  $('who').textContent = r.data.email;
+  if (r.data.mustReset) return openReset(true);
+  openDash();
+}
+
+/* ---------- login ---------- */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter || e.target.querySelector('button[type=submit]');
+  note($('loginNotice'), '');
+  const email = $('lg-email').value.trim(), password = $('lg-pass').value;
+  if (!email || !password) return note($('loginNotice'), 'Enter your email and password.', 'err');
+  btn.disabled = true;
+  const r = await api('/api/admin/login', { method:'POST', body: JSON.stringify({ email, password }) });
+  btn.disabled = false;
+  if (!r.ok) return note($('loginNotice'), r.data.error || 'Sign-in failed.', 'err');
+  $('lg-pass').value = '';
+  $('who').textContent = r.data.email;
+  if (r.data.mustReset) { $('pw-cur').value = password; return openReset(true); }
+  openDash();
+});
+
+/* ---------- set / change password ---------- */
+function openReset(isForced){
+  forced = isForced;
+  $('resetKicker').textContent = isForced ? 'First sign-in' : 'Account';
+  $('resetTitle').innerHTML = isForced ? 'Set your <em>password.</em>' : 'Change <em>password.</em>';
+  $('resetLead').textContent = isForced
+    ? 'You signed in with the default password. Choose your own password to continue; the default one will stop working.'
+    : 'Enter your current password and choose a new one. Other signed-in devices will be signed out.';
+  $('resetCancel').hidden = isForced;
+  if (!isForced) $('pw-cur').value = '';
+  $('pw-new').value = ''; $('pw-new2').value = '';
+  note($('resetNotice'), '');
+  show('reset');
+}
+$('btnChangePw').addEventListener('click', () => openReset(false));
+$('resetCancel').addEventListener('click', () => openDash());
+$('resetForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter || e.target.querySelector('button[type=submit]');
+  const current = $('pw-cur').value, next = $('pw-new').value, next2 = $('pw-new2').value;
+  if (!current) return note($('resetNotice'), 'Enter your current password.', 'err');
+  if (next !== next2) return note($('resetNotice'), 'The new passwords do not match.', 'err');
+  if (next.length < 10 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return note($('resetNotice'), 'Use at least 10 characters, with letters and numbers.', 'err');
+  btn.disabled = true;
+  const r = await api('/api/admin/password', { method:'POST', body: JSON.stringify({ current, next }) });
+  btn.disabled = false;
+  if (!r.ok) return note($('resetNotice'), r.data.error || 'Could not save the password.', 'err');
+  $('pw-cur').value = $('pw-new').value = $('pw-new2').value = '';
+  openDash(forced ? 'Password saved. The default password no longer works.' : 'Password changed.');
+});
+
+/* ---------- logout ---------- */
+$('btnLogout').addEventListener('click', async () => {
+  await api('/api/admin/logout', { method:'POST' });
+  items = []; $('who').textContent = '';
+  show('login');
+});
+
+/* ---------- dashboard ---------- */
+let items = [], filter = 'all';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); };
+const LABELS = {
+  investor: [['city','City'],['interest','Interest'],['range','Range']],
+  landowner: [['location','Land location'],['size','Size'],['ownership','Ownership'],['discussion','Discussion']]
+};
+
+async function openDash(message){
+  show('dash');
+  note($('dashNotice'), message || '', message ? 'ok' : '');
+  await load();
+}
+
+async function load(){
+  $('list').innerHTML = '<div class="loading">Loading…</div>';
+  const r = await api('/api/admin/submissions');
+  if (r.status === 401) return show('login');
+  if (r.status === 403 && r.data.mustReset) return openReset(true);
+  if (!r.ok) { $('list').innerHTML = ''; return note($('dashNotice'), r.data.error || 'Could not load enquiries.', 'err'); }
+  items = r.data.items || [];
+  $('loadedAt').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+  render();
+}
+
+function visible(){
+  const q = $('q').value.trim().toLowerCase();
+  return items.filter(it => (filter === 'all' || it.type === filter) &&
+    (!q || Object.values(it).some(v => typeof v === 'string' && v.toLowerCase().includes(q))));
+}
+
+function render(){
+  const week = Date.now() - 7 * 864e5;
+  $('stTotal').textContent = items.length;
+  $('stInv').textContent = items.filter(i => i.type === 'investor').length;
+  $('stLand').textContent = items.filter(i => i.type === 'landowner').length;
+  $('stWeek').textContent = items.filter(i => new Date(i.submittedAt) > week).length;
+
+  const rows = visible();
+  if (!rows.length) {
+    $('list').innerHTML = `<div class="empty">${items.length ? 'No enquiries match this filter.' : 'No enquiries yet. New registrations from the website will appear here.'}</div>`;
+    return;
+  }
+  $('list').innerHTML = rows.map(it => {
+    const tel = String(it.mobile || '').replace(/[^\d+]/g, '');
+    const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('');
+    return `<article class="row">
+      <div class="when">${esc(fmt(it.submittedAt))}<br><span class="badge ${esc(it.type)}">${it.type === 'landowner' ? 'Landowner' : 'Investor'}</span></div>
+      <div>
+        <h3>${esc(it.name)}</h3>
+        <div class="contact">
+          ${it.mobile ? `<a href="tel:${esc(tel)}">${esc(it.mobile)}</a>` : ''}
+          ${tel ? `<a href="https://wa.me/${esc(tel.replace(/^\+/, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${it.email ? `<a href="mailto:${esc(it.email)}">${esc(it.email)}</a>` : ''}
+        </div>
+        ${facts ? `<div class="facts">${facts}</div>` : ''}
+        ${it.message ? `<div class="msg">${esc(it.message)}</div>` : ''}
+      </div>
+      <button type="button" class="del" data-id="${esc(it.id)}" data-name="${esc(it.name)}">Delete</button>
+    </article>`;
+  }).join('');
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  filter = b.dataset.f; render();
+}));
+$('q').addEventListener('input', render);
+$('btnRefresh').addEventListener('click', () => { note($('dashNotice'), ''); load(); });
+
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!confirm(`Delete the enquiry from ${b.dataset.name}? This cannot be undone.`)) return;
+  b.disabled = true;
+  const r = await api('/api/admin/submissions?id=' + encodeURIComponent(b.dataset.id), { method:'DELETE' });
+  if (!r.ok) { b.disabled = false; return note($('dashNotice'), r.data.error || 'Could not delete.', 'err'); }
+  items = items.filter(i => i.id !== b.dataset.id); render();
+});
+
+/* CSV for Excel: UTF-8 BOM, quoted cells, formula-looking values neutralised */
+$('btnCsv').addEventListener('click', () => {
+  const cols = [['submittedAt','Submitted'],['type','Type'],['name','Name'],['mobile','Mobile'],['email','Email'],['city','City'],['interest','Interest'],['range','Range'],
+                ['location','Land location'],['size','Land size'],['ownership','Ownership'],['discussion','Discussion'],['message','Message']];
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const lines = [cols.map(c => cell(c[1])).join(',')].concat(visible().map(it => cols.map(([k]) => cell(k === 'submittedAt' ? fmt(it[k]) : it[k])).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sripadha-enquiries-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+boot();
+})();
+</script>
+</body>
+</html>
