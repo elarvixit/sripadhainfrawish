@@ -1,7 +1,7 @@
 /* POST /api/admin/password — { current, next }. Replaces the default (or current) admin password. */
-import { send, onlyMethods, jsonBody, sleep, requireAdmin, adminConfig, verifyPassword, safeEqual, hashPassword, writeJson, CRED_PATH, credVersion, setSession } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, sleep, requireAdmin, adminConfig, verifyPassword, safeEqual, hashPassword, saveCredentials, credVersion, setSession, withErrors } from '../_lib/common.js';
 
-export default async function handler(req, res) {
+export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
   const s = await requireAdmin(req, res);
   if (!s) return;
@@ -19,10 +19,10 @@ export default async function handler(req, res) {
   if (next === current) return send(res, 400, { error: 'The new password must be different from the current one.' });
   if (adminConfig().defaultPassword && safeEqual(next, adminConfig().defaultPassword)) return send(res, 400, { error: 'Do not reuse the default password.' });
 
-  const rec = { ...hashPassword(next), updatedAt: new Date().toISOString() };
-  await writeJson(CRED_PATH, rec, { overwrite: true });
+  const rec = hashPassword(next);
+  await saveCredentials(rec);
 
   // new password → new session; every other session is signed out
   setSession(req, res, s.email, credVersion(rec));
   send(res, 200, { ok: true });
-}
+});

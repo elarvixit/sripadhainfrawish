@@ -1,47 +1,30 @@
 /* GET    /api/admin/submissions          — every enquiry, newest first
    DELETE /api/admin/submissions?id=<id>  — remove one enquiry */
-import { list, del } from '@vercel/blob';
-import { send, onlyMethods, requireAdmin, readJson, clean, SUBMISSIONS } from '../_lib/common.js';
+import { send, onlyMethods, requireAdmin, clean, withErrors } from '../_lib/common.js';
+import { db, T_ENQUIRIES, DATA_ENV } from '../_lib/db.js';
 
-async function allSubmissionBlobs() {
-  const blobs = [];
-  let cursor;
-  do {
-    const page = await list({ prefix: SUBMISSIONS, cursor, limit: 1000 });
-    blobs.push(...page.blobs);
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return blobs;
-}
+const COLS = 'id,type,name,mobile,email,city,interest,range,location,size,ownership,discussion,message,consent,page,created_at';
 
-/* read blobs a few at a time */
-async function readAll(blobs, width = 12) {
-  const out = [];
-  for (let i = 0; i < blobs.length; i += width) {
-    const chunk = await Promise.all(blobs.slice(i, i + width).map(b => readJson(b.pathname).catch(() => null)));
-    out.push(...chunk.filter(Boolean));
-  }
-  return out;
-}
-
-export default async function handler(req, res) {
+export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET', 'DELETE'])) return;
   const s = await requireAdmin(req, res);
   if (!s) return;
   if (s.usingDefault) return send(res, 403, { error: 'Please set a new password first.', mustReset: true });
 
-  const blobs = await allSubmissionBlobs();
-
   if (req.method === 'DELETE') {
     const id = clean(req.query?.id, 60);
-    if (!/^[0-9a-f-]{36}$/.test(id)) return send(res, 400, { error: 'Invalid id' });
-    const hit = blobs.find(b => b.pathname.endsWith(`-${id}.json`));
-    if (!hit) return send(res, 404, { error: 'Not found' });
-    await del(hit.pathname);
-    return send(res, 200, { ok: true });
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return send(res, 400, { error: 'Invalid id' });
+    const gone = await db('DELETE', `${T_ENQUIRIES}?id=eq.${id}&env=eq.${DATA_ENV}`, undefined, { Prefer: 'return=representation' });
+    return gone && gone.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
   }
 
-  const items = await readAll(blobs);
-  items.sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
-  send(res, 200, { items });
-}
+  // page through everything (PostgREST caps a single response)
+  const items = [];
+  for (let from = 0; ; from += 1000) {
+    const page = await db('GET', `${T_ENQUIRIES}?select=${COLS}&env=eq.${DATA_ENV}&order=created_at.desc`, undefined,
+      { 'Range-Unit': 'items', Range: `${from}-${from + 999}` });
+    items.push(...page);
+    if (page.length < 1000) break;
+  }
+  send(res, 200, { items: items.map(r => ({ ...r, submittedAt: r.created_at })) });
+});

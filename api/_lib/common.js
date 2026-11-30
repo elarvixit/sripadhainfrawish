@@ -1,22 +1,19 @@
 /* Shared helpers for the Vercel Functions in /api.
    Files under api/_lib are not exposed as endpoints.
 
-   Storage: a private Vercel Blob store (BLOB_READ_WRITE_TOKEN is set by Vercel).
-     submissions/<type>/<timestamp>-<id>.json   one file per form submission
-     admin/credentials.json                     the admin's own password hash (after the first reset)
+   Storage: Supabase tables (see api/_lib/db.js and supabase/migrations/002_*.sql)
+     sripadhainfrawish_enquiries          one row per form submission
+     sripadhainfrawish_admin_credentials  the admin's own password hash (after the first reset)
 
-   Admin login:
-     ADMIN_EMAIL             the admin's email address (Vercel env var)
-     ADMIN_DEFAULT_PASSWORD  first-time password (Vercel env var). It works only until the admin
-                             sets their own password from the dashboard; after that it is ignored. */
+   Admin login (Vercel env vars):
+     ADMIN_EMAIL             the admin's email address
+     ADMIN_DEFAULT_PASSWORD  first-time password. It works only until the admin sets their own
+                             password from the dashboard; after that it is ignored.
+     SESSION_SECRET          long random string used to sign the login cookie */
 
 import crypto from 'node:crypto';
-import { get, put } from '@vercel/blob';
+import { db, T_ADMIN, DATA_ENV } from './db.js';
 
-/* STORAGE_PREFIX keeps local test runs (e.g. "local-test/") out of the live data; unset in production. */
-export const PREFIX = (process.env.STORAGE_PREFIX || '').replace(/^\/+/, '');
-export const CRED_PATH = PREFIX + 'admin/credentials.json';
-export const SUBMISSIONS = PREFIX + 'submissions/';
 const COOKIE = 'sr_admin';
 const SESSION_SECONDS = 8 * 60 * 60;
 
@@ -49,20 +46,6 @@ export const clean = (v, max = 200) =>
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- blob json ---------- */
-export async function readJson(pathname) {
-  const r = await get(pathname, { access: 'private', useCache: false });
-  if (!r || !r.stream) return null;
-  const text = await new Response(r.stream).text();
-  try { return JSON.parse(text); } catch { return null; }
-}
-
-export async function writeJson(pathname, data, { overwrite = false } = {}) {
-  return put(pathname, JSON.stringify(data), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: overwrite
-  });
-}
-
 /* ---------- passwords (scrypt) ---------- */
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -83,7 +66,7 @@ export function safeEqual(a, b) {
   return crypto.timingSafeEqual(x, y);
 }
 
-/* ---------- admin config ---------- */
+/* ---------- admin config + stored password ---------- */
 export function adminConfig() {
   return {
     email: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
@@ -91,9 +74,17 @@ export function adminConfig() {
   };
 }
 
-/* The stored credential record, or null while the admin still uses the default password. */
+/* The stored credential record for this environment, or null while the default password is in use. */
 export async function loadCredentials() {
-  return readJson(CRED_PATH);
+  const rows = await db('GET', `${T_ADMIN}?select=algo,salt,hash,updated_at&env=eq.${DATA_ENV}&limit=1`);
+  const r = rows && rows[0];
+  return r ? { algo: r.algo, salt: r.salt, hash: r.hash, updatedAt: r.updated_at } : null;
+}
+
+export async function saveCredentials(rec) {
+  await db('POST', `${T_ADMIN}?on_conflict=env`,
+    { env: DATA_ENV, algo: rec.algo, salt: rec.salt, hash: rec.hash, updated_at: new Date().toISOString() },
+    { Prefer: 'resolution=merge-duplicates,return=minimal' });
 }
 
 /* A short fingerprint of the active password: changing the password signs out every old session. */
@@ -103,9 +94,9 @@ export function credVersion(cred) {
 
 /* ---------- signed session cookie ---------- */
 function sessionKey() {
-  const seed = process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN || '';
-  if (!seed) throw new Error('No session key available');
-  return crypto.createHash('sha256').update('sripadha-admin-session|' + seed).digest();
+  const seed = process.env.SESSION_SECRET || '';
+  if (seed.length < 32) throw new Error('SESSION_SECRET is missing or shorter than 32 characters');
+  return crypto.createHash('sha256').update('sripadha-admin-session|' + DATA_ENV + '|' + seed).digest();
 }
 
 function sign(payload) {
@@ -155,4 +146,17 @@ export async function requireAdmin(req, res) {
   const cred = await loadCredentials();
   if (s.v !== credVersion(cred)) { clearSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
   return { email: cfg.email, cred, usingDefault: !cred };
+}
+
+/* Wraps a handler so setup problems (missing keys, tables not created) give a clear 503, not a crash. */
+export function withErrors(handler) {
+  return async (req, res) => {
+    try { return await handler(req, res); }
+    catch (err) {
+      console.error(err);
+      if (res.headersSent) return;
+      const setup = /not configured|SESSION_SECRET|PGRST205|does not exist|42P01/.test(String(err.message));
+      send(res, setup ? 503 : 500, { error: setup ? 'The server is not fully set up yet. Please try again later.' : 'Something went wrong. Please try again.' });
+    }
+  };
 }

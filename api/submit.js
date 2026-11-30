@@ -1,13 +1,13 @@
 /* POST /api/submit — saves an investor or landowner enquiry from the website forms. */
-import crypto from 'node:crypto';
-import { send, onlyMethods, jsonBody, clean, writeJson, SUBMISSIONS } from './_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, withErrors } from './_lib/common.js';
+import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
 
 const FIELDS = {
   investor: { required: ['name', 'mobile', 'email'], optional: ['city', 'interest', 'range', 'message'] },
   landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] }
 };
 
-export default async function handler(req, res) {
+export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
   const b = jsonBody(req, res);
   if (!b) return;
@@ -19,26 +19,18 @@ export default async function handler(req, res) {
   const spec = FIELDS[type];
   if (!spec) return send(res, 400, { error: 'Unknown form' });
 
-  const entry = { type };
-  for (const f of [...spec.required, ...spec.optional]) entry[f] = clean(b[f], f === 'message' ? 2000 : 200);
-  const missing = spec.required.filter(f => !entry[f]);
+  const row = { env: DATA_ENV, type };
+  for (const f of [...spec.required, ...spec.optional]) row[f] = clean(b[f], f === 'message' ? 2000 : 200) || null;
+  const missing = spec.required.filter(f => !row[f]);
   if (missing.length) return send(res, 400, { error: 'Please fill in: ' + missing.join(', ') });
-  if (entry.mobile.replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please enter a valid mobile number' });
-  if (type === 'investor' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) return send(res, 400, { error: 'Please enter a valid email' });
+  if (row.mobile.replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please enter a valid mobile number' });
+  if (type === 'investor' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return send(res, 400, { error: 'Please enter a valid email' });
   if (b.consent !== true) return send(res, 400, { error: 'Consent is required' });
 
-  const now = new Date();
-  entry.id = crypto.randomUUID();
-  entry.consent = true;
-  entry.submittedAt = now.toISOString();
-  entry.page = clean(b.page, 300);
-  entry.userAgent = clean(req.headers['user-agent'], 300);
+  row.consent = true;
+  row.page = clean(b.page, 300) || null;
+  row.user_agent = clean(req.headers['user-agent'], 300) || null;
 
-  try {
-    await writeJson(`${SUBMISSIONS}${type}/${now.toISOString().replace(/[:.]/g, '-')}-${entry.id}.json`, entry);
-    send(res, 200, { ok: true });
-  } catch (err) {
-    console.error('submit failed', err);
-    send(res, 500, { error: 'Could not save right now. Please try again or contact us on WhatsApp.' });
-  }
-}
+  await db('POST', T_ENQUIRIES, row, { Prefer: 'return=minimal' });
+  send(res, 200, { ok: true });
+});

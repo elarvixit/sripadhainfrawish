@@ -1,7 +1,7 @@
 /* POST /api/admin/login — { email, password } */
-import { send, onlyMethods, jsonBody, clean, sleep, adminConfig, loadCredentials, verifyPassword, safeEqual, credVersion, setSession } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, sleep, adminConfig, loadCredentials, verifyPassword, safeEqual, credVersion, setSession, withErrors } from '../_lib/common.js';
 
-export default async function handler(req, res) {
+export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
   const b = jsonBody(req, res);
   if (!b) return;
@@ -27,4 +27,4 @@ export default async function handler(req, res) {
 
   setSession(req, res, cfg.email, credVersion(cred));
   send(res, 200, { ok: true, email: cfg.email, mustReset: !cred });
-}
+});

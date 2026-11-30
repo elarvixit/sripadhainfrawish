@@ -2,11 +2,8 @@
   "name": "sripadhainfrawish",
   "private": true,
   "type": "module",
-  "description": "Sripadha Infrawish website: static pages plus small Vercel Functions for form submissions and the /admin dashboard.",
+  "description": "Sripadha Infrawish website: static pages plus small Vercel Functions (form submissions + /admin) backed by Supabase.",
   "engines": {
     "node": ">=20"
-  },
-  "dependencies": {
-    "@vercel/blob": "2.9.0"
   }
 }
