@@ -902,7 +902,7 @@ function render(){
     const tel = String(it.mobile || '').replace(/[^\d+]/g, '');
     const waNum = tel.replace(/^\+/, '').length === 10 ? '91' + tel.replace(/^\+/, '') : tel.replace(/^\+/, '');
     const ref = !it.referredBy ? ''
-      : it.referredBy === 'Other'
+      : /^Other/.test(it.referredBy)
         ? `<span class="chip ref-chip"><i>Heard from:</i> ${esc(it.heardFrom || '—')}</span>`
         : `<span class="chip ref-chip"><i>Referred by ${esc(it.referredBy === 'Friend' ? 'friend' : 'investor')}:</i> ${esc(it.referrerName || '')}${it.referrerMobile ? ` · <a class="lnk" href="tel:${esc(it.referrerMobile)}">${esc(it.referrerMobile)}</a>` : ''}</span>`;
     const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span class="chip"><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('') + ref;

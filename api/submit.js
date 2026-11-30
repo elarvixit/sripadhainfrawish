@@ -7,7 +7,7 @@ const FIELDS = {
   landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] }
 };
 
-const REFERRED_BY = ['Friend', 'Existing Investor', 'Other'];
+const REFERRED_BY = ['Friend', 'Existing Investor', 'Others'];
 
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['POST'])) return;
@@ -34,7 +34,7 @@ export default withErrors(async function handler(req, res) {
     const by = clean(b.referredBy, 40);
     if (!REFERRED_BY.includes(by)) return send(res, 400, { error: 'Please choose who referred you.' });
     row.referred_by = by;
-    if (by === 'Other') {
+    if (by === 'Others') {
       row.heard_from = clean(b.heardFrom, 200);
       if (!row.heard_from) return send(res, 400, { error: 'Please tell us where you heard about us.' });
     } else {

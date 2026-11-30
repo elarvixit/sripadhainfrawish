@@ -526,25 +526,35 @@
   .opp-empty p{color:var(--muted);font-size:.95rem;max-width:520px;margin:0 auto 30px}
   .opp-empty p:not(:last-of-type){margin-bottom:14px}
   /* Ajna feature: the brochure illustration fills the card, text sits in its sky */
-  .opp-feature{
-    position:relative;overflow:hidden;max-width:1040px;min-height:720px;
-    border:1px solid var(--accent-line);padding:78px 40px 300px;
+  .opp-empty.opp-feature{
+    --accent:#a8663c;
+    position:relative;overflow:visible;max-width:1120px;min-height:760px;
+    border:0;background:none;box-shadow:none;padding:92px 40px 320px;
+  }
+  /* the painting sits on its own layer so its edges can feather into the page */
+  .opp-feature::before{content:"";position:absolute;inset:0;z-index:0;border-radius:18px;
     background:
-      radial-gradient(ellipse 58% 48% at 50% 32%,rgba(253,246,237,.78) 0%,rgba(253,246,237,.35) 55%,rgba(253,246,237,0) 75%),
+      radial-gradient(ellipse 60% 46% at 50% 30%,rgba(253,244,232,.8) 0%,rgba(253,244,232,.38) 55%,rgba(253,244,232,0) 76%),
       url(assets/ajna-scene.jpg) 60% 100%/cover no-repeat,
       #ecd0b9;
-    box-shadow:0 34px 70px -44px rgba(70,45,20,.55);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);
+    mask-composite:intersect;
   }
-  .opp-panel{max-width:640px;margin:0 auto}
-  .opp-feature .opp-tag{color:#8a5a2e;letter-spacing:.32em;margin-bottom:18px}
-  .opp-feature h3{font-size:clamp(2.1rem,3.6vw,3rem);line-height:1.12;margin-bottom:20px}
-  .opp-feature h3 em{font-style:italic;color:#9a6334}
-  .opp-feature p{color:#4a3f31;font-size:1rem;line-height:1.75;max-width:540px}
-  .opp-feature .btn{margin-top:4px;box-shadow:0 12px 26px -14px rgba(70,45,20,.7)}
-  .opp-sub{position:absolute;top:18px;right:18px;z-index:1;display:inline-block;padding:6px 14px;border:1px solid rgba(138,90,46,.25);border-radius:999px;background:rgba(253,246,237,.82);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#7a5a38}
+  .opp-panel{position:relative;z-index:1;max-width:720px;margin:0 auto}
+  .opp-feature .opp-tag{display:flex;align-items:center;justify-content:center;gap:16px;color:#b07a52;letter-spacing:.32em;margin-bottom:22px}
+  .opp-feature .opp-tag::before,.opp-feature .opp-tag::after{content:"";flex:0 0 44px;height:1px;background:currentColor;opacity:.55}
+  .opp-feature h3{font-size:clamp(2.3rem,4.2vw,3.5rem);line-height:1.12;margin-bottom:24px;color:#4a3324}
+  .opp-feature h3 em{font-style:italic;color:#b06a3e;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(214,150,96,.34),rgba(214,150,96,0) 72%) 50% 96%/100% 24% no-repeat}
+  .opp-feature p{color:#6b4a36;font-size:1.04rem;line-height:1.8;max-width:680px}
+  .opp-feature .btn{margin-top:10px;padding:19px 44px;background:linear-gradient(180deg,#b47a4e,#96592f);box-shadow:0 16px 30px -16px rgba(110,60,25,.75)}
+  .opp-feature .btn:hover{background:linear-gradient(180deg,#a86d42,#874d27)}
+  .opp-birds{position:absolute;z-index:1;pointer-events:none;fill:none;stroke:#b98a68;stroke-width:1.4;stroke-linecap:round;opacity:.8}
+  .opp-birds.b1{top:19%;right:17%;width:110px}.opp-birds.b2{top:30%;left:14%;width:64px}
   /* location badge, top-left of the Ajna card: opens Ajna on the Presence map.
      A frosted pill holds a solid circle (pulsing ring, colour shift) whose pin symbol hops. */
-  .opp-pin{position:absolute;top:18px;left:18px;z-index:2;display:inline-flex;align-items:center;gap:11px;
+  .opp-pin{position:absolute;top:64px;left:6.5%;z-index:2;display:inline-flex;align-items:center;gap:11px;
     padding:5px 18px 5px 5px;border-radius:999px;
     background:rgba(253,246,237,.9);border:1px solid rgba(138,90,46,.2);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -563,21 +573,27 @@
   .opp-pin:hover,.opp-pin:focus-visible{background:#fff;border-color:rgba(138,90,46,.4);box-shadow:0 14px 28px -14px rgba(70,45,20,.6)}
   .opp-pin:hover .opp-pin-lbl .ar,.opp-pin:focus-visible .opp-pin-lbl .ar{transform:translateX(4px)}
   /* circle stays put: its colour shifts bronze → farmland green while the symbol is up */
-  @keyframes pinTone{0%,100%{background:var(--accent)}45%,60%{background:#4c7a3c}}
+  @keyframes pinTone{0%,100%{background:var(--accent)}45%,60%{background:#8a4f2a}}
   @keyframes pinHop{0%,100%{transform:translateY(1px)}45%,60%{transform:translateY(-5px)}}
   @keyframes pinShadow{0%,100%{transform:scaleX(1);opacity:1}45%,60%{transform:scaleX(.5);opacity:.35}}
   @keyframes pinRing{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.75);opacity:0}}
   @media(prefers-reduced-motion:reduce){.opp-pin-ic,.opp-pin-ic svg,.opp-pin-ic::before,.opp-pin-ic::after{animation:none}}
-  .opp-caption{position:absolute;right:16px;bottom:12px;z-index:1;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92);text-shadow:0 1px 6px rgba(40,30,15,.55)}
+  .opp-caption{position:absolute;right:9%;bottom:34px;z-index:1;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#7a5a45}
   @media(max-width:760px){
     .opp-sub{top:12px;right:12px;font-size:.6rem;padding:5px 10px}
-    .opp-pin{top:12px;left:12px;gap:8px;padding:4px 14px 4px 4px}
+    .opp-pin{top:26px;left:22px;gap:8px;padding:4px 14px 4px 4px}
     .opp-pin-ic{width:32px;height:32px}
     .opp-pin-ic svg{width:15px;height:15px}
     .opp-pin-lbl{font-size:.7rem}
     /* on phones the brochure note moves to the bottom-left so the badge has the top row */
     .opp-sub{top:auto;bottom:34px;right:auto;left:12px}
-    .opp-empty.opp-feature{min-height:0;padding:74px 22px 250px;
+    .opp-empty.opp-feature{min-height:0;padding:96px 22px 270px}
+    .opp-feature .opp-tag::before,.opp-feature .opp-tag::after{flex-basis:18px}
+    .opp-feature .opp-tag{gap:10px;letter-spacing:.2em}
+    .opp-birds.b2{display:none}.opp-birds.b1{top:9%;right:8%;width:70px}
+    .opp-caption{right:22px;bottom:4px;font-size:.56rem}
+    .opp-feature::before{border-radius:12px;
+      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add;
       background:
         radial-gradient(ellipse 100% 45% at 50% 30%,rgba(253,246,237,.85) 0%,rgba(253,246,237,.35) 65%,rgba(253,246,237,0) 90%),
         linear-gradient(180deg,#eccfb6 0,#eccfb6 calc(100% - 300px),rgba(236,207,182,0) calc(100% - 210px)),
@@ -997,9 +1013,10 @@
         <h3>Farmland, <em>reimagined for well&#8209;being.</em></h3>
         <p>Our next project is a wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.</p>
         <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
-        <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register Your Interest <span class="ar">→</span></a>
+        <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
       </div>
-      <span class="opp-sub">Brochure shared on registration</span>
+      <svg class="opp-birds b1" viewBox="0 0 110 36" aria-hidden="true"><path d="M2 20q6-7 11 0 5-7 11 0M50 6q5-6 9 0 4-6 9 0M84 24q5-6 9 0 4-6 9 0"/></svg>
+      <svg class="opp-birds b2" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 16q5-6 9 0 4-6 9 0M40 6q4-5 8 0 4-5 8 0"/></svg>
       <a href="#presence" class="opp-pin" data-map-location="ajna" aria-label="See Ajna's location on the map">
         <span class="opp-pin-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 22s-7.5-6-7.5-12a7.5 7.5 0 0 1 15 0c0 6-7.5 12-7.5 12zm0-9.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg></span>
         <span class="opp-pin-lbl">View location <span class="ar">→</span></span>
@@ -1038,9 +1055,9 @@
             <div class="field"><label for="inv-range">Preferred Range</label>
               <select id="inv-range"><option>Up to ₹25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 Cr +</option><option>Prefer to discuss</option></select>
             </div>
-            <!-- Referred By: Friend / Existing Investor -> their name + mobile; Other -> where they heard about us -->
+            <!-- Referred By: Friend / Existing Investor -> their name + mobile; Others -> where they heard about us -->
             <div class="field full"><label for="inv-ref">Referred By</label>
-              <select id="inv-ref" class="placeholder"><option value="" selected>Select</option><option>Friend</option><option>Existing Investor</option><option>Other</option></select>
+              <select id="inv-ref" class="placeholder"><option value="" selected>Select</option><option>Friend</option><option>Existing Investor</option><option>Others</option></select>
             </div>
             <div class="field ref-name" hidden><label for="inv-ref-name">Friend's Name *</label><input id="inv-ref-name" type="text" autocomplete="off" placeholder="Friend's full name"></div>
             <div class="field ref-name" hidden><label for="inv-ref-mobile">Friend's Mobile *</label><input id="inv-ref-mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" autocomplete="off" placeholder="10-digit mobile number"></div>
@@ -1403,8 +1420,8 @@ const LOCATIONS = [
     desc:"East Bengaluru on Old Madras Road (NH-75), beyond Whitefield — one of the city's latest growth corridors. Proposals are under way to procure land here.",
     tags:['Old Madras Road','Latest Growth Corridor','Proposal Stage'] },
   { id:'ajna', name:'Ajna – Chikkaballapur', type:'farmland', lat:13.519001, lng:77.741487,
-    desc:"Our upcoming wellness farmland: 25+ acres of open land in Chikkaballapura, beside a lake with a canal flowing past, close to Isha Foundation and NH 44.",
-    tags:['Upcoming','25+ Acres'],
+    desc:"18+ acres of resort-themed farmland in Chikkaballapura, set beside a tranquil lake with a canal flowing along its edge. A calm, nature-led setting for wellness living, just minutes from Isha Foundation and NH 44.",
+    tags:['Upcoming','18+ Acres'],
     times:[['NH 44','3 min'],['Isha Foundation · Adiyogi','5 min'],['Nandi Hills','20 min'],['Airport (KIA)','35 min'],['Hebbal, Bengaluru','55 min']],
     maps:'https://maps.app.goo.gl/ZpjwU8E6kwZdvSj46' },
 ];
@@ -1553,7 +1570,7 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
   };
   const WHO = { 'Friend': ["Friend's", "Friend's full name"], 'Existing Investor': ["Investor's", "Existing investor's full name"] };
   sel.addEventListener('change', () => {
-    const w = WHO[sel.value], other = sel.value === 'Other';
+    const w = WHO[sel.value], other = sel.value === 'Others';
     sel.classList.toggle('placeholder', !sel.value);
     show(rName, !!w); show(rMobile, !!w);
     show(source, other);
