@@ -1,12 +1,19 @@
 /* /api/admin/projects
-   GET              — all projects with how many investors are tagged
-   POST             — { name, location, status, description } create
-   PATCH  ?id=<id>  — same fields, update
+   GET              — all projects with how many investors are tagged (+ a short-lived photo link)
+   POST             — { name, location, status, description, imagePath? } create
+   POST             — { step:'image', contentType, size } → { uploadUrl, path }
+                      the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
+   PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
    DELETE ?id=<id>  — delete (untags investors; their documents stay, just without a project) */
+import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
-import { db, T_PROJECTS, T_USER_PROJECTS, DATA_ENV } from '../_lib/db.js';
+import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
 const STATUSES = ['upcoming', 'ongoing', 'completed'];
+const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const IMAGE_DIR = `${DATA_ENV}/projects/`;
+const IMAGE_PATH = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 function readProject(b, res) {
   const p = {
@@ -19,19 +26,43 @@ function readProject(b, res) {
   return p;
 }
 
+/* undefined = leave the photo alone, null = remove it, string = a freshly uploaded photo. false = rejected. */
+async function readImage(b, res) {
+  if (!('imagePath' in b)) return undefined;
+  if (!b.imagePath) return null;
+  const path = clean(b.imagePath, 200);
+  if (!path.startsWith(IMAGE_DIR) || !IMAGE_PATH.test(path.slice(IMAGE_DIR.length))) { send(res, 400, { error: 'Invalid photo' }); return false; }
+  if (!(await objectExists(path))) { send(res, 400, { error: 'The photo did not finish uploading. Please try again.' }); return false; }
+  return path;
+}
+
+const photoUrl = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
+const dropPhoto = path => path ? removeObjects([path]).catch(() => {}) : null;
+
 export default withErrors(async function handler(req, res) {
   if (!onlyMethods(req, res, ['GET', 'POST', 'PATCH', 'DELETE'])) return;
   if (!(await requireAdminReady(req, res))) return;
 
   if (req.method === 'GET') {
-    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,created_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&order=created_at.desc`);
-    return send(res, 200, { items: projects.map(p => ({ ...p, investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
+    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,created_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&order=created_at.desc`);
+    const urls = await Promise.all(projects.map(p => photoUrl(p.image_path)));
+    return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
   }
 
   if (req.method === 'POST') {
     const b = jsonBody(req, res); if (!b) return;
+
+    if (b.step === 'image') {
+      const ext = IMAGE_TYPES[clean(b.contentType, 60)], size = Number(b.size) || 0;
+      if (!ext) return send(res, 400, { error: 'Project photos must be JPG, PNG or WEBP.' });
+      if (size <= 0 || size > MAX_IMAGE_BYTES) return send(res, 400, { error: 'Photos must be smaller than 8 MB.' });
+      const path = `${IMAGE_DIR}${crypto.randomUUID()}.${ext}`;
+      return send(res, 200, { path, uploadUrl: await signedUploadUrl(path) });
+    }
+
     const p = readProject(b, res); if (!p) return;
-    const [row] = await db('POST', T_PROJECTS, { ...p, env: DATA_ENV }, { Prefer: 'return=representation' });
+    const image = await readImage(b, res); if (image === false) return;
+    const [row] = await db('POST', T_PROJECTS, { ...p, ...(image ? { image_path: image } : {}), env: DATA_ENV }, { Prefer: 'return=representation' });
     return send(res, 200, { item: row });
   }
 
@@ -41,10 +72,16 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
     const p = readProject(b, res); if (!p) return;
-    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { ...p, updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
-    return rows.length ? send(res, 200, { item: rows[0] }) : send(res, 404, { error: 'Not found' });
+    const image = await readImage(b, res); if (image === false) return;
+    const [old] = image === undefined ? [] : await db('GET', `${T_PROJECTS}?select=image_path&id=eq.${id}&env=eq.${DATA_ENV}`);
+    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { ...p, ...(image === undefined ? {} : { image_path: image }), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+    if (!rows.length) return send(res, 404, { error: 'Not found' });
+    if (old?.image_path && old.image_path !== image) await dropPhoto(old.image_path);
+    return send(res, 200, { item: rows[0] });
   }
 
   const gone = await db('DELETE', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, undefined, { Prefer: 'return=representation' });
-  return gone.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
+  if (!gone.length) return send(res, 404, { error: 'Not found' });
+  await dropPhoto(gone[0].image_path);
+  return send(res, 200, { ok: true });
 });
