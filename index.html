@@ -399,7 +399,7 @@
   .presence-grid > *{min-width:0}
   .map-panel{
     border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
-    background:#f3f0e8;position:relative;height:560px;z-index:0;
+    background:#f3f0e8;position:relative;height:auto;min-height:620px;z-index:0;
   }
   .map-panel .leaflet-container{font-family:var(--sans);background:#f3f0e8}
   .map-panel .leaflet-tile{filter:saturate(.45) brightness(1.05) contrast(.95)}
@@ -414,6 +414,8 @@
   .leaflet-marker-icon.map-pin.active svg,.leaflet-marker-icon.map-pin:hover svg{color:#fff}
   .leaflet-marker-icon.map-pin.apartment.active,.leaflet-marker-icon.map-pin.apartment:hover{background:#1f3b6c;border-color:#fff}
   .leaflet-marker-icon.map-pin.villa.active,.leaflet-marker-icon.map-pin.villa:hover{background:#8a6a3f;border-color:#fff}
+  .map-pin.farmland{color:#4c7a3c}
+  .leaflet-marker-icon.map-pin.farmland.active,.leaflet-marker-icon.map-pin.farmland:hover{background:#4c7a3c;border-color:#fff}
   .leaflet-marker-icon.map-pin.active{box-shadow:0 0 0 4px rgba(255,255,255,.7),0 4px 14px rgba(27,23,18,.4)}
   .map-key{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:4px;padding:8px 12px;display:flex;gap:16px;font-size:11px;color:#3a332a;font-family:var(--sans)}
   .map-key span{display:inline-flex;align-items:center;gap:7px}
@@ -433,6 +435,15 @@
   .loc-tags span.type{color:#fff;font-weight:500;border-color:transparent}
   .loc-tags span.type.apartment{background:#1f3b6c}
   .loc-tags span.type.villa{background:#8a6a3f}
+  .loc-tags span.type.farmland{background:#4c7a3c}
+  .loc-times{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+  .loc-times-k{grid-column:1/-1;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .loc-time{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--accent-line);font-size:.8rem;line-height:1.35;color:var(--ink)}
+  .loc-time em{font-family:var(--serif);font-size:.98rem;color:var(--accent);white-space:nowrap}
+  .loc-maps{display:inline-block;align-self:flex-start;margin-top:18px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#4c7a3c;font-weight:500;border-bottom:1px solid currentColor;padding-bottom:2px}
+  .loc-maps + .btn{display:flex;width:max-content}
+  .loc-card [hidden]{display:none!important}
+  @media(max-width:560px){.loc-times{grid-template-columns:1fr}}
   .loc-card .btn{margin-top:34px;align-self:flex-start}
   .loc-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;justify-content:center}
   .loc-chip{
@@ -443,7 +454,7 @@
   .loc-chip.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500}
   @media(max-width:980px){
     .presence-grid{grid-template-columns:1fr;margin-top:52px}
-    .map-panel{height:420px}
+    .map-panel{height:420px;min-height:0}
     .loc-card{min-height:0;padding:32px 26px}
     .loc-card h3{font-size:1.6rem}
   }
@@ -514,6 +525,69 @@
   .opp-empty h3{font-size:1.9rem;font-weight:500;color:var(--ink);margin-bottom:14px}
   .opp-empty p{color:var(--muted);font-size:.95rem;max-width:520px;margin:0 auto 30px}
   .opp-empty p:not(:last-of-type){margin-bottom:14px}
+  /* Ajna feature: the brochure illustration fills the card, text sits in its sky */
+  .opp-feature{
+    position:relative;overflow:hidden;max-width:1040px;min-height:720px;
+    border:1px solid var(--accent-line);padding:78px 40px 300px;
+    background:
+      radial-gradient(ellipse 58% 48% at 50% 32%,rgba(253,246,237,.78) 0%,rgba(253,246,237,.35) 55%,rgba(253,246,237,0) 75%),
+      url(assets/ajna-scene.jpg) 60% 100%/cover no-repeat,
+      #ecd0b9;
+    box-shadow:0 34px 70px -44px rgba(70,45,20,.55);
+  }
+  .opp-panel{max-width:640px;margin:0 auto}
+  .opp-feature .opp-tag{color:#8a5a2e;letter-spacing:.32em;margin-bottom:18px}
+  .opp-feature h3{font-size:clamp(2.1rem,3.6vw,3rem);line-height:1.12;margin-bottom:20px}
+  .opp-feature h3 em{font-style:italic;color:#9a6334}
+  .opp-feature p{color:#4a3f31;font-size:1rem;line-height:1.75;max-width:540px}
+  .opp-feature .btn{margin-top:4px;box-shadow:0 12px 26px -14px rgba(70,45,20,.7)}
+  .opp-sub{position:absolute;top:18px;right:18px;z-index:1;display:inline-block;padding:6px 14px;border:1px solid rgba(138,90,46,.25);border-radius:999px;background:rgba(253,246,237,.82);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#7a5a38}
+  /* location badge, top-left of the Ajna card: opens Ajna on the Presence map.
+     A frosted pill holds a solid circle (pulsing ring, colour shift) whose pin symbol hops. */
+  .opp-pin{position:absolute;top:18px;left:18px;z-index:2;display:inline-flex;align-items:center;gap:11px;
+    padding:5px 18px 5px 5px;border-radius:999px;
+    background:rgba(253,246,237,.9);border:1px solid rgba(138,90,46,.2);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 10px 24px -14px rgba(70,45,20,.55);cursor:pointer;transition:background .3s,border-color .3s,box-shadow .3s}
+  .opp-pin-ic{position:relative;width:36px;height:36px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    background:var(--accent);animation:pinTone 2s ease-in-out infinite}
+  .opp-pin-ic::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);
+    animation:pinRing 2s ease-out infinite}
+  .opp-pin-ic svg{width:17px;height:17px;position:relative;animation:pinHop 2s ease-in-out infinite}
+  .opp-pin-ic::after{content:"";position:absolute;left:50%;bottom:7px;width:8px;height:2px;margin-left:-4px;border-radius:50%;
+    background:rgba(255,255,255,.55);animation:pinShadow 2s ease-in-out infinite}
+  .opp-pin-lbl{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+    font-size:.74rem;font-weight:500;letter-spacing:.06em;color:#5e3c1c;transition:color .3s}
+  .opp-pin-lbl .ar{color:var(--accent);transition:transform .3s,color .3s}
+  .opp-pin:hover,.opp-pin:focus-visible{background:#fff;border-color:rgba(138,90,46,.4);box-shadow:0 14px 28px -14px rgba(70,45,20,.6)}
+  .opp-pin:hover .opp-pin-lbl .ar,.opp-pin:focus-visible .opp-pin-lbl .ar{transform:translateX(4px)}
+  /* circle stays put: its colour shifts bronze → farmland green while the symbol is up */
+  @keyframes pinTone{0%,100%{background:var(--accent)}45%,60%{background:#4c7a3c}}
+  @keyframes pinHop{0%,100%{transform:translateY(1px)}45%,60%{transform:translateY(-5px)}}
+  @keyframes pinShadow{0%,100%{transform:scaleX(1);opacity:1}45%,60%{transform:scaleX(.5);opacity:.35}}
+  @keyframes pinRing{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.75);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.opp-pin-ic,.opp-pin-ic svg,.opp-pin-ic::before,.opp-pin-ic::after{animation:none}}
+  .opp-caption{position:absolute;right:16px;bottom:12px;z-index:1;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92);text-shadow:0 1px 6px rgba(40,30,15,.55)}
+  @media(max-width:760px){
+    .opp-sub{top:12px;right:12px;font-size:.6rem;padding:5px 10px}
+    .opp-pin{top:12px;left:12px;gap:8px;padding:4px 14px 4px 4px}
+    .opp-pin-ic{width:32px;height:32px}
+    .opp-pin-ic svg{width:15px;height:15px}
+    .opp-pin-lbl{font-size:.7rem}
+    /* on phones the brochure note moves to the bottom-left so the badge has the top row */
+    .opp-sub{top:auto;bottom:34px;right:auto;left:12px}
+    .opp-empty.opp-feature{min-height:0;padding:74px 22px 250px;
+      background:
+        radial-gradient(ellipse 100% 45% at 50% 30%,rgba(253,246,237,.85) 0%,rgba(253,246,237,.35) 65%,rgba(253,246,237,0) 90%),
+        linear-gradient(180deg,#eccfb6 0,#eccfb6 calc(100% - 300px),rgba(236,207,182,0) calc(100% - 210px)),
+        url(assets/ajna-scene.jpg) 63% 100%/auto 300px no-repeat,
+        #eccfb6}
+    .opp-feature p{font-size:.95rem}
+  }
+  .brochure-unlock{margin:34px auto 0;max-width:440px;padding-top:30px;border-top:1px solid var(--accent-line)}
+  .brochure-unlock p{margin-bottom:22px}
+  .brochure-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
   .opp-tag{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:var(--accent);margin-bottom:12px}
   @media(max-width:560px){.opp-empty{padding:44px 24px}}
 
@@ -865,6 +939,8 @@
         <div class="loc-tags" id="locTags">
           <span class="type apartment">Apartments</span><span>IT Hub</span><span>Hope Farm Metro</span><span>30+ Acres Supported</span>
         </div>
+        <div class="loc-times" id="locTimes" hidden></div>
+        <a href="#" class="loc-maps" id="locMaps" target="_blank" rel="noopener" hidden>Open in Google Maps <span class="ar">↗</span></a>
         <a href="#opportunities" class="btn btn-line">Explore Opportunities <span class="ar">→</span></a>
       </div>
     </div>
@@ -907,15 +983,20 @@
       <h2 class="display reveal" data-delay="1">Explore our <em>opportunities.</em></h2>
       <p class="lede reveal" data-delay="2">Curated land and real-estate opportunities across Bengaluru's growth corridors, published here as they open.</p>
     </div>
-    <div class="opp-empty reveal" data-delay="3">
-      <div class="opp-empty-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <div class="opp-empty opp-feature reveal" data-delay="3">
+      <div class="opp-panel">
+        <div class="opp-tag">Ajna · Upcoming in Chikkaballapur</div>
+        <h3>Farmland, <em>reimagined for well&#8209;being.</em></h3>
+        <p>Our next project is a wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.</p>
+        <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
+        <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register Your Interest <span class="ar">→</span></a>
       </div>
-      <div class="opp-tag">Upcoming · Chikkaballapur</div>
-      <h3>Farmland, reimagined for well-being.</h3>
-      <p>Our next project is a wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.</p>
-      <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
-      <a href="#invest" class="btn btn-solid">Register Your Interest <span class="ar">→</span></a>
+      <span class="opp-sub">Brochure shared on registration</span>
+      <a href="#presence" class="opp-pin" data-map-location="ajna" aria-label="See Ajna's location on the map">
+        <span class="opp-pin-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 22s-7.5-6-7.5-12a7.5 7.5 0 0 1 15 0c0 6-7.5 12-7.5 12zm0-9.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg></span>
+        <span class="opp-pin-lbl">View location <span class="ar">→</span></span>
+      </a>
+      <span class="opp-caption">Artistic impression</span>
     </div>
     <p class="opp-note reveal">Opportunity details, structure and terms are shared individually with registered investors after due diligence. Nothing on this page constitutes an offer or an assurance of returns.</p>
   </div>
@@ -958,6 +1039,14 @@
           <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
           <h4>Thank you.</h4>
           <p>Your enquiry has been received.<br>Our team will connect with you shortly.</p>
+          <div class="brochure-unlock">
+            <div class="opp-tag">Now available to you</div>
+            <p>Ajna, our wellness farmland project in Chikkaballapur. View the brochure for the full story.</p>
+            <div class="brochure-actions">
+              <a href="assets/ajna-brochure.pdf" class="btn btn-solid" target="_blank" rel="noopener">View Brochure <span class="ar">→</span></a>
+              <a href="assets/ajna-brochure.pdf" class="btn btn-line" download="Sripadha Infrawish - Ajna Brochure.pdf">Download PDF</a>
+            </div>
+          </div>
         </div>
       </div>
       <div class="form-card landowner reveal" data-delay="2" id="landowners">
@@ -1290,12 +1379,19 @@ const LOCATIONS = [
   { id:'hoskote', name:'Hoskote', type:'villa', lat:13.07, lng:77.798,
     desc:"East Bengaluru on Old Madras Road (NH-75), beyond Whitefield — one of the city's latest growth corridors. Proposals are under way to procure land here.",
     tags:['Old Madras Road','Latest Growth Corridor','Proposal Stage'] },
+  { id:'ajna', name:'Ajna – Chikkaballapur', type:'farmland', lat:13.519001, lng:77.741487,
+    desc:"Our upcoming wellness farmland: 25+ acres of open land in Chikkaballapura, beside a lake with a canal flowing past, close to Isha Foundation and NH 44.",
+    tags:['Upcoming','25+ Acres'],
+    times:[['NH 44','3 min'],['Isha Foundation · Adiyogi','5 min'],['Nandi Hills','20 min'],['Airport (KIA)','35 min'],['Hebbal, Bengaluru','55 min']],
+    maps:'https://maps.app.goo.gl/ZpjwU8E6kwZdvSj46' },
 ];
 
 const chipsWrap = document.getElementById('locChips');
 const locName = document.getElementById('locName');
 const locDesc = document.getElementById('locDesc');
 const locTags = document.getElementById('locTags');
+const locTimes = document.getElementById('locTimes');
+const locMaps = document.getElementById('locMaps');
 const mapMarkers = {};
 
 const map = L.map('presenceMap', { scrollWheelZoom:false, zoomControl:true, attributionControl:true, dragging: !L.Browser.mobile });
@@ -1305,10 +1401,11 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 /* property-type symbols for the map pins */
-const TYPE_LABEL = { apartment:'Apartments', villa:'Villas' };
+const TYPE_LABEL = { apartment:'Apartments', villa:'Villas', farmland:'Farmland' };
 const PIN_ICONS = {
   apartment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21"/><path d="M3.5 21h17"/><path d="M9.5 7.5h1M13.5 7.5h1M9.5 11h1M13.5 11h1M9.5 14.5h1M13.5 14.5h1"/><path d="M10.75 21v-3h2.5v3"/></svg>',
-  villa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/><path d="M16.5 5.2V7.6"/></svg>'
+  villa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/><path d="M16.5 5.2V7.6"/></svg>',
+  farmland: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 2.6-6.8 7-7 .1 4.4-2.8 7-7 7z"/><path d="M12 15.5c0-3.2-2.2-5.4-5.8-5.5-.1 3.5 2.3 5.5 5.8 5.5z"/><path d="M4 21h16"/></svg>'
 };
 
 LOCATIONS.forEach(loc => {
@@ -1334,18 +1431,28 @@ const pinLegend = L.control({ position:'bottomleft' });
 pinLegend.onAdd = () => {
   const d = L.DomUtil.create('div', 'map-key');
   d.innerHTML = '<span><i class="map-pin apartment">' + PIN_ICONS.apartment + '</i>Apartments</span>' +
-                '<span><i class="map-pin villa">' + PIN_ICONS.villa + '</i>Villas</span>';
+                '<span><i class="map-pin villa">' + PIN_ICONS.villa + '</i>Villas</span>' +
+                '<span><i class="map-pin farmland">' + PIN_ICONS.farmland + '</i>Farmland</span>';
   return d;
 };
 pinLegend.addTo(map);
 
-map.fitBounds(L.latLngBounds(LOCATIONS.map(l => [l.lat, l.lng])), { padding:[36,36] });
+/* the city locations frame the map; Ajna sits well north, so the map flies there when it is chosen */
+const CITY_BOUNDS = L.latLngBounds(LOCATIONS.filter(l => l.type !== 'farmland').map(l => [l.lat, l.lng]));
+map.fitBounds(CITY_BOUNDS, { padding:[36,36] });
+/* the map panel grows with the spotlight card (Ajna adds drive times), so keep Leaflet's size in step */
+if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('presenceMap'));
 map.on('click', () => map.scrollWheelZoom.enable());
 map.on('mouseout', () => map.scrollWheelZoom.disable());
 
 function selectLocation(id){
   const loc = LOCATIONS.find(l => l.id === id);
   if (!loc) return;
+  if (loc.type === 'farmland') {
+    map.flyTo([loc.lat, loc.lng], 12, { duration:1.2 });
+  } else if (!map.getBounds().contains([loc.lat, loc.lng])) {
+    map.flyToBounds(CITY_BOUNDS, { padding:[36,36], duration:1.2 });
+  }
   Object.entries(mapMarkers).forEach(([k, m]) => {
     const on = k === id;
     const el = m.getElement(); if (el) el.classList.toggle('active', on);
@@ -1357,15 +1464,29 @@ function selectLocation(id){
     c.classList.toggle('active', on);
     c.setAttribute('aria-pressed', on);
   });
-  locName.style.opacity = 0; locDesc.style.opacity = 0; locTags.style.opacity = 0;
+  locName.style.opacity = 0; locDesc.style.opacity = 0; locTags.style.opacity = 0; locTimes.style.opacity = 0;
   setTimeout(() => {
     locName.textContent = loc.name;
     locDesc.textContent = loc.desc;
     locTags.innerHTML = `<span class="type ${loc.type}">${TYPE_LABEL[loc.type]}</span>` + loc.tags.map(t => `<span>${t}</span>`).join('');
-    [locName, locDesc, locTags].forEach(el => { el.style.transition = 'opacity .45s'; el.style.opacity = 1; });
+    locTimes.innerHTML = loc.times
+      ? '<div class="loc-times-k">Approximate drive times</div>' + loc.times.map(([p, t]) => `<div class="loc-time"><span>${p}</span><em>${t}</em></div>`).join('')
+      : '';
+    locTimes.hidden = !loc.times;
+    if (loc.maps) { locMaps.href = loc.maps; locMaps.hidden = false; } else { locMaps.hidden = true; }
+    [locName, locDesc, locTags, locTimes].forEach(el => { el.style.transition = 'opacity .45s'; el.style.opacity = 1; });
   }, 180);
 }
 selectLocation('whitefield');
+
+/* links elsewhere on the page that open a location on the map (e.g. the Ajna pin) */
+document.querySelectorAll('[data-map-location]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('presence').scrollIntoView({ behavior:'smooth', block:'start' });
+    setTimeout(() => { map.invalidateSize(); selectLocation(a.dataset.mapLocation); }, 650);
+  });
+});
 
 /* ---------- FAQ accordion ---------- */
 document.querySelectorAll('.faq-item').forEach(item => {
@@ -1384,6 +1505,14 @@ document.querySelectorAll('.faq-item').forEach(item => {
       a.style.maxHeight = a.scrollHeight + 'px';
       q.setAttribute('aria-expanded', 'true');
     }
+  });
+});
+
+/* ---------- "Register Your Interest" preselects the interest ---------- */
+document.querySelectorAll('a[data-interest]').forEach(a => {
+  a.addEventListener('click', () => {
+    const sel = document.getElementById('inv-interest');
+    if (sel) sel.value = a.dataset.interest;
   });
 });
 
