@@ -222,6 +222,49 @@
     .dtable .msg-cell{max-width:none}
   }
 
+  /* ===== stronger, clearer tables ===== */
+  .panel{border-color:rgba(27,23,18,.12);box-shadow:0 10px 30px -24px rgba(60,40,20,.45)}
+  .panel-bar{background:#fbf8f2;padding:16px 20px}
+  .panel-title{font-size:.72rem;letter-spacing:.2em;color:#1b1712;font-weight:600}
+  .dtable{font-size:.92rem}
+  .dtable th{background:#f4eee2;color:#3a2f22;font-weight:600;font-size:.66rem;letter-spacing:.16em;padding:13px 20px;border-bottom:1px solid rgba(27,23,18,.14)}
+  .dtable td{padding:18px 20px;color:#1b1712;vertical-align:middle;border-bottom-color:rgba(27,23,18,.09)}
+  .dtable tbody tr:nth-child(even) td{background:#fdfbf7}
+  .dtable tbody tr:hover td{background:#f8f3e9}
+  .dtable .nm{font-size:1.3rem;color:#1b1712;font-weight:600}
+  .dtable .sub2{color:#5c5345;font-size:.8rem}
+  .dtable a.lnk{color:#6f522c;font-weight:500;border-bottom-color:rgba(111,82,44,.35);font-variant-numeric:tabular-nums}
+  .dtable a.lnk:hover{color:#4a3518;border-bottom-color:#4a3518}
+  .dtable .when-d{color:#1b1712;font-weight:500}
+  .dtable .when-d small{color:#5c5345;font-weight:300}
+  .dtable .chip{background:#faf5ea;border-color:rgba(138,106,63,.4);color:#3a2f22;font-weight:500;font-size:.74rem;padding:4px 11px}
+  .dtable .chip i{color:#6e6555;font-weight:400}
+  .st-pill{font-weight:600;font-size:.64rem;letter-spacing:.1em;padding:5px 11px 5px 9px;display:inline-flex;align-items:center;gap:6px}
+  .st-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+  .st-pill.ok{background:#e3eedd;color:#2f5e22}
+  .st-pill.warn{background:#f7e8cf;color:#8a4f12}
+  .st-pill.off{background:#f6dede;color:#8a2f2f}
+  .st-pill.upcoming{background:#f7e8cf;color:#8a4f12}.st-pill.ongoing{background:#e3eedd;color:#2f5e22}.st-pill.completed{background:#e3e9f5;color:#1f3b6c}
+  .inv-cell{display:flex;align-items:center;gap:14px}
+  .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.82rem;letter-spacing:.04em;color:#fff;background:#8a6a3f}
+  .av.c1{background:#1f3b6c}.av.c2{background:#4c7a3c}.av.c3{background:#9a6334}.av.c4{background:#6b4c7a}.av.c5{background:#2f6f73}
+  .doc-n{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1b1712;background:#f4eee2;border-radius:999px;padding:4px 11px 4px 9px;font-size:.84rem}
+  .doc-n svg{width:14px;height:14px;fill:none;stroke:#8a6a3f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .doc-n.zero{background:none;color:#8a8170;font-weight:400}
+  .dtable .btn-sm{border-color:rgba(27,23,18,.35);color:#1b1712;font-weight:600}
+  .dtable .btn-sm:hover{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
+  .badge{font-weight:600;letter-spacing:.14em}
+  /* stat cards a touch stronger */
+  .stat{border-color:rgba(27,23,18,.1);box-shadow:0 10px 26px -22px rgba(60,40,20,.5)}
+  .stat b{color:#1b1712;font-weight:600}
+  .stat span{color:#5c5345;font-weight:500}
+  /* page heading + menu legibility */
+  .admin-inner .page-sub{color:#4f473b}
+  .side-k{color:#a39478}
+  .side button{color:#eee6d6}
+  .side-who{color:#c9bda4}
+  .side-site{color:#a39478}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -466,6 +509,13 @@
           <button class="btn btn-line btn-sm" type="button" id="ivClear">Cancel</button>
         </div>
       </form>
+      <div class="stats" id="invStats">
+        <div class="stat"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg></i><div><b id="isTotal">0</b><span>Total investors</span></div></div>
+        <div class="stat s-green"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></i><div><b id="isActive">0</b><span>Active</span></div></div>
+        <div class="stat s-amber"><i class="st-ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><div><b id="isPending">0</b><span>Awaiting first sign-in</span></div></div>
+        <div class="stat s-blue"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></i><div><b id="isDocs">0</b><span>Documents shared</span></div></div>
+      </div>
+
       <div class="panel">
         <div class="panel-bar">
           <div class="panel-title">Investor accounts</div>
@@ -921,6 +971,10 @@ function renderInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const rows = investors.filter(u => !q || [u.name, u.mobile, u.email].some(v => String(v || '').toLowerCase().includes(q)));
   $('cntInv').textContent = investors.length;
+  $('isTotal').textContent = investors.length;
+  $('isActive').textContent = investors.filter(u => u.active).length;
+  $('isPending').textContent = investors.filter(u => u.active && u.mustChangePassword).length;
+  $('isDocs').textContent = investors.reduce((n, u) => n + (u.documents || 0), 0);
   if (!rows.length) {
     $('invList').innerHTML = investors.length ? '<div class="empty">No investors match your search.</div>'
       : $('invForm').hidden ? '<div class="empty">No investors yet.<br><button type="button" class="btn btn-solid btn-sm" data-go="new-investor" style="margin-top:16px">+ Add your first investor</button></div>'
@@ -933,11 +987,13 @@ function renderInvestors(){
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
       : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
       : '<span class="st-pill ok">Active</span>';
+    const initials = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+    const tint = 'c' + ([...u.name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
     return `<tr>
-      <td data-l="Investor"><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</td>
+      <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
       <td data-l="Mobile (login)"><a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a></td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
-      <td data-l="Documents">${u.documents}</td>
+      <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
       <td data-l="Status">${status}</td>
       <td data-l="Last sign-in" class="when-d">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : '<span class="sub2">Never</span>'}</td>
       <td class="ta-r"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button></td>
