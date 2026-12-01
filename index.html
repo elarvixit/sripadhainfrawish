@@ -430,9 +430,10 @@
   .loc-card .loc-k::before{content:"";width:28px;height:1px;background:var(--accent-line)}
   .loc-card h3{font-size:2.1rem;margin-bottom:16px;color:var(--ink)}
   .loc-card p{color:var(--muted);font-size:.95rem;margin-bottom:28px}
-  .loc-tags{display:flex;flex-wrap:wrap;gap:10px}
-  .loc-tags span{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 15px;border:1px solid var(--accent-line);border-radius:100px;color:var(--accent)}
-  .loc-tags span.type{color:#fff;font-weight:500;border-color:transparent}
+  .loc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+  .loc-tags span{display:inline-flex;align-items:center;gap:9px;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);cursor:default}
+  .loc-tags span:not(.type)::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.75;flex:none}
+  .loc-tags span.type{padding:8px 15px;border-radius:100px;color:#fff;font-weight:500}
   .loc-tags span.type.apartment{background:#1f3b6c}
   .loc-tags span.type.villa{background:#8a6a3f}
   .loc-tags span.type.farmland{background:#4c7a3c}
