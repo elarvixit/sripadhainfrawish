@@ -708,6 +708,7 @@
               <ol><li>Click the <b>corners of the plot</b> on the map (or click once on the number to ring it).</li><li>Type its survey number.</li><li>Click <b>Add to map</b>.</li></ol>
               <div class="map-draft" id="mapDraft">No points yet — click on the map.</div>
               <input type="text" id="mapSurvey" list="mapSurveyList" maxlength="60" placeholder="Survey number, e.g. 43/2">
+              <input type="text" id="mapLL" maxlength="300" placeholder="Google Maps location (optional): paste a link or 12.98, 77.80">
               <div class="acts"><button type="button" class="mini solid" id="mapAdd" disabled>Add to map</button><button type="button" class="mini" id="mapUndo" disabled>Undo point</button><button type="button" class="mini" id="mapReset" disabled>Clear points</button></div>
             </div>
             <div class="map-box">
@@ -1483,7 +1484,7 @@ async function openMapPage(p){
   $('dashTitle').innerHTML = 'Project <em>map.</em>';
   $('dashSub').textContent = 'Mark each survey number on the map. Investors see their own one highlighted.';
   $('mapCrumb').textContent = p.name + ' — map';
-  $('mapSurvey').value = '';
+  $('mapSurvey').value = ''; $('mapLL').value = '';
   note($('secNotice'), '');
   renderMap(); window.scrollTo(0, 0);
   // investors are needed to suggest survey numbers and to show who each one belongs to
@@ -1519,7 +1520,7 @@ function renderMap(){
   $('mapN').textContent = mapSt.regions.length ? '(' + mapSt.regions.length + ')' : '';
   $('mapList').innerHTML = mapSt.regions.length ? mapSt.regions.map((r, i) => {
     const who = mapInvestorsFor(r.survey);
-    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}</span><small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
+    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}</span>${r.ll ? ` <a class="lnk" href="${esc(gmapsUrl(r.ll))}" target="_blank" rel="noopener" title="Open this survey number in Google Maps">Google Maps ↗</a>` : ''}<small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
   }).join('') : '<div class="sh-none">Nothing marked yet.</div>';
 }
 function drawMapSvg(){
@@ -1551,11 +1552,22 @@ $('mapStage').addEventListener('click', e => {
 });
 $('mapUndo').addEventListener('click', () => { mapSt.draft.pop(); renderMap(); });
 $('mapReset').addEventListener('click', () => { mapSt.draft = []; renderMap(); });
+/* "12.98, 77.80", or a Google Maps link containing @12.98,77.80 / q=12.98,77.80 / !3d12.98!4d77.80 */
+function parseLL(text){
+  const t = String(text || '').trim(); if (!t) return null;
+  const m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return false;
+  const lat = +m[1], lng = +m[2];
+  return (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && !(lat === 0 && lng === 0)) ? [+lat.toFixed(6), +lng.toFixed(6)] : false;
+}
+const gmapsUrl = ll => `https://www.google.com/maps?q=${ll[0]},${ll[1]}&t=k&z=19`;
 function addMapRegion(){
   const survey = $('mapSurvey').value.trim();
   if (!survey) { $('mapSurvey').focus(); return flash('Type the survey number for the plot you marked.', 'err'); }
+  const ll = parseLL($('mapLL').value);
+  if (ll === false) { $('mapLL').focus(); return flash('That location was not understood. Paste a Google Maps link, or type it like 12.9828, 77.7999.', 'err'); }
   if (mapSt.regions.some(r => mapNorm(r.survey) === mapNorm(survey)) && !confirm(`Survey number ${survey} is already marked on this map. Add another area for it?`)) return;
-  mapSt.regions.push({ survey, points: mapSt.draft }); mapSt.draft = []; $('mapSurvey').value = '';
+  mapSt.regions.push(ll ? { survey, points: mapSt.draft, ll } : { survey, points: mapSt.draft }); mapSt.draft = []; $('mapSurvey').value = ''; $('mapLL').value = '';
   note($('secNotice'), ''); renderMap();
 }
 $('mapAdd').addEventListener('click', addMapRegion);

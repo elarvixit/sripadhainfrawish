@@ -6,7 +6,8 @@
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
    POST             — { step:'image', kind:'map', contentType, size } → upload link for a project map
    PATCH  ?id=<id>&action=map — { mapPath?, regions:[{ survey, points:[[x,y],…] }] } save the map and the marked survey numbers
-                      (x,y are 0–1 fractions of the map's width/height; 1 point = a pin, 3+ points = an outlined plot)
+                      (x,y are 0–1 fractions of the map's width/height; 1 point = a ring, 3+ points = an outlined plot;
+                       optional ll:[lat,lng] = where that survey number is on the ground, for "Open in Google Maps")
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
    DELETE ?id=<id>  — move to "Recently deleted" (hidden everywhere, tags kept so a restore brings everything back)
    PATCH  ?id=<id>&action=restore — bring a deleted project back
@@ -32,7 +33,13 @@ function readRegions(list) {
     if (!survey || !pts.length || pts.length > 60) return null;
     const points = pts.map(p => [Number(p?.[0]), Number(p?.[1])]);
     if (points.some(([x, y]) => !(x >= 0 && x <= 1 && y >= 0 && y <= 1))) return null;
-    out.push({ survey, points: points.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) });
+    const region = { survey, points: points.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) };
+    if (r.ll != null) {
+      const lat = Number(r.ll?.[0]), lng = Number(r.ll?.[1]);
+      if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) || (lat === 0 && lng === 0)) return null;
+      region.ll = [+lat.toFixed(6), +lng.toFixed(6)];
+    }
+    out.push(region);
   }
   return out;
 }

@@ -92,6 +92,13 @@
   .map-link:hover{background:var(--accent);border-color:var(--accent);color:#fff}
   .map-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
   .map-link i{font-style:normal;background:#fde2e7;color:#b0102f;border-radius:999px;padding:1px 8px;font-size:.68rem;font-variant-numeric:tabular-nums}
+  .gm-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .gm-link{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);border-radius:999px;padding:7px 14px 7px 11px;font-size:.76rem;letter-spacing:.03em;transition:border-color .25s,color .25s}
+  .gm-link:hover{border-color:#1a73e8;color:#1a73e8}
+  .gm-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .viewer-t .gm-row{margin-top:6px}
+  .viewer-t .gm-link{background:none;border-color:rgba(239,233,219,.3);color:#efe9db;padding:5px 12px 5px 9px;font-size:.72rem}
+  .viewer-t .gm-link:hover{border-color:#8ab4f8;color:#8ab4f8}
   .mv-stage{position:relative;margin:0 auto;line-height:0;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
   .mv-stage img{display:block;width:100%;height:auto;pointer-events:none}
   .mv-stage svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
@@ -254,6 +261,13 @@ async function api(path, body){
 let docs = [], filter = 'all', me_ = null;
 const PH_ART = '<svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="236" cy="62" r="20"/><path d="M0 150 L70 96 L118 132 L176 78 L250 140 L320 104 L320 200 L0 200Z"/><path d="M0 176 Q80 140 160 168 T320 158 L320 200 L0 200Z"/></svg>';
 const DOC_IC = '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>';
+const PIN_IC = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+/* links that open the investor's own survey number(s) on Google Maps (satellite) in a new tab */
+function gmLinks(p){
+  const seen = new Set();
+  return (p.plots || []).filter(r => Array.isArray(r.ll) && !seen.has(r.ll.join()) && seen.add(r.ll.join()))
+    .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — open in Google Maps ↗</a>`).join('');
+}
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
@@ -277,6 +291,7 @@ async function load(){
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
+      ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p)}</div>` : ''}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
@@ -432,6 +447,7 @@ function openMap(id){
   $('mvTitle').textContent = p.name + ' — project map';
   const mine = [...new Set((p.plots || []).map(x => x.survey))];
   $('mvSub').innerHTML = mine.length ? `<span class="mv-key">Your survey number${mine.length === 1 ? '' : 's'} ${esc(mine.join(', '))} ${mine.length === 1 ? 'is' : 'are'} highlighted</span>` : 'Your survey number is not marked on this map yet';
+  if (gmLinks(p)) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}</div>`;
   $('mvSvg').innerHTML = '';
   $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
   $('mvImg').onload = () => mvLayout(true);
