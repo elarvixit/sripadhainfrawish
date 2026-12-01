@@ -194,6 +194,7 @@
   .dtable tbody tr:hover td{background:#fcfaf5}
   .dtable .nm{font-family:var(--serif);font-size:1.22rem;font-weight:500;line-height:1.2}
   .dtable .sub2{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .dtable .shot-btn{margin-top:10px}
   .dtable .when-d{white-space:nowrap}
   .dtable .when-d small{display:block;color:var(--muted);font-size:.74rem}
   .dtable a.lnk{color:var(--accent);border-bottom:1px solid var(--accent-line)}
@@ -567,6 +568,7 @@
     <nav class="side-nav">
       <div class="side-k">Overview</div>
       <button type="button" data-sec="enquiries"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg>Enquiries<span class="cnt" id="cntEnq"></span></button>
+      <button type="button" data-sec="advance"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Advance payments<span class="cnt" id="cntAdv"></span></button>
 
       <div class="side-k">Projects</div>
       <button type="button" data-sec="projects"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>All projects<span class="cnt" id="cntProj"></span></button>
@@ -604,6 +606,10 @@
         <span class="enq-acts" id="enqActs">
           <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
           <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export CSV</button>
+        </span>
+        <span class="enq-acts" id="advActs" hidden>
+          <button type="button" class="btn btn-line btn-sm" id="advRefresh">Refresh</button>
+          <button type="button" class="btn btn-solid btn-sm" id="advCsv">Export CSV</button>
         </span>
         <button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button>
       </div>
@@ -932,6 +938,17 @@
       <div id="list"><div class="loading">Loading…</div></div>
     </div>
     </section>
+
+    <section id="secAdvance" hidden>
+    <div class="notice err" id="advNotice" hidden role="alert"></div>
+    <div class="panel">
+      <div class="panel-bar">
+        <p class="meta" id="advCount"></p>
+        <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="advQ" type="search" placeholder="Search name, mobile, Aadhaar, PAN, reference…"></div>
+      </div>
+      <div id="advList"><div class="loading">Loading…</div></div>
+    </div>
+    </section>
     </div>
   </main>
 </div>
@@ -1193,9 +1210,91 @@ $('btnCsv').addEventListener('click', () => {
 });
 
 /* =====================================================================
+   Advance payments (from /advance-payment)
+   ===================================================================== */
+let advItems = [];
+async function loadAdvance(){
+  $('advList').innerHTML = '<div class="loading">Loading…</div>';
+  note($('advNotice'), '');
+  const r = await api('/api/admin/advance');
+  if (r.status === 401) return show('login');
+  if (r.status === 403 && r.data.mustReset) return openReset(true);
+  if (!r.ok) { $('advList').innerHTML = ''; return note($('advNotice'), r.data.error || 'Could not load advance payments.', 'err'); }
+  if (r.data.setupNeeded) note($('advNotice'), 'The database table for advance payments is not set up yet. Run supabase/migrations/007_sripadhainfrawish_advance_payments.sql in the Supabase SQL Editor. Until then, submissions still reach the Google Form.', 'err');
+  advItems = r.data.items || [];
+  $('cntAdv').textContent = advItems.length || '';
+  renderAdvance();
+}
+function advVisible(){
+  const q = $('advQ').value.trim().toLowerCase();
+  return advItems.filter(it => !q || Object.values(it).some(v => v != null && String(v).toLowerCase().includes(q)));
+}
+const inr = v => { const n = Number(String(v).replace(/[^\d.]/g, '')); return n ? '₹' + n.toLocaleString('en-IN') : String(v || ''); };
+function renderAdvance(){
+  const rows = advVisible();
+  $('advCount').textContent = advItems.length ? `${advItems.length} submission${advItems.length === 1 ? '' : 's'}` : '';
+  if (!rows.length) {
+    $('advList').innerHTML = `<div class="empty">${advItems.length ? 'No submissions match this search.' : 'No advance-payment details yet.<br>Submissions from the website page /advance-payment will appear here.'}</div>`;
+    return;
+  }
+  const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
+  const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }); };
+  const chip = (l, v) => v ? `<span class="chip"><i>${esc(l)}:</i> ${esc(v)}</span>` : '';
+  $('advList').innerHTML = `<table class="dtable"><thead><tr>
+      <th>Received</th><th>Investor</th><th>Contact</th><th>ID &amp; booking</th><th>Payment</th><th></th>
+    </tr></thead><tbody>` + rows.map(it => {
+    const waNum = '91' + String(it.mobile || '');
+    return `<tr>
+      <td class="when-d" data-l="Received">${esc(day(it.submittedAt))}<small>${esc(time(it.submittedAt))}</small>${it.sentToGoogle ? '' : '<small style="color:#b0452f">Not in Google Form</small>'}</td>
+      <td data-l="Investor"><span class="nm">${esc(it.fullName)}</span><span class="sub2">${esc(it.relation)} · Age ${esc(it.age)}</span><span class="sub2">${esc(it.address)}</span></td>
+      <td data-l="Contact"><a class="lnk" href="tel:${esc(it.mobile)}">${esc(it.mobile)}</a>
+        <a class="wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener">● WhatsApp</a></td>
+      <td data-l="ID & booking"><div class="chips">${chip('Aadhaar', String(it.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 '))}${chip('PAN', it.pan)}${chip('Type', it.investorType)}${chip('Size', it.unitSize)}${chip('Referred by', it.referredBy)}</div></td>
+      <td data-l="Payment"><div class="chips">${chip('Amount', inr(it.amount))}${chip('Date', day(it.transferDate))}${chip('Ref', it.txnRef)}${chip('Bank', it.bankAccount)}${chip('Remarks', it.remarks)}</div>${it.hasScreenshot ? `<button type="button" class="btn btn-line btn-sm shot-btn" data-shot="${esc(it.id)}">View screenshot ↗</button>` : '<span class="sub2">No screenshot</span>'}</td>
+      <td class="ta-r"><button type="button" class="del icon-del" data-id="${esc(it.id)}" data-name="${esc(it.fullName)}" title="Delete" aria-label="Delete submission from ${esc(it.fullName)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
+    </tr>`;
+  }).join('') + '</tbody></table>';
+}
+$('advQ').addEventListener('input', renderAdvance);
+$('advRefresh').addEventListener('click', loadAdvance);
+$('advList').addEventListener('click', async e => {
+  const v = e.target.closest('[data-shot]');
+  if (v) {
+    const w = window.open('', '_blank');           // open first, so pop-up blockers allow it
+    v.disabled = true;
+    const r = await api('/api/admin/advance?file=' + encodeURIComponent(v.dataset.shot));
+    v.disabled = false;
+    if (!r.ok || !r.data.url) { if (w) w.close(); return note($('advNotice'), r.data.error || 'Could not open the screenshot.', 'err'); }
+    if (w) w.location = r.data.url; else location.href = r.data.url;
+    return;
+  }
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!confirm(`Delete the advance-payment details from ${b.dataset.name}? This cannot be undone. (The copy in the Google Form is not affected.)`)) return;
+  b.disabled = true;
+  const r = await api('/api/admin/advance?id=' + encodeURIComponent(b.dataset.id), { method:'DELETE' });
+  if (!r.ok) { b.disabled = false; return note($('advNotice'), r.data.error || 'Could not delete.', 'err'); }
+  advItems = advItems.filter(i => i.id !== b.dataset.id); $('cntAdv').textContent = advItems.length || ''; renderAdvance();
+});
+$('advCsv').addEventListener('click', () => {
+  const cols = [['submittedAt','Submitted'],['fullName','Name as per Aadhaar'],['relation','S/o, W/o, D/o'],['age','Age'],['aadhaar','Aadhaar'],['pan','PAN'],
+                ['address','Address'],['mobile','Mobile'],['investorType','Investor type'],['referredBy','Referred by'],['unitSize','Size'],
+                ['bankAccount','Bank & account holder'],['txnRef','Transaction ref'],['transferDate','Date of transfer'],['amount','Amount'],['remarks','Remarks'],['sentToGoogle','In Google Form']];
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const lines = [cols.map(c => cell(c[1])).join(',')].concat(advVisible().map(it => cols.map(([k]) =>
+    cell(k === 'submittedAt' ? fmt(it[k]) : k === 'sentToGoogle' ? (it[k] ? 'Yes' : 'No') : k === 'aadhaar' ? "'" + it[k] : it[k])).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sripadha-advance-payments-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* =====================================================================
    Sections: Enquiries / Projects / Investors
    ===================================================================== */
 const SECTIONS = {
+  'advance':      { el: $('secAdvance'),     kicker: 'Overview',  title: 'Advance <em>payments.</em>', sub: 'Details submitted on the website after paying the advance (Ajna, Chikkaballapur). Each one is also sent to the Google Form.', load: () => loadAdvance() },
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
@@ -1219,6 +1318,7 @@ function openSection(name){
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
   $('enqActs').hidden = name !== 'enquiries';
+  $('advActs').hidden = name !== 'advance';
   note($('secNotice'), '');
   closeMenu();
   window.scrollTo(0, 0);
@@ -1233,7 +1333,8 @@ $('headAction').addEventListener('click', () => {
 
 /* menu counts */
 async function refreshCounts(){
-  const [rp, ru, re] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/submissions')]);
+  const [rp, ru, re, ra] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/submissions'), api('/api/admin/advance')]);
+  if (ra.ok) $('cntAdv').textContent = (ra.data.items || []).length || '';
   if (re.ok) $('cntEnq').textContent = (re.data.items || []).length;
   if (rp.ok) $('cntProj').textContent = (rp.data.items || []).length;
   if (ru.ok) $('cntInv').textContent = (ru.data.items || []).length;

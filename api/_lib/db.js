@@ -10,6 +10,7 @@ export const T_PROJECTS = 'sripadhainfrawish_projects';
 export const T_USERS = 'sripadhainfrawish_users';
 export const T_USER_PROJECTS = 'sripadhainfrawish_user_projects';
 export const T_DOCUMENTS = 'sripadhainfrawish_documents';
+export const T_ADVANCE = 'sripadhainfrawish_advance_payments';
 export const BUCKET = 'sripadhainfrawish-documents';
 
 /* Which slice of data this deployment uses: live site = production, preview links = preview. */
@@ -64,6 +65,17 @@ export async function signedDownloadUrl(path, downloadName, seconds = 300) {
   const r = await call('storage/v1', 'POST', `object/sign/${BUCKET}/${enc(path)}`, { expiresIn: seconds });
   const link = `${url}/storage/v1${r.signedURL || r.signedUrl}`;
   return downloadName ? `${link}&download=${encodeURIComponent(downloadName)}` : link;
+}
+
+/* Upload bytes straight from a server function (small files only, e.g. a payment screenshot). */
+export async function uploadObject(path, bytes, contentType) {
+  const { url, key } = config();
+  const r = await fetch(`${url}/storage/v1/object/${BUCKET}/${enc(path)}`, {
+    method: 'POST',
+    headers: { ...authHeaders(key), 'Content-Type': contentType, 'x-upsert': 'false' },
+    body: bytes
+  });
+  if (!r.ok) throw new Error(`Supabase upload ${path} failed: ${r.status} ${(await r.text()).slice(0, 300)}`);
 }
 
 /* True when the object exists in the bucket. */

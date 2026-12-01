@@ -551,6 +551,10 @@
   .opp-feature p{color:#6b4a36;font-size:1.04rem;line-height:1.8;max-width:680px}
   .opp-feature .btn{margin-top:10px;padding:19px 44px;background:linear-gradient(180deg,#b47a4e,#96592f);box-shadow:0 16px 30px -16px rgba(110,60,25,.75)}
   .opp-feature .btn:hover{background:linear-gradient(180deg,#a86d42,#874d27)}
+  .opp-feature .opp-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;margin-top:10px}
+  .opp-feature .opp-ctas .btn{margin-top:0}
+  .opp-feature .btn.btn-advance{background:linear-gradient(180deg,#4c7d43,#2f5229);color:#fff;box-shadow:0 16px 30px -16px rgba(47,82,41,.8)}
+  .opp-feature .btn.btn-advance:hover{background:linear-gradient(180deg,#437039,#284622)}
   .opp-birds{position:absolute;z-index:1;pointer-events:none;fill:none;stroke:#b98a68;stroke-width:1.4;stroke-linecap:round;opacity:.8}
   .opp-birds.b1{top:19%;right:17%;width:110px}.opp-birds.b2{top:30%;left:14%;width:64px}
   /* location badge, top-left of the Ajna card: opens Ajna on the Presence map.
@@ -1014,7 +1018,10 @@
         <h3>Farmland, <em>reimagined for well&#8209;being.</em></h3>
         <p>Our next project is a wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.</p>
         <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
-        <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
+        <div class="opp-ctas">
+          <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
+          <a href="/advance-payment" class="btn btn-advance">Paid Advance? Submit Details <span class="ar">→</span></a>
+        </div>
       </div>
       <svg class="opp-birds b1" viewBox="0 0 110 36" aria-hidden="true"><path d="M2 20q6-7 11 0 5-7 11 0M50 6q5-6 9 0 4-6 9 0M84 24q5-6 9 0 4-6 9 0"/></svg>
       <svg class="opp-birds b2" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 16q5-6 9 0 4-6 9 0M40 6q4-5 8 0 4-5 8 0"/></svg>

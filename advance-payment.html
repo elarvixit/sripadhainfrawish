@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advance Payment Details — Sripadha Infrawish</title>
+<meta name="description" content="Paid the advance for Ajna, Chikkaballapur? Submit your details and payment reference to Sripadha Infrawish.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#8A6A3F;--gold2:#B8925A;--copper:#a8673b;--copper-d:#8a4f28;--green:#3f6b37;--green-d:#2f5229;--ink:#1B1712;--cream:#FDFAF2;--paper:#F4EEE2;--muted:#7A7064;--line:#E3D9C6;--err:#B0452F}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Jost,'Segoe UI',sans-serif;font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,#f3dfcb 0%,rgba(243,223,203,0) 70%),var(--paper);min-height:100vh}
+a{color:var(--copper-d)}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:26px 24px}
+.top img{height:46px;width:auto;display:block}
+.back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;background:rgba(255,255,255,.6);
+  color:#6F522C;text-decoration:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
+.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
+
+/* intro */
+.intro{max-width:760px;margin:10px auto 0;padding:0 24px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#b07a52}
+.eyebrow:before,.eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.6}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,60px);line-height:1.05;margin:16px 0 14px;color:#4a3324}
+h1 em{color:var(--copper)}
+.intro p{color:#6b4a36;font-size:16px;line-height:1.75;margin:0 auto;max-width:620px}
+
+/* form card */
+.card{max-width:840px;margin:36px auto 0;background:rgba(255,253,249,.92);border:1px solid #eadfcd;border-radius:10px;
+  box-shadow:0 40px 80px -50px rgba(110,60,25,.45);padding:44px 52px 40px}
+.sec{border:0;margin:0 0 34px;padding:0}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line);width:100%}
+.sec-h b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:20px;color:var(--gold2)}
+.sec-h span{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:500;color:#4a3324}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.f{display:flex;flex-direction:column;gap:7px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label,.f .lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.f label i,.f .lbl i{color:var(--copper);font-style:normal}
+.f input,.f textarea{width:100%;font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.f textarea{min-height:84px;resize:vertical;line-height:1.5}
+.f input:focus,.f textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,146,90,.16)}
+.f input.upper{text-transform:uppercase}
+.f input.upper::placeholder{text-transform:none}
+.f small{font-size:12px;color:#a19582}
+.f.bad input,.f.bad textarea,.f.bad .pills{border-color:var(--err)}
+.f .msg{display:none;font-size:12.5px;color:var(--err)}
+.f.bad .msg{display:block}
+
+/* screenshot upload */
+.f label.drop{text-transform:none;letter-spacing:normal;font-size:13px;font-weight:300}
+.drop{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;border:1.5px dashed #d4c3a6;border-radius:6px;background:#fffdf9;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--copper);background:#fbf1e7}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .ic{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f6e9da;color:var(--copper)}
+.drop .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.drop b{display:block;font-weight:500;font-size:15px;color:#4a3324}
+.drop small{display:block;margin-top:3px}
+.f.bad .drop{border-color:var(--err)}
+.picked{display:none;align-items:center;gap:14px;padding:12px 14px;border:1px solid #cfe2c6;background:#f4f9f1;border-radius:6px}
+.picked.on{display:flex}
+.picked img,.picked .pdf{width:56px;height:56px;flex:none;border-radius:4px;object-fit:cover;border:1px solid var(--line);background:#fff}
+.picked .pdf{display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:.1em;color:#b0452f}
+.picked [hidden]{display:none}
+.picked .meta{flex:1;min-width:0}
+.picked .meta b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picked .meta small{color:#6b8a5e}
+.picked button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6F522C;cursor:pointer}
+.picked button:hover{border-color:var(--copper)}
+
+/* choice pills */
+.pills{display:flex;flex-wrap:wrap;gap:10px;border-radius:6px}
+.pills label{position:relative;cursor:pointer;letter-spacing:.08em;text-transform:none;font-size:14px;font-weight:400;color:var(--ink)}
+.pills input{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none}
+.pills span{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;transition:all .2s}
+.pills span:before{content:"";width:12px;height:12px;border-radius:50%;border:1px solid #c9b99c;transition:all .2s}
+.pills input:checked + span{border-color:var(--copper);background:#fbf1e7;color:var(--copper-d)}
+.pills input:checked + span:before{border:4px solid var(--copper)}
+.pills input:focus-visible + span{box-shadow:0 0 0 3px rgba(184,146,90,.25)}
+
+.declare{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.6;color:#5d4a3b;margin:4px 0 24px;cursor:pointer}
+.declare input{margin-top:4px;width:17px;height:17px;accent-color:var(--copper);flex:none}
+.declare.bad{color:var(--err)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+.submit{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;cursor:pointer;font-family:Jost;font-weight:500;font-size:13px;letter-spacing:.26em;text-transform:uppercase;
+  padding:20px;border-radius:4px;color:#fff;background:linear-gradient(180deg,#4c7d43,var(--green-d));box-shadow:0 16px 30px -16px rgba(47,82,41,.8);transition:filter .2s,transform .2s}
+.submit:hover{filter:brightness(1.07)}
+.submit:disabled{opacity:.7;cursor:wait}
+.note{display:none;margin:0 0 20px;padding:14px 16px;border-radius:4px;font-size:14px;line-height:1.55;background:#FBEDEA;border:1px solid #EBC5BB;color:#8A3B2A}
+.note.on{display:block}
+.secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#a19582;margin-top:16px;text-align:center}
+.secure svg{width:15px;height:15px;fill:none;stroke:var(--gold2);stroke-width:1.5;flex:none}
+
+/* thank-you */
+.done{display:none;text-align:center;padding:20px 0 6px}
+.done.on{display:block}
+.done .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:#eef5ea;border:1px solid #cfe2c6}
+.done .tick svg{width:30px;height:30px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.done h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:40px;margin:0 0 10px;color:#4a3324}
+.done p{color:#6b4a36;font-size:15.5px;line-height:1.7;max-width:520px;margin:0 auto 24px}
+.done .back{display:inline-flex}
+
+footer{text-align:center;font-size:12.5px;color:#a19582;padding:34px 24px 40px}
+footer a{color:#8c7f6c}
+
+@media(max-width:720px){
+  .top{padding:18px 18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:10px;letter-spacing:.16em}
+  .intro{padding:0 18px}.intro p{font-size:15px}
+  .card{margin:26px 12px 0;padding:30px 20px 28px;border-radius:8px}
+  .grid{grid-template-columns:1fr}
+  .sec-h span{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="/" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+  <a href="/#opportunities" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to site</a>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="eyebrow">Ajna · Chikkaballapur</div>
+    <h1>Advance payment <em>details.</em></h1>
+    <p>Already paid the advance for our wellness-themed farmland retreat in Chikkaballapur? Share your details and the payment reference below, and our team will confirm your booking.</p>
+  </div>
+
+  <div class="card">
+    <form id="advForm" novalidate>
+      <div class="note" id="note" role="alert"></div>
+
+      <fieldset class="sec">
+        <legend class="sec-h"><b>01</b><span>Your details</span></legend>
+        <div class="grid">
+          <div class="f full"><label for="fullName">Name as per Aadhaar <i>*</i></label>
+            <input id="fullName" class="upper" autocomplete="name" maxlength="200" placeholder="In capital letters, exactly as on Aadhaar"><span class="msg">Please enter your name as per Aadhaar.</span></div>
+          <div class="f"><label for="relation">S/o, W/o, D/o <i>*</i></label>
+            <input id="relation" maxlength="200" placeholder="e.g. S/o Ramesh Kumar"><span class="msg">Please enter this.</span></div>
+          <div class="f"><label for="age">Age <i>*</i></label>
+            <input id="age" inputmode="numeric" maxlength="3" placeholder="e.g. 42"><span class="msg">Please enter a valid age (18 or above).</span></div>
+          <div class="f"><label for="aadhaar">Aadhaar number <i>*</i></label>
+            <input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="1234 5678 9012"><span class="msg">Please enter the 12-digit Aadhaar number.</span></div>
+          <div class="f"><label for="pan">PAN <i>*</i></label>
+            <input id="pan" class="upper" maxlength="10" autocomplete="off" placeholder="ABCDE1234F"><span class="msg">Please enter a valid PAN (e.g. ABCDE1234F).</span></div>
+          <div class="f full"><label for="address">Residing / current address <i>*</i></label>
+            <textarea id="address" maxlength="600" autocomplete="street-address" placeholder="House no., street, area, city, PIN code"></textarea><span class="msg">Please enter your address.</span></div>
+          <div class="f"><label for="mobile">Mobile number <i>*</i></label>
+            <input id="mobile" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="10-digit mobile number"><span class="msg">Please enter a 10-digit mobile number.</span></div>
+          <div class="f"><label for="referredBy">Referred by <i>*</i></label>
+            <input id="referredBy" maxlength="200" placeholder="Name of the person who referred you"><span class="msg">Please tell us who referred you.</span></div>
+          <div class="f full"><span class="lbl" id="lblType">Investor type <i>*</i></span>
+            <div class="pills" role="radiogroup" aria-labelledby="lblType">
+              <label><input type="radio" name="investorType" value="Existing Investor"><span>Existing Investor</span></label>
+              <label><input type="radio" name="investorType" value="New Investor"><span>New Investor</span></label>
+            </div><span class="msg">Please choose one.</span></div>
+          <div class="f full"><span class="lbl" id="lblSize">Size of the flat <i>*</i></span>
+            <div class="pills" role="radiogroup" aria-labelledby="lblSize">
+              <label><input type="radio" name="unitSize" value="6860"><span>6860</span></label>
+              <label><input type="radio" name="unitSize" value="10000"><span>10000</span></label>
+              <label><input type="radio" name="unitSize" value="13720"><span>13720</span></label>
+            </div><span class="msg">Please choose a size.</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend class="sec-h"><b>02</b><span>Advance payment</span></legend>
+        <div class="grid">
+          <div class="f full"><label for="bankAccount">Bank name and account holder name <i>*</i></label>
+            <input id="bankAccount" maxlength="300" placeholder="e.g. HDFC Bank — Ramesh Kumar"><span class="msg">Please enter the bank and account holder name.</span></div>
+          <div class="f"><label for="txnRef">Transaction reference number <i>*</i></label>
+            <input id="txnRef" maxlength="100" autocomplete="off" placeholder="UTR / reference no."><span class="msg">Please enter the transaction reference number.</span></div>
+          <div class="f"><label for="transferDate">Date of transfer <i>*</i></label>
+            <input id="transferDate" type="date"><span class="msg">Please enter the date of transfer.</span></div>
+          <div class="f"><label for="amount">Amount transferred (₹) <i>*</i></label>
+            <input id="amount" inputmode="numeric" maxlength="60" placeholder="e.g. 5,00,000"><span class="msg">Please enter the amount transferred.</span></div>
+          <div class="f"><label for="remarks">Remarks</label>
+            <input id="remarks" maxlength="1000" placeholder="Optional"></div>
+          <div class="f full" id="shotField"><span class="lbl" id="lblShot">Payment screenshot <i>*</i></span>
+            <label class="drop" id="drop">
+              <input type="file" id="shot" accept="image/*,application/pdf" aria-labelledby="lblShot">
+              <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+              <span><b>Attach the payment screenshot</b><small>Tap to choose, or drag it here · JPG, PNG or PDF, up to 3 MB</small></span>
+            </label>
+            <div class="picked" id="picked">
+              <img id="shotThumb" alt="" hidden><span class="pdf" id="shotPdf" hidden>PDF</span>
+              <span class="meta"><b id="shotName"></b><small id="shotInfo"></small></span>
+              <button type="button" id="shotChange">Change</button>
+            </div>
+            <span class="msg" id="shotMsg">Please attach the payment screenshot.</span></div>
+        </div>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <label class="declare" id="declare"><input type="checkbox" id="consent">
+        <span>I confirm these details are correct, and I agree to Sripadha Infrawish using them to process my booking.</span></label>
+
+      <button type="submit" class="submit" id="submitBtn">Submit details <span aria-hidden="true">→</span></button>
+      <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Your details are sent securely and seen only by the Sripadha Infrawish team.</p>
+    </form>
+
+    <div class="done" id="done" role="status">
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Thank you.</h2>
+      <p>We have received your details and payment reference. Our team will verify the payment and contact you on your mobile number to confirm your booking.</p>
+      <a href="/" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to site</a>
+    </div>
+  </div>
+</main>
+
+<footer>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Need help? <a href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I%20need%20help%20with%20the%20advance%20payment%20details%20form." target="_blank" rel="noopener">WhatsApp us</a></footer>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+$('year').textContent = new Date().getFullYear();
+const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+$('transferDate').max = today;
+
+// gentle input shaping
+$('fullName').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); });
+$('pan').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); });
+$('age').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); });
+$('aadhaar').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 '); });
+
+const val = id => $(id).value.trim();
+const radio = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
+const CHECKS = [
+  ['fullName', () => val('fullName').length > 0],
+  ['relation', () => val('relation').length > 0],
+  ['age', () => { const a = +val('age'); return a >= 18 && a <= 120; }],
+  ['aadhaar', () => /^\d{12}$/.test(val('aadhaar').replace(/\s/g, ''))],
+  ['pan', () => /^[A-Z]{5}\d{4}[A-Z]$/.test(val('pan'))],
+  ['address', () => val('address').length > 0],
+  ['mobile', () => /^\d{10}$/.test(val('mobile').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''))],
+  ['referredBy', () => val('referredBy').length > 0],
+  ['investorType', () => !!radio('investorType')],
+  ['unitSize', () => !!radio('unitSize')],
+  ['bankAccount', () => val('bankAccount').length > 0],
+  ['txnRef', () => val('txnRef').length > 0],
+  ['transferDate', () => /^\d{4}-\d{2}-\d{2}$/.test(val('transferDate')) && val('transferDate') <= today],
+  ['amount', () => /\d/.test(val('amount'))],
+  ['shot', () => !!shotFile]
+];
+const box = id => ($(id) || document.querySelector(`input[name="${id}"]`)).closest('.f');
+
+/* ---- payment screenshot: photos are shrunk in the browser so phone screenshots upload fast ---- */
+let shotFile = null;   // { name, type, data (base64) }
+const MAX_BYTES = 3 * 1024 * 1024;
+const toB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [0.88, 0.78, 0.66, 0.5]) {
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (blob && blob.size <= MAX_BYTES) return blob;
+    }
+    return null;
+  } finally { URL.revokeObjectURL(url); }
+}
+function shotError(msg){ $('shotMsg').textContent = msg; $('shotField').classList.add('bad'); }
+async function pickShot(file){
+  if (!file) return;
+  $('shotField').classList.remove('bad');
+  $('shotMsg').textContent = 'Please attach the payment screenshot.';
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  let blob, type;
+  if (isPdf) {
+    if (file.size > MAX_BYTES) return shotError('This PDF is larger than 3 MB. Please attach a smaller file or a screenshot.');
+    blob = file; type = 'application/pdf';
+  } else if (/^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name)) {
+    blob = await shrinkImage(file).catch(() => null); type = 'image/jpeg';
+    if (!blob) return shotError('We could not read this image. Please attach a JPG or PNG screenshot.');
+  } else {
+    return shotError('Please attach an image (JPG, PNG) or a PDF.');
+  }
+  shotFile = { name: file.name.slice(0, 120), type, data: toB64(await blob.arrayBuffer()) };
+  $('shotName').textContent = file.name;
+  $('shotInfo').textContent = '✓ Attached · ' + kb(blob.size);
+  $('shotThumb').hidden = isPdf; $('shotPdf').hidden = !isPdf;
+  if (!isPdf) { const old = $('shotThumb').src; $('shotThumb').src = URL.createObjectURL(blob); if (old.startsWith('blob:')) URL.revokeObjectURL(old); }
+  $('drop').style.display = 'none'; $('picked').classList.add('on');
+}
+$('shot').addEventListener('change', e => { pickShot(e.target.files[0]); e.target.value = ''; });
+$('shotChange').addEventListener('click', () => $('shot').click());
+['dragenter','dragover'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => $('drop').addEventListener(t, () => $('drop').classList.remove('over')));
+$('drop').addEventListener('drop', e => { e.preventDefault(); pickShot(e.dataTransfer.files[0]); });
+function check(){
+  let first = null;
+  for (const [id, ok] of CHECKS) {
+    const good = ok();
+    box(id).classList.toggle('bad', !good);
+    if (!good && !first) first = id;
+  }
+  const consent = $('consent').checked;
+  $('declare').classList.toggle('bad', !consent);
+  return { first, consent };
+}
+// clear an error as soon as the field is fixed
+document.querySelectorAll('#advForm input, #advForm textarea').forEach(el => el.addEventListener('input', () => {
+  const f = el.closest('.f'); if (f && f.classList.contains('bad')) { const c = CHECKS.find(([id]) => box(id) === f); if (c && c[1]()) f.classList.remove('bad'); }
+  if (el.id === 'consent' && el.checked) $('declare').classList.remove('bad');
+}));
+document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', () => el.closest('.f').classList.remove('bad')));
+$('consent').addEventListener('change', () => { if ($('consent').checked) $('declare').classList.remove('bad'); });
+
+const note = msg => { $('note').textContent = msg || ''; $('note').classList.toggle('on', !!msg); };
+
+$('advForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  note('');
+  const { first, consent } = check();
+  if (first) {
+    note('Please check the highlighted fields.');
+    const el = $(first) || document.querySelector(`input[name="${first}"]`);
+    box(first).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => el.focus({ preventScroll: true }), 350);
+    return;
+  }
+  if (!consent) { note('Please tick the confirmation box to submit.'); $('declare').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+  const btn = $('submitBtn');
+  btn.disabled = true; btn.firstChild.textContent = 'Submitting… ';
+  const body = {
+    fullName: val('fullName'), relation: val('relation'), age: val('age'), aadhaar: val('aadhaar').replace(/\s/g, ''), pan: val('pan'),
+    address: val('address'), mobile: val('mobile'), investorType: radio('investorType'), referredBy: val('referredBy'), unitSize: radio('unitSize'),
+    bankAccount: val('bankAccount'), txnRef: val('txnRef'), transferDate: val('transferDate'), amount: val('amount'), remarks: val('remarks'),
+    screenshot: shotFile, consent: true, website: val('website')
+  };
+  try {
+    const r = await fetch('/api/advance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    $('advForm').style.display = 'none';
+    $('done').classList.add('on');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    note(err.message && !/Failed to fetch|NetworkError|JSON/i.test(err.message) ? err.message : 'We could not reach the server. Please check your connection and try again.');
+    btn.disabled = false; btn.firstChild.textContent = 'Submit details ';
+  }
+});
+})();
+</script>
+</body>
+</html>
