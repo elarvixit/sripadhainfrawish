@@ -693,7 +693,7 @@
         <p class="meta" id="loadedAt"></p>
         <span class="enq-acts" id="enqActs">
           <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
-          <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export CSV</button>
+          <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export Excel</button>
         </span>
         <span class="enq-acts" id="advActs" hidden>
           <button type="button" class="btn btn-line btn-sm" id="advRefresh">Refresh</button>
@@ -822,6 +822,7 @@
 
       <div class="bin-bar" id="projBinBar">
         <span class="bin-note" id="projBinNote" hidden>Deleted projects stay here until you restore them or delete them forever.</span>
+        <button type="button" class="bin-btn" id="projXlsx" title="Download the project list as an Excel file"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Export Excel</button>
         <button type="button" class="bin-btn" id="projBinBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="projBinLabel">Recently deleted</span><b class="zero" id="projBinN">0</b></button>
       </div>
       <div class="pgrid" id="projList"></div>
@@ -1362,18 +1363,53 @@ $('list').addEventListener('click', async e => {
 });
 
 /* CSV for Excel: UTF-8 BOM, quoted cells, formula-looking values neutralised */
-$('btnCsv').addEventListener('click', () => {
-  const cols = [['submittedAt','Submitted'],['type','Type'],['name','Name'],['mobile','Mobile'],['email','Email'],['city','City'],['interest','Interest'],['range','Range'],
-                ['referredBy','Referred by'],['referrerName','Referrer name'],['referrerMobile','Referrer mobile'],['heardFrom','Heard from'],
-                ['location','Location (preferred / land)'],['size','Land size'],['ownership','Ownership'],['discussion','Discussion'],['message','Message']];
-  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const lines = [cols.map(c => cell(c[1])).join(',')].concat(visible().map(it => cols.map(([k]) => cell(k === 'submittedAt' ? fmt(it[k]) : it[k])).join(',')));
-  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `sripadha-enquiries-${new Date().toISOString().slice(0,10)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+/* One Excel writer for every list page: a heading row, one column per detail, every cell as text
+   (so mobile, Aadhaar and reference numbers appear exactly as entered), filter arrows, readable widths.
+   cols = [heading, width, row => value] */
+async function exportExcel(fileBase, sheetName, cols, rows) {
+  for (const src of LIBS.xlsx) await loadLib(src);
+  const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))]);
+  Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
+  ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: cols.length - 1 } }) };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  XLSX.writeFile(wb, fileBase + '-' + stamp + '.xlsx');
+}
+const xDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const xTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); };
+
+/* Enquiries → Excel (what the tab and the search currently show) */
+$('btnCsv').addEventListener('click', async () => {
+  const rows = visible();
+  if (!rows.length) return note($('dashNotice'), 'There are no enquiries to export.', 'err');
+  const btn = $('btnCsv'); btn.disabled = true; note($('dashNotice'), '');
+  const TYPE = { investor: 'Investor', landowner: 'Landowner', interested: 'Interested' };
+  try {
+    await exportExcel('sripadha-enquiries', 'Enquiries', [
+      ['Sl. no.', 7, (it, i) => i + 1],
+      ['Received date', 14, it => xDay(it.submittedAt)],
+      ['Received time', 12, it => xTime(it.submittedAt)],
+      ['Type', 12, it => TYPE[it.type] || it.type],
+      ['Name', 30, it => it.name],
+      ['Mobile', 16, it => it.mobile],
+      ['Email', 30, it => it.email],
+      ['City', 18, it => it.city],
+      ['Interest', 22, it => it.interest],
+      ['Preferred range', 20, it => it.range],
+      ['Preferred location / project', 26, it => it.type === 'landowner' ? '' : it.location],
+      ['Land location', 24, it => it.type === 'landowner' ? it.location : ''],
+      ['Land size', 16, it => it.size],
+      ['Ownership', 18, it => it.ownership],
+      ['Discussion type', 26, it => it.discussion],
+      ['Referred by', 18, it => it.referredBy],
+      ['Referrer name', 24, it => it.referrerName],
+      ['Referrer mobile', 16, it => it.referrerMobile],
+      ['Heard from', 22, it => it.heardFrom],
+      ['Message', 50, it => it.message]
+    ], rows);
+  } catch (err) { note($('dashNotice'), err.message || 'Could not create the Excel file.', 'err'); }
+  finally { btn.disabled = false; }
 });
 
 /* =====================================================================
@@ -1846,6 +1882,29 @@ $('projList').addEventListener('click', async e => {
   }
 });
 $('projBinBtn').addEventListener('click', () => { projBin = !projBin; renderProjects(); });
+/* Projects → Excel (the list on screen: live projects, or Recently deleted when that is open) */
+$('projXlsx').addEventListener('click', async () => {
+  const rows = projBin ? goneProjects : projects;
+  if (!rows.length) return flash('There are no projects to export.', 'err');
+  const btn = $('projXlsx'); btn.disabled = true;
+  try {
+    await exportExcel(projBin ? 'sripadha-deleted-projects' : 'sripadha-projects', 'Projects', [
+      ['Sl. no.', 7, (p, i) => i + 1],
+      ['Project', 30, p => p.name],
+      ['Location', 40, p => p.location],
+      ['Status', 12, p => STATUS_LABEL[p.status] || p.status],
+      ['Description', 70, p => p.description],
+      ['Investors tagged', 12, p => p.investors || 0],
+      ['Photo', 8, p => p.imageUrl ? 'Yes' : 'No'],
+      ['Map', 8, p => p.mapUrl ? 'Yes' : 'No'],
+      ['Survey numbers on map', 14, p => p.mapUrl ? (p.map_regions || []).length : ''],
+      ['Survey numbers marked', 60, p => p.mapUrl ? [...new Set((p.map_regions || []).map(r => r.survey))].join(', ') : ''],
+      ['Created on', 14, p => xDay(p.created_at)],
+      ...(projBin ? [['Deleted on', 14, p => xDay(p.deleted_at)]] : [])
+    ], rows);
+  } catch (err) { flash(err.message || 'Could not create the Excel file.', 'err'); }
+  finally { btn.disabled = false; }
+});
 
 /* ---------- project map: upload a map, mark survey numbers on it ---------- */
 const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -2233,10 +2292,24 @@ async function downloadInvestors(kind){
   if (!x.body.length) return flash('There are no investors to download.', 'err');
   for (const src of LIBS[kind]) await loadLib(src);
   if (kind === 'xlsx') {
-    const ws = XLSX.utils.aoa_to_sheet([x.head, ...x.body]);
-    ws['!cols'] = [12, 30, 16, 26, 16, 12, 28, 26, 11, 20, 16].map(wch => ({ wch }));
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors');
-    XLSX.writeFile(wb, x.name + '.xlsx');
+    await exportExcel('sripadha-investors', 'Investors', [
+      ['Sl. no.', 7, (u, i) => i + 1],
+      ['Investor ID', 12, u => u.investorId],
+      ['Name of investor', 32, u => u.name],
+      ['Mobile (login)', 16, u => u.mobile],
+      ['Email', 28, u => u.email],
+      ['Aadhaar', 16, u => String(u.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 ')],
+      ['PAN', 13, u => u.pan],
+      ['Projects', 30, u => u.projectIds.map(projectName).filter(Boolean).join(', ')],
+      ['Survey no.', 16, u => u.surveyNumber],
+      ['Total area', 12, u => u.totalArea],
+      ['Co-investors', 28, u => (u.coInvestors || []).join(', ')],
+      ['Documents', 11, u => u.documents || 0],
+      ['Status', 22, u => !u.active ? 'Inactive' : u.canLogin === false ? 'No login yet' : u.mustChangePassword ? 'Must change password' : 'Active'],
+      ['Last sign-in', 14, u => u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never'],
+      ['Added on', 14, u => fmtDate(u.createdAt)],
+      ['Notes', 40, u => u.notes]
+    ], filteredInvestors());
   } else {
     const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFontSize(16); doc.text('Sripadha Infrawish — Investors', 40, 44);
