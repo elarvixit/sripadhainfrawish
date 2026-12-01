@@ -1630,15 +1630,55 @@ $('list').addEventListener('click', async e => {
   items = items.filter(i => i.id !== b.dataset.id); render();
 });
 
+/* Column widths that fit the content: each column is as wide as its longest value (heading included),
+   on a single line. Only free-text columns (Address, Remarks, and an enquiry's Message) are capped at
+   WRAP_AT characters and wrap onto more lines. Capitals count a little wider. */
+const WRAP_AT = 45, WRAP_COLS = /^(address|remarks|message)/i, MAX_COL = 120;
+const xlTextWidth = line => { let w = 0; for (const ch of line) w += /[A-Z@#%&MW₹]/.test(ch) ? 1.2 : 1; return w; };
+function fitExcelCols(aoa){
+  const cols = aoa[0] ? aoa[0].length : 0, out = [];
+  for (let c = 0; c < cols; c++) {
+    let w = 0;
+    for (const row of aoa) for (const line of String(row[c] ?? '').split(String.fromCharCode(10))) w = Math.max(w, xlTextWidth(line));
+    const wrap = WRAP_COLS.test(String(aoa[0][c] ?? '').trim()) && Math.ceil(w) + 3 > WRAP_AT;
+    out.push({ wch: wrap ? WRAP_AT : Math.min(Math.max(Math.ceil(w) + 3, 6), MAX_COL), wrap });
+  }
+  return out;
+}
+/* Styles: bold heading row, every cell aligned to the top, wrapping on the long columns,
+   and each row made tall enough for its longest wrapped value. */
+function styleExcelSheet(ws, aoa, cols){
+  const rows = [];
+  aoa.forEach((row, r) => {
+    let lines = 1;
+    row.forEach((v, c) => {
+      const ref = XLSX.utils.encode_cell({ r, c });
+      if (!ws[ref]) return;
+      const wrap = cols[c] && cols[c].wrap;
+      ws[ref].s = { alignment: { vertical: 'top', wrapText: !!wrap }, font: r === 0 ? { bold: true } : undefined };
+      if (wrap && r > 0) {
+        const per = cols[c].wch - 2, text = String(v ?? '');
+        const n = text.split(String.fromCharCode(10)).reduce((t, line) => t + Math.max(1, Math.ceil(xlTextWidth(line) / per)), 0);
+        lines = Math.max(lines, n);
+      }
+    });
+    rows.push(lines > 1 ? { hpt: 15 * lines + 2 } : {});
+  });
+  ws['!rows'] = rows;
+}
+
 /* CSV for Excel: UTF-8 BOM, quoted cells, formula-looking values neutralised */
 /* One Excel writer for every list page: a heading row, one column per detail, every cell as text
    (so mobile, Aadhaar and reference numbers appear exactly as entered), filter arrows, readable widths.
    cols = [heading, width, row => value] */
 async function exportExcel(fileBase, sheetName, cols, rows) {
   for (const src of LIBS.xlsx) await loadLib(src);
-  const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))]);
+  const aoa = [cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
   Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
-  ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+  const fitted = fitExcelCols(aoa);
+  ws['!cols'] = fitted.map(c => ({ wch: c.wch }));
+  styleExcelSheet(ws, aoa, fitted);
   ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: cols.length - 1 } }) };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName);
   const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1814,9 +1854,12 @@ $('advCsv').addEventListener('click', async () => {
       ['In Google Form', 12, it => it.sentToGoogle ? 'Yes' : 'No']
     ];
     // every cell is written as text, so Excel shows Aadhaar, mobile and reference numbers exactly as entered
-    const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))]);
+    const aoa = [cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
     Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
-    ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+    const fitted = fitExcelCols(aoa);
+    ws['!cols'] = fitted.map(c => ({ wch: c.wch }));
+    styleExcelSheet(ws, aoa, fitted);
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: cols.length - 1 } }) };
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Advance payments');
     XLSX.writeFile(wb, `sripadha-advance-payments-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -2720,7 +2763,8 @@ $('invList').addEventListener('click', async e => {
 
 /* download the investor list (what the filters currently show) as PDF or Excel */
 const LIBS = {
-  xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+  // xlsx-js-style: SheetJS 0.18.5 with cell styles, so exports can save Wrap text and bold headings
+  xlsx: ['https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'],
   pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']
 };
 const libLoads = {};
