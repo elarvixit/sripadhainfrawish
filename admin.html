@@ -34,7 +34,7 @@
   @media(max-width:760px){.row{grid-template-columns:1fr;gap:10px}}
   .row .when{font-size:.78rem;color:var(--muted);line-height:1.5}
   .badge{display:inline-block;margin-top:6px;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;font-weight:500}
-  .badge.investor{background:#1f3b6c}.badge.landowner{background:#4c7a3c}
+  .badge.investor{background:#1f3b6c}.badge.landowner{background:#4c7a3c}.badge.interested{background:#a8673b}
   .row h3{font-family:var(--serif);font-size:1.45rem;font-weight:500;margin-bottom:4px}
   .contact{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.86rem;margin-bottom:8px}
   .contact a{color:var(--accent);border-bottom:1px solid var(--accent-line)}
@@ -1043,6 +1043,7 @@
           <button type="button" class="on" data-f="all">All</button>
           <button type="button" data-f="investor">Investors</button>
           <button type="button" data-f="landowner">Landowners</button>
+          <button type="button" data-f="interested">Interested</button>
         </div>
         <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, mobile, email, city…"></div>
       </div>
@@ -1241,7 +1242,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&
 const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); };
 const LABELS = {
   investor: [['city','City'],['interest','Interest'],['range','Range'],['location','Preferred location']],
-  landowner: [['location','Land location'],['size','Size'],['ownership','Ownership'],['discussion','Discussion']]
+  landowner: [['location','Land location'],['size','Size'],['ownership','Ownership'],['discussion','Discussion']],
+  interested: [['location','Project'],['interest','Interest']]
 };
 
 async function openDash(message){
@@ -1296,7 +1298,7 @@ function render(){
     const facts = (LABELS[it.type] || []).filter(([k]) => it[k]).map(([k, l]) => `<span class="chip"><i>${esc(l)}:</i> ${esc(it[k])}</span>`).join('') + ref;
     return `<tr>
       <td class="when-d" data-l="Received">${esc(day(it.submittedAt))}<small>${esc(time(it.submittedAt))}</small></td>
-      <td data-l="Type"><span class="badge ${esc(it.type)}">${it.type === 'landowner' ? 'Landowner' : 'Investor'}</span></td>
+      <td data-l="Type"><span class="badge ${esc(it.type)}">${({ landowner:'Landowner', interested:'Interested' })[it.type] || 'Investor'}</span></td>
       <td data-l="Name"><span class="nm">${esc(it.name)}</span></td>
       <td data-l="Contact">
         ${it.mobile ? `<a class="lnk" href="tel:${esc(tel)}">${esc(it.mobile)}</a>` : ''}

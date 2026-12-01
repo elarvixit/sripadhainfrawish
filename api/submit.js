@@ -1,12 +1,15 @@
-/* POST /api/submit — saves an investor or landowner enquiry from the website forms. */
+/* POST /api/submit — saves an investor, landowner or quick "I'm Interested" enquiry from the website. */
 import { send, onlyMethods, jsonBody, clean, withErrors } from './_lib/common.js';
 import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
 
 const FIELDS = {
   // investor `location` = preferred location; landowner `location` = where their land is (same column)
   investor: { required: ['name', 'mobile', 'email'], optional: ['city', 'interest', 'range', 'location', 'message'] },
-  landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] }
+  landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] },
+  // quick "I'm Interested" pop-up (Ajna section): just name + mobile; project details are filled in below
+  interested: { required: ['name', 'mobile'], optional: ['interest', 'location'] }
 };
+const INTERESTED_PROJECTS = { 'Ajna – Chikkaballapur': 'Farm Land' };
 
 const REFERRED_BY = ['Friend', 'Existing Investor', 'Others'];
 
@@ -28,6 +31,12 @@ export default withErrors(async function handler(req, res) {
   if (missing.length) return send(res, 400, { error: 'Please fill in: ' + missing.join(', ') });
   if (row.mobile.replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please enter a valid mobile number' });
   if (type === 'investor' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return send(res, 400, { error: 'Please enter a valid email' });
+  if (type === 'interested') {
+    row.mobile = row.mobile.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    if (!/^[0-9]{10}$/.test(row.mobile)) return send(res, 400, { error: 'Please enter a 10-digit mobile number' });
+    row.location = INTERESTED_PROJECTS[row.location] ? row.location : 'Ajna – Chikkaballapur';
+    row.interest = INTERESTED_PROJECTS[row.location];
+  }
   if (b.consent !== true) return send(res, 400, { error: 'Consent is required' });
 
   // "Referred By" (investor form). Only written when chosen, so plain enquiries never touch these columns.

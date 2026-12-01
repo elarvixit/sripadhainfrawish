@@ -554,6 +554,20 @@
   .opp-feature .opp-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;margin-top:10px}
   .opp-feature .opp-ctas .btn{margin-top:0}
   .opp-feature .btn.btn-advance{background:linear-gradient(180deg,#4c7d43,#2f5229);color:#fff;box-shadow:0 16px 30px -16px rgba(47,82,41,.8)}
+  .opp-feature .btn.btn-interest{line-height:inherit;font-family:inherit;cursor:pointer;border:0;color:#fff;background:linear-gradient(180deg,#2b4f86,#1b3460);box-shadow:0 16px 30px -16px rgba(27,52,96,.8)}
+  .opp-feature .btn.btn-interest:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
+  /* "I'm Interested" pop-up */
+  #interestModal .modal{width:min(460px,100%)}
+  #interestModal .modal-body{margin-top:0;padding:42px 36px 34px}
+  #interestModal .kicker-sm{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:#b07a52;font-weight:500;margin-bottom:10px}
+  #interestModal h3{margin-bottom:8px}
+  #interestModal .lead{color:var(--muted);font-size:.92rem;margin-bottom:22px}
+  #interestModal .fields{grid-template-columns:1fr}
+  #interestModal .btn{margin-top:6px}
+  #interestModal .im-done{display:none;text-align:center;padding:10px 0 4px}
+  #interestModal.done .im-done{display:block}
+  #interestModal.done form,#interestModal.done .im-intro{display:none}
+  #interestModal .im-done .tick{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#eef5ea;color:#3f6b37;border:1px solid #cfe2c6}
   .opp-feature .btn.btn-advance:hover{background:linear-gradient(180deg,#437039,#284622)}
   .opp-birds{position:absolute;z-index:1;pointer-events:none;fill:none;stroke:#b98a68;stroke-width:1.4;stroke-linecap:round;opacity:.8}
   .opp-birds.b1{top:19%;right:17%;width:110px}.opp-birds.b2{top:30%;left:14%;width:64px}
@@ -1032,6 +1046,7 @@
         <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
         <div class="opp-ctas">
           <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
+          <button type="button" class="btn btn-interest" id="interestBtn">I'm Interested <span class="ar">→</span></button>
           <a href="/advance-payment" class="btn btn-advance">Paid Advance? Submit Details <span class="ar">→</span></a>
         </div>
       </div>
@@ -1335,6 +1350,32 @@
 </div>
 
 <!-- ================= LEGAL MODAL ================= -->
+<div class="modal-backdrop" id="interestModal" role="dialog" aria-modal="true" aria-labelledby="interestTitle">
+  <div class="modal">
+    <button class="modal-close" data-close aria-label="Close dialog" style="border-color:var(--line-strong);background:var(--bg);color:var(--ink)">✕</button>
+    <div class="modal-body">
+      <div class="im-intro">
+        <div class="kicker-sm">Ajna · Chikkaballapur</div>
+        <h3 id="interestTitle">I'm interested.</h3>
+        <p class="lead">Leave your name and number, and our team will call you with the details of Ajna.</p>
+      </div>
+      <form class="fields" id="interestForm" novalidate>
+        <div class="field"><label for="im-name">Name *</label><input id="im-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
+        <div class="field"><label for="im-mobile">Phone number *</label><input id="im-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish about Ajna.</span></label>
+        <p class="form-err" role="alert" hidden></p>
+        <button type="submit" class="btn btn-solid" style="grid-column:1/-1">Send <span class="ar">→</span></button>
+      </form>
+      <div class="im-done" role="status">
+        <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h3>Thank you.</h3>
+        <p class="lead" style="margin-bottom:0">We've noted your interest in Ajna. Our team will call you shortly.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
   <div class="modal">
     <button class="modal-close" data-close aria-label="Close dialog" style="border-color:var(--line-strong);background:var(--bg);color:var(--ink)">✕</button>
@@ -1776,6 +1817,44 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
     if (Math.abs(t) > innerHeight) window.scrollTo({top: t + scrollY, behavior: 'instant'});
   }, 900);
 });
+
+/* ---------- "I'm Interested" (Ajna): name + phone, saved as an 'interested' enquiry ---------- */
+(() => {
+  const modal = document.getElementById('interestModal'), btn = document.getElementById('interestBtn');
+  if (!modal || !btn) return;
+  const form = document.getElementById('interestForm'), err = form.querySelector('.form-err');
+  const name = document.getElementById('im-name'), mobile = document.getElementById('im-mobile'), consent = form.querySelector('.consent input');
+  btn.addEventListener('click', () => {
+    modal.classList.remove('done'); err.hidden = true;
+    openModal(modal);
+    setTimeout(() => name.focus(), 60);
+  });
+  mobile.addEventListener('input', () => {
+    let d = mobile.value.replace(/\D/g, '');
+    if (d.length > 10) d = d.replace(/^(91|0)/, '');
+    mobile.value = d.slice(0, 10);
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fail = msg => { err.textContent = msg; err.hidden = false; };
+    if (!name.value.trim()) { name.focus(); return fail('Please enter your name.'); }
+    if (!/^\d{10}$/.test(mobile.value)) { mobile.focus(); return fail('Please enter a 10-digit mobile number.'); }
+    if (!consent.checked) return fail('Please tick the consent box.');
+    err.hidden = true;
+    const send = form.querySelector('button[type=submit]'); send.disabled = true;
+    try {
+      const r = await fetch('/api/submit', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
+        type:'interested', name: name.value.trim(), mobile: mobile.value, location:'Ajna – Chikkaballapur',
+        consent:true, website: form.querySelector('.hp input').value, page: location.href }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+      form.reset();
+      modal.classList.add('done');
+    } catch (ex) {
+      fail(ex.message === 'Failed to fetch' ? 'Network problem. Please check your connection and try again.' : ex.message);
+    } finally { send.disabled = false; }
+  });
+})();
 
 const legalModal = document.getElementById('legalModal');
 document.querySelectorAll('[data-legal]').forEach(link => {
