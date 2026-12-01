@@ -231,13 +231,35 @@
   .shot-head > div{flex:1;min-width:0}
   .shot-x{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#fff;border-radius:50%;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
   .shot-x:hover{border-color:var(--ink);color:var(--ink)}
-  .shot-body{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;background:repeating-conic-gradient(#f1ebdf 0 25%,#f8f4ec 0 50%) 0 0/22px 22px}
-  .shot-body img{max-width:100%;max-height:calc(100vh - 270px);border-radius:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);background:#fff}
+  /* Screenshot stage. The viewer measures each edge of the screenshot and picks the tone that keeps
+     every edge clear: light-edged shots (GPay, bank receipts) -> dark stage; dark-edged shots
+     (dark mode) -> light stage; mixed edges (e.g. PhonePe's purple top on a white body) or unknown
+     -> dark stage with a cream mat. A blurred copy of the screenshot tints the stage behind it. */
+  .shot-body{position:relative;isolation:isolate;flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:22px;
+    background:radial-gradient(ellipse at 50% 40%,#3a332b 0%,#26211b 70%,#1f1b16 100%);transition:background-color .35s}
+  .shot-amb{position:absolute;inset:0;z-index:-1;background-size:140% auto;background-repeat:no-repeat;background-position:center;filter:blur(46px) saturate(1.6) brightness(.3);opacity:0;transition:opacity .45s,filter .35s;pointer-events:none}
+  .shot-body.has-amb .shot-amb{opacity:.45}
+  .shot-body img{position:relative;box-sizing:border-box;max-width:100%;max-height:calc(100vh - 270px);border-radius:10px;transition:padding .25s,box-shadow .25s,background .25s}
+  /* default + mixed edges: dark stage, cream mat */
+  .shot-body img,.shot-body.tone-mat img{padding:8px;background:#fdfaf2;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 54px -18px rgba(0,0,0,.8)}
+  /* light-edged screenshot: dark stage, no mat needed */
+  .shot-body.tone-dark{background:#1d1915}
+  .shot-body.tone-dark img{padding:0;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 26px 60px -18px rgba(0,0,0,.85)}
+  /* dark-edged screenshot: light stage, no mat needed */
+  .shot-body.tone-light{background:#efe9df}
+  .shot-body.tone-light .shot-amb{filter:blur(46px) saturate(1.4) brightness(2.2)}
+  .shot-body.tone-light.has-amb .shot-amb{opacity:.25}
+  .shot-body.tone-light img{padding:0;background:#000;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 22px 50px -20px rgba(40,30,15,.55)}
+  .shot-body.tone-light .loading{color:#6b5f50}
   .shot-body iframe{width:100%;height:calc(100vh - 270px);border:0;border-radius:6px;background:#fff}
-  .shot-body .loading{color:var(--muted)}
+  .shot-body .loading{color:rgba(244,238,226,.75)}
   .shot-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
   @media(max-width:640px){.shot-view{padding:10px}.shot-head{padding:12px 12px 10px 16px}.shot-body{padding:10px}}
-  .icon-del:hover{border-color:var(--danger);color:var(--danger);background:#fbf3f3}
+  /* delete: on hover it fills brick red, the bin turns white and the button grows 15% */
+  .icon-del{transition:background .2s,border-color .2s,color .2s,transform .2s cubic-bezier(.3,1.4,.6,1),box-shadow .2s}
+  .icon-del:hover,.icon-del:focus-visible{background:#b3402a;border-color:#b3402a;color:#fff;transform:scale(1.15);box-shadow:0 8px 18px -8px rgba(179,64,42,.65)}
+  .icon-del:active{transform:scale(1.05)}
+  .icon-del:focus-visible{outline:2px solid #b3402a;outline-offset:3px}
   .panel .empty{border:0;border-radius:0;padding:70px 20px}
   .panel .loading{padding:60px 0}
   .st-pill{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap}
@@ -1445,14 +1467,63 @@ async function openShot(id, name, trigger){
   if (!r.ok || !r.data.url) { $('shotBody').innerHTML = `<div class="loading">${esc(r.data.error || 'Could not load the screenshot.')}</div>`; return; }
   const url = r.data.url;
   const isPdf = /\.pdf(\?|$)/i.test(url.split('?')[0] + '?');
-  $('shotBody').innerHTML = isPdf
+  const body = $('shotBody');
+  body.className = 'shot-body';                                   // reset tone from the previous screenshot
+  body.innerHTML = isPdf
     ? `<iframe src="${esc(url)}" title="Payment screenshot (PDF)"></iframe>`
-    : `<img src="${esc(url)}" alt="Payment screenshot from ${esc(name || '')}">`;
-  const img = $('shotBody').querySelector('img');
-  if (img) img.onerror = () => { $('shotBody').innerHTML = '<div class="loading">Could not load the image. Try “Open in new tab”.</div>'; };
+    : `<div class="shot-amb" aria-hidden="true"></div><img src="${esc(url)}" alt="Payment screenshot from ${esc(name || '')}">`;
+  const img = body.querySelector('img');
+  if (img) {
+    img.onerror = () => { body.className = 'shot-body'; body.innerHTML = '<div class="loading">Could not load the image. Try “Open in new tab”.</div>'; };
+    // colour tint: a blurred copy of the same screenshot behind it (display only, so it always works)
+    img.addEventListener('load', () => {
+      body.querySelector('.shot-amb').style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+      body.classList.add('has-amb');
+    }, { once: true });
+    // brightness check -> stage tone (falls back to the dark stage + cream mat if the pixels can't be read)
+    pickShotTone(url).then(tone => { if (body.contains(img)) body.classList.add('tone-' + tone); });
+  }
   $('shotOpen').href = url;
   $('shotOpen').hidden = false;
 }
+/* Measure the average brightness of each edge of the screenshot, then choose the stage that keeps the
+   weakest edge clearly visible. Returns 'dark' (dark stage), 'light' (light stage) or 'mat'. */
+function pickShotTone(url){
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';                    // pixels can only be read if storage allows it
+    probe.onerror = () => resolve('mat');
+    probe.onload = () => {
+      try {
+        const N = 64, c = document.createElement('canvas');
+        c.width = N; c.height = N;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(probe, 0, 0, N, N);
+        const d = g.getImageData(0, 0, N, N).data;
+        const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+        const lum = i => .2126 * lin(d[i]) + .7152 * lin(d[i + 1]) + .0722 * lin(d[i + 2]);
+        const band = 3, edges = { top: [], bottom: [], left: [], right: [] };
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const L = lum((y * N + x) * 4);
+          if (y < band) edges.top.push(L);
+          if (y >= N - band) edges.bottom.push(L);
+          if (x < band) edges.left.push(L);
+          if (x >= N - band) edges.right.push(L);
+        }
+        const avg = a => a.reduce((t, v) => t + v, 0) / a.length;
+        const edgeL = Object.values(edges).map(avg);
+        const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        const worst = stageL => Math.min(...edgeL.map(L => ratio(L, stageL)));
+        const DARK = .011, LIGHT = .81;                 // luminance of #1d1915 and #efe9df
+        const onDark = worst(DARK), onLight = worst(LIGHT);
+        const best = Math.max(onDark, onLight);
+        resolve(best < 3 ? 'mat' : onDark >= onLight ? 'dark' : 'light');
+      } catch (e) { resolve('mat'); }                   // canvas blocked (no CORS)
+    };
+    probe.src = url;
+  });
+}
+
 function closeShot(){
   if ($('shotView').hidden) return;
   $('shotView').hidden = true;
