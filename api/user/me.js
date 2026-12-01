@@ -19,7 +19,7 @@ export default withErrors(async function handler(req, res) {
   ]);
   // project photos live in the private bucket; hand the page a one-hour link for each
   // the investor only ever receives the plots marked with their own survey number(s)
-  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/^[^0-9]+(?=[0-9])/, '');   // "Sy. No. 54/5" → "54/5"
   const mine = String(u.survey_number || '').split(/[,;]+/).map(norm).filter(Boolean);
   const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({

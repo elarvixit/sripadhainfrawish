@@ -705,7 +705,7 @@
           <aside class="map-side">
             <div class="map-box">
               <h4>Mark a survey number</h4>
-              <ol><li>Click the <b>corners of the plot</b> on the map (or click once to drop a pin).</li><li>Type its survey number.</li><li>Click <b>Add to map</b>.</li></ol>
+              <ol><li>Click the <b>corners of the plot</b> on the map (or click once on the number to ring it).</li><li>Type its survey number.</li><li>Click <b>Add to map</b>.</li></ol>
               <div class="map-draft" id="mapDraft">No points yet — click on the map.</div>
               <input type="text" id="mapSurvey" list="mapSurveyList" maxlength="60" placeholder="Survey number, e.g. 43/2">
               <div class="acts"><button type="button" class="mini solid" id="mapAdd" disabled>Add to map</button><button type="button" class="mini" id="mapUndo" disabled>Undo point</button><button type="button" class="mini" id="mapReset" disabled>Clear points</button></div>
@@ -1473,7 +1473,7 @@ $('projBinBtn').addEventListener('click', () => { projBin = !projBin; renderProj
 /* ---------- project map: upload a map, mark survey numbers on it ---------- */
 const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 let mapSt = null, mapZoom = 1, mapPageOpen = false, pdfLibLoad = null;
-const mapNorm = v => String(v || '').toLowerCase().replace(/\s+/g, '');
+const mapNorm = v => String(v || '').toLowerCase().replace(/\s+/g, '').replace(/^[^0-9]+(?=[0-9])/, '');   // "Sy. No. 54/5" → "54/5"
 function mapInvestorsFor(survey){ return investors.filter(u => surveyParts(u.surveyNumber).some(x => mapNorm(x) === mapNorm(survey))); }
 async function openMapPage(p){
   mapSt = { id: p.id, name: p.name, url: p.mapUrl || '', blob: null, existing: !!p.mapUrl, removed: false, regions: JSON.parse(JSON.stringify(p.map_regions || [])), draft: [] };
@@ -1514,12 +1514,12 @@ function renderMap(){
   $('mapStage').style.width = (mapZoom * 100) + '%'; $('mapZoomPct').textContent = Math.round(mapZoom * 100) + '%';
   drawMapSvg();
   const d = mapSt.draft.length;
-  $('mapDraft').textContent = !has ? 'Upload a map first.' : !d ? 'No points yet — click on the map.' : d === 1 ? '1 point — this will be a pin. Click more corners to outline the plot.' : d === 2 ? '2 points — click at least one more corner, or undo to keep a single pin.' : d + ' corners marked.';
+  $('mapDraft').textContent = !has ? 'Upload a map first.' : !d ? 'No points yet — click on the map.' : d === 1 ? '1 point — this will ring the number. Click more corners to outline the plot instead.' : d === 2 ? '2 points — click at least one more corner, or undo to keep a single pin.' : d + ' corners marked.';
   $('mapAdd').disabled = !(d === 1 || d >= 3); $('mapUndo').disabled = !d; $('mapReset').disabled = !d;
   $('mapN').textContent = mapSt.regions.length ? '(' + mapSt.regions.length + ')' : '';
   $('mapList').innerHTML = mapSt.regions.length ? mapSt.regions.map((r, i) => {
     const who = mapInvestorsFor(r.survey);
-    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'pin' : 'plot'}</span><small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
+    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}</span><small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
   }).join('') : '<div class="sh-none">Nothing marked yet.</div>';
 }
 function drawMapSvg(){
@@ -1531,9 +1531,8 @@ function drawMapSvg(){
   let out = '';
   mapSt.regions.forEach(r => {
     const c = mapCentroid(r.points);
-    out += r.points.length === 1
-      ? `<circle cx="${c[0] * W}" cy="${c[1] * H}" r="${9 * k}" fill="#c98a1b" stroke="#fff" stroke-width="${2.5 * k}"/>`
-      : `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(201,138,27,.32)" stroke="#a96b0c" stroke-width="${2 * k}"/>`;
+    if (r.points.length === 1) { out += `<circle cx="${c[0] * W}" cy="${c[1] * H}" r="20" fill="rgba(201,138,27,.16)" stroke="#a96b0c" stroke-width="${2 * k}"><title>${esc(r.survey)}</title></circle>`; return; }
+    out += `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(201,138,27,.32)" stroke="#a96b0c" stroke-width="${2 * k}"/>`;
     out += `<text x="${c[0] * W}" y="${c[1] * H + (r.points.length === 1 ? -14 * k : 5 * k)}" text-anchor="middle" font-size="${15 * k}" font-family="Jost,Arial,sans-serif" font-weight="600" fill="#3a2607" stroke="#fff" stroke-width="${3.5 * k}" paint-order="stroke">${esc(r.survey)}</text>`;
   });
   if (mapSt.draft.length) {
