@@ -335,7 +335,7 @@ async function load(){
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
-      ${(() => { const dk = p.status !== 'upcoming' && dkSurveys(p).length ? dkButton(p) : '';   // no Dishaank for upcoming projects
+      ${(() => { const dk = p.status !== 'ongoing' && dkSurveys(p).length ? dkButton(p) : '';   // no Dishaank for ongoing projects
         return gmLinks(p) || dk ? `<div class="gm-row">${gmLinks(p)}${dk}</div>` : ''; })()}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
