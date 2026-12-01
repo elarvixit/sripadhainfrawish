@@ -644,6 +644,18 @@
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .field[hidden]{display:none}
   .field select.placeholder{color:#8f8676}
+  /* multi-select dropdown (Discussion Type) */
+  .ms{position:relative}
+  .ms-btn{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;font-size:.92rem;font-weight:300;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a6a3f' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 16px center;
+    border:1px solid var(--line);border-radius:3px;padding:13px 38px 13px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.3s}
+  .ms-btn.placeholder{color:#8f8676}
+  .ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:var(--accent)}
+  .ms-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 40px -18px rgba(40,30,15,.35);padding:6px}
+  .ms-list[hidden]{display:none}
+  .field .ms-list label{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:3px;cursor:pointer;font-size:.9rem;letter-spacing:normal;text-transform:none;font-weight:300;color:var(--ink)}
+  .field .ms-list label:hover{background:#f6f1e7}
+  .field .ms-list input{width:16px;height:16px;padding:0;margin:0;flex:none;accent-color:var(--accent)}
+  .ms-hint{font-size:.72rem;color:var(--muted);padding:4px 10px 6px}
   .field.ref-name:not([hidden]),.field.ref-src:not([hidden]),.field.ref-src-more:not([hidden]){animation:refIn .35s cubic-bezier(.16,1,.3,1)}
   @keyframes refIn{from{opacity:0;transform:translateY(-4px)}}
   .form-err{grid-column:1/-1;margin-top:12px;font-size:.84rem;color:#8a3f3f;border:1px solid rgba(138,63,63,.4);background:rgba(138,63,63,.07);padding:10px 14px;border-radius:3px}
@@ -1063,8 +1075,16 @@
             <div class="field"><label for="inv-range">Preferred Range</label>
               <select id="inv-range"><option>Up to ₹25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 Cr +</option><option>Prefer to discuss</option></select>
             </div>
+            <div class="field"><label for="inv-location">Preferred Location</label>
+              <select id="inv-location" class="placeholder"><option value="" selected>Select</option>
+                <optgroup label="Apartments"><option>Whitefield – Soukya Road</option><option>Siddapura – Whitefield</option><option>Gunjur – 150 Feet Road</option><option>Sarjapur</option><option>Kodathi</option><option>Kommasandra</option></optgroup>
+                <optgroup label="Villas"><option>Gattahalli</option><option>Hoskote</option></optgroup>
+                <optgroup label="Farmland"><option>Ajna – Chikkaballapur</option></optgroup>
+                <optgroup label="Other"><option>Open to suggestions</option></optgroup>
+              </select>
+            </div>
             <!-- Referred By: Friend / Existing Investor -> their name + mobile; Others -> where they heard about us -->
-            <div class="field full"><label for="inv-ref">Referred By</label>
+            <div class="field"><label for="inv-ref">Referred By</label>
               <select id="inv-ref" class="placeholder"><option value="" selected>Select</option><option>Friend</option><option>Existing Investor</option><option>Others</option></select>
             </div>
             <div class="field ref-name" hidden><label for="inv-ref-name">Friend's Name *</label><input id="inv-ref-name" type="text" autocomplete="off" placeholder="Friend's full name"></div>
@@ -1115,8 +1135,19 @@
             <div class="field"><label for="lo-own">Ownership Status</label>
               <select id="lo-own"><option>Sole owner</option><option>Joint / family ownership</option><option>Agreement holder</option><option>Representing owner</option><option>Developer</option><option>Other</option></select>
             </div>
-            <div class="field"><label for="lo-type">Discussion Type</label>
-              <select id="lo-type"><option>Outright sale</option><option>Joint development</option><option>Land aggregation</option><option>Development partnership</option><option>Other</option></select>
+            <div class="field"><label id="lo-type-lbl">Discussion Type</label>
+              <div class="ms" id="lo-type-ms">
+                <button type="button" class="ms-btn placeholder" aria-haspopup="true" aria-expanded="false" aria-labelledby="lo-type-lbl lo-type-val"><span id="lo-type-val">Select one or more</span></button>
+                <div class="ms-list" role="group" aria-labelledby="lo-type-lbl" hidden>
+                  <div class="ms-hint">Choose all that apply</div>
+                  <label><input type="checkbox" value="Outright sale">Outright sale</label>
+                  <label><input type="checkbox" value="Joint development">Joint development</label>
+                  <label><input type="checkbox" value="Land aggregation">Land aggregation</label>
+                  <label><input type="checkbox" value="Development partnership">Development partnership</label>
+                  <label><input type="checkbox" value="Other">Other</label>
+                </div>
+                <input type="hidden" id="lo-type">
+              </div>
             </div>
             <div class="field full"><label for="lo-msg">Details</label><textarea id="lo-msg" placeholder="Share any details about the land, documents available, access roads…"></textarea></div>
             <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
@@ -1556,13 +1587,61 @@ document.querySelectorAll('.faq-item').forEach(item => {
   });
 });
 
-/* ---------- "Register Your Interest" preselects the interest ---------- */
+/* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
 document.querySelectorAll('a[data-interest]').forEach(a => {
-  a.addEventListener('click', () => {
+  a.addEventListener('click', e => {
     const sel = document.getElementById('inv-interest');
     if (sel) sel.value = a.dataset.interest;
+    const loc = document.getElementById('inv-location');
+    if (loc && a.dataset.interest === 'Farm Land' && !loc.value) { loc.value = 'Ajna – Chikkaballapur'; loc.classList.remove('placeholder'); }
+    const name = document.getElementById('inv-name');
+    if (!name) return;
+    e.preventDefault();
+    // finish the card's slide-in instantly, so we measure where the row will really sit
+    const card = name.closest('.form-card');
+    if (card) { card.style.transition = 'none'; card.classList.add('visible'); void card.offsetHeight; card.style.transition = ''; }
+    // Name + Mobile together (side by side on desktop, stacked on phones)
+    const a1 = name.closest('.field').getBoundingClientRect();
+    const mob = document.getElementById('inv-mobile');
+    const a2 = mob ? mob.closest('.field').getBoundingClientRect() : a1;
+    const r = { top: Math.min(a1.top, a2.top), height: Math.max(a1.bottom, a2.bottom) - Math.min(a1.top, a2.top) };
+    // centre that block in the part of the screen below the fixed header
+    const head = document.querySelector('header');
+    const headH = head && getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().height : 0;
+    const centre = headH + (innerHeight - headH) / 2;
+    window.scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - centre), behavior: 'smooth' });
+    history.replaceState(null, '', '#invest');
+    if (matchMedia('(hover: hover)').matches) setTimeout(() => name.focus({ preventScroll: true }), 700);   // no surprise keyboard on phones
   });
 });
+
+/* ---------- Preferred Location: grey "Select" until chosen ---------- */
+(() => {
+  const loc = document.getElementById('inv-location');
+  if (loc) loc.addEventListener('change', () => loc.classList.toggle('placeholder', !loc.value));
+})();
+
+/* ---------- Discussion Type: pick one or more ---------- */
+(() => {
+  const ms = document.getElementById('lo-type-ms');
+  if (!ms) return;
+  const btn = ms.querySelector('.ms-btn'), list = ms.querySelector('.ms-list'), out = document.getElementById('lo-type'), txt = document.getElementById('lo-type-val');
+  const boxes = [...list.querySelectorAll('input[type=checkbox]')];
+  const sync = () => {
+    const picked = boxes.filter(b => b.checked).map(b => b.value);
+    out.value = picked.join(', ');
+    txt.textContent = picked.length ? picked.join(', ') : 'Select one or more';
+    btn.classList.toggle('placeholder', !picked.length);
+  };
+  const open = on => { list.hidden = !on; ms.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
+  btn.addEventListener('click', () => open(list.hidden));
+  boxes.forEach(b => b.addEventListener('change', sync));
+  document.addEventListener('click', e => { if (!ms.contains(e.target)) open(false); });
+  ms.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { open(false); btn.focus(); } });
+  // close when keyboard focus moves to another field (a mouse click on an option has no relatedTarget, so it stays open)
+  ms.addEventListener('focusout', e => { if (e.relatedTarget && !ms.contains(e.relatedTarget)) open(false); });
+  sync();
+})();
 
 /* ---------- forms: saved through /api/submit, read on /admin ---------- */
 /* "Referred By": Friend / Existing Investor -> their name + 10-digit mobile; Other -> where they heard about us */
@@ -1598,7 +1677,7 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
 })();
 
 const FORM_FIELDS = {
-  investor:  { name:'inv-name', mobile:'inv-mobile', email:'inv-email', city:'inv-city', interest:'inv-interest', range:'inv-range',
+  investor:  { name:'inv-name', mobile:'inv-mobile', email:'inv-email', city:'inv-city', interest:'inv-interest', range:'inv-range', location:'inv-location',
                referredBy:'inv-ref', referrerName:'inv-ref-name', referrerMobile:'inv-ref-mobile', message:'inv-msg' },
   landowner: { name:'lo-name', mobile:'lo-mobile', location:'lo-loc', size:'lo-size', ownership:'lo-own', discussion:'lo-type', message:'lo-msg' }
 };

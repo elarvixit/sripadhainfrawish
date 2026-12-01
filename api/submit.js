@@ -3,7 +3,8 @@ import { send, onlyMethods, jsonBody, clean, withErrors } from './_lib/common.js
 import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
 
 const FIELDS = {
-  investor: { required: ['name', 'mobile', 'email'], optional: ['city', 'interest', 'range', 'message'] },
+  // investor `location` = preferred location; landowner `location` = where their land is (same column)
+  investor: { required: ['name', 'mobile', 'email'], optional: ['city', 'interest', 'range', 'location', 'message'] },
   landowner: { required: ['name', 'mobile', 'location'], optional: ['size', 'ownership', 'discussion', 'message'] }
 };
 

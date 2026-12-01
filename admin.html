@@ -1142,7 +1142,7 @@ let items = [], filter = 'all';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); };
 const LABELS = {
-  investor: [['city','City'],['interest','Interest'],['range','Range']],
+  investor: [['city','City'],['interest','Interest'],['range','Range'],['location','Preferred location']],
   landowner: [['location','Land location'],['size','Size'],['ownership','Ownership'],['discussion','Discussion']]
 };
 
@@ -1232,7 +1232,7 @@ $('list').addEventListener('click', async e => {
 $('btnCsv').addEventListener('click', () => {
   const cols = [['submittedAt','Submitted'],['type','Type'],['name','Name'],['mobile','Mobile'],['email','Email'],['city','City'],['interest','Interest'],['range','Range'],
                 ['referredBy','Referred by'],['referrerName','Referrer name'],['referrerMobile','Referrer mobile'],['heardFrom','Heard from'],
-                ['location','Land location'],['size','Land size'],['ownership','Ownership'],['discussion','Discussion'],['message','Message']];
+                ['location','Location (preferred / land)'],['size','Land size'],['ownership','Ownership'],['discussion','Discussion'],['message','Message']];
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const lines = [cols.map(c => cell(c[1])).join(',')].concat(visible().map(it => cols.map(([k]) => cell(k === 'submittedAt' ? fmt(it[k]) : it[k])).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
