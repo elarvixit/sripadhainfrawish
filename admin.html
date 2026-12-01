@@ -697,7 +697,7 @@
         </span>
         <span class="enq-acts" id="advActs" hidden>
           <button type="button" class="btn btn-line btn-sm" id="advRefresh">Refresh</button>
-          <button type="button" class="btn btn-solid btn-sm" id="advCsv">Export CSV</button>
+          <button type="button" class="btn btn-solid btn-sm" id="advCsv">Export Excel</button>
         </span>
         <button type="button" class="btn btn-line btn-sm" id="invImportBtn" title="Add many investors from an Excel sheet" hidden><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import Excel</button>
         <button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button>
@@ -1437,19 +1437,47 @@ $('advList').addEventListener('click', async e => {
   if (!r.ok) { b.disabled = false; return note($('advNotice'), r.data.error || 'Could not delete.', 'err'); }
   advItems = advItems.filter(i => i.id !== b.dataset.id); $('cntAdv').textContent = advItems.length || ''; renderAdvance();
 });
-$('advCsv').addEventListener('click', () => {
-  const cols = [['submittedAt','Submitted'],['fullName','Name as per Aadhaar'],['relation','S/o, W/o, D/o'],['age','Age'],['aadhaar','Aadhaar'],['pan','PAN'],
-                ['address','Address'],['mobile','Mobile'],['investorType','Investor type'],['referredBy','Referred by'],['unitSize','Size'],
-                ['bankAccount','Bank & account holder'],['txnRef','Transaction ref'],['transferDate','Date of transfer'],['amount','Amount'],['remarks','Remarks'],['sentToGoogle','In Google Form']];
-  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const lines = [cols.map(c => cell(c[1])).join(',')].concat(advVisible().map(it => cols.map(([k]) =>
-    cell(k === 'submittedAt' ? fmt(it[k]) : k === 'sentToGoogle' ? (it[k] ? 'Yes' : 'No') : k === 'aadhaar' ? "'" + it[k] : it[k])).join(',')));
-  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `sripadha-advance-payments-${new Date().toISOString().slice(0,10)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+/* Export Excel: one column for every detail on the page (what the search currently shows) */
+$('advCsv').addEventListener('click', async () => {
+  const rows = advVisible();
+  if (!rows.length) return note($('advNotice'), 'There are no submissions to export.', 'err');
+  const btn = $('advCsv'); btn.disabled = true; note($('advNotice'), '');
+  try {
+    for (const src of LIBS.xlsx) await loadLib(src);
+    const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
+    const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); };
+    const cols = [
+      ['Sl. no.', 7, (it, i) => i + 1],
+      ['Received date', 14, it => day(it.submittedAt)],
+      ['Received time', 12, it => time(it.submittedAt)],
+      ['Project', 22, it => it.project],
+      ['Name as per Aadhaar', 32, it => it.fullName],
+      ['S/o, W/o, D/o', 26, it => it.relation],
+      ['Age', 6, it => it.age],
+      ['Mobile', 14, it => it.mobile],
+      ['Aadhaar', 16, it => String(it.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 ')],
+      ['PAN', 13, it => it.pan],
+      ['Address', 48, it => it.address],
+      ['Investor type', 18, it => it.investorType],
+      ['Size', 9, it => it.unitSize],
+      ['Referred by', 22, it => it.referredBy],
+      ['Amount', 14, it => it.amount],
+      ['Date of transfer', 15, it => day(it.transferDate)],
+      ['Transaction ref', 22, it => it.txnRef],
+      ['Bank & account holder', 32, it => it.bankAccount],
+      ['Remarks', 40, it => it.remarks],
+      ['Screenshot attached', 12, it => it.hasScreenshot ? 'Yes' : 'No'],
+      ['In Google Form', 12, it => it.sentToGoogle ? 'Yes' : 'No']
+    ];
+    // every cell is written as text, so Excel shows Aadhaar, mobile and reference numbers exactly as entered
+    const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows.map((it, i) => cols.map(c => String(c[2](it, i) ?? '')))]);
+    Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
+    ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: cols.length - 1 } }) };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Advance payments');
+    XLSX.writeFile(wb, `sripadha-advance-payments-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) { note($('advNotice'), err.message || 'Could not create the Excel file.', 'err'); }
+  finally { btn.disabled = false; }
 });
 
 /* payment-screenshot viewer: shows the image (or PDF) inside the admin page */
