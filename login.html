@@ -196,8 +196,14 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
     <form class="form" id="setpw" novalidate hidden>
       <div class="eyebrow">First sign-in</div>
       <h2 class="serif">Set your <i>password.</i></h2>
-      <p class="sub">For your security, choose your own password. The one shared with you will stop working.</p>
+      <p class="sub">For your security, choose your own password. Enter the one shared with you, then your new one. The shared one will stop working.</p>
       <div class="m-note" id="note2" role="status"><b></b><span></span></div>
+      <div class="fld">
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.500 19 4M16 7l2.500 2.500M13.500 9.500l2 2"/></svg>
+        <label for="np0">Old password (shared with you)</label>
+        <input id="np0" type="password" autocomplete="current-password">
+        <svg class="eye" viewBox="0 0 24 24" role="button" aria-label="Show or hide password" tabindex="0"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
       <div class="fld">
         <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
         <label for="np1">New password</label>
@@ -352,18 +358,25 @@ const go2 = $('#go2'); setBtn(go2, 'Save & continue');
 function showSetPassword(){
   $('#signin').hidden = true; $('#setpw').hidden = false;
   enter([...$('#setpw').children]);
-  $('#np1').focus();
+  $('#np0').value = ''; $('#np0').focus();
 }
 $('#setpw').addEventListener('submit', async e => {
   e.preventDefault(); if (go2.classList.contains('m-busy')) return;
   note($('#note2'), '');
-  const a = $('#np1').value, b = $('#np2').value;
+  const old = $('#np0').value, a = $('#np1').value, b = $('#np2').value;
+  if (!old.trim()) return showErr($('#np0').closest('.fld'), 'Enter the password that was shared with you.');
   if (a.length < 8 || !/[A-Za-z]/.test(a) || !/[0-9]/.test(a)) return showErr($('#np1').closest('.fld'), 'Use at least 8 characters, with letters and numbers.');
   if (a !== b) return showErr($('#np2').closest('.fld'), 'The passwords do not match.');
+  if (a === old.trim()) return showErr($('#np1').closest('.fld'), 'Choose a new password, different from the old one.');
   if (!firstPassword) { $('#setpw').hidden = true; $('#signin').hidden = false; return note($('#note'), 'Please sign in again with the password shared with you.'); }
   busy(go2, true, 'Saving');
-  const r = await api('/api/user/password', { current: firstPassword, next: a });
-  if (!r.ok) { busy(go2, false); return note($('#note2'), r.data.error || 'Could not save your password.', 'err'); }
+  const r = await api('/api/user/password', { current: old, next: a });
+  if (!r.ok) {
+    busy(go2, false);
+    if (r.status === 401 && /current password/i.test(r.data.error || '')) return showErr($('#np0').closest('.fld'), 'That is not the password shared with you. Check it and try again.');
+    if (r.status === 401) { $('#setpw').hidden = true; $('#signin').hidden = false; firstPassword = ''; return note($('#note'), 'Please sign in again with the password shared with you.'); }
+    return note($('#note2'), r.data.error || 'Could not save your password.', 'err');
+  }
   firstPassword = '';
   location.replace('/portal');
 });
