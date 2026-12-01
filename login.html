@@ -59,13 +59,19 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .newinv{margin-top:26px;padding:16px 18px;border:1px dashed #D8CBB2;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.4)}
 .pw-rules{font-size:12.5px;color:var(--muted);margin:-6px 0 22px}
 
-/* desktop: the photo fills the whole page and stays faintly visible behind the form */
+/* desktop: the photo fills the whole page edge to edge */
 @media(min-width:761px){
  .wrap{position:relative}
  .pic{position:absolute;inset:0;margin:0;border-radius:0;-webkit-mask-image:none;mask-image:none;background-position:20% 62%}
- /* shade only around the headline, so it never overlaps the cream fade and greys the sky */
+ /* shade only around the headline, so the rest of the photo keeps its colour */
  .pic:before{background:radial-gradient(ellipse 46% 58% at 20% 40%,rgba(20,16,11,.42) 0%,rgba(20,16,11,.22) 55%,rgba(20,16,11,0) 100%),linear-gradient(180deg,rgba(20,16,11,.22) 0%,rgba(20,16,11,0) 22%)}
- .pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(244,238,226,0) 40%,rgba(244,238,226,.35) 52%,rgba(244,238,226,.68) 62%,rgba(244,238,226,.82) 72%,rgba(244,238,226,.88) 100%)}
+ /* the form and logo sit on frosted cream cards over the full photo, so the page reads as one picture */
+ .side{gap:26px}
+ .side .form{flex:none;margin:auto;max-width:520px;padding:38px 42px 34px;background:rgba(250,246,238,.86);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(255,255,255,.55);border-radius:8px;box-shadow:0 30px 70px -30px rgba(20,16,11,.55)}
+ .side .head a:first-child{background:rgba(250,246,238,.86)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:9px 16px;border-radius:8px;box-shadow:0 10px 24px -16px rgba(20,16,11,.5)}
+ .side .head a.back-btn{background:rgba(255,255,255,.82)}
+ .side .foot{color:rgba(255,250,240,.82);border-top-color:rgba(255,250,240,.28);text-shadow:0 1px 8px rgba(20,16,11,.45)}
+ .side .foot a{color:#fff}
  .pic .in{right:calc(47.6% + 48px)}
  .side{grid-column:2;position:relative;z-index:1}
 }
