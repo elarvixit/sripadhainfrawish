@@ -104,7 +104,7 @@ async function parseAadhaarQr(text) {
 
 /* ───────────── 2. the printed text (OCR) ───────────── */
 function parseAadhaarText(raw) {
-  const text = String(raw || '').replace(/[|]/g, 'I');
+  const text = String(raw || '').replace(/[|]/g, ' ');      // a stray "|" is the card edge or the portrait, never a letter
   const lines = text.split(/\r?\n/).map(tidy).filter(Boolean);
   const out = { source: 'text', name: '', dob: '', yob: '', gender: '', careOf: '', aadhaar: '', last4: '', address: '' };
 
@@ -113,18 +113,48 @@ function parseAadhaarText(raw) {
     const n = m[1] + m[2] + m[3];
     if (validAadhaar(n)) { out.aadhaar = n; out.last4 = n.slice(-4); break; }
   }
-  const dob = text.match(/(?:DOB|D\.O\.B|Date\s*of\s*Birth|Birth)\D{0,8}(\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{4})/i);
+  const dob = text.match(/(?:D\s*[O0]\s*B|D\.O\.B|Date\s*of\s*Birth|Birth)\D{0,8}(\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{4})/i)
+    || text.match(/\b(\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(?:19|20)\d{2})\b/);      // the only date on the front is the date of birth
   if (dob) out.dob = dob[1].replace(/\s+/g, '');
   const yob = text.match(/(?:Year\s*of\s*Birth|YoB)\D{0,8}(\d{4})/i);
   if (yob) out.yob = yob[1];
   const g = text.match(/\b(FEMALE|MALE|TRANSGENDER)\b/i);
   if (g) out.gender = g[1][0].toUpperCase() + g[1].slice(1).toLowerCase();
 
-  // Name: the last all-letters line above the date-of-birth line
-  const dobAt = lines.findIndex(l => /(DOB|D\.O\.B|Date\s*of\s*Birth|Year\s*of\s*Birth|YoB)/i.test(l));
-  const SKIP = /government|india|aadhaar|unique|identification|authority|issue|download|enrol|male|female|address|help|www|uidai|vid\b/i;
-  const isName = l => /^[A-Za-z][A-Za-z .'-]{2,60}$/.test(l) && /[A-Za-z]{2,}\s+[A-Za-z]/.test(l + ' x') && !SKIP.test(l) && l.replace(/[^A-Za-z]/g, '').length >= 3;
-  if (dobAt > 0) for (let i = dobAt - 1; i >= Math.max(0, dobAt - 4); i--) { if (isName(lines[i])) { out.name = lines[i]; break; } }
+  // Name: printed in English just above the date of birth. A real photo adds stray marks around it
+  // (the portrait, the regional-language line, the card edge), so the name is picked OUT of the line
+  // rather than requiring the whole line to be clean.
+  let anchor = lines.findIndex(l => /(D\s*[O0]\s*B\b|D\.O\.B|Date\s*of\s*Birth|Year\s*of\s*Birth|\bYoB\b)/i.test(l));
+  if (anchor < 0) anchor = lines.findIndex(l => /\b\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(19|20)\d{2}\b/.test(l));
+  if (anchor < 0) anchor = lines.findIndex(l => /\b(FEMALE|MALE|TRANSGENDER)\b/i.test(l));
+  const SKIP = /^(government|govt|india|bharat|sarkar|aadhaar|aadhar|unique|identification|authority|issue|issued|date|download|enrol\w*|male|female|address|help|www|uidai|vid|dob|yob|birth|year|of|the|to|no|mera|meri|pehchan|father|husband|name)$/i;
+  function nameIn(line) {
+    // letters only; drop anything glued to digits or symbols (OCR noise)
+    const words = line.split(/\s+/).filter(w => /^[A-Za-z.'-]+$/.test(w))                         // a token with digits or symbols is noise
+      .map(w => w.replace(/^[.'-]+|['-]+$/g, '').replace(/^([A-Za-z]{3,})\.+$/, '$1')).filter(w => /[A-Za-z]/.test(w));
+    let best = [], run = [];
+    const flush = () => { if (run.join('').length > best.join('').length) best = run; run = []; };
+    for (const w of words) {
+      const ok = /^[A-Z][A-Za-z.'-]*$/.test(w) && !SKIP.test(w.replace(/\./g, ''));   // names are Title Case or CAPITALS; initials allowed
+      if (ok) run.push(w); else flush();
+    }
+    flush();
+    while (best.length && best[0].length === 1 && best.length > 3) best.shift();            // stray leading capitals
+    const only = w => w.replace(/[^A-Za-z]/g, '');
+    const letters = only(best.join('')).length, real = best.filter(w => only(w).length >= 3).length;
+    return (real >= 1 && letters >= 4 && best.length <= 6) ? best.join(' ') : '';
+  }
+  if (anchor > 0) {
+    let single = '';
+    for (let i = anchor - 1; i >= Math.max(0, anchor - 5) && !out.name; i--) {
+      const n = nameIn(lines[i]);
+      if (!n) continue;
+      if (n.includes(' ')) out.name = n; else if (!single) single = n;      // prefer a full name over a lone word
+    }
+    if (!out.name) out.name = single;
+  }
+  // some cards print "Name: Ravi Kumar"
+  if (!out.name) { const nm = text.match(/\bName\s*[:\-]\s*([A-Za-z][A-Za-z .']{2,60})/); if (nm) out.name = nameIn(nm[1]); }
 
   // Back of the card: "Address: S/O Ramesh Kumar, 12, 3rd Cross, … Karnataka - 560066"
   const flat = tidy(text.replace(/\r?\n/g, ', ').replace(/,\s*,/g, ','));
