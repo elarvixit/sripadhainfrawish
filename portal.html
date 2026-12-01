@@ -97,6 +97,15 @@
   .gm-link:hover{border-color:#1a73e8;color:#1a73e8}
   .gm-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .viewer-t .gm-row{margin-top:6px}
+  /* "Check on Dishaank": the Karnataka government's land map app */
+  .dk-link{display:inline-flex;align-items:center;gap:7px;border:1px solid #cfe3d4;background:#f1f8f3;color:#1f6b3a;border-radius:999px;padding:7px 14px 7px 11px;font-size:.76rem;letter-spacing:.03em;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+  .dk-link:hover{background:#1f6b3a;border-color:#1f6b3a;color:#fff}
+  .dk-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .dk-help{margin-top:10px;border:1px solid #cfe3d4;background:#f7fbf8;border-radius:12px;padding:12px 14px;font-size:.78rem;line-height:1.55;color:var(--ink-2)}
+  .dk-help b{color:#1f6b3a}
+  .dk-help .dk-stores{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .dk-help .dk-stores a{border:1px solid #cfe3d4;background:#fff;color:#1f6b3a;border-radius:999px;padding:5px 12px;font-size:.74rem}
+  .dk-help .dk-stores a:hover{border-color:#1f6b3a}
   .viewer-t .gm-link{background:none;border-color:rgba(239,233,219,.3);color:#efe9db;padding:5px 12px 5px 9px;font-size:.72rem}
   .viewer-t .gm-link:hover{border-color:#8ab4f8;color:#8ab4f8}
   .mv-stage{position:relative;margin:0 auto;line-height:0;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
@@ -277,6 +286,32 @@ function gmLinks(p){
   return (p.plots || []).filter(r => Array.isArray(r.ll) && !seen.has(r.ll.join()) && seen.add(r.ll.join()))
     .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — open in Google Maps ↗</a>`).join('');
 }
+/* Dishaank (KSRSAC, Govt. of Karnataka) shows village and survey-number boundaries on a map.
+   It has no web link into a survey number, so the button copies the investor's survey number
+   and opens the app's store page (which offers "Open" when it is already installed). */
+const DK_ANDROID = 'https://play.google.com/store/apps/details?id=com.ksrsac.sslr';
+const DK_IOS = 'https://apps.apple.com/in/app/dishaank/id1401198164';
+const DK_IC = '<svg viewBox="0 0 24 24"><path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2z"/><path d="M9 3v16M15 5v16"/><path d="M11.5 11l1.5 1.5 3-3"/></svg>';
+function dkSurveys(p){ const s = [...new Set((p.plots || []).map(x => x.survey))]; return s.length ? s : (me_ && me_.surveyNumber ? [me_.surveyNumber] : []); }
+function dkButton(p){ return `<button type="button" class="dk-link" data-dk="${esc(p.id)}">${DK_IC}Check on Dishaank ↗</button>`; }
+async function openDishaank(btn){
+  const p = me_ && me_.projects.find(x => x.id === btn.dataset.dk); if (!p) return;
+  const svy = dkSurveys(p).join(', ');
+  let copied = false;
+  if (svy) try { await navigator.clipboard.writeText(svy); copied = true; } catch (e) {}
+  const ua = navigator.userAgent;
+  const store = /android/i.test(ua) ? DK_ANDROID : /iphone|ipad|ipod/i.test(ua) ? DK_IOS : null;
+  const card = btn.closest('.proj-in'), old = card.querySelector('.dk-help');
+  if (old && !store) { old.remove(); return; }
+  if (old) old.remove();
+  const help = document.createElement('div'); help.className = 'dk-help';
+  help.innerHTML = (svy ? `Your survey number <b>${esc(svy)}</b>${copied ? ' is copied' : ''}. ` : '')
+    + `In <b>Dishaank</b>, choose ${esc(p.location ? 'your village' : 'the village')} and enter the survey number to see its government boundary on the map.`
+    + (store ? '' : `<br>Dishaank is a phone app — install it on your phone:`)
+    + `<div class="dk-stores"><a href="${DK_ANDROID}" target="_blank" rel="noopener">Android (Google Play) ↗</a><a href="${DK_IOS}" target="_blank" rel="noopener">iPhone (App Store) ↗</a></div>`;
+  btn.closest('.gm-row').after(help);
+  if (store) window.open(store, '_blank', 'noopener');
+}
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
@@ -300,7 +335,8 @@ async function load(){
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
-      ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p)}</div>` : ''}
+      ${(() => { const dk = p.status !== 'upcoming' && dkSurveys(p).length ? dkButton(p) : '';   // no Dishaank for upcoming projects
+        return gmLinks(p) || dk ? `<div class="gm-row">${gmLinks(p)}${dk}</div>` : ''; })()}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
@@ -559,7 +595,8 @@ function openMap(id){
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
 function closeMap(){ $('mapViewer').hidden = true; document.body.style.overflow = ''; mvProj = null; }
-$('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map); });
+$('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map);
+  const d = e.target.closest('[data-dk]'); if (d) openDishaank(d); });
 $('mvClose').addEventListener('click', closeMap);
 $('mvIn').addEventListener('click', () => { mvScale = Math.min(4, +(mvScale + .5).toFixed(2)); mvLayout(true); });
 $('mvOut').addEventListener('click', () => { mvScale = Math.max(.5, +(mvScale - .5).toFixed(2)); mvLayout(true); });
