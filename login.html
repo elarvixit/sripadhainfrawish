@@ -59,11 +59,12 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .newinv{margin-top:26px;padding:16px 18px;border:1px dashed #D8CBB2;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.4)}
 .pw-rules{font-size:12.5px;color:var(--muted);margin:-6px 0 22px}
 
-/* desktop: the photo fills the whole page and fades into cream behind the form */
+/* desktop: the photo fills the whole page and stays faintly visible behind the form */
 @media(min-width:761px){
  .wrap{position:relative}
  .pic{position:absolute;inset:0;margin:0;border-radius:0;-webkit-mask-image:none;mask-image:none;background-position:20% 62%}
- .pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(244,238,226,0) 34%,rgba(244,238,226,.55) 50%,rgba(244,238,226,.9) 60%,var(--paper) 76%)}
+ .pic:before{background:linear-gradient(90deg,rgba(20,16,11,.55) 0%,rgba(20,16,11,.3) 26%,rgba(20,16,11,0) 52%),linear-gradient(180deg,rgba(20,16,11,.38) 0%,rgba(20,16,11,0) 30%)}
+ .pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(244,238,226,0) 28%,rgba(244,238,226,.28) 40%,rgba(244,238,226,.6) 52%,rgba(244,238,226,.8) 62%,rgba(244,238,226,.86) 78%,rgba(244,238,226,.9) 100%)}
  .pic .in{right:calc(47.6% + 48px)}
  .side{grid-column:2;position:relative;z-index:1}
 }
