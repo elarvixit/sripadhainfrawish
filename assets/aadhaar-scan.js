@@ -103,6 +103,26 @@ async function parseAadhaarQr(text) {
 }
 
 /* ───────────── 2. the printed text (OCR) ───────────── */
+/* Picks a person's name out of a line of read text, ignoring stray marks around it. */
+const SKIP = /^(government|govt|india|indian|union|bharat|sarkar|aadhaar|aadhar|unique|identification|authority|issue|issued|date|download|enrol\w*|male|female|address|help|www|uidai|vid|dob|yob|birth|year|of|the|to|no|mera|meri|pehchan|father|fathers|husband|husbands|name|holder|holders|son|daughter|wife|driving|licence|license|transport|department|state|karnataka|blood|group|valid|validity|till|signature|form|rule|motor|vehicle|vehicles|cov|mcwg|lmv|non|badge|ref|dl|rto)$/i;
+function nameIn(line) {
+  // letters only; drop anything glued to digits or symbols (OCR noise)
+  const unslip = w => (/^[A-Za-z.'-]*[0158][A-Za-z.'-]*$/.test(w) && w.replace(/[^A-Za-z]/g, '').length >= 3)      // "Rav1" → "RavI", "KUMAR0" stays out
+    ? w.replace(/0/g, 'O').replace(/1/g, /[a-z]/.test(w) ? 'l' : 'I').replace(/5/g, 'S').replace(/8/g, 'B') : w;
+  const words = line.split(/\s+/).map(unslip).filter(w => /^[A-Za-z.'-]+$/.test(w))                         // a token with digits or symbols is noise
+    .map(w => w.replace(/^[.'-]+|['-]+$/g, '').replace(/^([A-Za-z]{3,})\.+$/, '$1')).filter(w => /[A-Za-z]/.test(w));
+  let best = [], run = [];
+  const flush = () => { if (run.join('').length > best.join('').length) best = run; run = []; };
+  for (const w of words) {
+    const ok = /^[A-Z][A-Za-z.'-]*$/.test(w) && !SKIP.test(w.replace(/\./g, ''));   // names are Title Case or CAPITALS; initials allowed
+    if (ok) run.push(w); else flush();
+  }
+  flush();
+  while (best.length && best[0].length === 1 && best.length > 3) best.shift();            // stray leading capitals
+  const only = w => w.replace(/[^A-Za-z]/g, '');
+  const letters = only(best.join('')).length, real = best.filter(w => only(w).length >= 3).length;
+  return (real >= 1 && letters >= 4 && best.length <= 6) ? best.join(' ') : '';
+}
 function parseAadhaarText(raw) {
   const text = String(raw || '').replace(/[|]/g, ' ');      // a stray "|" is the card edge or the portrait, never a letter
   const lines = text.split(/\r?\n/).map(tidy).filter(Boolean);
@@ -127,25 +147,6 @@ function parseAadhaarText(raw) {
   let anchor = lines.findIndex(l => /(D\s*[O0]\s*B\b|D\.O\.B|Date\s*of\s*Birth|Year\s*of\s*Birth|\bYoB\b)/i.test(l));
   if (anchor < 0) anchor = lines.findIndex(l => /\b\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(19|20)\d{2}\b/.test(l));
   if (anchor < 0) anchor = lines.findIndex(l => /\b(FEMALE|MALE|TRANSGENDER)\b/i.test(l));
-  const SKIP = /^(government|govt|india|bharat|sarkar|aadhaar|aadhar|unique|identification|authority|issue|issued|date|download|enrol\w*|male|female|address|help|www|uidai|vid|dob|yob|birth|year|of|the|to|no|mera|meri|pehchan|father|husband|name)$/i;
-  function nameIn(line) {
-    // letters only; drop anything glued to digits or symbols (OCR noise)
-    const unslip = w => (/^[A-Za-z.'-]*[0158][A-Za-z.'-]*$/.test(w) && w.replace(/[^A-Za-z]/g, '').length >= 3)      // "Rav1" → "RavI", "KUMAR0" stays out
-      ? w.replace(/0/g, 'O').replace(/1/g, /[a-z]/.test(w) ? 'l' : 'I').replace(/5/g, 'S').replace(/8/g, 'B') : w;
-    const words = line.split(/\s+/).map(unslip).filter(w => /^[A-Za-z.'-]+$/.test(w))                         // a token with digits or symbols is noise
-      .map(w => w.replace(/^[.'-]+|['-]+$/g, '').replace(/^([A-Za-z]{3,})\.+$/, '$1')).filter(w => /[A-Za-z]/.test(w));
-    let best = [], run = [];
-    const flush = () => { if (run.join('').length > best.join('').length) best = run; run = []; };
-    for (const w of words) {
-      const ok = /^[A-Z][A-Za-z.'-]*$/.test(w) && !SKIP.test(w.replace(/\./g, ''));   // names are Title Case or CAPITALS; initials allowed
-      if (ok) run.push(w); else flush();
-    }
-    flush();
-    while (best.length && best[0].length === 1 && best.length > 3) best.shift();            // stray leading capitals
-    const only = w => w.replace(/[^A-Za-z]/g, '');
-    const letters = only(best.join('')).length, real = best.filter(w => only(w).length >= 3).length;
-    return (real >= 1 && letters >= 4 && best.length <= 6) ? best.join(' ') : '';
-  }
   if (anchor > 0) {
     let single = '';
     for (let i = anchor - 1; i >= Math.max(0, anchor - 5) && !out.name; i--) {
@@ -171,6 +172,50 @@ function parseAadhaarText(raw) {
     out.address = tidy(a.replace(/^[\s,.:;-]+/, '').replace(/\s*[-–]\s*(\d{6})$/, ' - $1').replace(/,\s*,/g, ',').replace(/\s+([,.])/g, '$1'));
   }
   return (out.name || out.aadhaar || out.dob || out.yob || out.address) ? out : null;
+}
+/* Driving licence: labelled fields — "Name", "S/D/W of" (or Son/Daughter/Wife of), "Date of Birth",
+   "Address". It has several dates (issue, validity), so only a date next to a birth label is used. */
+function isLicence(raw) {
+  return /DRIVING\s*LICEN[CS]E|DRIVING\s*LIC\b|\bDL\s*No|LICEN[CS]E\s*N(?:o|umber)|UNION\s*OF\s*INDIA|MOTOR\s*VEHICLE|Blood\s*Group|S\s*\/\s*[DW]\s*\/\s*[DW]\s*of/i.test(String(raw || ''));
+}
+function parseLicenceText(raw) {
+  const text = String(raw || '').replace(/[|]/g, ' ');
+  const lines = text.split(/\r?\n/).map(tidy).filter(Boolean);
+  const out = { source: 'licence', name: '', dob: '', yob: '', gender: '', careOf: '', aadhaar: '', last4: '', address: '' };
+  const REL = /(?:S\s*\/\s*D\s*\/\s*W|S\s*\/\s*W\s*\/\s*D|D\s*\/\s*S\s*\/\s*W|Son\s*\/?\s*Daughter\s*\/?\s*Wife|[SDW]\s*\/\s*[O0]|Father(?:'?s)?(?:\s*Name)?|Husband(?:'?s)?(?:\s*Name)?)(?:\s*of\b)?/i;
+  const after = (i, m) => {                                 // the value sits after the label, or on the next line
+    const rest = lines[i].slice(m.index + m[0].length).replace(/^[\s:;.,-]+/, '');
+    return nameIn(rest) || (lines[i + 1] && !REL.test(lines[i + 1]) && !/\bName\b/i.test(lines[i + 1]) ? nameIn(lines[i + 1]) : '');
+  };
+  let relAt = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const r = lines[i].match(REL);
+    if (r) {
+      if (!out.careOf) {
+        const v = after(i, r);
+        if (v) {
+          const k = r[0].replace(/\s+/g, '').toUpperCase();
+          const pre = /^S\/[O0]/.test(k) ? 'S/o' : /^D\/[O0]/.test(k) ? 'D/o' : (/^W\/[O0]/.test(k) || /^HUSBAND/.test(k)) ? 'W/o' : 'S/D/W of';
+          out.careOf = pre + ' ' + v; relAt = i;
+        }
+      }
+      continue;
+    }
+    const n = lines[i].match(/\bName\b/i);
+    if (n && !out.name) { const v = after(i, n); if (v) out.name = v; }
+  }
+  // no "Name" label read: on most licences the holder's name is the line just above "S/D/W of"
+  if (!out.name && relAt > 0) for (let i = relAt - 1; i >= Math.max(0, relAt - 2) && !out.name; i--) out.name = nameIn(lines[i]);
+  const dob = text.match(/(?:D\.?\s*[O0]\.?\s*B\.?|Date\s*of\s*Birth|Birth)\D{0,12}(\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{4})/i);
+  if (dob) out.dob = dob[1].replace(/\s+/g, '');
+  const flat = tidy(text.replace(/\r?\n/g, ', ').replace(/,\s*,/g, ','));
+  const ad = flat.match(/Address\s*[:;.-]?\s*(.{12,420}?\b\d{6}\b)/i)
+    || flat.match(/Address\s*[:;.-]?\s*(.{12,220}?)(?=,?\s*(?:Date\b|D\.?O\.?B|Issue|Valid|Blood|B\.?G\b|DL\b|Licen|Sign|$))/i);
+  if (ad) {
+    let a = ad[1].split(/\s+/).filter(w => w === '-' || /^[A-Za-z0-9][A-Za-z0-9.,/#()'&:-]*$/.test(w)).join(' ');
+    out.address = tidy(a.replace(/^[\s,.:;-]+/, '').replace(/(?:\s*,){2,}/g, ',').replace(/\s+([,.])/g, '$1').replace(/[,\s]+$/, ''));
+  }
+  return (out.name || out.dob || out.address) ? out : null;
 }
 /* PAN card: ten characters — five letters, four digits, one letter (the fourth letter is the holder type,
    P for a person). The shape is strict, so the usual slips (O/0, I/1, S/5, B/8, Z/2) can be put right. */
@@ -266,7 +311,11 @@ async function readCard(src, say) {
     const raw = await readText(src, p => say(`Reading the card… ${Math.round(p * 100)}%`));
     pan = qr ? null : parsePan(raw);
     // a PAN card also shows a name and a date of birth, but only its PAN is taken: the form asks for the name as on Aadhaar
-    txt = (pan && pan.isPanCard) ? null : parseAadhaarText(raw);
+    if (!(pan && pan.isPanCard)) {
+      txt = parseAadhaarText(raw);
+      // a driving licence is laid out differently (labelled fields); an Aadhaar number in the text settles it the other way
+      if (!qr && !(txt && txt.aadhaar) && isLicence(raw)) txt = parseLicenceText(raw);
+    }
   } catch (e) { if (!qr) throw e; }
   const d = merge(qr, txt);
   if (pan && !(d && d.aadhaar)) return { ...(d || {}), source: d ? 'both' : 'pan', pan: pan.pan };
@@ -318,14 +367,17 @@ function start() {
       $('pan').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (!$('aadhaar').value.trim()) need.push(d.last4 ? `your Aadhaar number (the QR code only holds the last four digits, ${d.last4})` : 'your Aadhaar number');
+    const lic = d.source === 'licence';
+    if (lic && !$('aadhaar').value.trim()) need.push('your Aadhaar number (it is not on a driving licence)');
+    else if (!$('aadhaar').value.trim()) need.push(d.last4 ? `your Aadhaar number (the QR code only holds the last four digits, ${d.last4})` : 'your Aadhaar number');
     if (!$('address').value.trim()) need.push('your address (it is on the back of the card: scan or upload the back as well, or type it)');
     if (!$('relation').value.trim()) need.push('S/o, W/o or D/o');
     if (!$('pan').value.trim()) need.push('your PAN (it is not on the Aadhaar card: scan or upload your PAN card next)');
     result.className = 'af-result ok'; result.hidden = false;
     result.innerHTML = '';
     const b = document.createElement('b'); b.textContent = 'Filled in from your card: ' + done.join(', ') + '.'; result.appendChild(b);
-    result.appendChild(document.createTextNode(' Please check every detail before you submit.' + (need.length ? ' Still needed: ' + need.join('; ') + '.' : '')));
+    const licNote = lic ? ' This was read from a driving licence: make sure the name matches your Aadhaar card' + (/^S\/D\/W of /.test($('relation').value) ? ', and change "S/D/W of" to S/o, W/o or D/o.' : '.') : '';
+    result.appendChild(document.createTextNode(' Please check every detail before you submit.' + licNote + (need.length ? ' Still needed: ' + need.join('; ') + '.' : '')));
     (document.getElementById('fullName') || panel).scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   async function handle(src) {
@@ -403,5 +455,5 @@ function start() {
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 
 /* for the automated checks only */
-if (typeof globalThis !== 'undefined' && globalThis.__AADHAAR_TEST__) globalThis.__AADHAAR_TEST__ = { parsePan, validAadhaar, ageFrom, relationFrom, parseXmlQr, parseSecureFields, parseAadhaarQr, parseAadhaarText, merge, bigNumberToBytes };
+if (typeof globalThis !== 'undefined' && globalThis.__AADHAAR_TEST__) globalThis.__AADHAAR_TEST__ = { parseLicenceText, isLicence, parsePan, validAadhaar, ageFrom, relationFrom, parseXmlQr, parseSecureFields, parseAadhaarQr, parseAadhaarText, merge, bigNumberToBytes };
 })();
