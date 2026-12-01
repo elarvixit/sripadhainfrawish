@@ -16,7 +16,7 @@
 body{font-family:Jost,'Segoe UI',sans-serif;font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--paper)}
 .serif{font-family:'Cormorant Garamond',Georgia,serif}
 .eyebrow{font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:var(--gold2);display:flex;align-items:center;gap:14px}
-.eyebrow:before{content:"";width:34px;height:1px;background:currentColor;opacity:.8}
+.eyebrow:before,.eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.8}
 .fld{position:relative;margin-bottom:18px}
 .fld svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .fld .eye{left:auto;right:16px;stroke:#A99D8C}
@@ -109,8 +109,9 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .m-line{display:block;overflow:hidden;padding:0 .12em .14em 0;margin-bottom:-.14em}
 .m-line>span{display:inline-block;transform:translateY(108%);transition:transform 1.15s var(--m-ease);transition-delay:var(--d,0ms)}
 .m-on .m-line>span{transform:none}
-.eyebrow:before{transform:scaleX(0);transform-origin:left;transition:transform .9s var(--m-io) .3s}
-.m-on .eyebrow:before{transform:scaleX(1)}
+.eyebrow:before,.eyebrow:after{transform:scaleX(0);transform-origin:left;transition:transform .9s var(--m-io) .3s}
+.eyebrow:after{transition-delay:.55s}
+.m-on .eyebrow:before,.m-on .eyebrow:after{transform:scaleX(1)}
 .m-kbhost{isolation:isolate}
 .m-kb{position:absolute;inset:0;z-index:0;background-size:cover;background-repeat:no-repeat;will-change:transform;animation:m-kb 2.8s var(--m-ease) both,m-drift 46s ease-in-out 2.8s infinite alternate}
 @keyframes m-kb{from{transform:scale(1.09)}to{transform:scale(1)}}
