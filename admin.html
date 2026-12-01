@@ -666,6 +666,7 @@
           <button type="button" class="btn btn-line btn-sm" id="advRefresh">Refresh</button>
           <button type="button" class="btn btn-solid btn-sm" id="advCsv">Export CSV</button>
         </span>
+        <button type="button" class="btn btn-line btn-sm" id="invImportBtn" title="Add many investors from an Excel sheet" hidden><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import Excel</button>
         <button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button>
       </div>
     </div>
@@ -955,7 +956,6 @@
           <label class="fsel" id="invFSurveyWrap"><span>Survey no.</span><select id="invFSurvey"><option value="">All survey numbers</option></select></label>
           <button type="button" class="mini" id="invFClear" hidden>Clear filters</button>
           <div class="bar-right">
-            <button type="button" class="bin-btn" id="invImportBtn" title="Add many investors from an Excel sheet"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import Excel</button>
             <button type="button" class="bin-btn" id="invBinBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="invBinLabel">Recently deleted</span><b class="zero" id="invBinN">0</b></button>
             <div class="dl-wrap" id="invDlWrap">
               <button type="button" class="icon-btn" id="invDlBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Download investor list" title="Download"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
@@ -2497,6 +2497,8 @@ function openImportPage() {
 function closeImportPage() { if (!impOpen) return; setImportView(false); impRows = []; }
 async function backFromImport() { closeImportPage(); if (section !== 'investors') openSection('investors'); else await loadInvestors(); window.scrollTo(0, 0); }
 $('invImportBtn').addEventListener('click', openImportPage);
+{ const syncImportBtn = () => { $('invImportBtn').hidden = $('headAction').hidden || $('headAction').dataset.go !== 'new-investor'; };
+  new MutationObserver(syncImportBtn).observe($('headAction'), { attributes: true, attributeFilter: ['hidden', 'data-go'] }); syncImportBtn(); }
 $('impBack').addEventListener('click', backFromImport);
 $('impCancel').addEventListener('click', backFromImport);
 $('impFile').addEventListener('change', () => impRead($('impFile').files[0]));
