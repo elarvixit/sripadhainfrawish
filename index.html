@@ -440,7 +440,10 @@
   .loc-times-k{grid-column:1/-1;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   .loc-time{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--accent-line);font-size:.8rem;line-height:1.35;color:var(--ink)}
   .loc-time em{font-family:var(--serif);font-size:.98rem;color:var(--accent);white-space:nowrap}
-  .loc-maps{display:inline-block;align-self:flex-start;margin-top:18px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#4c7a3c;font-weight:500;border-bottom:1px solid currentColor;padding-bottom:2px}
+  /* "Open in Google Maps": a light-green outlined pill with a pin, so it stands out on the cream card */
+  .loc-maps{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:20px;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#2f6b2a;font-weight:600;background:#edf5e8;border:1.5px solid #4c7a3c;border-radius:100px;padding:9px 18px 9px 14px;transition:background .25s,color .25s,box-shadow .25s}
+  .loc-maps svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .loc-maps:hover{background:#4c7a3c;color:#fff;box-shadow:0 6px 16px -8px rgba(47,107,42,.6)}
   .loc-maps + .btn{display:flex;width:max-content}
   .loc-card [hidden]{display:none!important}
   @media(max-width:560px){.loc-times{grid-template-columns:1fr}}
@@ -1000,7 +1003,7 @@
           <span class="type apartment">Apartments</span><span>IT Hub</span><span>Hope Farm Metro</span><span>30+ Acres Supported</span>
         </div>
         <div class="loc-times" id="locTimes" hidden></div>
-        <a href="#" class="loc-maps" id="locMaps" target="_blank" rel="noopener" hidden>Open in Google Maps <span class="ar">↗</span></a>
+        <a href="#" class="loc-maps" id="locMaps" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Open in Google Maps <span class="ar">↗</span></a>
         <a href="#opportunities" class="btn btn-line">Explore Opportunities <span class="ar">→</span></a>
       </div>
     </div>
