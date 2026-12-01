@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajna Brochure — Sripadha Infrawish</title>
+<meta name="description" content="Ajna — a wellness-themed farmland retreat in Chikkaballapur by Sripadha Infrawish. View the brochure.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/assets/ajna-brochure/page-01.jpg">
+<style>
+:root{--gold2:#B8925A;--copper:#a8673b;--copper-d:#8a4f28;--green-d:#2f5229;--ink:#1B1712;--paper:#F4EEE2;--muted:#7A7064;--line:#E3D9C6}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Jost,'Segoe UI',sans-serif;font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse 80% 40% at 50% 0%,#f3dfcb 0%,rgba(243,223,203,0) 70%),var(--paper);min-height:100vh}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;padding:26px 24px}
+.top img{height:46px;width:auto;display:block}
+.back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;background:rgba(255,255,255,.6);
+  color:#6F522C;text-decoration:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
+.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
+
+/* intro */
+.intro{max-width:760px;margin:6px auto 0;padding:0 24px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#b07a52}
+.eyebrow:before,.eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.6}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,62px);line-height:1.05;margin:16px 0 14px;color:#4a3324}
+h1 em{color:var(--copper)}
+.intro p{color:#6b4a36;font-size:16px;line-height:1.75;margin:0 auto;max-width:600px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 30px;border-radius:4px;text-decoration:none;
+  font-family:Jost;font-weight:500;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;transition:filter .2s,background .2s,color .2s}
+.btn-slot{color:#fff;background:linear-gradient(180deg,#4c7d43,var(--green-d));box-shadow:0 16px 30px -16px rgba(47,82,41,.8)}
+.btn-slot:hover{filter:brightness(1.08)}
+.btn-line{color:#6F522C;border:1px solid #CDBB98;background:rgba(255,255,255,.55)}
+.btn-line:hover{background:#fff;border-color:var(--copper)}
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:28px 0 0}
+
+/* pages */
+.pages{max-width:1180px;margin:40px auto 0;padding:0 24px;display:flex;flex-direction:column;gap:26px}
+.page{position:relative;margin:0;border-radius:10px;overflow:hidden;background:#efe4d3;box-shadow:0 30px 60px -40px rgba(80,50,20,.55);aspect-ratio:16/9;cursor:zoom-in}
+.page img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.page img.ok{opacity:1}
+.page .num{position:absolute;right:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(27,23,18,.55);color:#fff;font-size:11px;letter-spacing:.14em;pointer-events:none}
+.page:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+
+/* closing call to action */
+.closing{max-width:760px;margin:56px auto 0;padding:0 24px;text-align:center}
+.closing h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(32px,4.4vw,44px);margin:0 0 10px;color:#4a3324}
+.closing p{color:#6b4a36;font-size:15.5px;line-height:1.7;margin:0}
+
+/* sticky bar on scroll */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(244,238,226,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  transform:translateY(110%);transition:transform .35s}
+.bar.on{transform:none}
+.bar .btn{min-height:48px}
+
+footer{text-align:center;font-size:12.5px;color:#a19582;padding:40px 24px 110px}
+footer a{color:#8c7f6c}
+
+/* full-screen viewer */
+.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(18,14,10,.92)}
+.lb[hidden]{display:none}
+.lb img{max-width:calc(100vw - 140px);max-height:calc(100vh - 90px);border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#efe4d3}
+.lb button{position:absolute;border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.12);border-radius:50%;width:48px;height:48px;font-size:24px;line-height:1;display:grid;place-items:center;transition:background .2s}
+.lb button:hover{background:rgba(255,255,255,.24)}
+.lb .x{top:18px;right:18px}
+.lb .prev{left:18px;top:50%;transform:translateY(-50%)}
+.lb .next{right:18px;top:50%;transform:translateY(-50%)}
+.lb .count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:12px;letter-spacing:.2em}
+
+@media(max-width:720px){
+  .top{padding:18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:10px;letter-spacing:.16em}
+  .intro{padding:0 18px}.intro p{font-size:15px}
+  .ctas{flex-direction:column;align-items:stretch;padding:0 6px}
+  .pages{padding:0 12px;gap:14px;margin-top:30px}.page{border-radius:6px}
+  .bar .btn{flex:1;padding:0 12px;font-size:11px;letter-spacing:.16em}
+  .bar .btn-line{flex:0 0 auto}
+  .lb img{max-width:100vw;max-height:calc(100vh - 140px);border-radius:0}
+  .lb .prev,.lb .next{top:auto;bottom:14px;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="/" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+  <a href="/#opportunities" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to site</a>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="eyebrow">Ajna · Chikkaballapur</div>
+    <h1>A place to pause, <em>breathe and renew.</em></h1>
+    <p>18+ acres of wellness-themed farmland beside a lake, minutes from Isha Adiyogi and NH 44. Tap any page to see it larger.</p>
+    <div class="ctas" id="topCtas">
+      <a href="/advance-payment" class="btn btn-slot">Interested to Slot Book <span aria-hidden="true">→</span></a>
+      <a href="/assets/ajna-brochure.pdf" class="btn btn-line" download="Sripadha Infrawish - Ajna Brochure.pdf">Download PDF</a>
+    </div>
+  </div>
+
+  <div class="pages" id="pages"></div>
+
+  <div class="closing">
+    <h2>Ready to own a piece of Ajna?</h2>
+    <p>Book your slot and share your advance-payment details. Our team will confirm your booking.</p>
+    <div class="ctas">
+      <a href="/advance-payment" class="btn btn-slot">Interested to Slot Book <span aria-hidden="true">→</span></a>
+      <a href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I%20have%20a%20question%20about%20Ajna." class="btn btn-line" target="_blank" rel="noopener">Ask on WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<div class="bar" id="bar" aria-hidden="true">
+  <a href="/advance-payment" class="btn btn-slot" tabindex="-1">Interested to Slot Book <span aria-hidden="true">→</span></a>
+  <a href="/assets/ajna-brochure.pdf" class="btn btn-line" tabindex="-1" download="Sripadha Infrawish - Ajna Brochure.pdf">PDF</a>
+</div>
+
+<footer>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Images are artistic impressions &nbsp;·&nbsp; <a href="/">sripadhainfrawish.com</a></footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Brochure page">
+  <img id="lbImg" alt="">
+  <button type="button" class="x" id="lbClose" aria-label="Close">×</button>
+  <button type="button" class="prev" id="lbPrev" aria-label="Previous page">‹</button>
+  <button type="button" class="next" id="lbNext" aria-label="Next page">›</button>
+  <div class="count" id="lbCount"></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+$('year').textContent = new Date().getFullYear();
+
+const TOTAL = 15;
+const TITLES = ['Ajna — cover','The story','Our roots','The land','Wellness','The clubhouse','Amenities','Yoga & meditation',
+                'A weekend at Ajna','Your farm plot','The organic garden','Homes','Ownership','The investment','Come back to what matters'];
+const src = i => `/assets/ajna-brochure/page-${String(i).padStart(2, '0')}.jpg`;
+
+// pages
+const wrap = $('pages');
+for (let i = 1; i <= TOTAL; i++) {
+  const fig = document.createElement('figure');
+  fig.className = 'page';
+  fig.tabIndex = 0;
+  fig.setAttribute('role', 'button');
+  fig.setAttribute('aria-label', `Open page ${i}: ${TITLES[i - 1]}`);
+  fig.innerHTML = `<img src="${src(i)}" alt="Ajna brochure page ${i}: ${TITLES[i - 1]}" width="1600" height="900" ${i > 2 ? 'loading="lazy"' : ''} decoding="async"><span class="num">${i} / ${TOTAL}</span>`;
+  const img = fig.querySelector('img');
+  if (img.complete) img.classList.add('ok'); else img.addEventListener('load', () => img.classList.add('ok'));
+  fig.addEventListener('click', () => open(i));
+  fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
+  wrap.appendChild(fig);
+}
+
+// full-screen viewer
+let cur = 1, lastFocus = null;
+function show(i){
+  cur = (i - 1 + TOTAL) % TOTAL + 1;
+  $('lbImg').src = src(cur);
+  $('lbImg').alt = `Ajna brochure page ${cur}: ${TITLES[cur - 1]}`;
+  $('lbCount').textContent = `${cur} / ${TOTAL}`;
+  new Image().src = src(cur % TOTAL + 1);     // warm the next page
+}
+function open(i){ lastFocus = document.activeElement; show(i); $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
+function close(){ $('lb').hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+$('lbClose').addEventListener('click', close);
+$('lbPrev').addEventListener('click', () => show(cur - 1));
+$('lbNext').addEventListener('click', () => show(cur + 1));
+$('lb').addEventListener('click', e => { if (e.target === $('lb')) close(); });
+document.addEventListener('keydown', e => {
+  if ($('lb').hidden) return;
+  if (e.key === 'Escape') close();
+  else if (e.key === 'ArrowRight') show(cur + 1);
+  else if (e.key === 'ArrowLeft') show(cur - 1);
+});
+// swipe on phones
+let sx = null;
+$('lb').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+$('lb').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+
+// sticky "slot book" bar once the top buttons scroll away
+const bar = $('bar');
+new IntersectionObserver(([en]) => {
+  const on = !en.isIntersecting && en.boundingClientRect.top < 0;
+  bar.classList.toggle('on', on);
+  bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+  bar.querySelectorAll('a').forEach(a => a.tabIndex = on ? 0 : -1);
+}).observe($('topCtas'));
+})();
+</script>
+</body>
+</html>

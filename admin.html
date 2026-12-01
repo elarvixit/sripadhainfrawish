@@ -205,8 +205,27 @@
   .dtable .ta-r{text-align:right;white-space:nowrap}
   .wa{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:#3d8a4f;margin-top:4px}
   .badge{margin-top:0}
-  .icon-del{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
-  .icon-del svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-del{border:1px solid var(--line);background:#fff;width:34px;height:34px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+  .icon-del svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-del.with-label{width:auto;gap:7px;padding:0 13px;border-radius:999px;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;white-space:nowrap}
+  .icon-del.with-label svg{width:15px;height:15px}
+
+  /* payment-screenshot viewer */
+  .shot-view{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(20,16,11,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .shot-view[hidden]{display:none}
+  .shot-box{position:relative;display:flex;flex-direction:column;width:min(920px,100%);max-height:100%;background:#fdfaf2;border-radius:12px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);overflow:hidden}
+  .shot-head{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 24px;border-bottom:1px solid var(--line)}
+  .shot-head .kicker{margin:0 0 2px}
+  .shot-head h3{margin:0;font-size:1.35rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shot-head > div{flex:1;min-width:0}
+  .shot-x{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#fff;border-radius:50%;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
+  .shot-x:hover{border-color:var(--ink);color:var(--ink)}
+  .shot-body{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;background:repeating-conic-gradient(#f1ebdf 0 25%,#f8f4ec 0 50%) 0 0/22px 22px}
+  .shot-body img{max-width:100%;max-height:calc(100vh - 270px);border-radius:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);background:#fff}
+  .shot-body iframe{width:100%;height:calc(100vh - 270px);border:0;border-radius:6px;background:#fff}
+  .shot-body .loading{color:var(--muted)}
+  .shot-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+  @media(max-width:640px){.shot-view{padding:10px}.shot-head{padding:12px 12px 10px 16px}.shot-body{padding:10px}}
   .icon-del:hover{border-color:var(--danger);color:var(--danger);background:#fbf3f3}
   .panel .empty{border:0;border-radius:0;padding:70px 20px}
   .panel .loading{padding:60px 0}
@@ -1009,6 +1028,21 @@
   </div>
 </aside>
 
+<!-- ===== PAYMENT SCREENSHOT VIEWER ===== -->
+<div class="shot-view" id="shotView" hidden role="dialog" aria-modal="true" aria-labelledby="shotTitle">
+  <div class="shot-box">
+    <div class="shot-head">
+      <div><div class="kicker">Payment screenshot</div><h3 id="shotTitle"></h3></div>
+      <button type="button" class="shot-x" id="shotClose" aria-label="Close">×</button>
+    </div>
+    <div class="shot-body" id="shotBody"></div>
+    <div class="shot-foot">
+      <a class="btn btn-line btn-sm" id="shotOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+      <button type="button" class="btn btn-solid btn-sm" id="shotDone">Close</button>
+    </div>
+  </div>
+</div>
+
 <footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
 
 <script>
@@ -1250,8 +1284,8 @@ function renderAdvance(){
       <td data-l="Contact"><a class="lnk" href="tel:${esc(it.mobile)}">${esc(it.mobile)}</a>
         <a class="wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener">● WhatsApp</a></td>
       <td data-l="ID & booking"><div class="chips">${chip('Aadhaar', String(it.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 '))}${chip('PAN', it.pan)}${chip('Type', it.investorType)}${chip('Size', it.unitSize)}${chip('Referred by', it.referredBy)}</div></td>
-      <td data-l="Payment"><div class="chips">${chip('Amount', inr(it.amount))}${chip('Date', day(it.transferDate))}${chip('Ref', it.txnRef)}${chip('Bank', it.bankAccount)}${chip('Remarks', it.remarks)}</div>${it.hasScreenshot ? `<button type="button" class="btn btn-line btn-sm shot-btn" data-shot="${esc(it.id)}">View screenshot ↗</button>` : '<span class="sub2">No screenshot</span>'}</td>
-      <td class="ta-r"><button type="button" class="del icon-del" data-id="${esc(it.id)}" data-name="${esc(it.fullName)}" title="Delete" aria-label="Delete submission from ${esc(it.fullName)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
+      <td data-l="Payment"><div class="chips">${chip('Amount', inr(it.amount))}${chip('Date', day(it.transferDate))}${chip('Ref', it.txnRef)}${chip('Bank', it.bankAccount)}${chip('Remarks', it.remarks)}</div>${it.hasScreenshot ? `<button type="button" class="btn btn-line btn-sm shot-btn" data-shot="${esc(it.id)}" data-name="${esc(it.fullName)}">View screenshot</button>` : '<span class="sub2">No screenshot</span>'}</td>
+      <td class="ta-r"><button type="button" class="del icon-del with-label" data-id="${esc(it.id)}" data-name="${esc(it.fullName)}" aria-label="Delete submission from ${esc(it.fullName)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button></td>
     </tr>`;
   }).join('') + '</tbody></table>';
 }
@@ -1259,15 +1293,7 @@ $('advQ').addEventListener('input', renderAdvance);
 $('advRefresh').addEventListener('click', loadAdvance);
 $('advList').addEventListener('click', async e => {
   const v = e.target.closest('[data-shot]');
-  if (v) {
-    const w = window.open('', '_blank');           // open first, so pop-up blockers allow it
-    v.disabled = true;
-    const r = await api('/api/admin/advance?file=' + encodeURIComponent(v.dataset.shot));
-    v.disabled = false;
-    if (!r.ok || !r.data.url) { if (w) w.close(); return note($('advNotice'), r.data.error || 'Could not open the screenshot.', 'err'); }
-    if (w) w.location = r.data.url; else location.href = r.data.url;
-    return;
-  }
+  if (v) { openShot(v.dataset.shot, v.dataset.name, v); return; }
   const b = e.target.closest('.del'); if (!b) return;
   if (!confirm(`Delete the advance-payment details from ${b.dataset.name}? This cannot be undone. (The copy in the Google Form is not affected.)`)) return;
   b.disabled = true;
@@ -1289,6 +1315,41 @@ $('advCsv').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
+
+/* payment-screenshot viewer: shows the image (or PDF) inside the admin page */
+let shotReturnFocus = null;
+async function openShot(id, name, trigger){
+  shotReturnFocus = trigger || null;
+  $('shotTitle').textContent = name || '';
+  $('shotBody').innerHTML = '<div class="loading">Loading screenshot…</div>';
+  $('shotOpen').hidden = true;
+  $('shotView').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('shotClose').focus();
+  const r = await api('/api/admin/advance?file=' + encodeURIComponent(id));
+  if ($('shotView').hidden) return;                       // closed while loading
+  if (!r.ok || !r.data.url) { $('shotBody').innerHTML = `<div class="loading">${esc(r.data.error || 'Could not load the screenshot.')}</div>`; return; }
+  const url = r.data.url;
+  const isPdf = /\.pdf(\?|$)/i.test(url.split('?')[0] + '?');
+  $('shotBody').innerHTML = isPdf
+    ? `<iframe src="${esc(url)}" title="Payment screenshot (PDF)"></iframe>`
+    : `<img src="${esc(url)}" alt="Payment screenshot from ${esc(name || '')}">`;
+  const img = $('shotBody').querySelector('img');
+  if (img) img.onerror = () => { $('shotBody').innerHTML = '<div class="loading">Could not load the image. Try “Open in new tab”.</div>'; };
+  $('shotOpen').href = url;
+  $('shotOpen').hidden = false;
+}
+function closeShot(){
+  if ($('shotView').hidden) return;
+  $('shotView').hidden = true;
+  $('shotBody').innerHTML = '';
+  document.body.style.overflow = '';
+  if (shotReturnFocus) shotReturnFocus.focus();
+}
+$('shotClose').addEventListener('click', closeShot);
+$('shotDone').addEventListener('click', closeShot);
+$('shotView').addEventListener('click', e => { if (e.target === $('shotView')) closeShot(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShot(); });
 
 /* =====================================================================
    Sections: Enquiries / Projects / Investors
