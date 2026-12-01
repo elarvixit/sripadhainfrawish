@@ -380,6 +380,61 @@
   .dl-menu svg{width:18px;height:18px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
   @media(max-width:760px){#invPanel .search-box{max-width:none;flex:1 1 100%}.bar-right{margin-left:0;width:100%;justify-content:flex-end}}
 
+  /* ===== share documents ===== */
+  .sh-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .sh-tools .search-box{flex:1 1 220px;min-width:180px}
+  .sh-tools .mini{padding:9px 12px}
+  .sv-chips{display:flex;flex-wrap:wrap;gap:8px;max-height:230px;overflow:auto;padding:2px}
+  .sv-chips label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;font-size:.86rem;cursor:pointer;background:#fff;font-variant-numeric:tabular-nums}
+  .sv-chips label:has(input:checked){border-color:var(--accent);background:#fcf3e2;color:#6f4a1f}
+  .sv-chips label small{color:var(--muted);font-size:.72rem}
+  .sv-chips input{accent-color:#8a6a3f}
+  .sh-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-height:330px;overflow-y:auto}
+  .sh-list label{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;font-size:.9rem}
+  .sh-list label + label{border-top:1px solid var(--line)}
+  .sh-list label:hover{background:#fcf9f2}
+  .sh-list input{accent-color:#8a6a3f;width:16px;height:16px}
+  .sh-list small{display:block;color:var(--muted);font-size:.76rem}
+  .sh-list .svy{white-space:nowrap}
+  .sh-none{border:1px dashed var(--accent-line);border-radius:10px;padding:26px 16px;text-align:center;color:var(--muted);font-size:.88rem}
+  .sh-count{margin-left:auto;font-size:.72rem;letter-spacing:.08em;background:#efe3cd;color:#8a5a2e;border-radius:999px;padding:5px 12px;white-space:nowrap;align-self:center}
+  .add-sec input[type=file]{width:100%;border:1px dashed rgba(138,90,46,.45);border-radius:8px;background:#fcf7ee;padding:14px;font-size:.86rem}
+  #shStatus{font-size:.84rem;color:var(--muted)}
+
+  /* ===== project map ===== */
+  .map-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}
+  @media(max-width:1100px){.map-grid{grid-template-columns:1fr}}
+  .map-card{background:#fff;border:1px solid rgba(27,23,18,.1);border-radius:12px;box-shadow:0 10px 26px -24px rgba(60,40,20,.5);overflow:hidden}
+  .map-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbf8f2;font-size:.82rem;color:var(--muted)}
+  .map-bar .zoom{display:flex;align-items:center;gap:6px}
+  .map-bar .zoom button{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:1rem;line-height:1}
+  .map-scroll{overflow:auto;max-height:72vh;background:#f3efe6}
+  .map-stage{position:relative;line-height:0;cursor:crosshair}
+  .map-stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .map-stage svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+  .map-empty{padding:70px 24px;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.6}
+  .map-empty svg{width:40px;height:40px;margin:0 auto 12px;fill:none;stroke:#b79a6c;stroke-width:1.3}
+  .map-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:24px}
+  @media(max-width:1100px){.map-side{position:static}}
+  .map-box{background:#fff;border:1px solid rgba(27,23,18,.1);border-radius:12px;padding:18px 18px 16px}
+  .map-box h4{font-family:var(--serif);font-size:1.25rem;font-weight:500;margin-bottom:4px}
+  .map-box p{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:12px}
+  .map-box ol{margin:0 0 12px 18px;font-size:.82rem;color:#4f473b;line-height:1.6}
+  .map-box input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:11px 12px;font-size:.92rem;margin-bottom:10px;background:#fff}
+  .map-box input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .map-box .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .map-box .mini{padding:9px 12px}
+  .mini.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mini:disabled{opacity:.45;cursor:not-allowed}
+  .map-draft{font-size:.78rem;color:#1f3b6c;margin-bottom:10px;min-height:1.2em}
+  .map-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+  .map-list .it{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px 10px 9px 12px}
+  .map-list .it:hover{border-color:var(--accent)}
+  .map-list b{font-weight:500;font-size:.9rem;font-variant-numeric:tabular-nums}
+  .map-list small{display:block;font-size:.74rem;color:var(--muted)}
+  .map-list small.warn{color:#8a5a2e}
+  .map-save{display:flex;gap:10px;flex-wrap:wrap}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -518,6 +573,7 @@
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
+      <button type="button" data-sec="share"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>Share documents</button>
     </nav>
 
     <div class="side-foot">
@@ -626,6 +682,44 @@
                 <li><b>File documents.</b> When uploading an investor's documents, choose this project.</li>
               </ol>
             </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="add-page" id="projMapPage" hidden>
+        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="mapBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All projects</button><span class="sep">/</span><b id="mapCrumb">Project map</b></nav>
+        <input type="file" id="mapFile" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
+        <datalist id="mapSurveyList"></datalist>
+        <div class="map-grid">
+          <div class="map-card">
+            <div class="map-bar"><span id="mapHint">Upload the map, then mark each survey number on it.</span>
+              <span class="zoom" id="mapZoomBox" hidden><button type="button" id="mapZoomOut" aria-label="Zoom out">−</button><span id="mapZoomPct">100%</span><button type="button" id="mapZoomIn" aria-label="Zoom in">+</button></span></div>
+            <div class="map-empty" id="mapEmpty">
+              <svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+              No map for this project yet.<br>Upload the layout or survey map as a JPG, PNG, WEBP or PDF.<br>
+              <button type="button" class="btn btn-solid btn-sm" id="mapPick" style="margin-top:16px">Upload map</button>
+            </div>
+            <div class="map-scroll" id="mapScroll" hidden><div class="map-stage" id="mapStage"><img id="mapImg" alt="Project map" draggable="false"><svg id="mapSvg" preserveAspectRatio="none"></svg></div></div>
+          </div>
+
+          <aside class="map-side">
+            <div class="map-box">
+              <h4>Mark a survey number</h4>
+              <ol><li>Click the <b>corners of the plot</b> on the map (or click once to drop a pin).</li><li>Type its survey number.</li><li>Click <b>Add to map</b>.</li></ol>
+              <div class="map-draft" id="mapDraft">No points yet — click on the map.</div>
+              <input type="text" id="mapSurvey" list="mapSurveyList" maxlength="60" placeholder="Survey number, e.g. 43/2">
+              <div class="acts"><button type="button" class="mini solid" id="mapAdd" disabled>Add to map</button><button type="button" class="mini" id="mapUndo" disabled>Undo point</button><button type="button" class="mini" id="mapReset" disabled>Clear points</button></div>
+            </div>
+            <div class="map-box">
+              <h4>Marked on this map <span class="sub2" id="mapN"></span></h4>
+              <p>Each investor sees the map with only their own survey number highlighted.</p>
+              <div class="map-list" id="mapList"></div>
+            </div>
+            <div class="map-box">
+              <h4>Map file</h4>
+              <div class="acts"><button type="button" class="mini" id="mapChange">Change map</button><button type="button" class="mini danger" id="mapRemove">Remove map</button></div>
+            </div>
+            <div class="map-save"><button type="button" class="btn btn-solid" id="mapSave">Save Map</button><button type="button" class="btn btn-line btn-sm" id="mapCancel">Cancel</button></div>
           </aside>
         </div>
       </div>
@@ -760,6 +854,61 @@
 
 
     <!-- ===== ENQUIRIES ===== -->
+    <!-- ===== SHARE DOCUMENTS: one upload → every investor of the chosen survey numbers ===== -->
+    <section id="secShare" hidden>
+      <div class="add-grid">
+        <form class="add-form" id="shForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">1</span><div><h3>Choose survey number(s)</h3><p>Tick one or more. The investors registered with them appear in step 2.</p></div></header>
+            <div class="sh-tools">
+              <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="shQ" type="search" placeholder="Search survey number…"></div>
+              <label class="fsel"><span>Project</span><select id="shProject"><option value="">All projects</option></select></label>
+              <button type="button" class="mini" id="shAll">Select all shown</button>
+              <button type="button" class="mini" id="shClear">Clear</button>
+            </div>
+            <div class="sv-chips" id="shSurveys"></div>
+          </section>
+
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">2</span><div><h3>Investors who will receive it</h3><p>Untick anyone who should not get this document.</p></div><span class="sh-count" id="shCount">0 selected</span></header>
+            <div id="shInvestors"></div>
+          </section>
+
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">3</span><div><h3>Document</h3><p>It is uploaded once and added to each selected investor's portal.</p></div></header>
+            <div class="fields">
+              <div class="field"><label for="sh-title">Title *</label><input id="sh-title" maxlength="200" placeholder="e.g. Layout approval plan"></div>
+              <div class="field"><label for="sh-docproject">File under project</label><select id="sh-docproject"></select></div>
+              <div class="field full"><label for="sh-file">File *</label><input id="sh-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="hint">PDF, JPG, PNG, WEBP, Word or Excel, up to 25 MB. Investors can view PDFs and images in their portal.</span></div>
+            </div>
+          </section>
+
+          <div class="add-actions">
+            <button class="btn btn-solid" type="submit" id="shBtn" disabled>Share document</button>
+            <span id="shStatus"></span>
+          </div>
+        </form>
+
+        <aside class="add-side">
+          <div class="howto">
+            <div class="pv-k">How it works</div>
+            <ol>
+              <li><b>Pick survey numbers.</b> Every investor registered with them is selected for you.</li>
+              <li><b>Upload once.</b> Choose the document and give it a title.</li>
+              <li><b>Shared with all.</b> It appears in each investor's portal, and under each investor in Manage.</li>
+            </ol>
+          </div>
+          <div class="howto">
+            <div class="pv-k">Good to know</div>
+            <ol>
+              <li>Each investor gets their own copy, so you can later remove it for one person without affecting the others.</li>
+              <li>To send a document to just one investor, use <b>All investors → Manage</b>.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <section id="secEnquiries">
     <div class="stats">
       <div class="stat"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg></i><div><b id="stTotal">0</b><span>Total enquiries</span></div></div>
@@ -1048,7 +1197,8 @@ $('btnCsv').addEventListener('click', () => {
 const SECTIONS = {
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
-  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() }
+  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
+  'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', load: () => loadShare() }
 };
 let section = 'enquiries';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
@@ -1062,6 +1212,7 @@ function openSection(name){
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
   closeProjectForm();
+  closeMapPage();
   closeInvestorForm();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
@@ -1149,7 +1300,7 @@ function renderProjects(){
     </div>
     <div class="pcard-foot">
       <span class="inv-n"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>${p.investors} investor${p.investors === 1 ? '' : 's'}</span>
-      <span class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></span>
+      <span class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini${p.mapUrl ? ' good' : ''}" data-pmap="${esc(p.id)}">${p.mapUrl ? 'Map · ' + (p.map_regions || []).length : 'Add map'}</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></span>
     </div></div>
   </article>`).join('');
 }
@@ -1285,6 +1436,8 @@ $('projForm').addEventListener('submit', async e => {
 $('projList').addEventListener('click', async e => {
   const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]'), add = e.target.closest('[data-go]');
   if (add) return openProjectForm();
+  const mp = e.target.closest('[data-pmap]');
+  if (mp) { const p = projects.find(x => x.id === mp.dataset.pmap); if (p) openMapPage(p); return; }
   if (ed) {
     const p = projects.find(x => x.id === ed.dataset.pedit); if (!p) return;
     openProjectForm(p);
@@ -1316,6 +1469,237 @@ $('projList').addEventListener('click', async e => {
   }
 });
 $('projBinBtn').addEventListener('click', () => { projBin = !projBin; renderProjects(); });
+
+/* ---------- project map: upload a map, mark survey numbers on it ---------- */
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let mapSt = null, mapZoom = 1, mapPageOpen = false, pdfLibLoad = null;
+const mapNorm = v => String(v || '').toLowerCase().replace(/\s+/g, '');
+function mapInvestorsFor(survey){ return investors.filter(u => surveyParts(u.surveyNumber).some(x => mapNorm(x) === mapNorm(survey))); }
+async function openMapPage(p){
+  mapSt = { id: p.id, name: p.name, url: p.mapUrl || '', blob: null, existing: !!p.mapUrl, removed: false, regions: JSON.parse(JSON.stringify(p.map_regions || [])), draft: [] };
+  mapZoom = 1; mapPageOpen = true;
+  $('projMapPage').hidden = false; $('projList').hidden = true; $('projBinBar').hidden = true; $('headAction').hidden = true;
+  $('dashKicker').textContent = 'Projects · Map';
+  $('dashTitle').innerHTML = 'Project <em>map.</em>';
+  $('dashSub').textContent = 'Mark each survey number on the map. Investors see their own one highlighted.';
+  $('mapCrumb').textContent = p.name + ' — map';
+  $('mapSurvey').value = '';
+  note($('secNotice'), '');
+  renderMap(); window.scrollTo(0, 0);
+  // investors are needed to suggest survey numbers and to show who each one belongs to
+  const ru = await api('/api/admin/users');
+  if (ru.ok && mapSt && mapSt.id === p.id) {
+    investors = ru.data.items || [];
+    const here = investors.filter(u => u.projectIds.includes(p.id));
+    const opts = [...new Set((here.length ? here : investors).flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    $('mapSurveyList').innerHTML = opts.map(o => `<option value="${esc(o)}">`).join('');
+    renderMap();
+  }
+}
+function closeMapPage(){
+  if (!mapPageOpen) return;
+  mapPageOpen = false;
+  if (mapSt && mapSt.blob && mapSt.url) URL.revokeObjectURL(mapSt.url);
+  mapSt = null; $('projMapPage').hidden = true; $('projList').hidden = false; $('projBinBar').hidden = false;
+}
+async function backFromMap(){ closeMapPage(); if (section !== 'projects') openSection('projects'); else { openSection('projects'); } }
+function mapCentroid(pts){ const n = pts.length; return [pts.reduce((a, p) => a + p[0], 0) / n, pts.reduce((a, p) => a + p[1], 0) / n]; }
+function renderMap(){
+  if (!mapSt) return;
+  const has = !!mapSt.url;
+  $('mapEmpty').hidden = has; $('mapScroll').hidden = !has; $('mapZoomBox').hidden = !has;
+  $('mapChange').closest('.map-box').hidden = !has;
+  $('mapHint').textContent = has ? 'Click on the map to mark a plot. Use + to zoom in for small plots.' : 'Upload the map, then mark each survey number on it.';
+  if (has && $('mapImg').getAttribute('src') !== mapSt.url) $('mapImg').src = mapSt.url;
+  $('mapStage').style.width = (mapZoom * 100) + '%'; $('mapZoomPct').textContent = Math.round(mapZoom * 100) + '%';
+  drawMapSvg();
+  const d = mapSt.draft.length;
+  $('mapDraft').textContent = !has ? 'Upload a map first.' : !d ? 'No points yet — click on the map.' : d === 1 ? '1 point — this will be a pin. Click more corners to outline the plot.' : d === 2 ? '2 points — click at least one more corner, or undo to keep a single pin.' : d + ' corners marked.';
+  $('mapAdd').disabled = !(d === 1 || d >= 3); $('mapUndo').disabled = !d; $('mapReset').disabled = !d;
+  $('mapN').textContent = mapSt.regions.length ? '(' + mapSt.regions.length + ')' : '';
+  $('mapList').innerHTML = mapSt.regions.length ? mapSt.regions.map((r, i) => {
+    const who = mapInvestorsFor(r.survey);
+    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'pin' : 'plot'}</span><small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
+  }).join('') : '<div class="sh-none">Nothing marked yet.</div>';
+}
+function drawMapSvg(){
+  const img = $('mapImg'), svg = $('mapSvg');
+  if (!mapSt || !img.naturalWidth) { svg.innerHTML = ''; return; }
+  const W = 1000, H = Math.round(1000 * img.naturalHeight / img.naturalWidth), k = 1 / mapZoom;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const P = p => (p[0] * W).toFixed(1) + ',' + (p[1] * H).toFixed(1);
+  let out = '';
+  mapSt.regions.forEach(r => {
+    const c = mapCentroid(r.points);
+    out += r.points.length === 1
+      ? `<circle cx="${c[0] * W}" cy="${c[1] * H}" r="${9 * k}" fill="#c98a1b" stroke="#fff" stroke-width="${2.5 * k}"/>`
+      : `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(201,138,27,.32)" stroke="#a96b0c" stroke-width="${2 * k}"/>`;
+    out += `<text x="${c[0] * W}" y="${c[1] * H + (r.points.length === 1 ? -14 * k : 5 * k)}" text-anchor="middle" font-size="${15 * k}" font-family="Jost,Arial,sans-serif" font-weight="600" fill="#3a2607" stroke="#fff" stroke-width="${3.5 * k}" paint-order="stroke">${esc(r.survey)}</text>`;
+  });
+  if (mapSt.draft.length) {
+    if (mapSt.draft.length > 1) out += `<polyline points="${mapSt.draft.map(P).join(' ')}${mapSt.draft.length > 2 ? ' ' + P(mapSt.draft[0]) : ''}" fill="rgba(31,59,108,.18)" stroke="#1f3b6c" stroke-width="${2 * k}" stroke-dasharray="${6 * k} ${4 * k}"/>`;
+    out += mapSt.draft.map(p => `<circle cx="${p[0] * W}" cy="${p[1] * H}" r="${5 * k}" fill="#1f3b6c" stroke="#fff" stroke-width="${2 * k}"/>`).join('');
+  }
+  svg.innerHTML = out;
+}
+$('mapImg').addEventListener('load', drawMapSvg);
+$('mapStage').addEventListener('click', e => {
+  if (!mapSt || !mapSt.url) return;
+  const r = $('mapImg').getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1 || mapSt.draft.length >= 60) return;
+  mapSt.draft.push([+x.toFixed(4), +y.toFixed(4)]); renderMap();
+});
+$('mapUndo').addEventListener('click', () => { mapSt.draft.pop(); renderMap(); });
+$('mapReset').addEventListener('click', () => { mapSt.draft = []; renderMap(); });
+function addMapRegion(){
+  const survey = $('mapSurvey').value.trim();
+  if (!survey) { $('mapSurvey').focus(); return flash('Type the survey number for the plot you marked.', 'err'); }
+  if (mapSt.regions.some(r => mapNorm(r.survey) === mapNorm(survey)) && !confirm(`Survey number ${survey} is already marked on this map. Add another area for it?`)) return;
+  mapSt.regions.push({ survey, points: mapSt.draft }); mapSt.draft = []; $('mapSurvey').value = '';
+  note($('secNotice'), ''); renderMap();
+}
+$('mapAdd').addEventListener('click', addMapRegion);
+$('mapSurvey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('mapAdd').disabled) addMapRegion(); } });
+$('mapList').addEventListener('click', e => { const b = e.target.closest('[data-mdel]'); if (!b) return; mapSt.regions.splice(+b.dataset.mdel, 1); renderMap(); });
+const setMapZoom = z => { mapZoom = Math.min(4, Math.max(1, +z.toFixed(2))); renderMap(); };
+$('mapZoomIn').addEventListener('click', () => setMapZoom(mapZoom + .5));
+$('mapZoomOut').addEventListener('click', () => setMapZoom(mapZoom - .5));
+/* the chosen file becomes one JPEG: images are shrunk to 3000px, a PDF's first page is drawn */
+async function mapFileToBlob(file){
+  const c = document.createElement('canvas');
+  if (file.type === 'application/pdf') {
+    if (!pdfLibLoad) pdfLibLoad = new Promise((ok, no) => { const el = document.createElement('script'); el.src = PDFJS_URL; el.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL; ok(window.pdfjsLib); }; el.onerror = () => { pdfLibLoad = null; no(new Error('Could not open the PDF. Check your connection and try again.')); }; document.head.appendChild(el); });
+    const lib = await pdfLibLoad, doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise, page = await doc.getPage(1);
+    const base = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(4, 3000 / Math.max(base.width, base.height)) });
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  } else {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  }
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Could not read that file.')), 'image/jpeg', 0.9));
+}
+$('mapPick').addEventListener('click', () => $('mapFile').click());
+$('mapChange').addEventListener('click', () => $('mapFile').click());
+$('mapFile').addEventListener('change', async () => {
+  const file = $('mapFile').files[0]; $('mapFile').value = '';
+  if (!file || !mapSt) return;
+  if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) return flash('Choose a JPG, PNG, WEBP or PDF map.', 'err');
+  if (mapSt.regions.length && !confirm('Replace the map?\n\nThe survey numbers already marked stay where they are. If the new map has a different layout, remove them and mark them again.')) return;
+  $('mapHint').textContent = 'Reading the map…';
+  try {
+    const blob = await mapFileToBlob(file);
+    if (blob.size > 8 * 1024 * 1024) throw new Error('That map is too large after conversion. Try a smaller file.');
+    if (mapSt.blob && mapSt.url) URL.revokeObjectURL(mapSt.url);
+    Object.assign(mapSt, { blob, url: URL.createObjectURL(blob), removed: false, draft: [] });
+    note($('secNotice'), ''); renderMap();
+  } catch (err) { flash(err.message || 'Could not read that map.', 'err'); renderMap(); }
+});
+$('mapRemove').addEventListener('click', () => {
+  if (!confirm('Remove the map from this project?\n\nThe marked survey numbers are removed with it. Nothing changes until you click Save Map.')) return;
+  if (mapSt.blob && mapSt.url) URL.revokeObjectURL(mapSt.url);
+  Object.assign(mapSt, { blob: null, url: '', removed: true, regions: [], draft: [] }); $('mapImg').removeAttribute('src'); renderMap();
+});
+$('mapBack').addEventListener('click', backFromMap);
+$('mapCancel').addEventListener('click', backFromMap);
+$('mapSave').addEventListener('click', async () => {
+  if (!mapSt) return;
+  if (mapSt.draft.length && !confirm('You have points on the map that were not added. Save without them?')) return;
+  const body = { regions: mapSt.url ? mapSt.regions : [] };
+  $('mapSave').disabled = true;
+  try {
+    if (mapSt.blob) {
+      $('mapSave').textContent = 'Uploading map…';
+      const start = await api('/api/admin/projects', { method:'POST', body: JSON.stringify({ step:'image', kind:'map', contentType: mapSt.blob.type, size: mapSt.blob.size }) });
+      if (!guard(start)) return;
+      if (!start.ok) throw new Error(start.data.error || 'Could not start the map upload.');
+      const put = await fetch(start.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type': mapSt.blob.type, 'x-upsert':'false' }, body: mapSt.blob });
+      if (!put.ok) throw new Error('Map upload failed (' + put.status + '). Please try again.');
+      body.mapPath = start.data.path;
+    } else if (mapSt.removed && mapSt.existing) body.mapPath = null;
+    $('mapSave').textContent = 'Saving…';
+    const r = await api('/api/admin/projects?action=map&id=' + encodeURIComponent(mapSt.id), { method:'PATCH', body: JSON.stringify(body) });
+    if (!guard(r)) return;
+    if (!r.ok) throw new Error(r.data.error || 'Could not save the map.');
+    const name = mapSt.name, n = body.regions.length, gone = !mapSt.url;
+    await backFromMap();
+    flash(gone ? `Map removed from "${name}".` : `Map saved for "${name}" with ${n} survey number${n === 1 ? '' : 's'} marked.`);
+  } catch (err) { flash(err.message, 'err'); }
+  finally { $('mapSave').disabled = false; $('mapSave').textContent = 'Save Map'; }
+});
+
+/* ---------- share documents: one upload for every investor of the chosen survey numbers ---------- */
+let shPicked = new Set(), shOff = new Set();
+async function loadShare(){
+  $('shSurveys').innerHTML = '<div class="loading">Loading…</div>';
+  const [rp, ru] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users')]);
+  if (!guard(rp) || !guard(ru)) return;
+  if (!rp.ok || !ru.ok) { $('shSurveys').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
+  projects = rp.data.items || []; investors = ru.data.items || [];
+  investors.forEach(u => { u.projectIds = u.projectIds.filter(id => projects.some(p => p.id === id)); });
+  const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
+  keep($('shProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''));
+  keep($('sh-docproject'), '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''));
+  renderShare();
+}
+const shPool = () => { const fp = $('shProject').value; return investors.filter(u => !fp || u.projectIds.includes(fp)); };
+const shMatched = () => shPool().filter(u => surveyParts(u.surveyNumber).some(x => shPicked.has(x)));
+const shChosen = () => shMatched().filter(u => !shOff.has(u.id));
+function renderShare(){
+  const pool = shPool(), q = $('shQ').value.trim().toLowerCase();
+  const counts = new Map();
+  pool.forEach(u => surveyParts(u.surveyNumber).forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
+  [...shPicked].forEach(x => { if (!counts.has(x)) shPicked.delete(x); });
+  const all = [...counts.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const shown = all.filter(x => !q || x.toLowerCase().includes(q));
+  $('shSurveys').innerHTML = shown.length ? shown.map(x => `<label><input type="checkbox" value="${esc(x)}" ${shPicked.has(x) ? 'checked' : ''}>${esc(x)}<small>${counts.get(x)} investor${counts.get(x) === 1 ? '' : 's'}</small></label>`).join('')
+    : `<div class="sh-none" style="width:100%">${all.length ? 'No survey number matches your search.' : 'No investors with a survey number yet. Add investors first.'}</div>`;
+  const matched = shMatched();
+  $('shInvestors').innerHTML = !shPicked.size ? '<div class="sh-none">Choose a survey number above to see its investors.</div>'
+    : `<div class="sh-list">${matched.map(u => `<label><input type="checkbox" value="${esc(u.id)}" ${shOff.has(u.id) ? '' : 'checked'}><span><span class="nm">${esc(u.name)}</span><small>${esc(u.mobile)}${u.active ? '' : ' · inactive'}</small></span><span class="svy">${esc(u.surveyNumber || '')}</span></label>`).join('')}</div>`;
+  const n = shChosen().length;
+  $('shCount').textContent = n + ' selected';
+  $('shBtn').disabled = !n; $('shBtn').textContent = n ? `Share with ${n} investor${n === 1 ? '' : 's'}` : 'Share document';
+}
+$('shQ').addEventListener('input', renderShare);
+$('shProject').addEventListener('change', () => { if (!$('sh-docproject').value || true) $('sh-docproject').value = $('shProject').value; renderShare(); });
+$('shSurveys').addEventListener('change', e => { const i = e.target; if (i.type !== 'checkbox') return; if (i.checked) shPicked.add(i.value); else shPicked.delete(i.value); renderShare(); });
+$('shInvestors').addEventListener('change', e => { const i = e.target; if (i.type !== 'checkbox') return; if (i.checked) shOff.delete(i.value); else shOff.add(i.value); renderShare(); });
+$('shAll').addEventListener('click', () => { $('shSurveys').querySelectorAll('input').forEach(i => shPicked.add(i.value)); renderShare(); });
+$('shClear').addEventListener('click', () => { shPicked.clear(); shOff.clear(); renderShare(); });
+$('sh-file').addEventListener('change', () => { const f = $('sh-file').files[0]; if (f && !$('sh-title').value.trim()) $('sh-title').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); });
+$('shForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const people = shChosen(), f = $('sh-file').files[0], title = $('sh-title').value.trim();
+  if (!people.length) return flash('Choose a survey number first.', 'err');
+  if (!title || !f) return flash('Add a title and choose a file.', 'err');
+  const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
+  if (!Object.values(TYPE_BY_EXT).includes(contentType)) return flash('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
+  if (f.size > 25 * 1024 * 1024) return flash('Files must be smaller than 25 MB.', 'err');
+  if (!confirm(`Share "${title}" with ${people.length} investor${people.length === 1 ? '' : 's'}?\n\n${people.slice(0, 12).map(u => '• ' + u.name).join('\n')}${people.length > 12 ? '\n…and ' + (people.length - 12) + ' more' : ''}`)) return;
+  const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, title, fileName: f.name, contentType, size: f.size };
+  $('shBtn').disabled = true; note($('secNotice'), '');
+  try {
+    $('shStatus').textContent = 'Preparing…';
+    const start = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-start' }) });
+    if (!guard(start)) return;
+    if (!start.ok) throw new Error(start.data.error || 'Could not start the upload.');
+    $('shStatus').textContent = 'Uploading ' + fmtSize(f.size) + '…';
+    const put = await fetch(start.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type': contentType, 'x-upsert':'false' }, body: f });
+    if (!put.ok) throw new Error('Upload failed (' + put.status + '). Please try again.');
+    $('shStatus').textContent = 'Sharing with ' + people.length + ' investor' + (people.length === 1 ? '' : 's') + '…';
+    const fin = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-finish', path: start.data.path }) });
+    if (!fin.ok) throw new Error(fin.data.error || 'Could not share the document.');
+    $('sh-title').value = ''; $('sh-file').value = '';
+    people.forEach(u => { u.documents = (u.documents || 0) + 1; });
+    window.scrollTo(0, 0);
+    flash(`"${title}" shared with ${fin.data.shared} investor${fin.data.shared === 1 ? '' : 's'}. They can see it in their portal now.`);
+  } catch (err) { window.scrollTo(0, 0); flash(err.message, 'err'); }
+  finally { $('shStatus').textContent = ''; renderShare(); }
+});
 
 /* ---------- investors ---------- */
 let investors = [], current = null;

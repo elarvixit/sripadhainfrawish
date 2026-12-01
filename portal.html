@@ -87,6 +87,22 @@
     .proj-grid.one .proj .more{display:none}
   }
 
+  /* project map */
+  .map-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--accent-line);background:#fbf6ea;color:#6f522c;border-radius:999px;padding:8px 16px 8px 12px;font-size:.78rem;letter-spacing:.04em;transition:background .25s,color .25s,border-color .25s}
+  .map-link:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  .map-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+  .map-link i{font-style:normal;background:#f0d48a;color:#5a3d0b;border-radius:999px;padding:1px 8px;font-size:.68rem;font-variant-numeric:tabular-nums}
+  .mv-stage{position:relative;margin:0 auto;line-height:0;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
+  .mv-stage img{display:block;width:100%;height:auto;pointer-events:none}
+  .mv-stage svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+  .mv-stage .mine{animation:minePulse 1.8s ease-in-out infinite}
+  @keyframes minePulse{0%,100%{fill-opacity:.30;stroke-opacity:1}50%{fill-opacity:.58;stroke-opacity:.75}}
+  .mv-stage .ring{animation:ringPulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ringPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.mv-stage .mine,.mv-stage .ring{animation:none}}
+  .mv-key{display:inline-flex;align-items:center;gap:6px}
+  .mv-key::before{content:"";width:12px;height:12px;border-radius:3px;background:rgba(255,190,40,.6);border:2px solid #f2a900}
+
   /* documents */
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .filters button{border:1px solid var(--line-strong);background:none;border-radius:999px;padding:7px 14px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -191,6 +207,15 @@
   <div class="viewer-body" id="vwBody"><div class="vw-pages" id="vwPages"></div></div>
 </div>
 
+<!-- project map: the investor's own survey number(s) are highlighted -->
+<div class="viewer" id="mapViewer" hidden aria-modal="true" role="dialog" aria-label="Project map">
+  <div class="viewer-bar">
+    <div class="viewer-t"><b id="mvTitle"></b><small id="mvSub"></small></div>
+    <div class="viewer-tools"><button type="button" id="mvOut" aria-label="Zoom out">−</button><span id="mvZoom">100%</span><button type="button" id="mvIn" aria-label="Zoom in">+</button><button type="button" class="vw-x" id="mvClose" aria-label="Close">×</button></div>
+  </div>
+  <div class="viewer-body" id="mvBody"><div class="mv-stage" id="mvStage"><img id="mvImg" alt="Project map" draggable="false"><svg id="mvSvg" preserveAspectRatio="none"></svg></div></div>
+</div>
+
 <div class="pw-modal-bg" id="pwModal" hidden>
   <form class="pw-modal" id="pwForm" novalidate>
     <div class="kicker">Account</div>
@@ -251,6 +276,7 @@ async function load(){
       <h3>${esc(p.name)}</h3>
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
+      ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
@@ -372,6 +398,52 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') return closeViewer();
   if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
 });
+
+/* ---------- project map viewer ---------- */
+let mvProj = null, mvScale = 1;
+function mvDraw(){
+  const img = $('mvImg'), svg = $('mvSvg');
+  if (!mvProj || !img.naturalWidth) { svg.innerHTML = ''; return; }
+  const W = 1000, H = Math.round(1000 * img.naturalHeight / img.naturalWidth), k = 1 / mvScale;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = (mvProj.plots || []).map(r => {
+    const n = r.points.length, cx = r.points.reduce((a, p) => a + p[0], 0) / n * W, cy = r.points.reduce((a, p) => a + p[1], 0) / n * H;
+    const shape = n === 1
+      ? `<circle class="ring" cx="${cx}" cy="${cy}" r="${14 * k}" fill="#f2a900"/><circle cx="${cx}" cy="${cy}" r="${9 * k}" fill="#f2a900" stroke="#fff" stroke-width="${3 * k}"/>`
+      : `<polygon class="mine" points="${r.points.map(p => (p[0] * W).toFixed(1) + ',' + (p[1] * H).toFixed(1)).join(' ')}" fill="#ffbe28" stroke="#e08a00" stroke-width="${3 * k}" stroke-linejoin="round"/>`;
+    return shape + `<text x="${cx}" y="${cy + (n === 1 ? -20 * k : 5 * k)}" text-anchor="middle" font-size="${16 * k}" font-family="Jost,Arial,sans-serif" font-weight="600" fill="#2a1a02" stroke="#fff" stroke-width="${4 * k}" paint-order="stroke">Sy. ${esc(r.survey)}</text>`;
+  }).join('');
+}
+function mvLayout(center){
+  const base = Math.min(1100, $('mvBody').clientWidth - 24);
+  $('mvStage').style.width = Math.round(base * mvScale) + 'px';
+  $('mvZoom').textContent = Math.round(mvScale * 100) + '%';
+  mvDraw();
+  const first = center && mvProj && mvProj.plots && mvProj.plots[0];
+  if (first) requestAnimationFrame(() => {
+    const n = first.points.length, x = first.points.reduce((a, p) => a + p[0], 0) / n, y = first.points.reduce((a, p) => a + p[1], 0) / n;
+    const st = $('mvStage'), body = $('mvBody');
+    body.scrollTo({ left: st.offsetLeft + x * st.offsetWidth - body.clientWidth / 2, top: st.offsetTop + y * st.offsetHeight - body.clientHeight / 2, behavior: 'smooth' });
+  });
+}
+function openMap(id){
+  const p = me_ && me_.projects.find(x => x.id === id); if (!p || !p.mapUrl) return;
+  mvProj = p; mvScale = 1;
+  $('mvTitle').textContent = p.name + ' — project map';
+  const mine = [...new Set((p.plots || []).map(x => x.survey))];
+  $('mvSub').innerHTML = mine.length ? `<span class="mv-key">Your survey number${mine.length === 1 ? '' : 's'} ${esc(mine.join(', '))} ${mine.length === 1 ? 'is' : 'are'} highlighted</span>` : 'Your survey number is not marked on this map yet';
+  $('mvSvg').innerHTML = '';
+  $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
+  $('mvImg').onload = () => mvLayout(true);
+  if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) mvLayout(true); else $('mvImg').src = p.mapUrl;
+}
+function closeMap(){ $('mapViewer').hidden = true; document.body.style.overflow = ''; mvProj = null; }
+$('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map); });
+$('mvClose').addEventListener('click', closeMap);
+$('mvIn').addEventListener('click', () => { mvScale = Math.min(4, +(mvScale + .5).toFixed(2)); mvLayout(true); });
+$('mvOut').addEventListener('click', () => { mvScale = Math.max(.5, +(mvScale - .5).toFixed(2)); mvLayout(true); });
+$('mapViewer').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mapViewer').hidden) closeMap(); });
 
 $('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); location.replace('/login?signedout=1'); });
 

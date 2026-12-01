@@ -14,12 +14,17 @@ export default withErrors(async function handler(req, res) {
   if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
 
   const [tags, docs] = await Promise.all([
-    db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,deleted_at)&user_id=eq.${u.id}`),
+    db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,map_path,map_regions,deleted_at)&user_id=eq.${u.id}`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
   // project photos live in the private bucket; hand the page a one-hour link for each
-  const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, deleted_at, ...p }) => ({
-    ...p, imageUrl: image_path ? await signedDownloadUrl(image_path, null, 3600).catch(() => null) : null
+  // the investor only ever receives the plots marked with their own survey number(s)
+  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const mine = String(u.survey_number || '').split(/[,;]+/).map(norm).filter(Boolean);
+  const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
+  const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
+    ...p, imageUrl: await link(image_path), mapUrl: await link(map_path),
+    plots: map_path ? (map_regions || []).filter(r => mine.includes(norm(r.survey))) : []
   })));
   send(res, 200, {
     ...profile,

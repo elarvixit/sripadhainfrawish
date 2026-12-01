@@ -4,6 +4,9 @@
    POST             — { name, location, status, description, imagePath? } create
    POST             — { step:'image', contentType, size } → { uploadUrl, path }
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
+   POST             — { step:'image', kind:'map', contentType, size } → upload link for a project map
+   PATCH  ?id=<id>&action=map — { mapPath?, regions:[{ survey, points:[[x,y],…] }] } save the map and the marked survey numbers
+                      (x,y are 0–1 fractions of the map's width/height; 1 point = a pin, 3+ points = an outlined plot)
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
    DELETE ?id=<id>  — move to "Recently deleted" (hidden everywhere, tags kept so a restore brings everything back)
    PATCH  ?id=<id>&action=restore — bring a deleted project back
@@ -17,6 +20,22 @@ const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'we
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const IMAGE_DIR = `${DATA_ENV}/projects/`;
 const IMAGE_PATH = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
+const MAP_DIR = `${IMAGE_DIR}maps/`;
+
+/* Marked survey numbers on the map. Returns a clean list, or null if the request is malformed. */
+function readRegions(list) {
+  if (!Array.isArray(list) || list.length > 400) return null;
+  const out = [];
+  for (const r of list) {
+    const survey = clean(r?.survey, 60);
+    const pts = Array.isArray(r?.points) ? r.points : [];
+    if (!survey || !pts.length || pts.length > 60) return null;
+    const points = pts.map(p => [Number(p?.[0]), Number(p?.[1])]);
+    if (points.some(([x, y]) => !(x >= 0 && x <= 1 && y >= 0 && y <= 1))) return null;
+    out.push({ survey, points: points.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) });
+  }
+  return out;
+}
 
 function readProject(b, res) {
   const p = {
@@ -30,11 +49,11 @@ function readProject(b, res) {
 }
 
 /* undefined = leave the photo alone, null = remove it, string = a freshly uploaded photo. false = rejected. */
-async function readImage(b, res) {
-  if (!('imagePath' in b)) return undefined;
-  if (!b.imagePath) return null;
-  const path = clean(b.imagePath, 200);
-  if (!path.startsWith(IMAGE_DIR) || !IMAGE_PATH.test(path.slice(IMAGE_DIR.length))) { send(res, 400, { error: 'Invalid photo' }); return false; }
+async function readImage(b, res, key = 'imagePath', dir = IMAGE_DIR) {
+  if (!(key in b)) return undefined;
+  if (!b[key]) return null;
+  const path = clean(b[key], 200);
+  if (!path.startsWith(dir) || !IMAGE_PATH.test(path.slice(dir.length))) { send(res, 400, { error: 'Invalid photo' }); return false; }
   if (!(await objectExists(path))) { send(res, 400, { error: 'The photo did not finish uploading. Please try again.' }); return false; }
   return path;
 }
@@ -48,9 +67,9 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
-    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,created_at,deleted_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
-    const urls = await Promise.all(projects.map(p => photoUrl(p.image_path)));
-    return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
+    const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,map_path,map_regions,created_at,deleted_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
+    const [urls, maps] = await Promise.all([Promise.all(projects.map(p => photoUrl(p.image_path))), Promise.all(projects.map(p => photoUrl(p.map_path)))]);
+    return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], mapUrl: maps[i], map_regions: p.map_regions || [], investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
   }
 
   if (req.method === 'POST') {
@@ -60,7 +79,7 @@ export default withErrors(async function handler(req, res) {
       const ext = IMAGE_TYPES[clean(b.contentType, 60)], size = Number(b.size) || 0;
       if (!ext) return send(res, 400, { error: 'Project photos must be JPG, PNG or WEBP.' });
       if (size <= 0 || size > MAX_IMAGE_BYTES) return send(res, 400, { error: 'Photos must be smaller than 8 MB.' });
-      const path = `${IMAGE_DIR}${crypto.randomUUID()}.${ext}`;
+      const path = `${b.kind === 'map' ? MAP_DIR : IMAGE_DIR}${crypto.randomUUID()}.${ext}`;
       return send(res, 200, { path, uploadUrl: await signedUploadUrl(path) });
     }
 
@@ -72,6 +91,19 @@ export default withErrors(async function handler(req, res) {
 
   const id = clean(req.query?.id, 60);
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
+
+  if (req.method === 'PATCH' && req.query?.action === 'map') {
+    const b = jsonBody(req, res); if (!b) return;
+    const regions = readRegions(b.regions);
+    if (!regions) return send(res, 400, { error: 'The marked survey numbers could not be saved. Please mark them again.' });
+    const map = await readImage(b, res, 'mapPath', MAP_DIR); if (map === false) return;
+    const [old] = await db('GET', `${T_PROJECTS}?select=map_path&id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`);
+    if (!old) return send(res, 404, { error: 'Not found' });
+    const keeps = map === undefined ? old.map_path : map;
+    const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { map_path: keeps, map_regions: keeps ? regions : [], updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+    if (old.map_path && old.map_path !== keeps) await dropPhoto(old.map_path);
+    return send(res, 200, { item: rows[0] });
+  }
 
   if (req.method === 'PATCH' && req.query?.action === 'restore') {
     const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, { deleted_at: null, updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
@@ -97,5 +129,6 @@ export default withErrors(async function handler(req, res) {
   const gone = await db('DELETE', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, undefined, { Prefer: 'return=representation' });
   if (!gone.length) return send(res, 404, { error: 'Not found' });
   await dropPhoto(gone[0].image_path);
+  await dropPhoto(gone[0].map_path);
   return send(res, 200, { ok: true });
 });

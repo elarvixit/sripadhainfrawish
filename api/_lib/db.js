@@ -74,6 +74,11 @@ export async function objectExists(path) {
   return Array.isArray(list) && list.some(o => o.name === name);
 }
 
+/* Copy an object inside the bucket (used to give each investor their own copy of a shared document). */
+export async function copyObject(from, to) {
+  await call('storage/v1', 'POST', 'object/copy', { bucketId: BUCKET, sourceKey: from, destinationKey: to });
+}
+
 export async function removeObjects(paths) {
   if (!paths.length) return;
   await call('storage/v1', 'DELETE', `object/${BUCKET}`, { prefixes: paths });
