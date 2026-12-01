@@ -3,6 +3,10 @@
    POST                              — { name, mobile, email, notes, projectIds[], password, mustChange } create
    PATCH  ?id=<id>                   — { name, mobile, email, notes, active, projectIds[] } update and re-tag
    POST   ?id=<id>&action=password   — { password, mustChange } set a new password chosen by the admin
+   POST   ?action=import             — { rows:[{ investorId, name, mobile, aadhaar, pan, projectId, surveyNumber, totalArea,
+                                        coInvestors[], password? }] } add or update up to 40 investors from an Excel sheet.
+                                        A row matches an existing investor by Investor ID, else by mobile. A row without
+                                        a mobile is kept as a record with no login.
    GET    ?deleted=1                 — investors in "Recently deleted"
    DELETE ?id=<id>                   — move to "Recently deleted" (cannot sign in; documents kept)
    PATCH  ?id=<id>&action=restore    — bring a deleted investor back
@@ -12,11 +16,13 @@
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, passwordProblem } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
-const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
+const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
 
 function shape(u) {
   return {
     id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, surveyNumber: u.survey_number, active: u.active,
+    investorId: u.investor_code || '', aadhaar: u.aadhaar || '', pan: u.pan || '', totalArea: u.total_area || '', coInvestors: Array.isArray(u.co_investors) ? u.co_investors : [],
+    canLogin: !!(u.mobile && u.password_hash),        // the hash itself never leaves the server
     mustChangePassword: !u.password_set_at, passwordSetAt: u.password_set_at,
     lastLoginAt: u.last_login_at, createdAt: u.created_at, deletedAt: u.deleted_at || null,
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
@@ -24,7 +30,19 @@ function shape(u) {
   };
 }
 
-function readUser(b, res, requireSurvey = false) {
+/* Investor ID (e.g. SIW01), Aadhaar, PAN, total area and co-investors: only the ones present in the request are touched. */
+const codeOf = v => clean(v, 40).toUpperCase().replace(/\s+/g, '');
+function readExtras(b) {
+  const x = {};
+  if ('investorId' in b) x.investor_code = codeOf(b.investorId) || null;
+  if ('aadhaar' in b) x.aadhaar = String(b.aadhaar ?? '').replace(/\D/g, '').slice(0, 16) || null;
+  if ('pan' in b) x.pan = clean(b.pan, 20).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || null;
+  if ('totalArea' in b) x.total_area = clean(b.totalArea, 60) || null;
+  if ('coInvestors' in b) x.co_investors = [...new Set((Array.isArray(b.coInvestors) ? b.coInvestors : String(b.coInvestors || '').split(/[,;]+/)).map(codeOf).filter(Boolean))].slice(0, 60);
+  return x;
+}
+
+function readUser(b, res, requireSurvey = false, allowNoMobile = false) {
   const u = { name: clean(b.name, 150), mobile: normalizeMobile(b.mobile), email: clean(b.email, 200) || null, notes: clean(b.notes, 1000) || null };
   // survey number is required on create; on edits it is only touched when the request includes it
   if ('surveyNumber' in b || requireSurvey) {
@@ -32,9 +50,13 @@ function readUser(b, res, requireSurvey = false) {
     if (!u.survey_number) { send(res, 400, { error: 'Survey number(s) are required.' }); return null; }
   }
   if (!u.name) { send(res, 400, { error: 'Name is required.' }); return null; }
-  if (!u.mobile) { send(res, 400, { error: 'Enter a valid mobile number (digits only, e.g. 9876543210).' }); return null; }
+  if (!u.mobile) {
+    // an imported investor may have no mobile yet (no login); it can stay empty until one is known
+    if (allowNoMobile && !String(b.mobile ?? '').trim()) u.mobile = null;
+    else { send(res, 400, { error: 'Enter a valid mobile number (digits only, e.g. 9876543210).' }); return null; }
+  }
   if (u.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { send(res, 400, { error: 'Enter a valid email or leave it empty.' }); return null; }
-  return u;
+  return { ...u, ...readExtras(b) };
 }
 
 /* Replace an investor's project tags with exactly `projectIds` (only projects of this environment). */
@@ -49,6 +71,46 @@ async function setTags(userId, projectIds) {
 }
 
 const duplicate = err => err.status === 409 || /23505|duplicate key/.test(String(err.message));
+const duplicateCode = err => /investor_code/.test(String(err.message));
+
+/* One row of an imported sheet → created / updated / error. Never throws for a bad row. */
+async function importRow(r) {
+  const name = clean(r?.name, 150), mobile = normalizeMobile(r?.mobile), x = readExtras({ investorId: r?.investorId, aadhaar: r?.aadhaar, pan: r?.pan, totalArea: r?.totalArea, coInvestors: r?.coInvestors });
+  if (!name) return { status: 'error', error: 'Name is missing.' };
+  if (String(r?.mobile ?? '').trim() && !mobile) return { status: 'error', error: 'The mobile number is not valid.' };
+  const fields = { name, ...x, survey_number: clean(r?.surveyNumber, 300) || null };
+  if (mobile) fields.mobile = mobile;
+  const projectId = isUuid(r?.projectId) ? r.projectId : null;
+  try {
+    let existing = null;
+    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
+    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    let id, status;
+    if (existing) {
+      if (!fields.survey_number) delete fields.survey_number;                      // an empty cell never wipes what is already saved
+      for (const k of ['aadhaar', 'pan', 'total_area']) if (!fields[k]) delete fields[k];
+      await db('PATCH', `${T_USERS}?id=eq.${existing.id}`, { ...fields, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+      id = existing.id; status = 'updated';
+    } else {
+      let pw = {};
+      if (mobile && typeof r?.password === 'string' && r.password) {
+        if (passwordProblem(r.password, '', '')) return { status: 'error', error: 'The password is too weak.' };
+        const rec = hashPassword(r.password);
+        pw = { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null };   // must change it at first sign-in
+      }
+      const [row] = await db('POST', T_USERS, { ...fields, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' });
+      id = row.id; status = 'created';
+    }
+    if (projectId) {
+      const [p] = await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`);
+      if (p) await db('POST', `${T_USER_PROJECTS}?on_conflict=user_id,project_id`, { user_id: id, project_id: projectId }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
+    }
+    return { status, id, login: !!mobile };
+  } catch (err) {
+    if (duplicate(err)) return { status: 'error', error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'This mobile number is already used by another investor (check Recently deleted too).' };
+    return { status: 'error', error: 'Could not save this row.' };
+  }
+}
 
 /* Password fields for a password the admin chose. Returns null (and sends 400) if it is too weak. */
 function passwordFields(b, res) {
@@ -71,20 +133,30 @@ export default withErrors(async function handler(req, res) {
     return send(res, 200, { items: rows.map(shape) });
   }
 
+  if (req.method === 'POST' && !id && req.query?.action === 'import') {
+    const b = jsonBody(req, res); if (!b) return;
+    const rows = Array.isArray(b.rows) ? b.rows : [];
+    if (!rows.length) return send(res, 400, { error: 'There are no rows to import.' });
+    if (rows.length > 40) return send(res, 400, { error: 'Send at most 40 rows at a time.' });
+    const results = [];
+    for (const r of rows) results.push(await importRow(r));      // one at a time, so two rows for the same person cannot collide
+    return send(res, 200, { results });
+  }
+
   if (req.method === 'POST' && !id) {
     const b = jsonBody(req, res); if (!b) return;
     const u = readUser(b, res, true); if (!u) return;
     const pw = passwordFields(b, res); if (!pw) return;
     let row;
     try { [row] = await db('POST', T_USERS, { ...u, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' }); }
-    catch (err) { if (duplicate(err)) return send(res, 409, { error: 'An investor with this mobile number already exists. If you deleted them earlier, restore them from Recently deleted.' }); throw err; }
+    catch (err) { if (duplicate(err)) return send(res, 409, { error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'An investor with this mobile number already exists. If you deleted them earlier, restore them from Recently deleted.' }); throw err; }
     await setTags(row.id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${row.id}`);
     return send(res, 200, { item: shape(full) });
   }
 
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
-  const [existing] = await db('GET', `${T_USERS}?select=id,deleted_at&id=eq.${id}&env=eq.${DATA_ENV}`);
+  const [existing] = await db('GET', `${T_USERS}?select=id,deleted_at,mobile&id=eq.${id}&env=eq.${DATA_ENV}`);
   if (!existing) return send(res, 404, { error: 'Investor not found' });
 
   // investors in "Recently deleted" can only be restored or permanently deleted
@@ -111,10 +183,10 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
-    const u = readUser(b, res); if (!u) return;
+    const u = readUser(b, res, false, !existing.mobile); if (!u) return;
     if (typeof b.active === 'boolean') u.active = b.active;
     try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { ...u, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }
-    catch (err) { if (duplicate(err)) return send(res, 409, { error: 'Another investor already uses this mobile number.' }); throw err; }
+    catch (err) { if (duplicate(err)) return send(res, 409, { error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'Another investor already uses this mobile number.' }); throw err; }
     if (Array.isArray(b.projectIds)) await setTags(id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${id}`);
     return send(res, 200, { item: shape(full) });

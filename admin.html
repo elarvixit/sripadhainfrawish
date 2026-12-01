@@ -455,6 +455,42 @@
   .map-list small.warn{color:#8a5a2e}
   .map-save{display:flex;gap:10px;flex-wrap:wrap}
 
+  /* ===== import investors from Excel ===== */
+  .imp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1.5px dashed rgba(138,90,46,.45);border-radius:10px;background:#fcf7ee;padding:30px 20px;text-align:center;color:#6f4a1f;cursor:pointer;transition:border-color .2s,background .2s}
+  .imp-drop:hover,.imp-drop.drag{border-color:#8a5a2e;background:#f8eeda}
+  .imp-drop svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .imp-drop b{font-weight:500;font-size:.98rem}
+  .imp-drop small{color:var(--muted);font-size:.8rem}
+  .imp-cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .imp-cols span{font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;color:var(--ink-2);white-space:nowrap}
+  .imp-cols span i{font-style:normal;color:#b0452f}
+  .imp-map{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr);gap:10px 14px;align-items:center}
+  .imp-map .from{font-weight:500;overflow-wrap:anywhere}
+  .imp-map .from small{display:block;font-weight:300;color:var(--muted);font-size:.76rem}
+  .imp-map .arrow{color:var(--muted)}
+  .imp-map select{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;font-family:inherit;font-size:.9rem;color:var(--ink)}
+  @media(max-width:640px){.imp-map{grid-template-columns:1fr}.imp-map .arrow{display:none}}
+  .imp-sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .imp-sum span{font-size:.78rem;border-radius:999px;padding:5px 12px;background:#f3ecdf;color:#6f4a1f}
+  .imp-sum .new{background:#e3eedd;color:#2f5e22}.imp-sum .upd{background:#e8edf6;color:#1f3b6c}.imp-sum .warn{background:#f6ecdd;color:#8a5a2e}.imp-sum .bad{background:#f3e1e1;color:#8a3f3f}
+  .imp-scroll{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:10px}
+  .imp-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.84rem}
+  .imp-table th{position:sticky;top:0;z-index:1;background:#f4eee2;text-align:left;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#3a2f22;padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+  .imp-table td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+  .imp-table tr.skip td{background:#fbf1f0;color:#8a3f3f}
+  .imp-table td.st{white-space:normal;min-width:220px;max-width:340px}
+  .imp-tag{display:inline-block;font-size:.66rem;letter-spacing:.06em;border-radius:999px;padding:2px 9px;margin:0 4px 3px 0}
+  .imp-tag.new{background:#e3eedd;color:#2f5e22}.imp-tag.upd{background:#e8edf6;color:#1f3b6c}.imp-tag.warn{background:#f6ecdd;color:#8a5a2e}.imp-tag.bad{background:#f3e1e1;color:#8a3f3f}
+  .imp-opt{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.5;margin-top:16px}
+  .imp-opt input{margin-top:4px;accent-color:#8a6a3f}
+  .imp-opt small{display:block;color:var(--muted);font-size:.8rem}
+  .imp-done{border:1px solid #c5dabb;background:#eef5ea;border-radius:10px;padding:18px 20px;color:#2f5229;font-size:.92rem;line-height:1.6}
+  .imp-done b{font-weight:500}
+  .imp-done ul{margin:8px 0 0 18px;color:#8a3f3f}
+  .imp-done .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .inv-code{display:inline-block;font-size:.66rem;letter-spacing:.08em;background:#efe3cd;color:#8a5a2e;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:middle;font-family:var(--sans);font-weight:500}
+  .dw-sub{grid-column:1/-1;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -850,6 +886,61 @@
           </aside>
         </div>
       </div>
+      <div class="add-page" id="invImportPage" hidden>
+        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="impBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All investors</button><span class="sep">/</span><b>Import from Excel</b></nav>
+        <div class="add-grid">
+          <div class="add-form">
+            <section class="add-sec">
+              <header class="add-sec-h"><span class="num">1</span><div><h3>Choose your Excel file</h3><p>One row per investor. The first sheet is used.</p></div></header>
+              <input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden>
+              <label class="imp-drop" id="impDrop" for="impFile"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg><b id="impFileName">Click to choose the Excel file, or drop it here</b><small>.xlsx, .xls or .csv</small></label>
+              <div class="imp-cols" aria-label="Columns the sheet should have">
+                <span>INVESTORID</span><span>NAME OF INVESTOR <i>*</i></span><span>AADHARNO</span><span>PANNO</span><span>PROJECT</span><span>SYNO</span><span>TOTALAERA</span><span>Mobile number</span><span>Co-Investors</span>
+              </div>
+              <div class="form-actions" style="margin-top:14px"><button type="button" class="mini" id="impSample">Download sample format</button></div>
+            </section>
+
+            <section class="add-sec" id="impMapSec" hidden>
+              <header class="add-sec-h"><span class="num">2</span><div><h3>Match the projects</h3><p>Choose which project in the admin each name in your sheet belongs to.</p></div></header>
+              <div class="imp-map" id="impMap"></div>
+            </section>
+
+            <section class="add-sec" id="impPrevSec" hidden>
+              <header class="add-sec-h"><span class="num">3</span><div><h3>Check the rows</h3><p>Nothing is saved until you click Import.</p></div></header>
+              <div class="imp-sum" id="impSum"></div>
+              <div class="imp-scroll"><table class="imp-table" id="impTable"></table></div>
+              <label class="imp-opt"><input type="checkbox" id="impPw" checked><span>Create a login password for each new investor<small>You download the list of passwords after the import and share them. Each investor must change theirs at the first sign-in. Investors already in the admin keep their password.</small></span></label>
+            </section>
+
+            <div class="add-actions" id="impActions" hidden>
+              <button class="btn btn-solid" type="button" id="impGo">Import</button>
+              <button class="btn btn-line btn-sm" type="button" id="impCancel">Cancel</button>
+              <span id="impStatus" style="font-size:.84rem;color:var(--muted)"></span>
+            </div>
+            <div class="imp-done" id="impDone" hidden></div>
+          </div>
+
+          <aside class="add-side">
+            <div class="howto">
+              <div class="pv-k">How it works</div>
+              <ol>
+                <li><b>Choose the sheet.</b> It is read on your computer first, so you can check it.</li>
+                <li><b>Check the rows.</b> New investors, updates and problems are marked.</li>
+                <li><b>Import.</b> Investors are added, tagged to their project and linked to their co-investors.</li>
+              </ol>
+            </div>
+            <div class="howto">
+              <div class="pv-k">Good to know</div>
+              <ol>
+                <li><b>Co-investors</b> can be written short: <i>SIW2,3,4</i> means SIW02, SIW03 and SIW04.</li>
+                <li><b>Importing again is safe.</b> A row with an Investor ID already in the admin updates that investor instead of adding a copy.</li>
+                <li><b>No mobile number?</b> The investor is still saved, but cannot sign in until you add one in Manage.</li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+      </div>
+
       <div class="stats" id="invStats">
         <div class="stat"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg></i><div><b id="isTotal">0</b><span>Total investors</span></div></div>
         <div class="stat s-green"><i class="st-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></i><div><b id="isActive">0</b><span>Active</span></div></div>
@@ -864,6 +955,7 @@
           <label class="fsel" id="invFSurveyWrap"><span>Survey no.</span><select id="invFSurvey"><option value="">All survey numbers</option></select></label>
           <button type="button" class="mini" id="invFClear" hidden>Clear filters</button>
           <div class="bar-right">
+            <button type="button" class="bin-btn" id="invImportBtn" title="Add many investors from an Excel sheet"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import Excel</button>
             <button type="button" class="bin-btn" id="invBinBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="invBinLabel">Recently deleted</span><b class="zero" id="invBinN">0</b></button>
             <div class="dl-wrap" id="invDlWrap">
               <button type="button" class="icon-btn" id="invDlBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Download investor list" title="Download"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
@@ -989,6 +1081,12 @@
       <div class="field"><label for="dw-email">Email</label><input id="dw-email" type="email" maxlength="200"></div>
       <div class="field"><label for="dw-survey">Survey number(s) *</label><input id="dw-survey" required maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
       <div class="field"><label for="dw-notes">Notes (admin only)</label><input id="dw-notes" maxlength="1000"></div>
+      <div class="dw-sub">From the investor sheet (admin only)</div>
+      <div class="field"><label for="dw-code">Investor ID</label><input id="dw-code" maxlength="40" placeholder="e.g. SIW01"></div>
+      <div class="field"><label for="dw-area">Total area</label><input id="dw-area" maxlength="60" placeholder="e.g. 5400"></div>
+      <div class="field"><label for="dw-aadhaar">Aadhaar number</label><input id="dw-aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"></div>
+      <div class="field"><label for="dw-pan">PAN</label><input id="dw-pan" maxlength="10" autocomplete="off"></div>
+      <div class="field full"><label for="dw-co">Co-investors (Investor IDs, separated by commas)</label><input id="dw-co" maxlength="400" placeholder="e.g. SIW02, SIW03"></div>
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
     </div>
@@ -1375,6 +1473,7 @@ function openSection(name){
   closeProjectForm();
   closeMapPage();
   closeInvestorForm();
+  closeImportPage();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
@@ -1904,7 +2003,7 @@ function filteredInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const fp = $('invFProject').value, fs = $('invFSurvey').value;
   return investors.filter(u =>
-    (!q || [u.name, u.mobile, u.email, u.surveyNumber].some(v => String(v || '').toLowerCase().includes(q))) &&
+    (!q || [u.name, u.mobile, u.email, u.surveyNumber, u.investorId, u.pan, u.aadhaar].some(v => String(v || '').toLowerCase().includes(q))) &&
     (!fp || (fp === '__none' ? !u.projectIds.length : u.projectIds.includes(fp))) &&
     (!fs || surveyParts(u.surveyNumber).includes(fs)));
 }
@@ -1912,7 +2011,7 @@ function renderGoneInvestors(){
   $('invList').innerHTML = goneInvestors.length ? `<table class="dtable"><thead><tr>
       <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Documents</th><th>Deleted on</th><th></th>
     </tr></thead><tbody>` + goneInvestors.map(u => `<tr>
-      <td data-l="Investor"><div class="inv-cell"><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
+      <td data-l="Investor"><div class="inv-cell"><div><span class="nm">${esc(u.name)}</span>${u.investorId ? `<span class="inv-code">${esc(u.investorId)}</span>` : ''}${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}${u.coInvestors && u.coInvestors.length ? `<span class="sub2" title="Co-investors">With ${esc(u.coInvestors.join(', '))}</span>` : ''}</div></div></td>
       <td data-l="Mobile (login)">${esc(u.mobile)}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Documents">${u.documents}</td>
@@ -1946,13 +2045,14 @@ function renderInvestors(){
       <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
     </tr></thead><tbody>` + rows.map(u => {
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
+      : u.canLogin === false ? `<span class="st-pill warn" title="${u.mobile ? 'No password yet: set one in Manage' : 'No mobile number yet: add one in Manage'}">No login yet</span>`
       : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
       : '<span class="st-pill ok">Active</span>';
     const initials = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     const tint = 'c' + ([...u.name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
     return `<tr>
       <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
-      <td data-l="Mobile (login)"><a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a></td>
+      <td data-l="Mobile (login)">${u.mobile ? `<a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a>` : '<span class="sub2">No mobile</span>'}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
       <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
@@ -2007,9 +2107,9 @@ const loadLib = src => libLoads[src] || (libLoads[src] = new Promise((ok, no) =>
   document.head.appendChild(el);
 }));
 function investorExport(){
-  const head = ['Investor', 'Mobile (login)', 'Email', 'Survey no.', 'Projects', 'Documents', 'Status', 'Last sign-in'];
-  const body = filteredInvestors().map(u => [u.name, u.mobile, u.email || '', u.surveyNumber || '', u.projectIds.map(projectName).filter(Boolean).join(', '), u.documents || 0,
-    !u.active ? 'Inactive' : u.mustChangePassword ? 'Must change password' : 'Active', u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never']);
+  const head = ['Investor ID', 'Investor', 'Mobile (login)', 'Email', 'Survey no.', 'Total area', 'Projects', 'Co-investors', 'Documents', 'Status', 'Last sign-in'];
+  const body = filteredInvestors().map(u => [u.investorId || '', u.name, u.mobile || '', u.email || '', u.surveyNumber || '', u.totalArea || '', u.projectIds.map(projectName).filter(Boolean).join(', '), (u.coInvestors || []).join(', '), u.documents || 0,
+    !u.active ? 'Inactive' : u.canLogin === false ? 'No login yet' : u.mustChangePassword ? 'Must change password' : 'Active', u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never']);
   const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   return { head, body, name: 'sripadha-investors-' + stamp };
 }
@@ -2019,7 +2119,7 @@ async function downloadInvestors(kind){
   for (const src of LIBS[kind]) await loadLib(src);
   if (kind === 'xlsx') {
     const ws = XLSX.utils.aoa_to_sheet([x.head, ...x.body]);
-    ws['!cols'] = [26, 16, 28, 20, 34, 11, 22, 16].map(wch => ({ wch }));
+    ws['!cols'] = [12, 30, 16, 26, 16, 12, 28, 26, 11, 20, 16].map(wch => ({ wch }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors');
     XLSX.writeFile(wb, x.name + '.xlsx');
   } else {
@@ -2190,9 +2290,10 @@ function openDrawer(id){
   const u = investors.find(x => x.id === id); if (!u) return;
   current = u;
   $('dwTitle').textContent = u.name;
-  $('dwMeta').textContent = `Mobile ${u.mobile} · ${u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
+  $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : 'No mobile number: cannot sign in yet'} · ${u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
+  $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || ''; $('dw-co').value = (u.coInvestors || []).join(', ');
   $('dw-active').checked = u.active;
   projectChecks($('dw-projects'), u.projectIds);
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
@@ -2207,7 +2308,8 @@ function openDrawer(id){
 
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
-  const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')) };
+  const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
+    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coInvestors: $('dw-co').value.split(/[,;]+/) };
   if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
@@ -2248,6 +2350,222 @@ $('dwDelete').addEventListener('click', async () => {
   if (!guard(r)) return;
   if (!r.ok) return dwNote(r.data.error || 'Could not delete.', 'err');
   const name = current.name; closeDrawer(); await loadInvestors(); flash(`${name} moved to Recently deleted. You can restore them from there.`);
+});
+
+/* ---------- import investors from an Excel sheet ---------- */
+let impRows = [], impProjMap = {}, impOpen = false, impBusy = false;
+const impKey = h => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
+const IMP_COLS = [                                  // sheet heading → field (the first matching rule wins)
+  ['co', k => /^co/.test(k) && /invest/.test(k)],
+  ['investorId', k => /^(investorid|investorno|investorcode|id)$/.test(k)],
+  ['name', k => /name/.test(k)],
+  ['aadhaar', k => /a+dh?a+r/.test(k) || /^uid/.test(k)],
+  ['pan', k => /^pan/.test(k)],
+  ['project', k => /project/.test(k)],
+  ['survey', k => /^(syno|sy|surveyno|surveynumber|surveynos|synos)$/.test(k) || /survey/.test(k)],
+  ['area', k => /area|aera|extent|sqft/.test(k)],
+  ['mobile', k => /mobile|phone|contact/.test(k)]
+];
+/* Aadhaar check digit (Verhoeff): flags a mistyped number */
+const VH_D = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VH_P = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+const aadhaarOk = n => { if (!/^[2-9]\d{11}$/.test(n)) return false; let c = 0; n.split('').reverse().forEach((d, i) => { c = VH_D[c][VH_P[i % 8][+d]]; }); return c === 0; };
+const impMobile = v => { let d = String(v ?? '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const impNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function impDistance(a, b) {                       // how many letters differ (small = likely the same name spelt differently)
+  const m = a.length, n = b.length; if (!m || !n) return m + n;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+/* "SIW2,3,4,5,9" on row SIW01 → SIW02, SIW03, SIW04, SIW05, SIW09 (same letters and number length as the row's own ID) */
+function impCoInvestors(cell, ownId, known) {
+  const own = String(ownId || '').toUpperCase(), m = own.match(/^([A-Z]*?)(\d+)$/);
+  const prefix = m ? m[1] : '', width = m ? m[2].length : 0, out = [], missing = [];
+  String(cell ?? '').split(/[,;/&]+|\s+and\s+/i).map(t => t.trim()).filter(Boolean).forEach(t => {
+    const num = (t.match(/\d+/) || [''])[0]; if (!num) return;
+    const letters = (t.match(/^[A-Za-z]+/) || [''])[0].toUpperCase();
+    // a typed prefix that is only a slip of the row's own (SWI for SIW) still means the same series
+    const pre = letters && prefix && [...letters].sort().join('') !== [...prefix].sort().join('') ? letters : (prefix || letters);
+    let id = pre + num.padStart(width || num.length, '0');
+    if (!known.has(id)) { const alt = [...known].find(k => k.replace(/\d+$/, '') === pre && +(k.match(/\d+$/) || ['x'])[0] === +num); if (alt) id = alt; }
+    if (id === own || out.includes(id)) return;
+    out.push(id); if (!known.has(id)) missing.push(id);
+  });
+  return { ids: out, missing };
+}
+function impParse(grid) {
+  const hi = grid.findIndex(r => r.some(c => /name/.test(impKey(c))) && r.filter(c => String(c).trim()).length >= 3);
+  if (hi < 0) throw new Error('The sheet has no heading row with a NAME column. Use the sample format.');
+  const colOf = {};
+  grid[hi].forEach((h, i) => { const k = impKey(h); if (!k) return; const rule = IMP_COLS.find(([f, test]) => test(k) && !(f in colOf)); if (rule) colOf[rule[0]] = i; });
+  if (!('name' in colOf)) throw new Error('The sheet has no NAME OF INVESTOR column.');
+  const cell = (r, f) => (f in colOf ? r[colOf[f]] : '');
+  const txt = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const rows = [];
+  grid.slice(hi + 1).forEach((r, i) => {
+    if (!r.some(c => String(c ?? '').trim())) return;
+    rows.push({
+      line: hi + i + 2, investorId: txt(cell(r, 'investorId')).toUpperCase().replace(/\s+/g, ''), name: txt(cell(r, 'name')),
+      aadhaar: String(cell(r, 'aadhaar') ?? '').replace(/\D/g, ''), pan: txt(cell(r, 'pan')).toUpperCase().replace(/[^A-Z0-9]/g, ''),
+      project: txt(cell(r, 'project')), survey: txt(cell(r, 'survey')), area: txt(cell(r, 'area')), mobile: impMobile(cell(r, 'mobile')), coRaw: txt(cell(r, 'co'))
+    });
+  });
+  if (!rows.length) throw new Error('The sheet has headings but no investor rows.');
+  if (rows.length > 2000) throw new Error('That sheet has more than 2,000 rows. Split it into smaller files.');
+  return rows;
+}
+/* works out, for every row: new or update, what is wrong, and what needs a second look */
+function impCheck() {
+  const known = new Set([...impRows.map(r => r.investorId).filter(Boolean), ...investors.map(u => u.investorId).filter(Boolean)]);
+  const seenId = new Map(), seenMob = new Map();
+  impRows.forEach(r => {
+    r.errors = []; r.warns = []; r.useMobile = r.mobile;
+    const ex = (r.investorId && investors.find(u => u.investorId === r.investorId)) || (!r.investorId && r.mobile && investors.find(u => u.mobile === r.mobile)) || null;
+    r.existing = ex; r.kind = ex ? 'upd' : 'new';
+    if (!r.name) r.errors.push('Name is missing');
+    if (r.investorId) { if (seenId.has(r.investorId)) r.errors.push('Same Investor ID as row ' + seenId.get(r.investorId)); else seenId.set(r.investorId, r.line); }
+    else r.warns.push('No Investor ID');
+    if (r.mobile) {
+      const other = investors.find(u => u.mobile === r.mobile && (!ex || u.id !== ex.id));
+      if (r.mobile.length < 6 || r.mobile.length > 15) { r.useMobile = ''; r.warns.push('Mobile number is not valid: saved without a login'); }
+      else if (seenMob.has(r.mobile)) { r.useMobile = ''; r.warns.push('Same mobile as row ' + seenMob.get(r.mobile) + ': saved without a login'); }
+      else if (other) { r.useMobile = ''; r.warns.push('Mobile already used by ' + other.name + ': saved without a login'); }
+      else { seenMob.set(r.mobile, r.line); if (r.mobile.length !== 10) r.warns.push('Not a 10-digit mobile: cannot sign in'); }
+    } else r.warns.push('No mobile: saved without a login');
+    if (r.aadhaar && !aadhaarOk(r.aadhaar)) r.warns.push(r.aadhaar.length === 12 ? 'Check the Aadhaar number (it does not pass the check digit)' : 'Aadhaar should be 12 digits');
+    if (r.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(r.pan)) r.warns.push('Check the PAN');
+    if (!r.survey) r.warns.push('No survey number');
+    const co = impCoInvestors(r.coRaw, r.investorId, known); r.co = co.ids;
+    if (co.missing.length) r.warns.push('Co-investor not found: ' + co.missing.join(', '));
+    if (r.coRaw && !r.investorId) r.warns.push('Co-investors need an Investor ID on this row');
+  });
+}
+function impRender() {
+  const names = [...new Set(impRows.map(r => r.project).filter(Boolean))];
+  $('impMapSec').hidden = !names.length;
+  $('impMap').innerHTML = names.map(n => {
+    const count = impRows.filter(r => r.project === n).length;
+    return `<div class="from">${esc(n)}<small>${count} row${count === 1 ? '' : 's'}</small></div><span class="arrow">→</span><select data-proj="${esc(n)}">` +
+      projects.map(p => `<option value="${esc(p.id)}" ${impProjMap[n] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') +
+      `<option value="__new" ${impProjMap[n] === '__new' ? 'selected' : ''}>Create a new project “${esc(n)}”</option><option value="" ${impProjMap[n] === '' ? 'selected' : ''}>Do not tag a project</option></select>`;
+  }).join('');
+  const good = impRows.filter(r => !r.errors.length);
+  const c = { n: good.filter(r => r.kind === 'new').length, u: good.filter(r => r.kind === 'upd').length, w: good.filter(r => r.warns.length).length, b: impRows.length - good.length, nl: good.filter(r => !r.useMobile).length };
+  $('impSum').innerHTML = `<span class="new">${c.n} new</span><span class="upd">${c.u} to update</span>${c.nl ? `<span class="warn">${c.nl} without a login</span>` : ''}${c.w ? `<span class="warn">${c.w} to double-check</span>` : ''}${c.b ? `<span class="bad">${c.b} cannot be imported</span>` : ''}`;
+  $('impTable').innerHTML = '<thead><tr><th>Row</th><th>Investor ID</th><th>Name</th><th>Mobile</th><th>Aadhaar</th><th>PAN</th><th>Project</th><th>Sy. no.</th><th>Total area</th><th>Co-investors</th><th>What will happen</th></tr></thead><tbody>' +
+    impRows.map(r => `<tr class="${r.errors.length ? 'skip' : ''}"><td>${r.line}</td><td>${esc(r.investorId)}</td><td>${esc(r.name)}</td><td>${esc(r.mobile)}</td><td>${esc(r.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 '))}</td><td>${esc(r.pan)}</td><td>${esc(r.project)}</td><td>${esc(r.survey)}</td><td>${esc(r.area)}</td><td>${esc(r.co.join(', '))}</td>
+      <td class="st">${r.errors.length ? r.errors.map(e => `<span class="imp-tag bad">${esc(e)}</span>`).join('') : `<span class="imp-tag ${r.kind}">${r.kind === 'new' ? 'New investor' : 'Updates ' + esc(r.existing.name)}</span>`}${r.warns.map(w => `<span class="imp-tag warn">${esc(w)}</span>`).join('')}</td></tr>`).join('') + '</tbody>';
+  $('impPrevSec').hidden = false; $('impActions').hidden = false; $('impDone').hidden = true;
+  const total = good.length;
+  $('impGo').disabled = !total || impBusy; $('impGo').textContent = total ? `Import ${total} investor${total === 1 ? '' : 's'}` : 'Nothing to import';
+}
+async function impRead(file) {
+  if (!file) return;
+  $('impFileName').textContent = file.name; note($('secNotice'), '');
+  try {
+    for (const src of LIBS.xlsx) await loadLib(src);
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const grid = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+    impRows = impParse(grid);
+    // start each sheet project on the closest project already in the admin
+    impProjMap = {};
+    [...new Set(impRows.map(r => r.project).filter(Boolean))].forEach(n => {
+      const k = impNorm(n); let best = null, bd = 99;
+      projects.forEach(p => { const d = impDistance(k, impNorm(p.name)); if (d < bd) { bd = d; best = p; } });
+      impProjMap[n] = best && bd <= Math.max(2, Math.floor(k.length / 5)) ? best.id : '__new';
+    });
+    impCheck(); impRender();
+    $('impPrevSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    impRows = []; $('impMapSec').hidden = true; $('impPrevSec').hidden = true; $('impActions').hidden = true;
+    flash(err.message || 'That file could not be read. Please use an .xlsx file in the sample format.', 'err');
+  }
+}
+function setImportView(open) {
+  impOpen = open;
+  $('invImportPage').hidden = !open; $('invStats').hidden = open; $('invPanel').hidden = open; $('headAction').hidden = open;
+  $('dashKicker').textContent = open ? 'Investors · Import' : 'Investors';
+  $('dashTitle').innerHTML = open ? 'Import <em>investors.</em>' : 'All <em>investors.</em>';
+  $('dashSub').textContent = open ? 'Add many investors at once from your Excel sheet.' : SECTIONS.investors.sub;
+}
+function openImportPage() {
+  impRows = []; impProjMap = {}; $('impFile').value = ''; $('impFileName').textContent = 'Click to choose the Excel file, or drop it here';
+  ['impMapSec', 'impPrevSec', 'impActions', 'impDone'].forEach(id => $(id).hidden = true); $('impStatus').textContent = '';
+  note($('secNotice'), ''); setImportView(true); window.scrollTo(0, 0);
+}
+function closeImportPage() { if (!impOpen) return; setImportView(false); impRows = []; }
+async function backFromImport() { closeImportPage(); if (section !== 'investors') openSection('investors'); else await loadInvestors(); window.scrollTo(0, 0); }
+$('invImportBtn').addEventListener('click', openImportPage);
+$('impBack').addEventListener('click', backFromImport);
+$('impCancel').addEventListener('click', backFromImport);
+$('impFile').addEventListener('change', () => impRead($('impFile').files[0]));
+['dragenter', 'dragover'].forEach(t => $('impDrop').addEventListener(t, e => { e.preventDefault(); $('impDrop').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(t => $('impDrop').addEventListener(t, e => { e.preventDefault(); $('impDrop').classList.remove('drag'); }));
+$('impDrop').addEventListener('drop', e => impRead(e.dataTransfer.files[0]));
+$('impMap').addEventListener('change', e => { const sel = e.target.closest('[data-proj]'); if (sel) impProjMap[sel.dataset.proj] = sel.value; });
+$('impSample').addEventListener('click', async () => {
+  try {
+    for (const src of LIBS.xlsx) await loadLib(src);
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['SLNO', 'INVESTORID', 'NAME OF INVESTOR', 'AADHARNO', 'PANNO', 'PROJECT', 'SYNO', 'TOTALAERA', 'Mobile number', 'Co-Investors'],
+      [1, 'SIW01', 'MR. SAMPLE INVESTOR ONE', '', 'ABCPK1234F', projects[0] ? projects[0].name : 'Project name', '13/3', 5400, '9876543210', 'SIW2,3'],
+      [2, 'SIW02', 'MRS. SAMPLE INVESTOR TWO', '', '', projects[0] ? projects[0].name : 'Project name', '13/3', 3000, '9876543211', 'SIW1,3'],
+      [3, 'SIW03', 'MR. SAMPLE INVESTOR THREE', '', '', projects[0] ? projects[0].name : 'Project name', '13/3', 5000, '', 'SIW1,2']
+    ]);
+    ws['!cols'] = [6, 12, 34, 16, 14, 22, 10, 12, 16, 18].map(wch => ({ wch }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors'); XLSX.writeFile(wb, 'sripadha-investor-import-sample.xlsx');
+  } catch (err) { flash(err.message || 'Could not create the sample file.', 'err'); }
+});
+$('impGo').addEventListener('click', async () => {
+  const rows = impRows.filter(r => !r.errors.length); if (!rows.length || impBusy) return;
+  const makePw = $('impPw').checked, newWithLogin = rows.filter(r => r.kind === 'new' && r.useMobile.length === 10).length;
+  if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.${makePw && newWithLogin ? '\n' + newWithLogin + ' login password' + (newWithLogin === 1 ? '' : 's') + ' will be created.' : ''}`)) return;
+  impBusy = true; $('impGo').disabled = true; note($('secNotice'), '');
+  const creds = [], failed = []; let added = 0, updated = 0;
+  try {
+    // projects the sheet names that are not in the admin yet
+    for (const n of Object.keys(impProjMap).filter(k => impProjMap[k] === '__new')) {
+      $('impStatus').textContent = 'Creating project ' + n + '…';
+      const r = await api('/api/admin/projects', { method: 'POST', body: JSON.stringify({ name: n, status: 'upcoming' }) });
+      if (!guard(r)) return;
+      if (!r.ok) throw new Error('Could not create the project “' + n + '”: ' + (r.data.error || 'unknown error'));
+      impProjMap[n] = r.data.item.id; projects.unshift({ ...r.data.item, investors: 0 });
+    }
+    for (let i = 0; i < rows.length; i += 20) {
+      const part = rows.slice(i, i + 20);
+      $('impStatus').textContent = `Importing ${Math.min(i + part.length, rows.length)} of ${rows.length}…`;
+      const payload = part.map(r => {
+        const password = makePw && r.kind === 'new' && r.useMobile.length === 10 ? makePassword() : '';     // sign-in needs a 10-digit mobile
+        r._pw = password;
+        return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectId: impProjMap[r.project] || null, surveyNumber: r.survey, totalArea: r.area, coInvestors: r.co, password };
+      });
+      const res = await api('/api/admin/users?action=import', { method: 'POST', body: JSON.stringify({ rows: payload }) });
+      if (!guard(res)) return;
+      if (!res.ok) throw new Error(res.data.error || 'The import stopped. Rows before this point were saved.');
+      (res.data.results || []).forEach((x, j) => {
+        const r = part[j];
+        if (x.status === 'created') { added++; if (r._pw) creds.push([r.investorId, r.name, r.useMobile, r._pw]); }
+        else if (x.status === 'updated') updated++;
+        else failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved'));
+      });
+    }
+    await loadInvestors(); setImportView(true);          // the list reload resets the heading; stay on this page to show the result
+    $('impPrevSec').hidden = true; $('impMapSec').hidden = true; $('impActions').hidden = true;
+    const box = $('impDone'); box.hidden = false;
+    box.innerHTML = `<b>Import finished.</b> ${added} investor${added === 1 ? '' : 's'} added, ${updated} updated${failed.length ? ', ' + failed.length + ' not saved' : ''}.` +
+      (creds.length ? `<br>${creds.length} login password${creds.length === 1 ? ' was' : 's were'} created. <b>Download the list now</b>: the passwords cannot be shown again.` : '') +
+      (failed.length ? '<ul>' + failed.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      `<div class="acts">${creds.length ? '<button type="button" class="btn btn-solid btn-sm" id="impCreds">Download login details</button>' : ''}<button type="button" class="btn btn-line btn-sm" id="impFinish">Back to all investors</button></div>`;
+    $('impFinish').addEventListener('click', backFromImport);
+    if (creds.length) $('impCreds').addEventListener('click', () => {
+      const ws = XLSX.utils.aoa_to_sheet([['Investor ID', 'Name', 'Mobile (login)', 'Password (must be changed at first sign-in)', 'Login page'], ...creds.map(c => [...c, location.origin + '/login'])]);
+      ws['!cols'] = [12, 34, 16, 40, 40].map(wch => ({ wch }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Login details'); XLSX.writeFile(wb, 'sripadha-investor-logins.xlsx');
+    });
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) { flash(err.message || 'The import could not be completed.', 'err'); window.scrollTo(0, 0); }
+  finally { impBusy = false; $('impStatus').textContent = ''; if (!$('impActions').hidden) impRender(); }
 });
 
 /* ---------- documents ---------- */
