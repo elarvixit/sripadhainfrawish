@@ -1,4 +1,4 @@
-/* Fill the advance-payment form from an Aadhaar card — by camera or from a photo.
+/* Fill the advance-payment form from an Aadhaar card and a PAN card — by camera or from a photo.
    Everything here runs in the visitor's browser: the card image is never uploaded or stored.
    Two ways of reading the card, tried in this order:
      1. the QR code printed on the card (exact data: name, date of birth, care-of, address),
@@ -130,7 +130,9 @@ function parseAadhaarText(raw) {
   const SKIP = /^(government|govt|india|bharat|sarkar|aadhaar|aadhar|unique|identification|authority|issue|issued|date|download|enrol\w*|male|female|address|help|www|uidai|vid|dob|yob|birth|year|of|the|to|no|mera|meri|pehchan|father|husband|name)$/i;
   function nameIn(line) {
     // letters only; drop anything glued to digits or symbols (OCR noise)
-    const words = line.split(/\s+/).filter(w => /^[A-Za-z.'-]+$/.test(w))                         // a token with digits or symbols is noise
+    const unslip = w => (/^[A-Za-z.'-]*[0158][A-Za-z.'-]*$/.test(w) && w.replace(/[^A-Za-z]/g, '').length >= 3)      // "Rav1" → "RavI", "KUMAR0" stays out
+      ? w.replace(/0/g, 'O').replace(/1/g, /[a-z]/.test(w) ? 'l' : 'I').replace(/5/g, 'S').replace(/8/g, 'B') : w;
+    const words = line.split(/\s+/).map(unslip).filter(w => /^[A-Za-z.'-]+$/.test(w))                         // a token with digits or symbols is noise
       .map(w => w.replace(/^[.'-]+|['-]+$/g, '').replace(/^([A-Za-z]{3,})\.+$/, '$1')).filter(w => /[A-Za-z]/.test(w));
     let best = [], run = [];
     const flush = () => { if (run.join('').length > best.join('').length) best = run; run = []; };
@@ -164,9 +166,36 @@ function parseAadhaarText(raw) {
   if (ad) {
     let a = ad[1];
     if (co) a = a.replace(co[0], ' ');
-    out.address = tidy(a.replace(/^[\s,.:;-]+/, '').replace(/\s*[-–]\s*(\d{6})$/, ' - $1').replace(/,\s*,/g, ','));
+    a = a.split(/\s+/).filter(w => w === '-' || /^[A-Za-z0-9][A-Za-z0-9.,/#()'&:-]*$/.test(w)).join(' ');     // drop marks left by the regional-language lines
+    a = a.replace(/\b(?:Address|Addr)\b[:\s]*/gi, ' ').replace(/(?:\s*,){2,}/g, ',');
+    out.address = tidy(a.replace(/^[\s,.:;-]+/, '').replace(/\s*[-–]\s*(\d{6})$/, ' - $1').replace(/,\s*,/g, ',').replace(/\s+([,.])/g, '$1'));
   }
   return (out.name || out.aadhaar || out.dob || out.yob || out.address) ? out : null;
+}
+/* PAN card: ten characters — five letters, four digits, one letter (the fourth letter is the holder type,
+   P for a person). The shape is strict, so the usual slips (O/0, I/1, S/5, B/8, Z/2) can be put right. */
+function parsePan(raw) {
+  const text = String(raw || '').toUpperCase();
+  const isPanCard = /INCOME\s*TAX|PERMANENT\s*ACCOUNT|\bPAN\s*CARD/.test(text);
+  const toL = { 0: 'O', 1: 'I', 5: 'S', 8: 'B', 2: 'Z', 6: 'G' }, toD = { O: '0', Q: '0', D: '0', I: '1', L: '1', S: '5', B: '8', Z: '2', G: '6' };
+  const cands = new Set(text.match(/[A-Z0-9]{10}/g) || []);
+  text.split(/\r?\n/).forEach(l => { const t = l.replace(/[^A-Z0-9]/g, ''); if (t.length === 10) cands.add(t); });      // "ABCDE 1234 F"
+  let best = '', bestScore = 0;
+  for (const c of cands) {
+    let p = '', fixes = 0;
+    for (let i = 0; i < 10; i++) {
+      const ch = c[i], wantDigit = i >= 5 && i <= 8;
+      const fixed = wantDigit ? (/\d/.test(ch) ? ch : toD[ch]) : (/[A-Z]/.test(ch) ? ch : toL[ch]);
+      if (!fixed) { p = ''; break; }
+      if (fixed !== ch) fixes++;
+      p += fixed;
+    }
+    if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(p) || !'PCHFATBLJG'.includes(p[3]) || fixes > 3) continue;
+    const score = (isPanCard ? 4 : 0) + (p[3] === 'P' ? 2 : 0) + (3 - fixes);
+    if (score > bestScore) { best = p; bestScore = score; }
+  }
+  // away from a PAN card, only an exact, person-type PAN is trusted
+  return best && (isPanCard || bestScore >= 5) ? { pan: best, isPanCard } : null;
 }
 /* QR data is exact, so it wins; the printed text fills whatever the QR does not carry (the full number). */
 function merge(qr, txt) {
@@ -204,9 +233,26 @@ async function readQr(src) {
   }
   return '';
 }
+/* The text reader does best on a large, high-contrast, grey picture: small photos are enlarged, and the
+   darkest/lightest parts are stretched to black/white so faint print on a shiny card stands out. */
+function prepForText(src) {
+  const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(3, Math.max(1700, Math.min(2400, Math.max(w0, h0))) / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = y; hist[y]++; }
+  const total = d.length / 4; let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > total * 0.02) { lo = v; break; } }
+  acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > total * 0.05) { hi = v; break; } }
+  const span = Math.max(40, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { const y = Math.max(0, Math.min(255, Math.round((d[i] - lo) * 255 / span))); d[i] = d[i + 1] = d[i + 2] = y; }
+  g.putImageData(im, 0, 0);
+  return c;
+}
 async function readText(src, onProgress) {
   if (typeof Tesseract === 'undefined') await loadLib(LIB.ocr);
-  const res = await Tesseract.recognize(toCanvas(src, 2000), 'eng', { logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); } });
+  const res = await Tesseract.recognize(prepForText(src), 'eng', { logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); } });
   return res.data.text || '';
 }
 async function readCard(src, say) {
@@ -215,10 +261,16 @@ async function readCard(src, say) {
   try { const t = await readQr(src); if (t) qr = await parseAadhaarQr(t); } catch (e) { /* carry on with the printed text */ }
   if (qr && qr.aadhaar && qr.address) return qr;                     // an older QR already has everything
   say(qr ? 'QR code read. Reading the Aadhaar number…' : 'Reading the card… this can take a few seconds');
-  let txt = null;
-  try { txt = parseAadhaarText(await readText(src, p => say(`Reading the card… ${Math.round(p * 100)}%`))); }
-  catch (e) { if (!qr) throw e; }
-  return merge(qr, txt);
+  let txt = null, pan = null;
+  try {
+    const raw = await readText(src, p => say(`Reading the card… ${Math.round(p * 100)}%`));
+    pan = qr ? null : parsePan(raw);
+    // a PAN card also shows a name and a date of birth, but only its PAN is taken: the form asks for the name as on Aadhaar
+    txt = (pan && pan.isPanCard) ? null : parseAadhaarText(raw);
+  } catch (e) { if (!qr) throw e; }
+  const d = merge(qr, txt);
+  if (pan && !(d && d.aadhaar)) return { ...(d || {}), source: d ? 'both' : 'pan', pan: pan.pan };
+  return d;
 }
 
 /* ───────────── typing it into the form ───────────── */
@@ -238,6 +290,7 @@ function fillForm(d) {
   const age = ageFrom(d.dob, d.yob); if (age && setField('age', String(age))) done.push('age');
   if (d.aadhaar && setField('aadhaar', d.aadhaar)) done.push('Aadhaar number');
   if (setField('address', d.address)) done.push('address');
+  if (d.pan && setField('pan', d.pan)) done.push('PAN');
   return done;
 }
 
@@ -254,16 +307,24 @@ function start() {
     if (!done.length) {
       result.className = 'af-result warn'; result.hidden = false;
       result.textContent = d ? 'The card was read, but those boxes are already filled in. Clear a box if you want it replaced.'
-        : 'We could not read the card clearly. Try again in good light with the whole card in the picture, or type your details below.';
+        : 'We could not read the card clearly. Hold it flat in good light, fill the frame with the card, avoid glare, and try again. Or type your details below.';
       return;
     }
-    const need = [];
+    const need = [], panOnly = d.source === 'pan';
+    if (panOnly) {
+      result.className = 'af-result ok'; result.hidden = false; result.innerHTML = '';
+      const b0 = document.createElement('b'); b0.textContent = 'Filled in from your PAN card: PAN ' + d.pan + '.'; result.appendChild(b0);
+      result.appendChild(document.createTextNode(' Please check it against your card.' + ($('aadhaar').value.trim() ? '' : ' Now scan or upload your Aadhaar card for the other details.')));
+      $('pan').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!$('aadhaar').value.trim()) need.push(d.last4 ? `your Aadhaar number (the QR code only holds the last four digits, ${d.last4})` : 'your Aadhaar number');
     if (!$('address').value.trim()) need.push('your address (it is on the back of the card: scan or upload the back as well, or type it)');
     if (!$('relation').value.trim()) need.push('S/o, W/o or D/o');
+    if (!$('pan').value.trim()) need.push('your PAN (it is not on the Aadhaar card: scan or upload your PAN card next)');
     result.className = 'af-result ok'; result.hidden = false;
     result.innerHTML = '';
-    const b = document.createElement('b'); b.textContent = 'Filled in from your Aadhaar: ' + done.join(', ') + '.'; result.appendChild(b);
+    const b = document.createElement('b'); b.textContent = 'Filled in from your card: ' + done.join(', ') + '.'; result.appendChild(b);
     result.appendChild(document.createTextNode(' Please check every detail before you submit.' + (need.length ? ' Still needed: ' + need.join('; ') + '.' : '')));
     (document.getElementById('fullName') || panel).scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -320,9 +381,21 @@ function start() {
     try { await video.play(); } catch (e) { /* autoplay rules: the picture still shows */ }
     scanning = true; scanLoop();
   });
+  /* only the part of the picture inside the on-screen frame is read, so the card fills the image */
+  function frameCrop() {
+    const view = video.getBoundingClientRect(), box = $('afFrame').getBoundingClientRect();
+    const iw = video.videoWidth, ih = video.videoHeight, sc = Math.max(view.width / iw, view.height / ih);
+    const ox = (view.width - iw * sc) / 2, oy = (view.height - ih * sc) / 2, m = box.width * 0.05;
+    let x = (box.left - view.left - m - ox) / sc, y = (box.top - view.top - m - oy) / sc, w = (box.width + 2 * m) / sc, h = (box.height + 2 * m) / sc;
+    x = Math.max(0, x); y = Math.max(0, y); w = Math.min(iw - x, w); h = Math.min(ih - y, h);
+    if (!(w > 50 && h > 50)) return toCanvas(video, 2400);
+    const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+    c.getContext('2d', { willReadFrequently: true }).drawImage(video, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
   $('afCapture').addEventListener('click', async () => {
     if (video.readyState < 2) return;
-    const frame = toCanvas(video, 2400); stopCam(); await handle(frame);
+    const frame = frameCrop(); stopCam(); await handle(frame);
   });
   $('afCancel').addEventListener('click', stopCam);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) stopCam(); });
@@ -330,5 +403,5 @@ function start() {
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 
 /* for the automated checks only */
-if (typeof globalThis !== 'undefined' && globalThis.__AADHAAR_TEST__) globalThis.__AADHAAR_TEST__ = { validAadhaar, ageFrom, relationFrom, parseXmlQr, parseSecureFields, parseAadhaarQr, parseAadhaarText, merge, bigNumberToBytes };
+if (typeof globalThis !== 'undefined' && globalThis.__AADHAAR_TEST__) globalThis.__AADHAAR_TEST__ = { parsePan, validAadhaar, ageFrom, relationFrom, parseXmlQr, parseSecureFields, parseAadhaarQr, parseAadhaarText, merge, bigNumberToBytes };
 })();
