@@ -576,8 +576,8 @@
   .db-quick .btn{flex:1 1 180px}
   .db-link{background:none;border:0;padding:0;font-family:inherit;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);cursor:pointer;white-space:nowrap}
 
-  /* ===== Add investor: a pop-up over the list ===== */
-  #invAddPage:not([hidden]){position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(22,19,14,.58);backdrop-filter:blur(3px);animation:mdFade .2s ease}
+  /* ===== Add investor / Add project / Import: pop-ups over the list ===== */
+  .add-page.is-modal:not([hidden]){position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(22,19,14,.58);backdrop-filter:blur(3px);animation:mdFade .2s ease}
   @keyframes mdFade{from{opacity:0}to{opacity:1}}
   @keyframes mdRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
   .add-modal{display:flex;flex-direction:column;width:min(1140px,100%);max-height:calc(100vh - 48px);background:var(--bg);border-radius:16px;box-shadow:0 40px 90px -30px rgba(0,0,0,.65);overflow:hidden;animation:mdRise .28s cubic-bezier(.2,.7,.2,1)}
@@ -594,7 +594,7 @@
   .add-modal-body .add-actions{margin:0 -28px;padding:16px 28px 18px;background:#fbf8f2;border-top:1px solid var(--line);justify-content:flex-end;flex-direction:row-reverse}
   .add-modal-body .add-form{display:flex;flex-direction:column}
   @media(max-width:1100px){.add-modal-body .add-grid{grid-template-columns:1fr}.add-modal-body .add-side{display:none}}
-  @media(max-width:640px){#invAddPage:not([hidden]){padding:0;align-items:stretch}.add-modal{max-height:100vh;border-radius:0}.add-modal-head{padding:18px 18px 14px}.add-modal-body{padding:18px 18px 0}.add-modal-body .add-actions{margin:0 -18px;padding:14px 18px}.add-modal-head h2{font-size:1.6rem}}
+  @media(max-width:640px){.add-page.is-modal:not([hidden]){padding:0;align-items:stretch}.add-modal{max-height:100vh;border-radius:0}.add-modal-head{padding:18px 18px 14px}.add-modal-body{padding:18px 18px 0}.add-modal-body .add-actions{margin:0 -18px;padding:14px 18px}.add-modal-head h2{font-size:1.6rem}}
 
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
@@ -781,8 +781,14 @@
 
     <!-- ===== ALL PROJECTS (list view; + Add project / Edit switch this section to the project page) ===== -->
     <section id="secProjects" hidden>
-      <div class="add-page" id="projAddPage" hidden>
-        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="projBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All projects</button><span class="sep">/</span><b id="projCrumb">Add project</b></nav>
+      <div class="add-page is-modal" id="projAddPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="pjModalTitle">
+        <div class="add-modal-head">
+          <div><h2 id="pjModalTitle">Add a <em>project.</em></h2><p id="pjModalSub">Create a project, then tag investors to it.</p></div>
+          <button type="button" class="md-x" id="projBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" id="pjNotice" data-md-notice hidden role="alert"></div>
         <div class="add-grid">
           <form class="add-form" id="projForm" novalidate autocomplete="off">
             <section class="add-sec">
@@ -851,6 +857,8 @@
               </ol>
             </div>
           </aside>
+        </div>
+        </div>
         </div>
       </div>
 
@@ -923,14 +931,14 @@
       </div>
 
       <!-- ===== ADD INVESTOR: its own page inside the Investors section ===== -->
-      <div class="add-page" id="invAddPage" hidden>
+      <div class="add-page is-modal" id="invAddPage" hidden>
         <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="ivModalTitle">
         <div class="add-modal-head">
           <div><h2 id="ivModalTitle">Add an <em>investor.</em></h2><p>Create the account, then share the login details with them.</p></div>
           <button type="button" class="md-x" id="ivBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="add-modal-body">
-        <div class="notice err" id="ivNotice" hidden role="alert"></div>
+        <div class="notice err" id="ivNotice" data-md-notice hidden role="alert"></div>
         <div class="add-grid">
           <form class="add-form" id="invForm" novalidate autocomplete="off">
             <section class="add-sec">
@@ -1002,8 +1010,14 @@
         </div>
         </div>
       </div>
-      <div class="add-page" id="invImportPage" hidden>
-        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="impBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All investors</button><span class="sep">/</span><b>Import from Excel</b></nav>
+      <div class="add-page is-modal" id="invImportPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="impModalTitle">
+        <div class="add-modal-head">
+          <div><h2 id="impModalTitle">Import <em>investors.</em></h2><p>Add many investors at once from your Excel sheet.</p></div>
+          <button type="button" class="md-x" id="impBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" id="impNotice" data-md-notice hidden role="alert"></div>
         <div class="add-grid">
           <div class="add-form">
             <section class="add-sec">
@@ -1054,6 +1068,8 @@
               </ol>
             </div>
           </aside>
+        </div>
+        </div>
         </div>
       </div>
 
@@ -1870,7 +1886,18 @@ $('menuBtn').addEventListener('click', () => { $('side').classList.add('open'); 
 $('sideBg').addEventListener('click', closeMenu);
 $('sideChangePw').addEventListener('click', () => { closeMenu(); openReset(false); });
 $('sideLogout').addEventListener('click', () => { closeMenu(); $('btnLogout').click(); });
-const flash = (msg, kind = 'ok') => { note($('secNotice'), msg, kind); if (kind === 'ok') setTimeout(() => note($('secNotice'), ''), 4000); };
+const openModal = () => document.querySelector('.add-page.is-modal:not([hidden])');
+const flash = (msg, kind = 'ok') => {
+  const md = kind === 'err' ? openModal() : null, box = md && md.querySelector('[data-md-notice]');
+  if (box) { note(box, msg, 'err'); md.querySelector('.add-modal-body').scrollTo({ top: 0, behavior: 'smooth' }); return; }   // a pop-up covers the page notice
+  note($('secNotice'), msg, kind); if (kind === 'ok') setTimeout(() => note($('secNotice'), ''), 4000);
+};
+/* every adding pop-up: the list stays where it is, dimmed behind it */
+function modalState(page, open){
+  if (open) { const box = page.querySelector('[data-md-notice]'); if (box) note(box, ''); page.querySelector('.add-modal-body').scrollTop = 0; }
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+const modalClear = () => { const md = openModal(), box = md && md.querySelector('[data-md-notice]'); if (box) note(box, ''); };
 const guard = r => { if (r.status === 401) { show('login'); return false; } if (r.status === 403 && r.data.mustReset) { openReset(true); return false; } return true; };
 const STATUS_LABEL = { upcoming:'Upcoming', ongoing:'Ongoing', completed:'Completed' };
 const fmtSize = n => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
@@ -1930,18 +1957,22 @@ function renderProjects(){
     </div></div>
   </article>`).join('');
 }
-/* + Add project / Edit switch the Projects section to its own project page */
+/* + Add project / Edit open the project pop-up over the project list */
 let projPageOpen = false;
 function setProjectView(open, p){
   projPageOpen = open;
   $('projAddPage').hidden = !open;
-  $('projList').hidden = open; $('projBinBar').hidden = open;
-  $('headAction').hidden = open;
-  $('dashKicker').textContent = open ? (p ? 'Projects · Edit' : 'Projects · New') : 'Projects';
-  $('dashTitle').innerHTML = open ? (p ? 'Edit <em>project.</em>' : 'Add a <em>project.</em>') : 'All <em>projects.</em>';
-  $('dashSub').textContent = open ? (p ? 'Update the details below and save.' : 'Create a project, then tag investors to it.') : SECTIONS.projects.sub;
-  $('projCrumb').textContent = p ? 'Edit ' + p.name : 'Add project';
+  if (open) {
+    $('pjModalTitle').innerHTML = p ? 'Edit <em>project.</em>' : 'Add a <em>project.</em>';
+    $('pjModalSub').textContent = p ? 'Update the details below and save.' : 'Create a project, then tag investors to it.';
+  }
+  modalState($('projAddPage'), open);
 }
+$('projAddPage').addEventListener('mousedown', e => { if (e.target === $('projAddPage')) backToProjects(); });     // click outside the box
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !$('drawer').hidden) return;
+  if (projPageOpen) backToProjects(); else if (impOpen) $('impBack').click();
+});
 function setStatus(v){
   $('pj-status').value = v;
   $('pjStatusSeg').querySelectorAll('button').forEach(b => { const on = b.dataset.st === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
@@ -2043,7 +2074,8 @@ window.addEventListener('popstate', () => { if (projPageOpen) backToProjects(); 
 $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
-  if (!body.name.trim()) return flash('Enter a project name.', 'err');
+  modalClear();
+  if (!body.name.trim()) { $('pj-name').focus(); return flash('Enter a project name.', 'err'); }
   const wasEditing = !!editingProject;
   $('projSave').disabled = true;
   if (pjPhoto.blob) {
@@ -2889,10 +2921,8 @@ async function impRead(file) {
 }
 function setImportView(open) {
   impOpen = open;
-  $('invImportPage').hidden = !open; $('invStats').hidden = open; $('invPanel').hidden = open; $('headAction').hidden = open;
-  $('dashKicker').textContent = open ? 'Investors · Import' : 'Investors';
-  $('dashTitle').innerHTML = open ? 'Import <em>investors.</em>' : 'All <em>investors.</em>';
-  $('dashSub').textContent = open ? 'Add many investors at once from your Excel sheet.' : SECTIONS.investors.sub;
+  $('invImportPage').hidden = !open;
+  modalState($('invImportPage'), open);
 }
 function openImportPage() {
   impRows = []; impProjMap = {}; $('impFile').value = ''; $('impFileName').textContent = 'Click to choose the Excel file, or drop it here';
@@ -2904,12 +2934,12 @@ async function backFromImport() { closeImportPage(); if (section !== 'investors'
 $('invImportBtn').addEventListener('click', openImportPage);
 { const syncImportBtn = () => { $('invImportBtn').hidden = $('headAction').hidden || $('headAction').dataset.go !== 'new-investor'; };
   new MutationObserver(syncImportBtn).observe($('headAction'), { attributes: true, attributeFilter: ['hidden', 'data-go'] }); syncImportBtn(); }
-$('impBack').addEventListener('click', () => { if (impNeedSave && !confirm('Have you got the Excel file with the passwords?\n\nOnce you leave this page the passwords cannot be shown again.')) return; impNeedSave = false; backFromImport(); });
+$('impBack').addEventListener('click', () => { if (impBusy) return; if (impNeedSave && !confirm('Have you got the Excel file with the passwords?\n\nOnce you leave this page the passwords cannot be shown again.')) return; impNeedSave = false; backFromImport(); });
 $('impCancel').addEventListener('click', backFromImport);
-$('impFile').addEventListener('change', () => impRead($('impFile').files[0]));
+$('impFile').addEventListener('change', () => { modalClear(); impRead($('impFile').files[0]); });
 ['dragenter', 'dragover'].forEach(t => $('impDrop').addEventListener(t, e => { e.preventDefault(); $('impDrop').classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(t => $('impDrop').addEventListener(t, e => { e.preventDefault(); $('impDrop').classList.remove('drag'); }));
-$('impDrop').addEventListener('drop', e => impRead(e.dataTransfer.files[0]));
+$('impDrop').addEventListener('drop', e => { modalClear(); impRead(e.dataTransfer.files[0]); });
 $('impMap').addEventListener('change', e => { const sel = e.target.closest('[data-proj]'); if (sel) impProjMap[sel.dataset.proj] = sel.value; });
 $('impSample').addEventListener('click', async () => {
   try {
@@ -2927,7 +2957,7 @@ $('impSample').addEventListener('click', async () => {
 $('impGo').addEventListener('click', async () => {
   const rows = impRows.filter(r => !r.errors.length); if (!rows.length || impBusy) return;
   if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.\n\nWhen it finishes, an Excel file with the login passwords downloads. Keep it safe: the passwords cannot be shown again.`)) return;
-  impBusy = true; $('impGo').disabled = true; note($('secNotice'), '');
+  impBusy = true; $('impGo').disabled = true; note($('secNotice'), ''); modalClear();
   const failed = []; let added = 0, updated = 0, pwCount = 0;
   impRows.forEach(r => { r._pw = ''; r._result = r.errors.length ? 'Not imported: ' + r.errors.join('; ') : ''; });
   try {
@@ -2964,7 +2994,7 @@ $('impGo').addEventListener('click', async () => {
         r._try = '';
       });
     }
-    await loadInvestors(); setImportView(true);          // the list reload resets the heading; stay on this page to show the result
+    await loadInvestors(); setImportView(true);          // the list behind is refreshed; the pop-up stays open to show the result
     $('impPrevSec').hidden = true; $('impMapSec').hidden = true; $('impActions').hidden = true;
     // the sheet as it was imported, plus Password: every cell is written as text, so Excel shows it exactly
     const sheetRows = impRows.map((r, i) => [i + 1, r.investorId, r.name, r.aadhaar, r.pan, r.project, r.survey, r.area, r._loginMobile || r.mobile, r.coRaw, r._pw, r._result].map(v => String(v ?? '')));
@@ -2983,7 +3013,7 @@ $('impGo').addEventListener('click', async () => {
     box.innerHTML = `<b>Import finished.</b> ${added} investor${added === 1 ? '' : 's'} added, ${updated} updated${failed.length ? ', ' + failed.length + ' not saved' : ''}.` +
       (pwCount ? `<br>${pwCount} login password${pwCount === 1 ? ' was' : 's were'} created. <b>Your sheet has downloaded with a Password column.</b> Check your Downloads folder now: the passwords cannot be shown again.` : '<br>No new passwords were needed. Your sheet has downloaded with the result for each row.') +
       (failed.length ? '<ul>' + failed.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-      `<div class="acts"><button type="button" class="btn btn-solid btn-sm" id="impCreds">Download the Excel again</button><button type="button" class="btn btn-line btn-sm" id="impFinish">Back to all investors</button></div>`;
+      `<div class="acts"><button type="button" class="btn btn-solid btn-sm" id="impCreds">Download the Excel again</button><button type="button" class="btn btn-line btn-sm" id="impFinish">Close</button></div>`;
     $('impCreds').addEventListener('click', saveSheet);
     $('impFinish').addEventListener('click', () => {
       if (impNeedSave && !confirm('Have you got the Excel file with the passwords?\n\nOnce you leave this page the passwords cannot be shown again. Press Cancel to stay and download it.')) return;
