@@ -576,6 +576,26 @@
   .db-quick .btn{flex:1 1 180px}
   .db-link{background:none;border:0;padding:0;font-family:inherit;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);cursor:pointer;white-space:nowrap}
 
+  /* ===== Add investor: a pop-up over the list ===== */
+  #invAddPage:not([hidden]){position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(22,19,14,.58);backdrop-filter:blur(3px);animation:mdFade .2s ease}
+  @keyframes mdFade{from{opacity:0}to{opacity:1}}
+  @keyframes mdRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .add-modal{display:flex;flex-direction:column;width:min(1140px,100%);max-height:calc(100vh - 48px);background:var(--bg);border-radius:16px;box-shadow:0 40px 90px -30px rgba(0,0,0,.65);overflow:hidden;animation:mdRise .28s cubic-bezier(.2,.7,.2,1)}
+  .add-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 28px 18px;border-bottom:1px solid var(--line);background:#fbf8f2;flex:none}
+  .add-modal-head h2{font-family:var(--serif);font-weight:500;font-size:1.9rem;line-height:1.1}
+  .add-modal-head h2 em{font-style:italic;color:var(--accent-soft)}
+  .add-modal-head p{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .md-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s,transform .2s}
+  .md-x:hover{border-color:var(--accent);color:var(--accent);transform:rotate(90deg)}
+  .md-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .add-modal-body{flex:1;min-height:0;overflow-y:auto;padding:24px 28px 0;overscroll-behavior:contain}
+  .add-modal-body .add-grid{grid-template-columns:minmax(0,1fr) 330px;gap:22px}
+  .add-modal-body .add-side{top:0}
+  .add-modal-body .add-actions{margin:0 -28px;padding:16px 28px 18px;background:#fbf8f2;border-top:1px solid var(--line);justify-content:flex-end;flex-direction:row-reverse}
+  .add-modal-body .add-form{display:flex;flex-direction:column}
+  @media(max-width:1100px){.add-modal-body .add-grid{grid-template-columns:1fr}.add-modal-body .add-side{display:none}}
+  @media(max-width:640px){#invAddPage:not([hidden]){padding:0;align-items:stretch}.add-modal{max-height:100vh;border-radius:0}.add-modal-head{padding:18px 18px 14px}.add-modal-body{padding:18px 18px 0}.add-modal-body .add-actions{margin:0 -18px;padding:14px 18px}.add-modal-head h2{font-size:1.6rem}}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -904,7 +924,13 @@
 
       <!-- ===== ADD INVESTOR: its own page inside the Investors section ===== -->
       <div class="add-page" id="invAddPage" hidden>
-        <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="ivBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All investors</button><span class="sep">/</span><b>Add investor</b></nav>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="ivModalTitle">
+        <div class="add-modal-head">
+          <div><h2 id="ivModalTitle">Add an <em>investor.</em></h2><p>Create the account, then share the login details with them.</p></div>
+          <button type="button" class="md-x" id="ivBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" id="ivNotice" hidden role="alert"></div>
         <div class="add-grid">
           <form class="add-form" id="invForm" novalidate autocomplete="off">
             <section class="add-sec">
@@ -972,6 +998,8 @@
               </ol>
             </div>
           </aside>
+        </div>
+        </div>
         </div>
       </div>
       <div class="add-page" id="invImportPage" hidden>
@@ -2519,14 +2547,18 @@ $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
     password: $('iv-pass').value, mustChange: $('iv-must').checked, projectIds: checkedIds($('iv-projects')) };
-  if (!body.name.trim() || !body.mobile.trim()) return flash('Enter at least a name and a mobile number.', 'err');
-  if (!body.surveyNumber.trim()) { $('iv-survey').focus(); return flash('Enter the survey number(s) for this investor.', 'err'); }
-  if (!pwOk(body.password)) return flash('Set a password of at least 8 characters with letters and numbers (or click Generate new).', 'err');
+  // messages show inside the pop-up, where the person is looking
+  const ivErr = msg => { note($('ivNotice'), msg, 'err'); document.querySelector('#invAddPage .add-modal-body').scrollTo({ top: 0, behavior: 'smooth' }); };
+  note($('ivNotice'), '');
+  if (!body.name.trim()) { $('iv-name').focus(); return ivErr('Enter the investor’s full name.'); }
+  if (!body.mobile.trim()) { $('iv-mobile').focus(); return ivErr('Enter the investor’s mobile number.'); }
+  if (!body.surveyNumber.trim()) { $('iv-survey').focus(); return ivErr('Enter the survey number(s) for this investor.'); }
+  if (!pwOk(body.password)) return ivErr('Set a password of at least 8 characters with letters and numbers (or click Generate new).');
   $('ivCreate').disabled = true;
   const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
   $('ivCreate').disabled = false;
   if (!guard(r)) return;
-  if (!r.ok) return flash(r.data.error || 'Could not create the investor.', 'err');
+  if (!r.ok) return ivErr(r.data.error || 'Could not create the investor.');
   await backToInvestors();
   showCredentials(r.data.item, body.password);
 });
@@ -2564,17 +2596,15 @@ $('iv-pass').addEventListener('input', updatePwUi);
 $('iv-mobile').addEventListener('input', updateLoginId);
 /* + Add investor switches the Investors section to its own "Add investor" page */
 let addPageOpen = false;
+/* Add investor is a pop-up: the investor list stays where it is, dimmed behind it */
 function setInvestorView(adding){
   addPageOpen = adding;
   $('invAddPage').hidden = !adding;
-  $('invStats').hidden = adding;
-  $('invPanel').hidden = adding;
-  if (adding) $('credCard').hidden = true;
-  $('dashKicker').textContent = adding ? 'Investors · New' : 'Investors';
-  $('dashTitle').innerHTML = adding ? 'Add an <em>investor.</em>' : 'All <em>investors.</em>';
-  $('dashSub').textContent = adding ? 'Create the account, then share the login details with them.' : SECTIONS.investors.sub;
-  $('headAction').hidden = adding;
+  if (adding) { $('credCard').hidden = true; note($('ivNotice'), ''); document.querySelector('#invAddPage .add-modal-body').scrollTop = 0; }
+  document.body.style.overflow = adding ? 'hidden' : '';
 }
+$('invAddPage').addEventListener('mousedown', e => { if (e.target === $('invAddPage')) backToInvestors(); });     // click outside the box
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && addPageOpen && $('drawer').hidden) backToInvestors(); });
 function openInvestorForm(){
   clearInvForm(); updatePreview();
   note($('secNotice'), '');
