@@ -11,8 +11,13 @@ const COLS = 'id,name,mobile,email,survey_number,active,password_salt,password_h
 /* Fingerprint of the investor's current password: changing or resetting it ends old sessions. */
 export const userVersion = u => (u.password_hash ? crypto.createHash('sha256').update(u.password_hash).digest('base64url').slice(0, 12) : 'none');
 
-export const checkUserPassword = (u, password) =>
-  !!(u && u.password_hash && password) && verifyPassword(password, { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash });
+export const checkUserPassword = (u, password) => {
+  if (!(u && u.password_hash && password)) return false;
+  const rec = { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash };
+  if (verifyPassword(password, rec)) return true;
+  const t = password.trim();                       // copied from a sheet or a chat with a stray space or line break
+  return !!t && t !== password && verifyPassword(t, rec);
+};
 
 export async function findUserByMobile(mobile) {
   const [u] = await db('GET', `${T_USERS}?select=${COLS}&mobile=eq.${mobile}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);

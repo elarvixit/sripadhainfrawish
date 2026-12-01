@@ -13,7 +13,7 @@
    DELETE ?id=<id>&forever=1         — permanently delete a deleted investor and all of their documents
    The admin shares the mobile number and password with the investor. With mustChange the investor
    must replace it with their own password at their first sign-in. */
-import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, passwordProblem } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -83,29 +83,41 @@ async function importRow(r) {
   const projectId = isUuid(r?.projectId) ? r.projectId : null;
   try {
     let existing = null;
-    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
-    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
-    let id, status;
+    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
+    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    let id, status, passwordSet = false;
+    // A login password is created only for someone who has a mobile number and no password yet, so an
+    // investor who already signs in is never locked out by a second import.
+    const wantsPw = typeof r?.password === 'string' && r.password;
+    const newPw = () => {
+      if (passwordProblem(r.password, '', '')) return null;
+      const rec = hashPassword(r.password);
+      return verifyPassword(r.password, rec) ? rec : null;                       // prove it before saving it
+    };
     if (existing) {
       if (!fields.survey_number) delete fields.survey_number;                      // an empty cell never wipes what is already saved
       for (const k of ['aadhaar', 'pan', 'total_area']) if (!fields[k]) delete fields[k];
-      await db('PATCH', `${T_USERS}?id=eq.${existing.id}`, { ...fields, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+      const loginMobile = mobile || existing.mobile;
+      let rec = null;
+      if (wantsPw && loginMobile && !existing.password_hash) { rec = newPw(); if (!rec) return { status: 'error', error: 'The password is too weak.' }; }
+      const [saved] = await db('PATCH', `${T_USERS}?id=eq.${existing.id}`, { ...fields, ...(rec ? { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null } : {}), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
+      if (rec) { if (!saved || saved.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; }
       id = existing.id; status = 'updated';
     } else {
-      let pw = {};
-      if (mobile && typeof r?.password === 'string' && r.password) {
-        if (passwordProblem(r.password, '', '')) return { status: 'error', error: 'The password is too weak.' };
-        const rec = hashPassword(r.password);
+      let pw = {}, rec = null;
+      if (mobile && wantsPw) {
+        rec = newPw(); if (!rec) return { status: 'error', error: 'The password is too weak.' };
         pw = { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null };   // must change it at first sign-in
       }
       const [row] = await db('POST', T_USERS, { ...fields, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' });
+      if (rec) { if (row.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; }
       id = row.id; status = 'created';
     }
     if (projectId) {
       const [p] = await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`);
       if (p) await db('POST', `${T_USER_PROJECTS}?on_conflict=user_id,project_id`, { user_id: id, project_id: projectId }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
     }
-    return { status, id, login: !!mobile };
+    return { status, id, login: !!(mobile || existing?.mobile), passwordSet };
   } catch (err) {
     if (duplicate(err)) return { status: 'error', error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'This mobile number is already used by another investor (check Recently deleted too).' };
     return { status: 'error', error: 'Could not save this row.' };

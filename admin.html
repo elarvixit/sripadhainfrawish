@@ -921,7 +921,7 @@
               <header class="add-sec-h"><span class="num">3</span><div><h3>Check the rows</h3><p>Nothing is saved until you click Import.</p></div></header>
               <div class="imp-sum" id="impSum"></div>
               <div class="imp-scroll"><table class="imp-table" id="impTable"></table></div>
-              <label class="imp-opt"><input type="checkbox" id="impPw" checked><span>Create a login password for each new investor<small>You download the list of passwords after the import and share them. Each investor must change theirs at the first sign-in. Investors already in the admin keep their password.</small></span></label>
+              <div class="imp-opt"><span><b style="font-weight:500">A login password is created for every investor who does not have one.</b><small>When the import finishes, your sheet downloads again with a new <b>Password</b> column, ready to share. Each investor changes theirs at the first sign-in. Investors who already sign in keep their password.</small></span></div>
             </section>
 
             <div class="add-actions" id="impActions" hidden>
@@ -2369,7 +2369,9 @@ $('dwDelete').addEventListener('click', async () => {
 });
 
 /* ---------- import investors from an Excel sheet ---------- */
-let impRows = [], impProjMap = {}, impOpen = false, impBusy = false;
+let impRows = [], impProjMap = {}, impOpen = false, impBusy = false, impSaved = false, impNeedSave = false;
+/* leaving the page (refresh, close, another menu) while the password sheet has not been kept */
+window.addEventListener('beforeunload', e => { if (impNeedSave) { e.preventDefault(); e.returnValue = ''; } });
 const impKey = h => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
 const IMP_COLS = [                                  // sheet heading → field (the first matching rule wins)
   ['co', k => /^co/.test(k) && /invest/.test(k)],
@@ -2510,12 +2512,12 @@ function openImportPage() {
   ['impMapSec', 'impPrevSec', 'impActions', 'impDone'].forEach(id => $(id).hidden = true); $('impStatus').textContent = '';
   note($('secNotice'), ''); setImportView(true); window.scrollTo(0, 0);
 }
-function closeImportPage() { if (!impOpen) return; setImportView(false); impRows = []; }
+function closeImportPage() { if (!impOpen) return; setImportView(false); impRows = []; impNeedSave = false; }
 async function backFromImport() { closeImportPage(); if (section !== 'investors') openSection('investors'); else await loadInvestors(); window.scrollTo(0, 0); }
 $('invImportBtn').addEventListener('click', openImportPage);
 { const syncImportBtn = () => { $('invImportBtn').hidden = $('headAction').hidden || $('headAction').dataset.go !== 'new-investor'; };
   new MutationObserver(syncImportBtn).observe($('headAction'), { attributes: true, attributeFilter: ['hidden', 'data-go'] }); syncImportBtn(); }
-$('impBack').addEventListener('click', backFromImport);
+$('impBack').addEventListener('click', () => { if (impNeedSave && !confirm('Have you got the Excel file with the passwords?\n\nOnce you leave this page the passwords cannot be shown again.')) return; impNeedSave = false; backFromImport(); });
 $('impCancel').addEventListener('click', backFromImport);
 $('impFile').addEventListener('change', () => impRead($('impFile').files[0]));
 ['dragenter', 'dragover'].forEach(t => $('impDrop').addEventListener(t, e => { e.preventDefault(); $('impDrop').classList.add('drag'); }));
@@ -2537,10 +2539,10 @@ $('impSample').addEventListener('click', async () => {
 });
 $('impGo').addEventListener('click', async () => {
   const rows = impRows.filter(r => !r.errors.length); if (!rows.length || impBusy) return;
-  const makePw = $('impPw').checked, newWithLogin = rows.filter(r => r.kind === 'new' && r.useMobile.length === 10).length;
-  if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.${makePw && newWithLogin ? '\n' + newWithLogin + ' login password' + (newWithLogin === 1 ? '' : 's') + ' will be created.' : ''}`)) return;
+  if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.\n\nWhen it finishes, an Excel file with the login passwords downloads. Keep it safe: the passwords cannot be shown again.`)) return;
   impBusy = true; $('impGo').disabled = true; note($('secNotice'), '');
-  const creds = [], failed = []; let added = 0, updated = 0;
+  const failed = []; let added = 0, updated = 0, pwCount = 0;
+  impRows.forEach(r => { r._pw = ''; r._result = r.errors.length ? 'Not imported: ' + r.errors.join('; ') : ''; });
   try {
     // projects the sheet names that are not in the admin yet
     for (const n of Object.keys(impProjMap).filter(k => impProjMap[k] === '__new')) {
@@ -2554,8 +2556,10 @@ $('impGo').addEventListener('click', async () => {
       const part = rows.slice(i, i + 20);
       $('impStatus').textContent = `Importing ${Math.min(i + part.length, rows.length)} of ${rows.length}…`;
       const payload = part.map(r => {
-        const password = makePw && r.kind === 'new' && r.useMobile.length === 10 ? makePassword() : '';     // sign-in needs a 10-digit mobile
-        r._pw = password;
+        // sign-in needs a 10-digit mobile; the server uses the password only if the investor has none yet
+        const loginMobile = r.useMobile || (r.existing && r.existing.mobile) || '';
+        const password = loginMobile.length === 10 ? makePassword() : '';
+        r._try = password; r._loginMobile = loginMobile;
         return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectId: impProjMap[r.project] || null, surveyNumber: r.survey, totalArea: r.area, coInvestors: r.co, password };
       });
       const res = await api('/api/admin/users?action=import', { method: 'POST', body: JSON.stringify({ rows: payload }) });
@@ -2563,24 +2567,42 @@ $('impGo').addEventListener('click', async () => {
       if (!res.ok) throw new Error(res.data.error || 'The import stopped. Rows before this point were saved.');
       (res.data.results || []).forEach((x, j) => {
         const r = part[j];
-        if (x.status === 'created') { added++; if (r._pw) creds.push([r.investorId, r.name, r.useMobile, r._pw]); }
-        else if (x.status === 'updated') updated++;
-        else failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved'));
+        if (x.status === 'created' || x.status === 'updated') {
+          x.status === 'created' ? added++ : updated++;
+          if (x.passwordSet && r._try) { r._pw = r._try; pwCount++; r._result = 'New login created'; }       // only a password the server confirmed goes in the sheet
+          else if (!r._loginMobile) r._result = 'Saved without a login: no mobile number';
+          else if (r._loginMobile.length !== 10) r._result = 'Saved without a login: the mobile is not 10 digits';
+          else r._result = 'Already has a login: password not changed';
+        } else { r._result = 'Not imported: ' + (x.error || 'not saved'); failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved')); }
+        r._try = '';
       });
     }
     await loadInvestors(); setImportView(true);          // the list reload resets the heading; stay on this page to show the result
     $('impPrevSec').hidden = true; $('impMapSec').hidden = true; $('impActions').hidden = true;
+    // the sheet as it was imported, plus Password: every cell is written as text, so Excel shows it exactly
+    const sheetRows = impRows.map((r, i) => [i + 1, r.investorId, r.name, r.aadhaar, r.pan, r.project, r.survey, r.area, r._loginMobile || r.mobile, r.coRaw, r._pw, r._result].map(v => String(v ?? '')));
+    const saveSheet = () => {
+      const ws = XLSX.utils.aoa_to_sheet([['SLNO', 'INVESTORID', 'NAME OF INVESTOR', 'AADHARNO', 'PANNO', 'PROJECT', 'SYNO', 'TOTALAERA', 'Mobile number', 'Co-Investors', 'Password', 'Login status'], ...sheetRows]);
+      Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });       // text cells: no 8.01E+11, no dropped zeros
+      ws['!cols'] = [6, 12, 34, 16, 14, 22, 10, 12, 16, 20, 18, 44].map(wch => ({ wch }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors');
+      const info = XLSX.utils.aoa_to_sheet([['How to sign in'], ['Login page', location.origin + '/login'], ['Mobile number', 'The 10-digit number in the "Mobile number" column'], ['Password', 'Exactly as in the "Password" column. Capital and small letters matter.'], ['First sign-in', 'The investor is asked to choose their own password.'], ['Keep this file safe', 'These passwords cannot be shown again. Anyone with this file can sign in as these investors until they change their password.']]);
+      info['!cols'] = [22, 100].map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, info, 'How to sign in');
+      const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      XLSX.writeFile(wb, 'sripadha-investors-with-passwords-' + stamp + '.xlsx'); impSaved = true;
+    };
+    impSaved = false; impNeedSave = pwCount > 0;
     const box = $('impDone'); box.hidden = false;
     box.innerHTML = `<b>Import finished.</b> ${added} investor${added === 1 ? '' : 's'} added, ${updated} updated${failed.length ? ', ' + failed.length + ' not saved' : ''}.` +
-      (creds.length ? `<br>${creds.length} login password${creds.length === 1 ? ' was' : 's were'} created. <b>Download the list now</b>: the passwords cannot be shown again.` : '') +
+      (pwCount ? `<br>${pwCount} login password${pwCount === 1 ? ' was' : 's were'} created. <b>Your sheet has downloaded with a Password column.</b> Check your Downloads folder now: the passwords cannot be shown again.` : '<br>No new passwords were needed. Your sheet has downloaded with the result for each row.') +
       (failed.length ? '<ul>' + failed.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-      `<div class="acts">${creds.length ? '<button type="button" class="btn btn-solid btn-sm" id="impCreds">Download login details</button>' : ''}<button type="button" class="btn btn-line btn-sm" id="impFinish">Back to all investors</button></div>`;
-    $('impFinish').addEventListener('click', backFromImport);
-    if (creds.length) $('impCreds').addEventListener('click', () => {
-      const ws = XLSX.utils.aoa_to_sheet([['Investor ID', 'Name', 'Mobile (login)', 'Password (must be changed at first sign-in)', 'Login page'], ...creds.map(c => [...c, location.origin + '/login'])]);
-      ws['!cols'] = [12, 34, 16, 40, 40].map(wch => ({ wch }));
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Login details'); XLSX.writeFile(wb, 'sripadha-investor-logins.xlsx');
+      `<div class="acts"><button type="button" class="btn btn-solid btn-sm" id="impCreds">Download the Excel again</button><button type="button" class="btn btn-line btn-sm" id="impFinish">Back to all investors</button></div>`;
+    $('impCreds').addEventListener('click', saveSheet);
+    $('impFinish').addEventListener('click', () => {
+      if (impNeedSave && !confirm('Have you got the Excel file with the passwords?\n\nOnce you leave this page the passwords cannot be shown again. Press Cancel to stay and download it.')) return;
+      impNeedSave = false; backFromImport();
     });
+    saveSheet();
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (err) { flash(err.message || 'The import could not be completed.', 'err'); window.scrollTo(0, 0); }
   finally { impBusy = false; $('impStatus').textContent = ''; if (!$('impActions').hidden) impRender(); }
