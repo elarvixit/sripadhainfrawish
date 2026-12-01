@@ -596,6 +596,21 @@
   @media(max-width:1100px){.add-modal-body .add-grid{grid-template-columns:1fr}.add-modal-body .add-side{display:none}}
   @media(max-width:640px){.add-page.is-modal:not([hidden]){padding:0;align-items:stretch}.add-modal{max-height:100vh;border-radius:0}.add-modal-head{padding:18px 18px 14px}.add-modal-body{padding:18px 18px 0}.add-modal-body .add-actions{margin:0 -18px;padding:14px 18px}.add-modal-head h2{font-size:1.6rem}}
 
+  /* Share documents: landing behind the pop-up */
+  .sh-home{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+  @media(max-width:1000px){.sh-home{grid-template-columns:1fr}}
+  .sh-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .sh-card h3{font-family:var(--serif);font-weight:500;font-size:1.35rem;margin-bottom:4px}
+  .sh-card > p{font-size:.86rem;color:var(--muted);margin-bottom:16px}
+  .sh-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+  .sh-cta > div{min-width:0}
+  .sh-cta h3{margin-bottom:4px}.sh-cta p{font-size:.86rem;color:var(--muted)}
+  .sh-tiles{display:flex;flex-wrap:wrap;gap:10px}
+  .sh-tiles button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:104px;padding:11px 14px;border:1px solid var(--line-strong);border-radius:10px;background:#fbf8f2;text-align:left;transition:border-color .2s,transform .2s,background .2s}
+  .sh-tiles button:hover{border-color:var(--accent);background:#fff;transform:translateY(-1px)}
+  .sh-tiles b{font-weight:500;font-size:.98rem;color:var(--ink)}
+  .sh-tiles small{font-size:.74rem;color:var(--muted)}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -1105,6 +1120,34 @@
     <!-- ===== ENQUIRIES ===== -->
     <!-- ===== SHARE DOCUMENTS: one upload → every investor of the chosen survey numbers ===== -->
     <section id="secShare" hidden>
+      <div class="sh-home" id="shHome">
+        <div class="sh-card">
+          <div class="sh-cta">
+            <div><h3>Send a document to many investors</h3><p>Click <b>+ Share document</b> at the top right, pick the survey numbers and upload once. Every investor of those survey numbers gets it.</p></div>
+          </div>
+          <h3 style="font-size:1.1rem">Survey numbers</h3>
+          <p>Click a survey number to share a document with its investors.</p>
+          <div class="sh-tiles" id="shTiles"></div>
+        </div>
+        <aside>
+          <div class="howto">
+            <div class="pv-k">How it works</div>
+            <ol>
+              <li><b>Click Share document.</b> A window opens over this page.</li>
+              <li><b>Pick survey numbers.</b> Every investor registered with them is selected for you.</li>
+              <li><b>Upload once.</b> It appears in each investor's portal.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+      <div class="add-page is-modal" id="shPage" hidden>
+      <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="shModalTitle">
+      <div class="add-modal-head">
+        <div><h2 id="shModalTitle">Share a <em>document.</em></h2><p>Send one document to every investor of a survey number in one go.</p></div>
+        <button type="button" class="md-x" id="shBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="add-modal-body">
+      <div class="notice err" id="shNotice" data-md-notice hidden role="alert"></div>
       <div class="add-grid">
         <form class="add-form" id="shForm" novalidate autocomplete="off">
           <section class="add-sec">
@@ -1134,6 +1177,7 @@
 
           <div class="add-actions">
             <button class="btn btn-solid" type="submit" id="shBtn" disabled>Share document</button>
+            <button class="btn btn-line btn-sm" type="button" id="shCancel">Cancel</button>
             <span id="shStatus"></span>
           </div>
         </form>
@@ -1155,6 +1199,9 @@
             </ol>
           </div>
         </aside>
+      </div>
+      </div>
+      </div>
       </div>
     </section>
 
@@ -1778,7 +1825,7 @@ const SECTIONS = {
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
-  'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', load: () => loadShare() }
+  'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() }
 };
 let section = 'dashboard';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
@@ -1795,6 +1842,7 @@ function openSection(name){
   closeMapPage();
   closeInvestorForm();
   closeImportPage();
+  closeShare();
   $('headAction').hidden = !s.action;
   if (s.action) { $('headAction').textContent = s.action[0]; $('headAction').dataset.go = s.action[1]; }
   $('loadedAt').hidden = name !== 'enquiries';
@@ -1809,6 +1857,7 @@ $('headAction').addEventListener('click', () => {
   const go = $('headAction').dataset.go;
   if (go === 'new-project') openProjectForm();
   else if (go === 'new-investor') openInvestorForm();
+  else if (go === 'new-share') openShare();
   else openSection(go);
 });
 
@@ -1971,7 +2020,7 @@ function setProjectView(open, p){
 $('projAddPage').addEventListener('mousedown', e => { if (e.target === $('projAddPage')) backToProjects(); });     // click outside the box
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !$('drawer').hidden) return;
-  if (projPageOpen) backToProjects(); else if (impOpen) $('impBack').click();
+  if (projPageOpen) backToProjects(); else if (impOpen) $('impBack').click(); else if (shOpen) closeShare();
 });
 function setStatus(v){
   $('pj-status').value = v;
@@ -2323,7 +2372,30 @@ $('mapSave').addEventListener('click', async () => {
 });
 
 /* ---------- share documents: one upload for every investor of the chosen survey numbers ---------- */
-let shPicked = new Set(), shOff = new Set();
+let shPicked = new Set(), shOff = new Set(), shOpen = false, shBusy = false;
+/* Share document is a pop-up over the Share documents page; a survey number clicked on the page comes ticked */
+function openShare(survey){
+  shPicked.clear(); shOff.clear(); if (survey) shPicked.add(survey);
+  $('shQ').value = ''; $('shProject').value = ''; $('sh-docproject').value = ''; $('sh-title').value = ''; $('sh-file').value = '';
+  note($('secNotice'), '');
+  shOpen = true; $('shPage').hidden = false; modalState($('shPage'), true);
+  renderShare();
+}
+function closeShare(){
+  if (!shOpen || shBusy) return;
+  shOpen = false; $('shPage').hidden = true; modalState($('shPage'), false);
+}
+$('shBack').addEventListener('click', closeShare);
+$('shCancel').addEventListener('click', closeShare);
+$('shPage').addEventListener('mousedown', e => { if (e.target === $('shPage')) closeShare(); });
+$('shTiles').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if (b) openShare(b.dataset.sv); });
+function renderShareHome(){
+  const counts = new Map();
+  investors.forEach(u => surveyParts(u.surveyNumber).forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
+  const all = [...counts.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  $('shTiles').innerHTML = all.length ? all.map(x => `<button type="button" data-sv="${esc(x)}" title="Share a document with survey number ${esc(x)}"><b>${esc(x)}</b><small>${counts.get(x)} investor${counts.get(x) === 1 ? '' : 's'}</small></button>`).join('')
+    : '<div class="sh-none" style="width:100%">No investors with a survey number yet. Add investors first.</div>';
+}
 async function loadShare(){
   $('shSurveys').innerHTML = '<div class="loading">Loading…</div>';
   const [rp, ru] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users')]);
@@ -2334,7 +2406,7 @@ async function loadShare(){
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
   keep($('shProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''));
   keep($('sh-docproject'), '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''));
-  renderShare();
+  renderShareHome(); renderShare();
 }
 const shPool = () => { const fp = $('shProject').value; return investors.filter(u => !fp || u.projectIds.includes(fp)); };
 const shMatched = () => shPool().filter(u => surveyParts(u.surveyNumber).some(x => shPicked.has(x)));
@@ -2365,6 +2437,7 @@ $('sh-file').addEventListener('change', () => { const f = $('sh-file').files[0];
 $('shForm').addEventListener('submit', async e => {
   e.preventDefault();
   const people = shChosen(), f = $('sh-file').files[0], title = $('sh-title').value.trim();
+  modalClear();
   if (!people.length) return flash('Choose a survey number first.', 'err');
   if (!title || !f) return flash('Add a title and choose a file.', 'err');
   const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
@@ -2372,7 +2445,7 @@ $('shForm').addEventListener('submit', async e => {
   if (f.size > 25 * 1024 * 1024) return flash('Files must be smaller than 25 MB.', 'err');
   if (!confirm(`Share "${title}" with ${people.length} investor${people.length === 1 ? '' : 's'}?\n\n${people.slice(0, 12).map(u => '• ' + u.name).join('\n')}${people.length > 12 ? '\n…and ' + (people.length - 12) + ' more' : ''}`)) return;
   const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, title, fileName: f.name, contentType, size: f.size };
-  $('shBtn').disabled = true; note($('secNotice'), '');
+  $('shBtn').disabled = true; note($('secNotice'), ''); shBusy = true;
   try {
     $('shStatus').textContent = 'Preparing…';
     const start = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-start' }) });
@@ -2386,10 +2459,11 @@ $('shForm').addEventListener('submit', async e => {
     if (!fin.ok) throw new Error(fin.data.error || 'Could not share the document.');
     $('sh-title').value = ''; $('sh-file').value = '';
     people.forEach(u => { u.documents = (u.documents || 0) + 1; });
+    shBusy = false; closeShare();
     window.scrollTo(0, 0);
     flash(`"${title}" shared with ${fin.data.shared} investor${fin.data.shared === 1 ? '' : 's'}. They can see it in their portal now.`);
-  } catch (err) { window.scrollTo(0, 0); flash(err.message, 'err'); }
-  finally { $('shStatus').textContent = ''; renderShare(); }
+  } catch (err) { flash(err.message, 'err'); }
+  finally { shBusy = false; $('shStatus').textContent = ''; renderShare(); }
 });
 
 /* ---------- investors ---------- */
