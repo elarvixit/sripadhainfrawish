@@ -1601,7 +1601,9 @@ function selectLocation(id){
       ? '<div class="loc-times-k">Approximate drive times</div>' + loc.times.map(([p, t]) => `<div class="loc-time"><span>${p}</span><em>${t}</em></div>`).join('')
       : '';
     locTimes.hidden = !loc.times;
-    if (loc.maps) { locMaps.href = loc.maps; locMaps.hidden = false; } else { locMaps.hidden = true; }
+    // every location gets the link: its own Google Maps link if it has one, else a pin at its coordinates
+    const mapsUrl = loc.maps || (loc.lat != null ? `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}` : '');
+    if (mapsUrl) { locMaps.href = mapsUrl; locMaps.hidden = false; } else { locMaps.hidden = true; }
     [locName, locDesc, locTags, locTimes].forEach(el => { el.style.transition = 'opacity .45s'; el.style.opacity = 1; });
   }, 180);
 }
