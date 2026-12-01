@@ -551,8 +551,14 @@
   .opp-feature p{color:#6b4a36;font-size:1.04rem;line-height:1.8;max-width:680px}
   .opp-feature .btn{margin-top:10px;padding:19px 44px;background:linear-gradient(180deg,#b47a4e,#96592f);box-shadow:0 16px 30px -16px rgba(110,60,25,.75)}
   .opp-feature .btn:hover{background:linear-gradient(180deg,#a86d42,#874d27)}
-  .opp-feature .opp-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;margin-top:10px}
-  .opp-feature .opp-ctas .btn{margin-top:0}
+  /* the three Ajna buttons as one even block: two equal buttons on top, the wide one spanning both below */
+  .opp-feature .opp-ctas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;width:min(640px,100%);margin:10px auto 0}
+  .opp-feature .opp-ctas .btn{margin-top:0;width:100%;max-width:none;min-height:60px;padding:19px 22px;justify-content:center;text-align:center;box-sizing:border-box}
+  .opp-feature .opp-ctas .btn-advance{grid-column:1 / -1}
+  @media(max-width:600px){
+    .opp-feature .opp-ctas{grid-template-columns:minmax(0,1fr);width:min(360px,100%)}
+    .opp-feature .opp-ctas .btn{padding:16px 14px;letter-spacing:.12em;white-space:normal;line-height:1.45}
+  }
   .opp-feature .btn.btn-advance{background:linear-gradient(180deg,#4c7d43,#2f5229);color:#fff;box-shadow:0 16px 30px -16px rgba(47,82,41,.8)}
   .opp-feature .btn.btn-interest{line-height:inherit;font-family:inherit;cursor:pointer;border:0;color:#fff;background:linear-gradient(180deg,#2b4f86,#1b3460);box-shadow:0 16px 30px -16px rgba(27,52,96,.8)}
   .opp-feature .btn.btn-interest:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
