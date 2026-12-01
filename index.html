@@ -271,7 +271,9 @@
     font-size:.66rem;letter-spacing:.36em;text-transform:uppercase;color:#ecd09a;
     font-weight:600;margin-bottom:40px;animation-delay:.15s;text-shadow:0 1px 10px rgba(10,8,5,.6);
   }
-  .hero-tag::before{content:"";width:40px;height:1px;background:rgba(236,208,154,.7)}
+  .hero-tag::before,.hero-tag::after{content:"";width:40px;height:1px;background:rgba(236,208,154,.7)}
+  /* tagline centred across the hero, with a thin gold line on each side */
+  .hero-tag{display:flex;justify-content:center;text-align:center}
   .hero h1{
     font-size:clamp(3.1rem,8.6vw,6.4rem);color:#fdfaf2;
     margin-bottom:30px;font-weight:500;line-height:1.02;text-shadow:0 2px 22px rgba(10,8,5,.5);
@@ -851,7 +853,7 @@
   <div class="hero-bg-wrap" id="heroBgWrap" aria-hidden="true"><div class="hero-bg"></div></div>
   <div class="hero-veil" aria-hidden="true"></div>
   <div class="wrap hero-inner" id="main">
-    <div class="hero-tag hero-anim">Strategic Land Opportunities · Bengaluru</div>
+    <div class="hero-tag hero-anim">Strategic Land Opportunities</div>
     <h1>
       <span class="w"><i>Land.</i></span>
       <span class="w gold"><i>Trust.</i></span><br>
