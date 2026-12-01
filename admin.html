@@ -334,6 +334,11 @@
   .fsel:focus-within{border-color:var(--accent)}
   .fsel span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
   .fsel select{border:0;outline:none;background:transparent;padding:10px 4px;font-family:inherit;font-size:.86rem;color:var(--ink);max-width:200px;cursor:pointer}
+  .fsel input[type=date]{border:0;outline:none;background:transparent;padding:9px 2px;font-family:inherit;font-size:.84rem;color:var(--ink);cursor:pointer}
+  #advPanelBar{justify-content:flex-start;gap:10px}
+  #advPanelBar .meta{margin-right:auto}
+  #advPanelBar .search-box{flex:1 1 260px;max-width:360px}
+  @media(max-width:760px){#advPanelBar .search-box{max-width:none;flex:1 1 100%}#advPanelBar .fsel{flex:1 1 100%}#advPanelBar .fsel select{flex:1;max-width:none}#advPanelBar .meta{width:100%}}
   @media(max-width:760px){.filters-row{width:100%;justify-content:stretch}.fsel,.filters-row .search-box{flex:1 1 100%}.fsel select{flex:1;max-width:none}}
   .dtable .chip.ref-chip{background:#eef3fb;border-color:rgba(45,79,138,.3);color:#1f3b6c}
   .dtable .chip.ref-chip i{color:#4a6390}
@@ -1088,9 +1093,13 @@
     <section id="secAdvance" hidden>
     <div class="notice err" id="advNotice" hidden role="alert"></div>
     <div class="panel">
-      <div class="panel-bar">
+      <div class="panel-bar" id="advPanelBar">
         <p class="meta" id="advCount"></p>
-        <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="advQ" type="search" placeholder="Search name, mobile, Aadhaar, PAN, reference…"></div>
+          <label class="fsel"><span>From</span><input type="date" id="advFrom"></label>
+          <label class="fsel"><span>To</span><input type="date" id="advTo"></label>
+        <label class="fsel"><span>Sort</span><select id="advSort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
+        <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="advQ" type="search" placeholder="Search name, mobile, PAN, reference or a date (e.g. 01 Dec 2026)…"></div>
+        <button type="button" class="mini" id="advClear" hidden>Clear filters</button>
       </div>
       <div id="advList"><div class="loading">Loading…</div></div>
     </div>
@@ -1428,16 +1437,51 @@ async function loadAdvance(){
   $('cntAdv').textContent = advItems.length || '';
   renderAdvance();
 }
+/* ---- Advance payments: date range, sort, and search that also understands dates ---- */
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const MONTHS_LONG = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+// every way someone might type this date, so "01 Dec 2026", "1/12/2026", "2026-12-01", "Dec 2026"… all match
+function dateWords(iso){
+  const d = new Date(iso);
+  if (!iso || isNaN(d)) return '';
+  const D = d.getDate(), M = d.getMonth() + 1, Y = d.getFullYear(), dd = String(D).padStart(2, '0'), mm = String(M).padStart(2, '0');
+  const mon = MONTHS[M - 1], month = MONTHS_LONG[M - 1];
+  return [`${dd} ${mon} ${Y}`, `${D} ${mon} ${Y}`, `${dd} ${month} ${Y}`, `${D} ${month} ${Y}`, `${mon} ${Y}`, `${month} ${Y}`, `${dd} ${mon}`, `${D} ${mon}`,
+          `${dd}-${mm}-${Y}`, `${D}-${M}-${Y}`, `${dd}/${mm}/${Y}`, `${D}/${M}/${Y}`, `${dd}.${mm}.${Y}`, `${Y}-${mm}-${dd}`, `${mm}/${Y}`, `${M}/${Y}`].join(' | ');
+}
+const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function advRangeBounds(){
+  let a = $('advFrom').value, b = $('advTo').value;
+  if (a && b && a > b) [a, b] = [b, a];          // picked the wrong way round: swap
+  return [a || '', b || ''];
+}
 function advVisible(){
-  const q = $('advQ').value.trim().toLowerCase();
-  return advItems.filter(it => !q || Object.values(it).some(v => v != null && String(v).toLowerCase().includes(q)));
+  const q = $('advQ').value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/,/g, '');
+  const [from, to] = advRangeBounds();
+  const rows = advItems.filter(it => {
+    const day = localDay(it.submittedAt);
+    if (from && day < from) return false;
+    if (to && day > to) return false;
+    if (!q) return true;
+    const hay = Object.values(it).filter(v => v != null).map(v => String(v)).join(' | ').toLowerCase()
+      + ' | ' + dateWords(it.submittedAt) + ' | ' + dateWords(it.transferDate);
+    return hay.replace(/,/g, '').includes(q);
+  });
+  const dir = $('advSort').value === 'old' ? 1 : -1;                      // newest first by default
+  rows.sort((a, b) => dir * (new Date(a.submittedAt) - new Date(b.submittedAt)));
+  return rows;
+}
+function advFiltersChanged(){
+  $('advClear').hidden = !($('advQ').value.trim() || $('advFrom').value || $('advTo').value || $('advSort').value !== 'new');
+  renderAdvance();
 }
 const inr = v => { const n = Number(String(v).replace(/[^\d.]/g, '')); return n ? '₹' + n.toLocaleString('en-IN') : String(v || ''); };
 function renderAdvance(){
   const rows = advVisible();
-  $('advCount').textContent = advItems.length ? `${advItems.length} submission${advItems.length === 1 ? '' : 's'}` : '';
+  const tot = advItems.length;
+  $('advCount').textContent = !tot ? '' : rows.length === tot ? `${tot} submission${tot === 1 ? '' : 's'}` : `${rows.length} of ${tot} submissions`;
   if (!rows.length) {
-    $('advList').innerHTML = `<div class="empty">${advItems.length ? 'No submissions match this search.' : 'No advance-payment details yet.<br>Submissions from the website page /advance-payment will appear here.'}</div>`;
+    $('advList').innerHTML = `<div class="empty">${advItems.length ? 'No submissions match these filters.' : 'No advance-payment details yet.<br>Submissions from the website page /advance-payment will appear here.'}</div>`;
     return;
   }
   const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
@@ -1461,7 +1505,12 @@ function renderAdvance(){
     </tr>`;
   }).join('') + '</tbody></table>';
 }
-$('advQ').addEventListener('input', renderAdvance);
+$('advQ').addEventListener('input', advFiltersChanged);
+['advFrom', 'advTo', 'advSort'].forEach(id => $(id).addEventListener('change', advFiltersChanged));
+$('advClear').addEventListener('click', () => {
+  $('advQ').value = ''; $('advFrom').value = ''; $('advTo').value = ''; $('advSort').value = 'new';
+  advFiltersChanged();
+});
 $('advRefresh').addEventListener('click', loadAdvance);
 $('advList').addEventListener('click', async e => {
   const v = e.target.closest('[data-shot]');
