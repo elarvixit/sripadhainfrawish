@@ -529,6 +529,53 @@
   .inv-code{display:inline-block;font-size:.66rem;letter-spacing:.08em;background:#efe3cd;color:#8a5a2e;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:middle;font-family:var(--sans);font-weight:500}
   .dw-sub{grid-column:1/-1;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 
+  /* the menu no longer shows counts: the Dashboard carries the numbers */
+  .side .cnt{display:none}
+
+  /* ===== dashboard ===== */
+  .db-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+  @media(max-width:1100px){.db-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.db-top{grid-template-columns:1fr}}
+  .db-card{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px rgba(27,23,18,.04);transition:box-shadow .25s,transform .25s,border-color .25s;font-family:inherit;color:inherit;cursor:pointer;min-width:0}
+  .db-card:hover{box-shadow:0 18px 36px -24px rgba(70,45,20,.5);transform:translateY(-2px);border-color:var(--accent-line)}
+  .db-card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .db-card .lbl{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .db-card .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--accent-faint);color:var(--accent);flex:none}
+  .db-card .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .db-card.blue .ic{background:#e8edf6;color:#1f3b6c}.db-card.green .ic{background:#e3eedd;color:#2f5e22}.db-card.amber .ic{background:#f6ecdd;color:#8a5a2e}
+  .db-card b.n{font-family:var(--serif);font-weight:500;font-size:2.6rem;line-height:1;color:var(--ink)}
+  .db-card .sub{font-size:.82rem;color:var(--ink-2);line-height:1.45}
+  .db-card .go{margin-top:auto;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .db-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+  @media(max-width:1000px){.db-grid{grid-template-columns:1fr}}
+  .db-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;min-width:0}
+  .db-box h3{font-family:var(--serif);font-size:1.4rem;font-weight:500;margin-bottom:2px}
+  .db-box .hint{font-size:.8rem;color:var(--muted);margin-bottom:14px}
+  .db-box .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .db-todo{display:flex;flex-direction:column;gap:8px}
+  .db-todo button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);background:#fcfaf5;border-radius:9px;padding:11px 14px;font-family:inherit;font-size:.9rem;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+  .db-todo button:hover{border-color:var(--accent);background:#fbf3e3}
+  .db-todo b{flex:none;min-width:34px;text-align:center;font-family:var(--serif);font-size:1.25rem;font-weight:500;color:#8a5a2e;background:#f6ecdd;border-radius:7px;padding:2px 8px}
+  .db-todo span{flex:1}
+  .db-todo i{font-style:normal;color:var(--accent);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  .db-ok{display:flex;align-items:center;gap:10px;border:1px solid #c5dabb;background:#eef5ea;color:#2f5229;border-radius:9px;padding:14px 16px;font-size:.9rem}
+  .db-list{display:flex;flex-direction:column}
+  .db-list .r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .db-list .r:last-child{border-bottom:0}
+  .db-list .r b{font-weight:500;font-size:.94rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-list .r small{color:var(--muted);font-size:.78rem}
+  .db-list .r .when{font-size:.78rem;color:var(--muted);white-space:nowrap;text-align:right}
+  .db-list .r .amt{font-family:var(--serif);font-size:1.1rem;color:#2f5e22;display:block}
+  .db-none{color:var(--muted);font-size:.86rem;padding:14px 0}
+  .db-bars{display:flex;flex-direction:column;gap:12px}
+  .db-bar .t{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;margin-bottom:5px}
+  .db-bar .t span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+  .db-bar .track{height:8px;border-radius:999px;background:#f1ebdd;overflow:hidden}
+  .db-bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#b8925a,#8a6a3f)}
+  .db-quick{display:flex;flex-wrap:wrap;gap:10px}
+  .db-quick .btn{flex:1 1 180px}
+  .db-link{background:none;border:0;padding:0;font-family:inherit;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);cursor:pointer;white-space:nowrap}
+
   /* project cards */
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .pgrid > .empty{grid-column:1/-1;background:#fff;border:1px dashed var(--accent-line);border-radius:10px;padding:70px 20px}
@@ -660,6 +707,7 @@
 
     <nav class="side-nav">
       <div class="side-k">Overview</div>
+      <button type="button" data-sec="dashboard"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8" rx="1.500"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.500"/><rect x="13.5" y="12.5" width="7" height="8" rx="1.500"/><rect x="3.5" y="15.500" width="7" height="5" rx="1.500"/></svg>Dashboard</button>
       <button type="button" data-sec="enquiries"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg>Enquiries<span class="cnt" id="cntEnq"></span></button>
       <button type="button" data-sec="advance"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Advance payments<span class="cnt" id="cntAdv"></span></button>
 
@@ -691,7 +739,7 @@
     <div class="p-head">
       <div>
         <div class="kicker" id="dashKicker">Overview</div>
-        <h1 id="dashTitle">Website <em>enquiries.</em></h1>
+        <h1 id="dashTitle">Your <em>dashboard.</em></h1>
         <p class="page-sub" id="dashSub"></p>
       </div>
       <div class="head-acts">
@@ -1063,6 +1111,34 @@
             </ol>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD: everything at a glance ===== -->
+    <section id="secDashboard" hidden>
+      <div class="db-top" id="dbTop"></div>
+      <div class="db-grid">
+        <div class="db-box">
+          <div class="head"><div><h3>Needs your attention</h3><p class="hint">Things that are incomplete. Click one to go and fix it.</p></div><button type="button" class="db-link" id="dbRefresh">Refresh</button></div>
+          <div id="dbTodo"></div>
+        </div>
+        <div class="db-box">
+          <h3>Quick actions</h3><p class="hint">The things you do most often.</p>
+          <div class="db-quick">
+            <button type="button" class="btn btn-solid btn-sm" data-dgo="new-investor">+ Add investor</button>
+            <button type="button" class="btn btn-line btn-sm" data-dgo="import">Import Excel</button>
+            <button type="button" class="btn btn-line btn-sm" data-dgo="new-project">+ Add project</button>
+            <button type="button" class="btn btn-line btn-sm" data-dgo="share">Share documents</button>
+          </div>
+        </div>
+      </div>
+      <div class="db-grid">
+        <div class="db-box"><div class="head"><div><h3>Latest enquiries</h3><p class="hint">The newest five from the website forms.</p></div><button type="button" class="db-link" data-dgo="enquiries">View all</button></div><div class="db-list" id="dbEnq"></div></div>
+        <div class="db-box"><div class="head"><div><h3>Latest advance payments</h3><p class="hint">The newest five submitted on the website.</p></div><button type="button" class="db-link" data-dgo="advance">View all</button></div><div class="db-list" id="dbAdv"></div></div>
+      </div>
+      <div class="db-grid">
+        <div class="db-box"><h3>Enquiries by type</h3><p class="hint">Which form people are using.</p><div class="db-bars" id="dbTypes"></div></div>
+        <div class="db-box"><h3>Investors by project</h3><p class="hint">How many investors are tagged to each project.</p><div class="db-bars" id="dbProj"></div></div>
       </div>
     </section>
 
@@ -1653,13 +1729,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShot();
    Sections: Enquiries / Projects / Investors
    ===================================================================== */
 const SECTIONS = {
+  'dashboard':    { el: $('secDashboard'),   kicker: 'Overview',  title: 'Your <em>dashboard.</em>', sub: 'Everything on the site at a glance.', load: () => loadDashboard() },
   'advance':      { el: $('secAdvance'),     kicker: 'Overview',  title: 'Advance <em>payments.</em>', sub: 'Details submitted on the website after paying the advance (Ajna, Chikkaballapur). Each one is also sent to the Google Form.', load: () => loadAdvance() },
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
   'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', load: () => loadShare() }
 };
-let section = 'enquiries';
+let section = 'dashboard';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
 navButtons().forEach(b => b.addEventListener('click', () => openSection(b.dataset.sec)));
 function openSection(name){
@@ -1691,14 +1768,73 @@ $('headAction').addEventListener('click', () => {
   else openSection(go);
 });
 
-/* menu counts */
-async function refreshCounts(){
+/* the menu no longer shows counts; the Dashboard does the counting */
+async function refreshCounts(){}
+
+/* ---------- dashboard: one overview built from the four lists ---------- */
+const DB_IC = {
+  enq: '<svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg>',
+  adv: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+  proj: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>',
+  inv: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.8-3.600 3.400-5.500 6.500-5.500s5.700 1.900 6.500 5.500"/><circle cx="17.500" cy="9" r="2.500"/><path d="M16.500 14.600c2.600.2 4.400 1.900 5 5.400"/></svg>'
+};
+async function loadDashboard(){
+  $('dbTop').innerHTML = '<div class="loading" style="grid-column:1/-1">Loading…</div>';
   const [rp, ru, re, ra] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/submissions'), api('/api/admin/advance')]);
-  if (ra.ok) $('cntAdv').textContent = (ra.data.items || []).length || '';
-  if (re.ok) $('cntEnq').textContent = (re.data.items || []).length;
-  if (rp.ok) $('cntProj').textContent = (rp.data.items || []).length;
-  if (ru.ok) $('cntInv').textContent = (ru.data.items || []).length;
+  if (!guard(rp) || !guard(ru) || !guard(re)) return;
+  if (section !== 'dashboard') return;
+  const P = rp.ok ? rp.data.items || [] : [], U = ru.ok ? ru.data.items || [] : [], E = re.ok ? re.data.items || [] : [], A = ra.ok ? ra.data.items || [] : [];
+  if (!rp.ok || !ru.ok || !re.ok) flash('Some numbers could not be loaded. Click Refresh to try again.', 'err');
+  projects = P;
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+  const week = Date.now() - 7 * 864e5, day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }); };
+  const newE = E.filter(i => new Date(i.submittedAt) > week).length, newA = A.filter(i => new Date(i.submittedAt) > week).length;
+  const amount = A.reduce((t, i) => t + (Number(String(i.amount || '').replace(/[^\d.]/g, '')) || 0), 0);
+  const st = k => P.filter(p => p.status === k).length;
+  const canLogin = U.filter(u => u.canLogin !== false && u.active).length;
+  const docs = U.reduce((t, u) => t + (u.documents || 0), 0);
+
+  const card = (go, cls, ic, label, n, sub) => `<button type="button" class="db-card ${cls}" data-dgo="${go}"><span class="top"><span class="lbl">${label}</span><span class="ic">${ic}</span></span><b class="n">${n}</b><span class="sub">${sub}</span><span class="go">Open →</span></button>`;
+  $('dbTop').innerHTML =
+    card('enquiries', '', DB_IC.enq, 'Enquiries', E.length, newE ? plural(newE, 'new one', 'new ones') + ' in the last 7 days' : 'None in the last 7 days') +
+    card('advance', 'green', DB_IC.adv, 'Advance payments', A.length, A.length ? esc(inr(amount)) + ' in total' + (newA ? ' · ' + newA + ' this week' : '') : 'None submitted yet') +
+    card('projects', 'amber', DB_IC.proj, 'Projects', P.length, P.length ? [st('ongoing') && st('ongoing') + ' ongoing', st('upcoming') && st('upcoming') + ' upcoming', st('completed') && st('completed') + ' completed'].filter(Boolean).join(' · ') : 'No projects yet') +
+    card('investors', 'blue', DB_IC.inv, 'Investors', U.length, U.length ? canLogin + ' can sign in · ' + plural(docs, 'document') + ' shared' : 'No investors yet');
+
+  // what is incomplete, most useful first; a line appears only when there is something to do
+  const todo = [
+    [U.filter(u => u.canLogin === false).length, n => plural(n, 'investor has', 'investors have') + ' no login yet (no mobile number or no password)', 'investors'],
+    [U.filter(u => !u.projectIds || !u.projectIds.length).length, n => plural(n, 'investor is', 'investors are') + ' not tagged to any project', 'investors'],
+    [U.filter(u => !u.surveyNumber).length, n => plural(n, 'investor has', 'investors have') + ' no survey number', 'investors'],
+    [U.filter(u => u.canLogin !== false && u.active && !u.lastLoginAt).length, n => plural(n, 'investor has', 'investors have') + ' a login but never signed in', 'investors'],
+    [U.filter(u => !u.active).length, n => plural(n, 'investor account is', 'investor accounts are') + ' switched off', 'investors'],
+    [P.filter(p => !p.mapUrl).length, n => plural(n, 'project has', 'projects have') + ' no map yet', 'projects'],
+    [P.filter(p => !p.imageUrl).length, n => plural(n, 'project has', 'projects have') + ' no photo yet', 'projects'],
+    [P.filter(p => !p.investors).length, n => plural(n, 'project has', 'projects have') + ' no investors tagged', 'projects'],
+    [A.filter(i => !i.sentToGoogle).length, n => plural(n, 'advance payment was', 'advance payments were') + ' not sent to the Google Form', 'advance']
+  ].filter(t => t[0] > 0);
+  $('dbTodo').innerHTML = todo.length
+    ? '<div class="db-todo">' + todo.map(t => `<button type="button" data-dgo="${t[2]}"><b>${t[0]}</b><span>${esc(t[1](t[0]).replace(/^\d+ /, ''))}</span><i>Open →</i></button>`).join('') + '</div>'
+    : '<div class="db-ok"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Nothing is waiting. Everything is set up.</div>';
+
+  const TYPE = { investor: 'Investor', landowner: 'Landowner', interested: 'Interested' };
+  $('dbEnq').innerHTML = E.length ? E.slice(0, 5).map(i => `<div class="r"><div><b>${esc(i.name)}</b><small>${esc(TYPE[i.type] || i.type)}${i.mobile ? ' · ' + esc(i.mobile) : ''}</small></div><span class="when">${esc(day(i.submittedAt))}</span></div>`).join('') : '<div class="db-none">No enquiries yet.</div>';
+  $('dbAdv').innerHTML = A.length ? A.slice().sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt))).slice(0, 5).map(i => `<div class="r"><div><b>${esc(i.fullName)}</b><small>${esc(i.investorType || '')}${i.unitSize ? ' · size ' + esc(i.unitSize) : ''}</small></div><span class="when"><span class="amt">${esc(inr(i.amount))}</span>${esc(day(i.submittedAt))}</span></div>`).join('') : '<div class="db-none">No advance payments yet.</div>';
+
+  const bars = rows => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(r => `<div class="db-bar"><div class="t"><span>${esc(r[0])}</span><span>${r[1]}</span></div><div class="track"><div class="fill" style="width:${Math.round(r[1] / max * 100)}%"></div></div></div>`).join(''); };
+  $('dbTypes').innerHTML = E.length ? bars(Object.keys(TYPE).map(k => [TYPE[k], E.filter(i => i.type === k).length])) : '<div class="db-none">No enquiries yet.</div>';
+  const byProj = P.map(p => [p.name, U.filter(u => (u.projectIds || []).includes(p.id)).length]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $('dbProj').innerHTML = byProj.length ? bars(byProj) : '<div class="db-none">No investors are tagged to a project yet.</div>';
 }
+$('secDashboard').addEventListener('click', e => {
+  const b = e.target.closest('[data-dgo]'); if (!b) return;
+  const go = b.dataset.dgo;
+  if (go === 'new-project') { openSection('projects'); openProjectForm(); }
+  else if (go === 'new-investor') { openSection('investors'); openInvestorForm(); }
+  else if (go === 'import') { openSection('investors'); openImportPage(); }
+  else openSection(go);
+});
+$('dbRefresh').addEventListener('click', loadDashboard);
 
 /* phone: slide-out menu */
 function closeMenu(){ $('side').classList.remove('open'); $('sideBg').hidden = true; }
