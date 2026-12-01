@@ -6,6 +6,8 @@
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
    POST             — { step:'image', kind:'map', contentType, size } → upload link for a project map
    PATCH  ?id=<id>&action=map — { mapPath?, regions:[{ survey, points:[[x,y],…] }] } save the map and the marked survey numbers
+          (regions may also be { kind:'project', points } — the project's land; a project can have several areas —
+           and { kind:'project-geo', geo:[[lat,lng],…] } — the same land drawn on the satellite map)
                       (x,y are 0–1 fractions of the map's width/height; 1 point = a ring, 3+ points = an outlined plot;
                        optional ll:[lat,lng] = where that survey number is on the ground, for "Open in Google Maps")
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
@@ -27,13 +29,25 @@ const MAP_DIR = `${IMAGE_DIR}maps/`;
 function readRegions(list) {
   if (!Array.isArray(list) || list.length > 400) return null;
   const out = [];
+  let boundaries = 0, geoAreas = 0;
   for (const r of list) {
-    const survey = clean(r?.survey, 60);
+    if (r?.kind === 'project-geo') {                                         // land drawn on the satellite map
+      const g = Array.isArray(r.geo) ? r.geo : [];
+      if (g.length < 3 || g.length > 200 || ++geoAreas > 40) return null;
+      const geo = g.map(p => [Number(p?.[0]), Number(p?.[1])]);
+      if (geo.some(([a, b]) => !(a >= -90 && a <= 90 && b >= -180 && b <= 180))) return null;
+      out.push({ kind: 'project-geo', survey: 'Project land (satellite)', geo: geo.map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]) });
+      continue;
+    }
+    const isProject = r?.kind === 'project';
+    const survey = isProject ? 'Project area' : clean(r?.survey, 60);
     const pts = Array.isArray(r?.points) ? r.points : [];
     if (!survey || !pts.length || pts.length > 60) return null;
+    if (isProject && (pts.length < 3 || ++boundaries > 40)) return null;    // an area needs 3+ corners; up to 40 areas
     const points = pts.map(p => [Number(p?.[0]), Number(p?.[1])]);
     if (points.some(([x, y]) => !(x >= 0 && x <= 1 && y >= 0 && y <= 1))) return null;
     const region = { survey, points: points.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) };
+    if (isProject) { region.kind = 'project'; out.push(region); continue; }
     if (r.ll != null) {
       const lat = Number(r.ll?.[0]), lng = Number(r.ll?.[1]);
       if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) || (lat === 0 && lng === 0)) return null;

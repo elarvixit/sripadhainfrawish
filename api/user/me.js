@@ -24,7 +24,11 @@ export default withErrors(async function handler(req, res) {
   const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
     ...p, imageUrl: await link(image_path), mapUrl: await link(map_path),
-    plots: map_path ? (map_regions || []).filter(r => mine.includes(norm(r.survey))) : []
+    plots: map_path ? (map_regions || []).filter(r => !r.kind && mine.includes(norm(r.survey))) : [],
+    // the project's land, as one or more outlined areas (shared by every investor in it; no survey numbers)
+    areas: map_path ? (map_regions || []).filter(r => r.kind === 'project').map(r => r.points) : [],
+    // the same land drawn on the satellite map, as [lat, lng] outlines
+    geoAreas: map_path ? (map_regions || []).filter(r => r.kind === 'project-geo').map(r => r.geo) : []
   })));
   send(res, 200, {
     ...profile,

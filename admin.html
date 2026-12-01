@@ -221,6 +221,18 @@
   .icon-del.with-label{width:auto;gap:7px;padding:0 13px;border-radius:999px;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;white-space:nowrap}
   .icon-del.with-label svg{width:15px;height:15px}
 
+  /* satellite map (draw the project's land) */
+  .geo-view{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,16,11,.72)}
+  .geo-view[hidden]{display:none}
+  .geo-box{display:flex;flex-direction:column;width:min(1200px,100%);height:min(820px,100%);background:#fdfaf2;border-radius:12px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+  .geo-head{display:flex;align-items:center;gap:16px;padding:14px 16px 12px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .geo-head > div:first-child{flex:1;min-width:200px}.geo-head .kicker{margin:0 0 2px}.geo-head h3{margin:0;font-size:1.3rem;font-weight:500}
+  .geo-go{display:flex;gap:6px;flex:1 1 320px;max-width:460px}.geo-go input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font:inherit;font-size:.86rem}
+  .geo-map{flex:1;min-height:0;background:#1b1712;cursor:crosshair}
+  .geo-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+  .geo-hint{flex:1;min-width:220px;font-size:.84rem;color:var(--muted)}
+  @media(max-width:640px){.geo-view{padding:0}.geo-box{height:100%;border-radius:0}}
+
   /* payment-screenshot viewer */
   .shot-view{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(20,16,11,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   .shot-view[hidden]{display:none}
@@ -986,15 +998,21 @@
             <div class="map-box">
               <h4>Mark a survey number</h4>
               <ol><li>Click the <b>corners of the plot</b> on the map (or click once on the number to ring it).</li><li>Type its survey number.</li><li>Click <b>Add to map</b>.</li></ol>
+              <p class="sub2" style="margin:-4px 0 10px;font-size:.8rem">To highlight the <b>project's land</b>: click around an area of it, then <b>Add as project area</b>. If the land is in several pieces, add each piece. Investors see these areas highlighted with their survey number inside.</p>
               <div class="map-draft" id="mapDraft">No points yet — click on the map.</div>
               <input type="text" id="mapSurvey" list="mapSurveyList" maxlength="60" placeholder="Survey number, e.g. 43/2">
               <input type="text" id="mapLL" maxlength="300" placeholder="Google Maps location (optional): paste a link or 12.98, 77.80">
-              <div class="acts"><button type="button" class="mini solid" id="mapAdd" disabled>Add to map</button><button type="button" class="mini" id="mapUndo" disabled>Undo point</button><button type="button" class="mini" id="mapReset" disabled>Clear points</button></div>
+              <div class="acts"><button type="button" class="mini solid" id="mapAdd" disabled>Add to map</button><button type="button" class="mini" id="mapBoundary" disabled title="Click around one area of the project's land, then press this. Repeat for each separate area.">Add as project area</button><button type="button" class="mini" id="mapUndo" disabled>Undo point</button><button type="button" class="mini" id="mapReset" disabled>Clear points</button></div>
             </div>
             <div class="map-box">
               <h4>Marked on this map <span class="sub2" id="mapN"></span></h4>
               <p>Each investor sees the map with only their own survey number highlighted.</p>
               <div class="map-list" id="mapList"></div>
+            </div>
+            <div class="map-box">
+              <h4>Satellite map <span class="sub2" id="geoN"></span></h4>
+              <p>Outline the project's land on a real satellite map too. Investors can switch to it from their project map, with their survey number pinned at its Google Maps location.</p>
+              <div class="acts"><button type="button" class="mini solid" id="geoOpen">Draw on satellite map</button></div>
             </div>
             <div class="map-box">
               <h4>Map file</h4>
@@ -1428,6 +1446,25 @@
     </div>
   </div>
 </aside>
+
+<!-- ===== SATELLITE MAP: draw the project's land ===== -->
+<div class="geo-view" id="geoModal" hidden role="dialog" aria-modal="true" aria-labelledby="geoTitle">
+  <div class="geo-box">
+    <div class="geo-head">
+      <div><div class="kicker">Satellite map</div><h3 id="geoTitle">Outline the project's land</h3></div>
+      <div class="geo-go"><input type="text" id="geoGoIn" placeholder="Go to: paste a Google Maps link or 12.98, 77.80"><button type="button" class="mini" id="geoGo">Go</button></div>
+      <button type="button" class="shot-x" id="geoClose" aria-label="Close">×</button>
+    </div>
+    <div class="geo-map" id="geoMap"></div>
+    <div class="geo-foot">
+      <span class="geo-hint" id="geoHint">Click around one piece of the project's land, then press Add area.</span>
+      <button type="button" class="mini" id="geoUndo" disabled>Undo point</button>
+      <button type="button" class="mini" id="geoClear" disabled>Clear points</button>
+      <button type="button" class="mini solid" id="geoAdd" disabled>Add area</button>
+      <button type="button" class="btn btn-solid btn-sm" id="geoDone">Done</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== PAYMENT SCREENSHOT VIEWER ===== -->
 <div class="shot-view" id="shotView" hidden role="dialog" aria-modal="true" aria-labelledby="shotTitle">
@@ -2354,8 +2391,10 @@ $('projXlsx').addEventListener('click', async () => {
       ['Investors tagged', 12, p => p.investors || 0],
       ['Photo', 8, p => p.imageUrl ? 'Yes' : 'No'],
       ['Map', 8, p => p.mapUrl ? 'Yes' : 'No'],
-      ['Survey numbers on map', 14, p => p.mapUrl ? (p.map_regions || []).length : ''],
-      ['Survey numbers marked', 60, p => p.mapUrl ? [...new Set((p.map_regions || []).map(r => r.survey))].join(', ') : ''],
+      ['Survey numbers on map', 14, p => p.mapUrl ? (p.map_regions || []).filter(r => !r.kind).length : ''],
+      ['Survey numbers marked', 60, p => p.mapUrl ? [...new Set((p.map_regions || []).filter(r => !r.kind).map(r => r.survey))].join(', ') : ''],
+      ['Project areas', 10, p => p.mapUrl ? (p.map_regions || []).filter(r => r.kind === 'project').length : ''],
+      ['Satellite areas', 10, p => p.mapUrl ? (p.map_regions || []).filter(r => r.kind === 'project-geo').length : ''],
       ['Created on', 14, p => xDay(p.created_at)],
       ...(projBin ? [['Deleted on', 14, p => xDay(p.deleted_at)]] : [])
     ], rows);
@@ -2409,8 +2448,13 @@ function renderMap(){
   const d = mapSt.draft.length;
   $('mapDraft').textContent = !has ? 'Upload a map first.' : !d ? 'No points yet — click on the map.' : d === 1 ? '1 point — this will ring the number. Click more corners to outline the plot instead.' : d === 2 ? '2 points — click at least one more corner, or undo to keep a single pin.' : d + ' corners marked.';
   $('mapAdd').disabled = !(d === 1 || d >= 3); $('mapUndo').disabled = !d; $('mapReset').disabled = !d;
+  $('mapBoundary').disabled = d < 3;
   $('mapN').textContent = mapSt.regions.length ? '(' + mapSt.regions.length + ')' : '';
+  const nGeo = mapSt.regions.filter(r => r.kind === 'project-geo').length;
+  $('geoN').textContent = nGeo ? '(' + nGeo + ' area' + (nGeo === 1 ? '' : 's') + ')' : '';
   $('mapList').innerHTML = mapSt.regions.length ? mapSt.regions.map((r, i) => {
+    if (r.kind === 'project-geo') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project-geo').length; return `<div class="it"><div><b>Satellite area ${nth}</b> <span class="sub2">project land on the satellite map · ${r.geo.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
+    if (r.kind === 'project') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project').length; return `<div class="it"><div><b>Project area ${nth}</b> <span class="sub2">part of the project's land · ${r.points.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
     const who = mapInvestorsFor(r.survey);
     return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}</span>${r.ll ? ` <a class="lnk" href="${esc(gmapsUrl(r.ll))}" target="_blank" rel="noopener" title="Open this survey number in Google Maps">Google Maps ↗</a>` : ''}<small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
   }).join('') : '<div class="sh-none">Nothing marked yet.</div>';
@@ -2423,7 +2467,14 @@ function drawMapSvg(){
   const P = p => (p[0] * W).toFixed(1) + ',' + (p[1] * H).toFixed(1);
   let out = '';
   mapSt.regions.forEach(r => {
+    if (r.kind === 'project-geo') return;                                     // drawn on the satellite map, not here
     const c = mapCentroid(r.points);
+    if (r.kind === 'project') {
+      out += `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(31,59,108,.06)" stroke="#1f3b6c" stroke-width="${2.5 * k}" stroke-dasharray="${10 * k} ${6 * k}"/>`;
+      const top = r.points.reduce((a, p) => p[1] < a[1] ? p : a);
+      out += `<text x="${top[0] * W}" y="${top[1] * H - 8 * k}" text-anchor="middle" font-size="${14 * k}" font-family="Jost,Arial,sans-serif" font-weight="600" fill="#1f3b6c" stroke="#fff" stroke-width="${3.5 * k}" paint-order="stroke">Project area</text>`;
+      return;
+    }
     if (r.points.length === 1) { out += `<circle cx="${c[0] * W}" cy="${c[1] * H}" r="20" fill="rgba(201,138,27,.16)" stroke="#a96b0c" stroke-width="${2 * k}"><title>${esc(r.survey)}</title></circle>`; return; }
     out += `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(201,138,27,.32)" stroke="#a96b0c" stroke-width="${2 * k}"/>`;
     out += `<text x="${c[0] * W}" y="${c[1] * H + (r.points.length === 1 ? -14 * k : 5 * k)}" text-anchor="middle" font-size="${15 * k}" font-family="Jost,Arial,sans-serif" font-weight="600" fill="#3a2607" stroke="#fff" stroke-width="${3.5 * k}" paint-order="stroke">${esc(r.survey)}</text>`;
@@ -2462,7 +2513,92 @@ function addMapRegion(){
   mapSt.regions.push(ll ? { survey, points: mapSt.draft, ll } : { survey, points: mapSt.draft }); mapSt.draft = []; $('mapSurvey').value = ''; $('mapLL').value = '';
   note($('secNotice'), ''); renderMap();
 }
+
+/* Leaflet (the satellite map), loaded only when someone opens it */
+let leafletLoad = null;
+function loadLeaflet(){
+  if (!document.querySelector('link[href*="leaflet@1.9.4"]')) {             // the map needs its stylesheet too
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+  }
+  if (window.L) return Promise.resolve();
+  return leafletLoad || (leafletLoad = new Promise((ok, no) => {
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = ok;
+    js.onerror = () => { leafletLoad = null; no(new Error('Could not load the satellite map. Check your connection and try again.')); };
+    document.head.appendChild(js);
+  }));
+}
+const SAT_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+const SAT_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
+
+/* draw the project's land on the satellite map */
+let geoMap = null, geoLayer = null, geoDraft = [];
+function geoRender(){
+  if (!geoMap || !mapSt) return;
+  geoLayer.clearLayers();
+  mapSt.regions.filter(r => r.kind === 'project-geo').forEach((r, i) => {
+    L.polygon(r.geo, { color: '#fff', weight: 6, opacity: .9, fill: false, interactive: false }).addTo(geoLayer);
+    L.polygon(r.geo, { color: '#d8a33a', weight: 3, dashArray: '10 6', fillColor: '#ffd678', fillOpacity: .15 }).bindTooltip('Satellite area ' + (i + 1)).addTo(geoLayer);
+  });
+  mapSt.regions.filter(r => !r.kind && r.ll).forEach(r =>
+    L.circleMarker(r.ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#e11d48', fillOpacity: 1 }).bindTooltip('Sy. ' + r.survey).addTo(geoLayer));
+  if (geoDraft.length) {
+    L.polyline(geoDraft.length > 2 ? [...geoDraft, geoDraft[0]] : geoDraft, { color: '#4cc3ff', weight: 3, dashArray: '6 5' }).addTo(geoLayer);
+    geoDraft.forEach(p => L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#1f6fb5', fillOpacity: 1 }).addTo(geoLayer));
+  }
+  const d = geoDraft.length;
+  $('geoHint').textContent = !d ? 'Click around one piece of the project’s land, then press Add area.' : d < 3 ? `${d} point${d === 1 ? '' : 's'} — click at least ${3 - d} more corner${3 - d === 1 ? '' : 's'}.` : `${d} corners — press Add area, or keep clicking to follow the edge.`;
+  $('geoAdd').disabled = d < 3; $('geoUndo').disabled = !d; $('geoClear').disabled = !d;
+}
+function geoFit(){
+  const pts = [...mapSt.regions.filter(r => r.kind === 'project-geo').flatMap(r => r.geo), ...mapSt.regions.filter(r => !r.kind && r.ll).map(r => r.ll)];
+  if (pts.length > 1) geoMap.fitBounds(pts, { padding: [40, 40], maxZoom: 18 });
+  else if (pts.length) geoMap.setView(pts[0], 17);
+  else geoMap.setView([13.075, 77.795], 13);                                  // Hoskote, until something is marked
+}
+$('geoOpen').addEventListener('click', async () => {
+  if (!mapSt) return;
+  if (!mapSt.url) return flash('Upload the project map first.', 'err');
+  try { await loadLeaflet(); } catch (e) { return flash(e.message, 'err'); }
+  geoDraft = [];
+  $('geoTitle').textContent = mapSt.name + ' — outline the land';
+  $('geoModal').hidden = false; document.body.style.overflow = 'hidden';
+  if (!geoMap) {
+    geoMap = L.map('geoMap', { zoomControl: true, attributionControl: true });
+    L.tileLayer(SAT_TILES, { maxZoom: 20, maxNativeZoom: 19, attribution: SAT_CREDIT }).addTo(geoMap);
+    L.tileLayer(SAT_LABELS, { maxZoom: 20, maxNativeZoom: 19, opacity: .85 }).addTo(geoMap);
+    geoLayer = L.layerGroup().addTo(geoMap);
+    geoMap.on('click', e => { if (geoDraft.length < 200) { geoDraft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); geoRender(); } });
+  }
+  setTimeout(() => { geoMap.invalidateSize(); geoFit(); geoRender(); }, 30);
+});
+const geoCloseFn = () => { $('geoModal').hidden = true; document.body.style.overflow = ''; geoDraft = []; };
+$('geoClose').addEventListener('click', geoCloseFn);
+$('geoDone').addEventListener('click', geoCloseFn);
+$('geoUndo').addEventListener('click', () => { geoDraft.pop(); geoRender(); });
+$('geoClear').addEventListener('click', () => { geoDraft = []; geoRender(); });
+$('geoAdd').addEventListener('click', () => {
+  if (geoDraft.length < 3) return;
+  const n = mapSt.regions.filter(r => r.kind === 'project-geo').length;
+  mapSt.regions.push({ kind: 'project-geo', survey: 'Project land (satellite)', geo: geoDraft });
+  geoDraft = []; geoRender(); renderMap();
+  flash(`Satellite area ${n + 1} added. Add more pieces if needed; press Done, then Save Map.`);
+});
+$('geoGo').addEventListener('click', () => {
+  const ll = parseLL($('geoGoIn').value);
+  if (!ll) return flash('Paste a Google Maps link, or type a location like 12.9828, 77.7999.', 'err');
+  geoMap.setView(ll, 18);
+});
+$('geoGoIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('geoGo').click(); } });
+
 $('mapAdd').addEventListener('click', addMapRegion);
+$('mapBoundary').addEventListener('click', () => {
+  if (!mapSt || mapSt.draft.length < 3) return;
+  const n = mapSt.regions.filter(r => r.kind === 'project').length;
+  mapSt.regions.splice(n, 0, { kind: 'project', survey: 'Project area', points: mapSt.draft });   // areas listed first
+  mapSt.draft = []; note($('secNotice'), ''); renderMap();
+  flash(`Project area ${n + 1} added. Add more areas if the land is in several pieces, then press Save Map.`);
+});
 $('mapSurvey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('mapAdd').disabled) addMapRegion(); } });
 $('mapList').addEventListener('click', e => { const b = e.target.closest('[data-mdel]'); if (!b) return; mapSt.regions.splice(+b.dataset.mdel, 1); renderMap(); });
 const setMapZoom = z => { mapZoom = Math.min(4, Math.max(1, +z.toFixed(2))); renderMap(); };
