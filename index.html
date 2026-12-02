@@ -489,18 +489,9 @@
   .opp-track::-webkit-scrollbar{display:none}
   .opp-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
   .opp-slide .opp-empty.opp-feature{margin-top:0;width:100%}
-  /* villa slide: same painted look as the Ajna slide, with its own watercolour scene */
-  .opp-feature.opp-feature-villa::before{background:
-      radial-gradient(ellipse 60% 46% at 50% 30%,rgba(253,246,240,.82) 0%,rgba(253,246,240,.4) 55%,rgba(253,246,240,0) 76%),
-      url(assets/villa-scene.jpg) 50% 100%/cover no-repeat,
-      #f1ddd0}
-  .opp-feature.opp-feature-villa .opp-tag{color:#8a6a8a}
-  .opp-feature.opp-feature-villa h3{color:#3f3350}
-  .opp-feature.opp-feature-villa h3 em{color:#9a5f7c;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(196,140,170,.3),rgba(196,140,170,0) 72%) 50% 96%/100% 24% no-repeat}
-  .opp-feature.opp-feature-villa p{color:#5e4d5c}
-  .opp-feature .opp-ctas.opp-ctas.one{grid-template-columns:minmax(0,1fr);width:min(380px,100%)}
-  .opp-feature.opp-feature-villa .btn.btn-solid{background:linear-gradient(180deg,#2b4f86,#1b3460);box-shadow:0 16px 30px -16px rgba(27,52,96,.8)}
-  .opp-feature.opp-feature-villa .btn.btn-solid:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
+  .opp-poster{margin:0;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .opp-poster img{display:block;height:min(700px,78vh);width:auto;max-width:100%;object-fit:contain;border-radius:18px;box-shadow:0 30px 60px -34px rgba(60,35,15,.55)}
+  .opp-poster .btn{background:linear-gradient(180deg,#22407a,#152a52);color:#fff;border:0;box-shadow:0 16px 30px -16px rgba(21,42,82,.8)}
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
   .opp-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -508,7 +499,7 @@
   .opp-dots{display:flex;justify-content:center;gap:10px;margin-top:22px}
   .opp-dots button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:rgba(138,106,63,.3);cursor:pointer;transition:width .35s,background .35s}
   .opp-dots button[aria-current="true"]{width:30px;background:#8a6a3f}
-  @media(max-width:760px){.opp-nav{width:38px;height:38px}.opp-nav.prev{left:2px}.opp-nav.next{right:2px}}
+  @media(max-width:760px){.opp-nav{width:38px;height:38px}.opp-nav.prev{left:2px}.opp-nav.next{right:2px}.opp-poster img{height:auto;width:100%}}
   .opp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:70px}
   .opp-card{
     border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
@@ -653,11 +644,6 @@
         url(assets/ajna-scene.jpg) 63% 100%/auto 300px no-repeat,
         #eccfb6}
     .opp-feature p{font-size:.95rem}
-    .opp-feature.opp-feature-villa::before{background:
-        radial-gradient(ellipse 100% 45% at 50% 30%,rgba(253,246,240,.85) 0%,rgba(253,246,240,.35) 65%,rgba(253,246,240,0) 90%),
-        linear-gradient(180deg,#f1ddd0 0,#f1ddd0 calc(100% - 300px),rgba(241,221,208,0) calc(100% - 210px)),
-        url(assets/villa-scene.jpg) 58% 100%/auto 300px no-repeat,
-        #f1ddd0}
   }
   .brochure-unlock{margin:34px auto 0;max-width:440px;padding-top:30px;border-top:1px solid var(--accent-line)}
   .brochure-unlock p{margin-bottom:22px}
@@ -1103,18 +1089,10 @@
     </div>
     </div>
     <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
-      <div class="opp-empty opp-feature opp-feature-villa">
-        <div class="opp-panel">
-          <div class="opp-tag">Villas · Landowner Model</div>
-          <h3>Villa living, <em>coming&nbsp;soon.</em></h3>
-          <p>Our next project is a villa community, built on a landowner model and set among gardens, open lawns and quiet green streets.</p>
-          <p>Register your interest and you will be among the first to receive the project details when it opens.</p>
-          <div class="opp-ctas one">
-            <a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a>
-          </div>
-        </div>
-        <span class="opp-caption">Artistic impression</span>
-      </div>
+      <figure class="opp-poster">
+        <img src="assets/villa-coming-soon.webp" width="1216" height="1294" loading="lazy" alt="Sripadha Infrawish — Upcoming Villa Project, Landowner Model. Coming soon.">
+        <figcaption><a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a></figcaption>
+      </figure>
     </div>
     </div>
     <button type="button" class="opp-nav prev" id="oppPrev" aria-label="Previous opportunity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
