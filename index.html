@@ -1672,7 +1672,7 @@ document.querySelectorAll('.faq-item').forEach(item => {
 });
 
 /* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
-/* ---------- opportunities carousel: moves on its own every 6s; pauses while hovered, touched, focused or off-screen ---------- */
+/* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; a click or swipe restarts the count ---------- */
 (() => {
   const track = document.getElementById('oppTrack'); if (!track) return;
   const slides = [...track.children], dots = document.getElementById('oppDots');
@@ -1680,21 +1680,19 @@ document.querySelectorAll('.faq-item').forEach(item => {
   let cur = 0, timer = null, hold = false, seen = false;
   dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join('');
   const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false'));
-  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: 'smooth' }); mark(); };
+  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
   const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); if (!reduce && !hold && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 6000); };
+  const start = () => { stop(); if (!hold && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 5000); };
   // keep the dots right when someone swipes or scrolls the track by hand
   let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; mark(); } }, 80); }, { passive: true });
   document.getElementById('oppPrev').addEventListener('click', () => { go(cur - 1); start(); });
   document.getElementById('oppNext').addEventListener('click', () => { go(cur + 1); start(); });
   dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target.closest('button')); if (i >= 0) { go(i); start(); } });
   const box = track.parentElement;
-  const pause = on => { hold = on; on ? stop() : start(); };
-  box.addEventListener('mouseenter', () => pause(true)); box.addEventListener('mouseleave', () => pause(false));
-  box.addEventListener('focusin', () => pause(true)); box.addEventListener('focusout', () => pause(false));
-  track.addEventListener('touchstart', () => pause(true), { passive: true }); track.addEventListener('touchend', () => setTimeout(() => pause(false), 4000), { passive: true });
+  track.addEventListener('touchstart', () => { hold = true; stop(); }, { passive: true });
+  track.addEventListener('touchend', () => { hold = false; start(); }, { passive: true });
   document.addEventListener('visibilitychange', start);
-  new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .35 }).observe(box);
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .1 }).observe(box);
   mark();
 })();
 document.querySelectorAll('a[data-interest]').forEach(a => {
