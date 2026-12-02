@@ -586,7 +586,7 @@
   .opp-poster .vp{width:100%;height:100%;min-height:560px;aspect-ratio:auto;margin:0 auto}
   .opp-poster .vp-photo{height:56%;background-position:50% 72%}
   .vp-copy .vp-cta{display:flex;justify-content:center;margin-top:calc(5*var(--u))}
-  .vp-copy .vp-cta .btn{position:relative;z-index:6}
+  .vp-copy .vp-cta .btn{position:relative;z-index:6;border:0;cursor:pointer;font-family:inherit;line-height:inherit}
   .vp.open .vp-cta{transition-delay:2.05s}
   /* feather the poster's edges into the page, like the Ajna slide */
   .opp-poster .vp{border-radius:0;box-shadow:none;
@@ -1178,7 +1178,7 @@
         <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
         <div class="opp-ctas">
           <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
-          <button type="button" class="btn btn-interest" id="interestBtn">I'm Interested <span class="ar">→</span></button>
+          <button type="button" class="btn btn-interest" id="interestBtn" data-im-project="Ajna – Chikkaballapur" data-im-kicker="Ajna · Chikkaballapur" data-im-name="Ajna">I'm Interested <span class="ar">→</span></button>
           <a href="/advance-payment" class="btn btn-advance">Paid Advance? Submit Details <span class="ar">→</span></a>
         </div>
       </div>
@@ -1202,7 +1202,7 @@
           <h3 class="vp-h">Villa <em>Project</em></h3>
           <div class="vp-model">Landowner Model</div>
           <div class="vp-soon">Coming Soon</div>
-          <div class="vp-cta"><a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a></div>
+          <div class="vp-cta"><button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button></div>
           </div>
           <span class="vp-cap">Artistic impression</span>
           <div class="vp-cur l"></div>
@@ -1514,22 +1514,22 @@
     <button class="modal-close" data-close aria-label="Close dialog" style="border-color:var(--line-strong);background:var(--bg);color:var(--ink)">✕</button>
     <div class="modal-body">
       <div class="im-intro">
-        <div class="kicker-sm">Ajna · Chikkaballapur</div>
+        <div class="kicker-sm" id="imKicker">Ajna · Chikkaballapur</div>
         <h3 id="interestTitle">I'm interested.</h3>
-        <p class="lead">Leave your name and number, and our team will call you with the details of Ajna.</p>
+        <p class="lead">Leave your name and number, and our team will call you with the details of <span class="im-name">Ajna</span>.</p>
       </div>
       <form class="fields" id="interestForm" novalidate>
         <div class="field"><label for="im-name">Name *</label><input id="im-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
         <div class="field"><label for="im-mobile">Phone number *</label><input id="im-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
         <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
-        <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish about Ajna.</span></label>
+        <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish about <span class="im-name">Ajna</span>.</span></label>
         <p class="form-err" role="alert" hidden></p>
         <button type="submit" class="btn btn-solid" style="grid-column:1/-1">Send <span class="ar">→</span></button>
       </form>
       <div class="im-done" role="status">
         <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h3>Thank you.</h3>
-        <p class="lead" style="margin-bottom:0">We've noted your interest in Ajna. Our team will call you shortly.</p>
+        <p class="lead" style="margin-bottom:0">We've noted your interest in <span class="im-name">Ajna</span>. Our team will call you shortly.</p>
       </div>
     </div>
   </div>
@@ -2004,15 +2004,19 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
 
 /* ---------- "I'm Interested" (Ajna): name + phone, saved as an 'interested' enquiry ---------- */
 (() => {
-  const modal = document.getElementById('interestModal'), btn = document.getElementById('interestBtn');
-  if (!modal || !btn) return;
+  const modal = document.getElementById('interestModal'), btns = document.querySelectorAll('[data-im-project]');
+  if (!modal || !btns.length) return;
+  let project = 'Ajna – Chikkaballapur';
   const form = document.getElementById('interestForm'), err = form.querySelector('.form-err');
   const name = document.getElementById('im-name'), mobile = document.getElementById('im-mobile'), consent = form.querySelector('.consent input');
-  btn.addEventListener('click', () => {
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    project = btn.dataset.imProject;
+    document.getElementById('imKicker').textContent = btn.dataset.imKicker;
+    modal.querySelectorAll('.im-name').forEach(el => { el.textContent = btn.dataset.imName; });
     modal.classList.remove('done'); err.hidden = true;
     openModal(modal);
     setTimeout(() => name.focus(), 60);
-  });
+  }));
   mobile.addEventListener('input', () => {
     let d = mobile.value.replace(/\D/g, '');
     if (d.length > 10) d = d.replace(/^(91|0)/, '');
@@ -2028,7 +2032,7 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
     const send = form.querySelector('button[type=submit]'); send.disabled = true;
     try {
       const r = await fetch('/api/submit', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
-        type:'interested', name: name.value.trim(), mobile: mobile.value, location:'Ajna – Chikkaballapur',
+        type:'interested', name: name.value.trim(), mobile: mobile.value, location: project,
         consent:true, website: form.querySelector('.hp input').value, page: location.href }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
@@ -2077,7 +2081,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
   }, { threshold: [0, .05, .45, .7] }).observe(p);
   p.addEventListener('click', function(e){
-    if (e.target.closest('a')) return;
+    if (e.target.closest('a,button')) return;
     if (!p.classList.contains('open')) return open();
     p.classList.remove('open'); clearTimeout(t); t = setTimeout(open, 1300);
   });

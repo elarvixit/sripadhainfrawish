@@ -9,7 +9,7 @@ const FIELDS = {
   // quick "I'm Interested" pop-up (Ajna section): just name + mobile; project details are filled in below
   interested: { required: ['name', 'mobile'], optional: ['interest', 'location'] }
 };
-const INTERESTED_PROJECTS = { 'Ajna – Chikkaballapur': 'Farm Land' };
+const INTERESTED_PROJECTS = { 'Ajna – Chikkaballapur': 'Farm Land', 'Upcoming Villa Project': 'Villa' };
 
 const REFERRED_BY = ['Friend', 'Existing Investor', 'Others'];
 
