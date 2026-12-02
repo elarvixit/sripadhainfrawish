@@ -493,7 +493,7 @@
   /* ===== Villa poster (curtain animation) (self-contained; all sizes scale with the poster width) ===== */
   .vp{--navy:#14295a;--gold:#9a7a4c;--paper:#f6f1e7;
     position:relative;width:min(608px,100%);aspect-ratio:1216/1294;overflow:hidden;
-    container-type:inline-size;background:var(--paper);border-radius:14px;
+    container-type:size;--u:min(1cqw,.75cqh);background:var(--paper);border-radius:14px;
     box-shadow:0 30px 60px -34px rgba(60,35,15,.55);font-family:Jost,system-ui,sans-serif;cursor:pointer;
     -webkit-tap-highlight-color:transparent}
   /* paper grain */
@@ -505,19 +505,19 @@
     -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 12%,rgba(0,0,0,.8) 24%,#000 34%);
             mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 12%,rgba(0,0,0,.8) 24%,#000 34%)}
   .vp-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,241,231,0) 40%,rgba(30,24,14,.18) 100%)}
-  .vp-cap{position:absolute;right:11.5cqw;bottom:3.4cqw;z-index:2;font-size:1.55cqw;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+  .vp-cap{position:absolute;right:calc(11.5*var(--u));bottom:calc(3.4*var(--u));z-index:2;font-size:calc(1.55*var(--u));letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.82)}
 
   .vp-copy{position:absolute;left:0;right:0;top:9.5%;z-index:2;text-align:center;color:var(--navy)}
-  .vp-logo{display:block;width:41cqw;height:auto;margin:0 auto}
-  .vp-rule{display:block;width:9cqw;height:1px;margin:5.2cqw auto 4.4cqw;background:var(--gold)}
-  .vp-up{font-size:2.35cqw;font-weight:500;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);padding-left:.42em}
-  .vp-h{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:11.4cqw;line-height:.95;margin:1.6cqw 0 0;letter-spacing:-.005em}
+  .vp-logo{display:block;width:calc(41*var(--u));height:auto;margin:0 auto}
+  .vp-rule{display:block;width:calc(9*var(--u));height:1px;margin:calc(5.2*var(--u)) auto calc(4.4*var(--u));background:var(--gold)}
+  .vp-up{font-size:calc(2.35*var(--u));font-weight:500;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);padding-left:.42em}
+  .vp-h{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:calc(11.4*var(--u));line-height:.95;margin:calc(1.6*var(--u)) 0 0;letter-spacing:-.005em}
   .vp-h em{font-style:italic;font-weight:400}
-  .vp-model{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:3.3cqw;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:3.5cqw;font-style:italic;color:#3a3f55}
-  .vp-model:before,.vp-model:after{content:"";width:5.5cqw;height:1px;background:rgba(154,122,76,.7)}
-  .vp-soon{display:inline-block;margin-top:5cqw;padding:1.7cqw 3.6cqw 1.6cqw 4.2cqw;border:1px solid rgba(20,41,90,.55);border-radius:999px;
-    font-size:2.3cqw;font-weight:500;letter-spacing:.44em;text-transform:uppercase;color:var(--navy);background:rgba(246,241,231,.6)}
+  .vp-model{display:flex;align-items:center;justify-content:center;gap:calc(2.4*var(--u));margin-top:calc(3.3*var(--u));
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:calc(3.5*var(--u));font-style:italic;color:#3a3f55}
+  .vp-model:before,.vp-model:after{content:"";width:calc(5.5*var(--u));height:1px;background:rgba(154,122,76,.7)}
+  .vp-soon{display:inline-block;margin-top:calc(5*var(--u));padding:calc(1.7*var(--u)) calc(3.6*var(--u)) calc(1.6*var(--u)) calc(4.2*var(--u));border:1px solid rgba(20,41,90,.55);border-radius:999px;
+    font-size:calc(2.3*var(--u));font-weight:500;letter-spacing:.44em;text-transform:uppercase;color:var(--navy);background:rgba(246,241,231,.6)}
 
   /* ===== Curtains ===== */
   .vp-cur{position:absolute;top:0;bottom:0;width:50.5%;z-index:4;pointer-events:none;
@@ -534,7 +534,7 @@
   /* fabric texture + a flat woven gold border on the meeting edge */
   .vp-cur:before{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4 .08' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .vp-cur:after{content:"";position:absolute;top:0;bottom:0;width:1.5cqw;
+  .vp-cur:after{content:"";position:absolute;top:0;bottom:0;width:calc(1.5*var(--u));
     background:linear-gradient(90deg,#6e5226 0,#b8955a 18%,#d2b47a 30%,#9c7a43 52%,#c8a86c 72%,#6e5226 100%)}
   .vp-cur.l:after{right:0}
   .vp-cur.r:after{left:0}
@@ -554,15 +554,15 @@
   .vp-cur:after{transition:opacity .6s}
   .vp.open .vp-cur:after{opacity:0}
   /* gold tie-back cords where the drapes are gathered */
-  .vp-tie{position:absolute;top:58.5%;z-index:5;width:5.6cqw;height:2.2cqw;border-radius:999px;pointer-events:none;opacity:0;
+  .vp-tie{position:absolute;top:58.5%;z-index:5;width:calc(5.6*var(--u));height:calc(2.2*var(--u));border-radius:999px;pointer-events:none;opacity:0;
     background:linear-gradient(180deg,#d6b87e,#a5824a 55%,#6e5226);box-shadow:0 2px 4px rgba(0,0,0,.35);transition:opacity .5s}
-  .vp-tie.l{left:.6cqw;transform:rotate(-8deg)}
-  .vp-tie.r{right:.6cqw;transform:rotate(8deg)}
+  .vp-tie.l{left:calc(.6*var(--u));transform:rotate(-8deg)}
+  .vp-tie.r{right:calc(.6*var(--u));transform:rotate(8deg)}
   .vp.open .vp-tie{opacity:1;transition-delay:2.3s}
   .vp:not(.open) .vp-tie{transition-delay:0s;transition-duration:.2s}
 
   /* copy and photo come forward as the stage opens */
-  .vp-copy>*,.vp-photo,.vp-cap{opacity:0;transform:translateY(1.4cqw);transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+  .vp-copy>*,.vp-photo,.vp-cap{opacity:0;transform:translateY(calc(1.4*var(--u)));transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
   .vp-photo{transform:scale(1.04);transform-origin:50% 100%}
   .vp.open .vp-copy>*,.vp.open .vp-photo,.vp.open .vp-cap{opacity:1;transform:none}
   .vp.open .vp-photo{transition-delay:.7s;transition-duration:1.6s,3.2s}
@@ -581,8 +581,19 @@
   @media (prefers-reduced-motion:reduce){
     .vp *,.vp *:before,.vp *:after{transition:none!important}
   }
-  .opp-poster .vp{width:min(658px,73.3vh,100%);margin:0 auto}
-  @media(max-width:760px){.opp-poster .vp{width:100%}}
+  /* villa slide fills the same box as the Ajna slide */
+  .opp-slide-villa .opp-poster{height:100%;max-width:1120px}
+  .opp-poster .vp{width:100%;height:100%;min-height:560px;aspect-ratio:auto;margin:0 auto}
+  .opp-poster .vp-photo{height:56%;background-position:50% 72%}
+  .vp-copy .vp-cta{display:flex;justify-content:center;margin-top:calc(5*var(--u))}
+  .vp-copy .vp-cta .btn{position:relative;z-index:6}
+  .vp.open .vp-cta{transition-delay:2.05s}
+  /* feather the poster's edges into the page, like the Ajna slide */
+  .opp-poster .vp{border-radius:0;box-shadow:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-composite:intersect}
   .opp-poster .btn{background:linear-gradient(180deg,#22407a,#152a52);color:#fff;border:0;box-shadow:0 16px 30px -16px rgba(21,42,82,.8)}
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
@@ -1191,6 +1202,7 @@
           <h3 class="vp-h">Villa <em>Project</em></h3>
           <div class="vp-model">Landowner Model</div>
           <div class="vp-soon">Coming Soon</div>
+          <div class="vp-cta"><a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a></div>
           </div>
           <span class="vp-cap">Artistic impression</span>
           <div class="vp-cur l"></div>
@@ -1198,7 +1210,6 @@
           <span class="vp-tie l"></span><span class="vp-tie r"></span>
           <div class="vp-pel"></div>
         </div>
-        <figcaption><a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a></figcaption>
       </figure>
     </div>
     </div>
@@ -2065,7 +2076,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
       else if (e.intersectionRatio < .05) p.classList.remove('open');
     });
   }, { threshold: [0, .05, .45, .7] }).observe(p);
-  p.addEventListener('click', function(){
+  p.addEventListener('click', function(e){
+    if (e.target.closest('a')) return;
     if (!p.classList.contains('open')) return open();
     p.classList.remove('open'); clearTimeout(t); t = setTimeout(open, 1300);
   });
