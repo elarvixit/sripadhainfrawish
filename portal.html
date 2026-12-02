@@ -283,16 +283,14 @@ const DOC_IC = '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M1
 const PIN_IC = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 /* links that open the investor's own survey number(s) on Google Maps (satellite) in a new tab */
 const TAB_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-function gmLinks(p){
+function gmLinks(p, verb = 'open in'){
   const seen = new Set();
-  return (p.plots || []).filter(r => Array.isArray(r.ll) && !seen.has(r.ll.join()) && seen.add(r.ll.join()))
-    .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — open in Google Maps ↗</a>`).join('');
-}
-/* on the project card: the investor's survey number opens our own satellite map, zoomed onto it (no new tab) */
-function satLinks(p){
-  if (!p.mapUrl) return '';
-  const sat = mvSatPoints(p); if (!sat.areas.length && !sat.pins.length) return '';
-  return [...new Set(sat.pins.map(r => r.survey))].map(sv => `<button type="button" class="gm-link" data-map="${esc(p.id)}" data-sy="${esc(sv)}">${PIN_IC}Sy. ${esc(sv)} — view on satellite map</button>`).join('');
+  return (p.plots || []).map(r => {                                   // the survey number's point, or the middle of its outline
+      if (Array.isArray(r.ll)) return { survey: r.survey, ll: r.ll };
+      if (Array.isArray(r.geo) && r.geo.length >= 3) return { survey: r.survey, ll: [r.geo.reduce((s, q) => s + q[0], 0) / r.geo.length, r.geo.reduce((s, q) => s + q[1], 0) / r.geo.length].map(v => +v.toFixed(6)) };
+      return null;
+    }).filter(r => r && !seen.has(r.survey) && seen.add(r.survey))
+    .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — ${verb} Google Maps ↗</a>`).join('');
 }
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
@@ -317,7 +315,7 @@ async function load(){
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
-      ${(satLinks(p) || gmLinks(p)) ? `<div class="gm-row">${satLinks(p) || gmLinks(p)}</div>` : ''}
+      ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p, 'view on')}</div>` : ''}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
