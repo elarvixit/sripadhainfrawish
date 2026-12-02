@@ -153,6 +153,8 @@
   /* project map: a window over the portal (the page stays visible, dimmed, behind it) */
   .mv-backdrop{position:fixed;inset:0;z-index:79;background:rgba(27,23,18,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
   .mv-backdrop[hidden]{display:none}
+  body.map-tab .mv-backdrop{display:none}
+  body.map-tab #mapViewer{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
   #mapViewer{inset:28px;margin:auto;width:min(1120px,calc(100vw - 56px));height:min(780px,calc(100vh - 56px));height:min(780px,calc(100dvh - 56px));
     border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 1px rgba(239,233,219,.08)}
   @media(max-width:640px){#mapViewer{inset:10px;width:calc(100vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px);border-radius:12px}}
@@ -280,6 +282,7 @@ const PH_ART = '<svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="x
 const DOC_IC = '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>';
 const PIN_IC = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 /* links that open the investor's own survey number(s) on Google Maps (satellite) in a new tab */
+const TAB_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 function gmLinks(p){
   const seen = new Set();
   return (p.plots || []).filter(r => Array.isArray(r.ll) && !seen.has(r.ll.join()) && seen.add(r.ll.join()))
@@ -324,6 +327,8 @@ async function load(){
   renderFilters();
   renderDocs();
   $('loading').hidden = true; $('app').hidden = false;
+  const qs = new URLSearchParams(location.search), mapId = qs.get('map');
+  if (mapId && me.projects.some(p => p.id === mapId && p.mapUrl)) { document.body.classList.add('map-tab'); openMap(mapId, qs.get('sy') || undefined); }
 }
 function renderFilters(){
   const projNames = [...new Set(docs.map(d => d.project).filter(Boolean))];
@@ -577,7 +582,9 @@ function openMap(id, focusSurvey){
   const mine = [...new Set((p.plots || []).map(x => x.survey))];
   const projKey = (p.areas || []).some(a => a && a.length >= 3) ? '<span class="mv-key mv-proj">Project land highlighted</span>' : '';
   $('mvSub').innerHTML = projKey + (mine.length ? `<span class="mv-key">Your survey number${mine.length === 1 ? '' : 's'} ${esc(mine.join(', '))} ${mine.length === 1 ? 'is' : 'are'} highlighted</span>` : '<span>Your survey number is not marked on this map yet</span>');
-  if (gmLinks(p)) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}</div>`;
+  const newTab = document.body.classList.contains('map-tab') ? ''
+    : `<a class="gm-link" href="${esc(location.pathname + '?map=' + encodeURIComponent(p.id) + (focusSurvey ? '&sy=' + encodeURIComponent(focusSurvey) : ''))}" target="_blank" rel="noopener">${TAB_IC}Open in new tab ↗</a>`;
+  if (gmLinks(p) || newTab) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}${newTab}</div>`;
   $('mvSvg').innerHTML = '';
   $('mvBackdrop').hidden = false; $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
   // opens on the satellite map when the project has one (the layout map is one click away)
@@ -586,7 +593,8 @@ function openMap(id, focusSurvey){
   $('mvImg').onload = show;
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
-function closeMap(){ $('mapViewer').hidden = true; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null; }
+function closeMap(){ $('mapViewer').hidden = true; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null;
+  if (document.body.classList.contains('map-tab')) { document.body.classList.remove('map-tab'); history.replaceState(null, '', location.pathname); } }
 $('mvBackdrop').addEventListener('click', closeMap);
 $('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map, b.dataset.sy); });
 $('mvClose').addEventListener('click', closeMap);
