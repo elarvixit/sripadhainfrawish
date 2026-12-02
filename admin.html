@@ -1015,6 +1015,12 @@
               <div class="acts"><button type="button" class="mini solid" id="geoOpen">Draw on satellite map</button></div>
             </div>
             <div class="map-box">
+              <h4>Survey shapes file</h4>
+              <p>Have a shapes file made from the surveyor's boundary chart (.json)? Import it to mark the project's land and every survey number exactly, on this map and on the satellite map. Upload the matching map image first.</p>
+              <div class="acts"><button type="button" class="mini solid" id="shapesPick">Import shapes file</button></div>
+              <input type="file" id="shapesFile" accept=".json,application/json" hidden>
+            </div>
+            <div class="map-box">
               <h4>Map file</h4>
               <div class="acts"><button type="button" class="mini" id="mapChange">Change map</button><button type="button" class="mini danger" id="mapRemove">Remove map</button></div>
             </div>
@@ -2456,7 +2462,7 @@ function renderMap(){
     if (r.kind === 'project-geo') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project-geo').length; return `<div class="it"><div><b>Satellite area ${nth}</b> <span class="sub2">project land on the satellite map · ${r.geo.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
     if (r.kind === 'project') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project').length; return `<div class="it"><div><b>Project area ${nth}</b> <span class="sub2">part of the project's land · ${r.points.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
     const who = mapInvestorsFor(r.survey);
-    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}</span>${r.ll ? ` <a class="lnk" href="${esc(gmapsUrl(r.ll))}" target="_blank" rel="noopener" title="Open this survey number in Google Maps">Google Maps ↗</a>` : ''}<small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
+    return `<div class="it"><div><b>${esc(r.survey)}</b> <span class="sub2">${r.points.length === 1 ? 'ring' : 'plot'}${r.geo ? ' · satellite outline' : ''}</span>${r.ll ? ` <a class="lnk" href="${esc(gmapsUrl(r.ll))}" target="_blank" rel="noopener" title="Open this survey number in Google Maps">Google Maps ↗</a>` : ''}<small class="${who.length ? '' : 'warn'}">${who.length ? esc(who.map(u => u.name).join(', ')) : 'No investor has this survey number yet'}</small></div><button type="button" class="mini danger" data-mdel="${i}">Remove</button></div>`;
   }).join('') : '<div class="sh-none">Nothing marked yet.</div>';
 }
 function drawMapSvg(){
@@ -2621,6 +2627,26 @@ async function mapFileToBlob(file){
   }
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Could not read that file.')), 'image/jpeg', 0.9));
 }
+/* import a survey shapes file: { regions:[…] } made from the surveyor's boundary chart (project land +
+   every survey number, each with its outline on this map and on the satellite map) */
+$('shapesPick').addEventListener('click', () => { if (!mapSt || !mapSt.url) return flash('Upload the map image that goes with the shapes file first.', 'err'); $('shapesFile').click(); });
+$('shapesFile').addEventListener('change', async () => {
+  const file = $('shapesFile').files[0]; $('shapesFile').value = '';
+  if (!file || !mapSt) return;
+  try {
+    const data = JSON.parse(await file.text()), list = Array.isArray(data) ? data : data && data.regions;
+    const ok = Array.isArray(list) && list.length && list.length <= 400 && list.every(r => r && (r.kind === 'project-geo' ? Array.isArray(r.geo) : Array.isArray(r.points)));
+    if (!ok) throw new Error('That file is not a survey shapes file.');
+    const nSv = new Set(list.filter(r => !r.kind).map(r => r.survey)).size;
+    if (mapSt.regions.length && !confirm(`Replace everything marked on this map with the ${nSv} survey numbers and project land from "${file.name}"?
+
+Nothing changes until you click Save Map.`)) return;
+    mapSt.regions = list.map(r => r.kind === 'project-geo' ? { kind: r.kind, survey: r.survey, geo: r.geo }
+      : Object.assign({ survey: r.kind === 'project' ? 'Project area' : String(r.survey || ''), points: r.points }, r.kind ? { kind: r.kind } : {}, r.ll ? { ll: r.ll } : {}, r.geo ? { geo: r.geo } : {}));
+    mapSt.draft = []; note($('secNotice'), ''); renderMap();
+    flash(`Imported ${nSv} survey numbers and the project's land. Check the map, then press Save Map.`);
+  } catch (err) { flash(err instanceof SyntaxError ? 'That file could not be read (not valid JSON).' : err.message, 'err'); }
+});
 $('mapPick').addEventListener('click', () => $('mapFile').click());
 $('mapChange').addEventListener('click', () => $('mapFile').click());
 $('mapFile').addEventListener('change', async () => {

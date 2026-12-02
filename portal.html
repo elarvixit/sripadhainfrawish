@@ -115,6 +115,7 @@
   .mv-geo[hidden]{display:none}
   .mv-geo .mv-sy{background:#e11d48;color:#fff;border:0;border-radius:4px;font:700 12px Jost,Arial,sans-serif;padding:3px 7px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .mv-geo .mv-sy::before{border-top-color:#e11d48}
+  .mv-geo path.mv-geo-mine{animation:minePulse 1.8s ease-in-out infinite}
   .mv-key.mv-proj::before{border-radius:3px;background:rgba(255,214,120,.25);border:2px dashed #d8a33a}
   .mv-key + .mv-key{margin-left:14px}
   .mv-key::before{content:"";width:12px;height:12px;border-radius:50%;background:rgba(225,29,72,.35);border:2px solid #e11d48}
@@ -277,6 +278,12 @@ function gmLinks(p){
   return (p.plots || []).filter(r => Array.isArray(r.ll) && !seen.has(r.ll.join()) && seen.add(r.ll.join()))
     .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — open in Google Maps ↗</a>`).join('');
 }
+/* on the project card: the investor's survey number opens our own satellite map, zoomed onto it (no new tab) */
+function satLinks(p){
+  if (!p.mapUrl) return '';
+  const sat = mvSatPoints(p); if (!sat.areas.length && !sat.pins.length) return '';
+  return [...new Set(sat.pins.map(r => r.survey))].map(sv => `<button type="button" class="gm-link" data-map="${esc(p.id)}" data-sy="${esc(sv)}">${PIN_IC}Sy. ${esc(sv)} — view on satellite map</button>`).join('');
+}
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
@@ -300,7 +307,7 @@ async function load(){
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
-      ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p)}</div>` : ''}
+      ${(satLinks(p) || gmLinks(p)) ? `<div class="gm-row">${satLinks(p) || gmLinks(p)}</div>` : ''}
       <div class="proj-foot"><div class="line">${n
         ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
@@ -424,7 +431,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- project map viewer ---------- */
-let mvProj = null, mvScale = 1;
+let mvProj = null, mvScale = 1, mvFocus = null;
 function mvDraw(){
   const img = $('mvImg'), svg = $('mvSvg');
   if (!mvProj || !img.naturalWidth) { svg.innerHTML = ''; return; }
@@ -460,7 +467,7 @@ function mvLayout(center){
   // centre on the project (nudged up a little so its name above the outline shows too), else on the plot
   const focus = !center ? null : b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2 - .02]
     : first ? [first.points.reduce((a, p) => a + p[0], 0) / first.points.length, first.points.reduce((a, p) => a + p[1], 0) / first.points.length] : null;
-  if (focus) requestAnimationFrame(() => {
+  if (focus && !mvSatOn) requestAnimationFrame(() => {   // not while the satellite map covers the viewer
     const [x, y] = focus;
     const st = $('mvStage'), body = $('mvBody');
     // measure the map relative to the scrolling area itself (offsetTop would include the title bar)
@@ -507,7 +514,7 @@ const SAT_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
 
 /* satellite view of the project: land outlined, everything else dimmed, survey number pinned */
 let mvGeoMap = null, mvGeoLayer = null, mvSatOn = false;
-function mvSatPoints(p){ return { areas: (p.geoAreas || []).filter(a => a && a.length >= 3), pins: (p.plots || []).filter(r => r.ll) }; }
+function mvSatPoints(p){ return { areas: (p.geoAreas || []).filter(a => a && a.length >= 3), pins: (p.plots || []).filter(r => r.ll || (r.geo && r.geo.length >= 3)) }; }
 async function mvSetSat(on){
   mvSatOn = on;
   $('mvSat').classList.toggle('on', on); $('mvSat').textContent = on ? 'Layout map' : 'Satellite';
@@ -515,6 +522,7 @@ async function mvSetSat(on){
   $('mvGeo').hidden = !on;
   // the satellite layer covers the viewer: park the layout map at the top and stop it scrolling underneath
   const body = $('mvBody'); if (on) body.scrollTo(0, 0); body.style.overflow = on ? 'hidden' : '';
+  if (!on && mvProj && $('mvImg').complete && $('mvImg').naturalWidth) { const fit = mvFitScale(); if (fit) mvScale = fit; mvLayout(true); }   // back on the layout map: fit the project
   if (!on || !mvProj) return;
   try { await loadLeaflet(); } catch (e) { $('mvGeo').innerHTML = `<p style="color:#efe9db;padding:24px">${esc(e.message)}</p>`; return; }
   if (!mvGeoMap) {
@@ -522,6 +530,8 @@ async function mvSetSat(on){
     L.tileLayer(SAT_TILES, { maxZoom: 20, maxNativeZoom: 19, attribution: SAT_CREDIT }).addTo(mvGeoMap);
     L.tileLayer(SAT_LABELS, { maxZoom: 20, maxNativeZoom: 19, opacity: .85 }).addTo(mvGeoMap);
     mvGeoLayer = L.layerGroup().addTo(mvGeoMap);
+    // redraw the tiles whenever the viewer changes size, so the satellite map always fills it
+    if (window.ResizeObserver) new ResizeObserver(() => mvGeoMap.invalidateSize()).observe($('mvGeo'));
   }
   mvGeoLayer.clearLayers();
   const { areas, pins } = mvSatPoints(mvProj);
@@ -533,9 +543,19 @@ async function mvSetSat(on){
       L.polygon(a, { color: '#d8a33a', weight: 3, dashArray: '10 6', fillColor: '#ffd678', fillOpacity: .08, interactive: false }).addTo(mvGeoLayer);
     });
   }
-  pins.forEach(r => L.circleMarker(r.ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#e11d48', fillOpacity: 1 })
-    .bindTooltip('Sy. ' + esc(r.survey), { permanent: true, direction: 'top', offset: [0, -10], className: 'mv-sy' }).addTo(mvGeoLayer));
-  const pts = [...areas.flat(), ...pins.map(r => r.ll)];
+  // the investor's survey number: its exact outline when the survey chart gave one, else a pin
+  pins.forEach(r => {
+    if (r.geo && r.geo.length >= 3) {
+      L.polygon(r.geo, { color: '#fff', weight: 6, opacity: .95, fill: false, interactive: false }).addTo(mvGeoLayer);
+      L.polygon(r.geo, { color: '#e11d48', weight: 3, fillColor: '#e11d48', fillOpacity: .3, className: 'mv-geo-mine' })
+        .bindTooltip('Sy. ' + esc(r.survey), { permanent: true, direction: 'center', className: 'mv-sy' }).addTo(mvGeoLayer);
+    } else L.circleMarker(r.ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#e11d48', fillOpacity: 1 })
+      .bindTooltip('Sy. ' + esc(r.survey), { permanent: true, direction: 'top', offset: [0, -10], className: 'mv-sy' }).addTo(mvGeoLayer);
+  });
+  // opened from a survey number's button: zoom onto that plot; otherwise fit the whole project
+  const focus = mvFocus && pins.filter(r => r.survey === mvFocus);
+  const pts = focus && focus.length ? focus.flatMap(r => r.geo && r.geo.length >= 3 ? r.geo : [r.ll])
+    : [...areas.flat(), ...pins.flatMap(r => r.geo && r.geo.length >= 3 ? r.geo : [r.ll])];
   setTimeout(() => {
     mvGeoMap.invalidateSize();
     if (pts.length > 1) mvGeoMap.fitBounds(pts, { padding: [50, 50], maxZoom: 18 }); else if (pts.length) mvGeoMap.setView(pts[0], 17);
@@ -543,9 +563,9 @@ async function mvSetSat(on){
 }
 $('mvSat').addEventListener('click', () => mvSetSat(!mvSatOn));
 
-function openMap(id){
+function openMap(id, focusSurvey){
   const p = me_ && me_.projects.find(x => x.id === id); if (!p || !p.mapUrl) return;
-  mvProj = p; mvScale = (p.plots && p.plots.length) ? 2 : 1;
+  mvProj = p; mvFocus = focusSurvey || null; mvScale = (p.plots && p.plots.length) ? 2 : 1;
   $('mvTitle').textContent = p.name + ' — project map';
   const mine = [...new Set((p.plots || []).map(x => x.survey))];
   const projKey = (p.areas || []).some(a => a && a.length >= 3) ? '<span class="mv-key mv-proj">Project land highlighted</span>' : '';
@@ -553,13 +573,14 @@ function openMap(id){
   if (gmLinks(p)) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}</div>`;
   $('mvSvg').innerHTML = '';
   $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
-  const sat = mvSatPoints(p); $('mvSat').hidden = !(sat.areas.length || sat.pins.length); mvSetSat(false);
+  // opens on the satellite map when the project has one (the layout map is one click away)
+  const sat = mvSatPoints(p), hasSat = !!(sat.areas.length || sat.pins.length); $('mvSat').hidden = !hasSat; mvSetSat(hasSat);
   const show = () => { const fit = mvFitScale(); if (fit) mvScale = fit; mvLayout(true); };
   $('mvImg').onload = show;
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
 function closeMap(){ $('mapViewer').hidden = true; document.body.style.overflow = ''; mvProj = null; }
-$('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map); });
+$('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map, b.dataset.sy); });
 $('mvClose').addEventListener('click', closeMap);
 $('mvIn').addEventListener('click', () => { mvScale = Math.min(4, +(mvScale + .5).toFixed(2)); mvLayout(true); });
 $('mvOut').addEventListener('click', () => { mvScale = Math.max(.5, +(mvScale - .5).toFixed(2)); mvLayout(true); });

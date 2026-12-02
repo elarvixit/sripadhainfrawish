@@ -9,7 +9,8 @@
           (regions may also be { kind:'project', points } — the project's land; a project can have several areas —
            and { kind:'project-geo', geo:[[lat,lng],…] } — the same land drawn on the satellite map)
                       (x,y are 0–1 fractions of the map's width/height; 1 point = a ring, 3+ points = an outlined plot;
-                       optional ll:[lat,lng] = where that survey number is on the ground, for "Open in Google Maps")
+                       optional ll:[lat,lng] = where that survey number is on the ground, for "Open in Google Maps";
+                       optional geo:[[lat,lng],…] = the survey number's exact outline on the satellite map)
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
    DELETE ?id=<id>  — move to "Recently deleted" (hidden everywhere, tags kept so a restore brings everything back)
    PATCH  ?id=<id>&action=restore — bring a deleted project back
@@ -52,6 +53,13 @@ function readRegions(list) {
       const lat = Number(r.ll?.[0]), lng = Number(r.ll?.[1]);
       if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) || (lat === 0 && lng === 0)) return null;
       region.ll = [+lat.toFixed(6), +lng.toFixed(6)];
+    }
+    if (r.geo != null) {                                                      // exact outline on the satellite map
+      const g = Array.isArray(r.geo) ? r.geo : [];
+      if (g.length < 3 || g.length > 200) return null;
+      const geo = g.map(p => [Number(p?.[0]), Number(p?.[1])]);
+      if (geo.some(([a, b]) => !(a >= -90 && a <= 90 && b >= -180 && b <= 180))) return null;
+      region.geo = geo.map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]);
     }
     out.push(region);
   }
