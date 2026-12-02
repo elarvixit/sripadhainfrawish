@@ -150,6 +150,12 @@
   .pw-modal{background:var(--bg);border-radius:12px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);max-width:440px;width:100%;padding:34px 30px}
   .viewer{position:fixed;inset:0;z-index:80;background:#1b1712;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
   .viewer[hidden]{display:none}
+  /* project map: a window over the portal (the page stays visible, dimmed, behind it) */
+  .mv-backdrop{position:fixed;inset:0;z-index:79;background:rgba(27,23,18,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .mv-backdrop[hidden]{display:none}
+  #mapViewer{inset:28px;margin:auto;width:min(1120px,calc(100vw - 56px));height:min(780px,calc(100vh - 56px));height:min(780px,calc(100dvh - 56px));
+    border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 1px rgba(239,233,219,.08)}
+  @media(max-width:640px){#mapViewer{inset:10px;width:calc(100vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px);border-radius:12px}}
   .viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#16130e;color:#efe9db;border-bottom:1px solid rgba(239,233,219,.12)}
   .viewer-t{min-width:0}.viewer-t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewer-t small{color:#a2977f;font-size:.72rem}
   .viewer-tools{display:flex;align-items:center;gap:8px;flex:none}
@@ -225,6 +231,7 @@
 </div>
 
 <!-- project map: the investor's own survey number(s) are highlighted -->
+<div class="mv-backdrop" id="mvBackdrop" hidden></div>
 <div class="viewer" id="mapViewer" hidden aria-modal="true" role="dialog" aria-label="Project map">
   <div class="viewer-bar">
     <div class="viewer-t"><b id="mvTitle"></b><small id="mvSub"></small></div>
@@ -572,14 +579,15 @@ function openMap(id, focusSurvey){
   $('mvSub').innerHTML = projKey + (mine.length ? `<span class="mv-key">Your survey number${mine.length === 1 ? '' : 's'} ${esc(mine.join(', '))} ${mine.length === 1 ? 'is' : 'are'} highlighted</span>` : '<span>Your survey number is not marked on this map yet</span>');
   if (gmLinks(p)) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}</div>`;
   $('mvSvg').innerHTML = '';
-  $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
+  $('mvBackdrop').hidden = false; $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
   // opens on the satellite map when the project has one (the layout map is one click away)
   const sat = mvSatPoints(p), hasSat = !!(sat.areas.length || sat.pins.length); $('mvSat').hidden = !hasSat; mvSetSat(hasSat);
   const show = () => { const fit = mvFitScale(); if (fit) mvScale = fit; mvLayout(true); };
   $('mvImg').onload = show;
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
-function closeMap(){ $('mapViewer').hidden = true; document.body.style.overflow = ''; mvProj = null; }
+function closeMap(){ $('mapViewer').hidden = true; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null; }
+$('mvBackdrop').addEventListener('click', closeMap);
 $('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map, b.dataset.sy); });
 $('mvClose').addEventListener('click', closeMap);
 $('mvIn').addEventListener('click', () => { mvScale = Math.min(4, +(mvScale + .5).toFixed(2)); mvLayout(true); });
