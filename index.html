@@ -483,6 +483,23 @@
 
   /* ============ OPPORTUNITIES ============ */
   .opps{background:var(--bg-2)}
+  /* opportunities carousel */
+  .opp-carousel{position:relative;margin-top:64px}
+  .opp-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .opp-track::-webkit-scrollbar{display:none}
+  .opp-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+  .opp-slide .opp-empty.opp-feature{margin-top:0;width:100%}
+  .opp-poster{margin:0;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .opp-poster img{display:block;height:min(700px,78vh);width:auto;max-width:100%;object-fit:contain;border-radius:18px;box-shadow:0 30px 60px -34px rgba(60,35,15,.55)}
+  .opp-poster .btn{background:linear-gradient(180deg,#22407a,#152a52);color:#fff;border:0;box-shadow:0 16px 30px -16px rgba(21,42,82,.8)}
+  .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
+  .opp-nav:hover{background:#8a6a3f;color:#fff}
+  .opp-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .opp-nav.prev{left:6px}.opp-nav.next{right:6px}
+  .opp-dots{display:flex;justify-content:center;gap:10px;margin-top:22px}
+  .opp-dots button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:rgba(138,106,63,.3);cursor:pointer;transition:width .35s,background .35s}
+  .opp-dots button[aria-current="true"]{width:30px;background:#8a6a3f}
+  @media(max-width:760px){.opp-nav{width:38px;height:38px}.opp-nav.prev{left:2px}.opp-nav.next{right:2px}.opp-poster img{height:auto;width:100%}}
   .opp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:70px}
   .opp-card{
     border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
@@ -1046,7 +1063,11 @@
       <h2 class="display reveal" data-delay="1">Explore our <em>opportunities.</em></h2>
       <p class="lede reveal" data-delay="2">Curated land and real-estate opportunities across Bengaluru's growth corridors, published here as they open.</p>
     </div>
-    <div class="opp-empty opp-feature reveal" data-delay="3">
+    <!-- opportunities carousel: slides move on their own every few seconds (paused on hover/touch); arrows and dots too -->
+    <div class="opp-carousel reveal" data-delay="3" aria-roledescription="carousel" aria-label="Current opportunities">
+    <div class="opp-track" id="oppTrack">
+    <div class="opp-slide" aria-roledescription="slide" aria-label="1 of 2: Ajna farmland">
+    <div class="opp-empty opp-feature">
       <div class="opp-panel">
         <div class="opp-tag">Ajna · Upcoming in Chikkaballapur</div>
         <h3>Farmland, <em>reimagined for well&#8209;being.</em></h3>
@@ -1065,6 +1086,18 @@
         <span class="opp-pin-lbl">View location <span class="ar">→</span></span>
       </a>
       <span class="opp-caption">Artistic impression</span>
+    </div>
+    </div>
+    <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
+      <figure class="opp-poster">
+        <img src="assets/villa-coming-soon.webp" width="1216" height="1294" loading="lazy" alt="Sripadha Infrawish — Upcoming Villa Project, Landowner Model. Coming soon.">
+        <figcaption><a href="#invest" class="btn btn-solid" data-interest="Villa">Register Your Interest <span class="ar">→</span></a></figcaption>
+      </figure>
+    </div>
+    </div>
+    <button type="button" class="opp-nav prev" id="oppPrev" aria-label="Previous opportunity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="opp-nav next" id="oppNext" aria-label="Next opportunity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="opp-dots" id="oppDots"></div>
     </div>
     <p class="opp-note reveal">Opportunity details, structure and terms are shared individually with registered investors after due diligence. Nothing on this page constitutes an offer or an assurance of returns.</p>
   </div>
@@ -1639,6 +1672,31 @@ document.querySelectorAll('.faq-item').forEach(item => {
 });
 
 /* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
+/* ---------- opportunities carousel: moves on its own every 6s; pauses while hovered, touched, focused or off-screen ---------- */
+(() => {
+  const track = document.getElementById('oppTrack'); if (!track) return;
+  const slides = [...track.children], dots = document.getElementById('oppDots');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, timer = null, hold = false, seen = false;
+  dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join('');
+  const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: 'smooth' }); mark(); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const start = () => { stop(); if (!reduce && !hold && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 6000); };
+  // keep the dots right when someone swipes or scrolls the track by hand
+  let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; mark(); } }, 80); }, { passive: true });
+  document.getElementById('oppPrev').addEventListener('click', () => { go(cur - 1); start(); });
+  document.getElementById('oppNext').addEventListener('click', () => { go(cur + 1); start(); });
+  dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target.closest('button')); if (i >= 0) { go(i); start(); } });
+  const box = track.parentElement;
+  const pause = on => { hold = on; on ? stop() : start(); };
+  box.addEventListener('mouseenter', () => pause(true)); box.addEventListener('mouseleave', () => pause(false));
+  box.addEventListener('focusin', () => pause(true)); box.addEventListener('focusout', () => pause(false));
+  track.addEventListener('touchstart', () => pause(true), { passive: true }); track.addEventListener('touchend', () => setTimeout(() => pause(false), 4000), { passive: true });
+  document.addEventListener('visibilitychange', start);
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .35 }).observe(box);
+  mark();
+})();
 document.querySelectorAll('a[data-interest]').forEach(a => {
   a.addEventListener('click', e => {
     const sel = document.getElementById('inv-interest');
