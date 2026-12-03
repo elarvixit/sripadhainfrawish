@@ -86,14 +86,21 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 }
 @media(max-width:900px){.pic h1{font-size:52px}.pic .in{left:44px}.pic-logo{left:44px}}
 @media(max-width:760px){
- .wrap{display:flex;flex-direction:column;min-height:0}
+ /* PHONE: one continuous screen. A full-width photo at the top with the header floating on it,
+    and the form rising over the photo's lower edge as a cream sheet with rounded top corners. */
+ .wrap{display:flex;flex-direction:column;min-height:100vh;position:relative}
  .side{display:contents}
- .side .head{order:1;padding:18px 22px}.side .head img{height:38px}.side .head a{font-size:10px;letter-spacing:.16em}.side .head a.back-btn{height:40px;padding:0 16px 0 12px}.side .head a.back-btn .ar{width:18px;height:18px}
- .pic{order:2;margin:0 14px;height:300px}
- .pic .in{left:26px;right:22px;top:47%}.pic h1{font-size:38px;margin:0 0 10px}.pic p{display:none}
- .pic-logo{top:18px;left:26px;padding:7px 11px;border-radius:3px}.pic-logo img{height:24px}
- .side .head .badge{font-size:10px;letter-spacing:.22em}
- .form{order:3;padding:34px 22px 10px}
+ .side .head{order:1;position:absolute;top:0;left:0;right:0;z-index:5;padding:16px 18px}
+ .side .head img{height:38px}.side .head a{font-size:10px;letter-spacing:.16em}
+ .side .head a.back-btn{height:38px;padding:0 14px 0 11px;background:rgba(253,250,243,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.65)}
+ .side .head a.back-btn .ar{width:17px;height:17px}
+ .side .head .badge{font-size:10px;letter-spacing:.22em;color:#fdfaf2;text-shadow:0 1px 8px rgba(10,8,5,.55)}
+ .pic{order:2;margin:0;height:min(440px,60vh);min-height:340px;border-radius:0;-webkit-mask-image:none;mask-image:none;background-position:50% 62%}
+ .pic:before{background:linear-gradient(180deg,rgba(20,16,11,.55) 0%,rgba(20,16,11,.12) 24%,rgba(20,16,11,0) 42%,rgba(20,16,11,.18) 70%,rgba(20,16,11,.5) 100%)}
+ .pic .in{top:auto;bottom:62px;transform:none;left:22px;right:22px}.pic h1{font-size:40px;margin:0;text-shadow:0 2px 18px rgba(10,8,5,.45)}.pic p{display:none}
+ .pic-logo{top:70px;left:22px;padding:7px 11px;border-radius:3px}.pic-logo img{height:24px}
+ .form{order:3;position:relative;z-index:3;margin:-34px 0 0;max-width:none;padding:34px 22px 10px;background:var(--paper);border-radius:26px 26px 0 0;box-shadow:0 -16px 34px -22px rgba(20,16,11,.6)}
+ .form:before{content:"";position:absolute;top:11px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(138,106,63,.22)}
  h2{font-size:42px}.sub{font-size:14.5px;margin-bottom:26px}
  .newinv{flex-direction:column;gap:6px;align-items:flex-start}
  .side .foot{order:4;margin:24px 22px 0;padding-bottom:22px;flex-direction:column;gap:6px}
