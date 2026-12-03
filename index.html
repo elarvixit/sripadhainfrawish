@@ -494,7 +494,7 @@
   .vp{--navy:#14295a;--gold:#9a7a4c;--paper:#f6f1e7;
     position:relative;width:min(608px,100%);aspect-ratio:1216/1294;overflow:hidden;
     container-type:size;--u:min(1cqw,.75cqh);background:var(--paper);border-radius:14px;
-    box-shadow:0 30px 60px -34px rgba(60,35,15,.55);font-family:Jost,system-ui,sans-serif;cursor:pointer;
+    box-shadow:0 30px 60px -34px rgba(60,35,15,.55);font-family:Jost,system-ui,sans-serif;
     -webkit-tap-highlight-color:transparent}
   /* paper grain */
   .vp:before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.28;mix-blend-mode:multiply;
@@ -1193,7 +1193,7 @@
     </div>
     <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
       <figure class="opp-poster">
-        <div class="vp" id="villaPoster" role="img" aria-label="Sripadha Infrawish. Upcoming villa project, landowner model. Coming soon.">
+        <div class="vp open" id="villaPoster" role="img" aria-label="Sripadha Infrawish. Upcoming villa project, landowner model. Coming soon.">
           <div class="vp-photo"></div>
           <div class="vp-copy">
           <img class="vp-logo" src="logo.png" alt="" width="1520" height="428" loading="lazy">
@@ -1205,10 +1205,6 @@
           <div class="vp-cta"><button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button></div>
           </div>
           <span class="vp-cap">Artistic impression</span>
-          <div class="vp-cur l"></div>
-          <div class="vp-cur r"></div>
-          <span class="vp-tie l"></span><span class="vp-tie r"></span>
-          <div class="vp-pel"></div>
         </div>
       </figure>
     </div>
@@ -2065,27 +2061,6 @@ addEventListener('keydown', e => {
 
 /* ---------- footer year ---------- */
 document.getElementById('year').textContent = new Date().getFullYear();
-</script>
-<script>
-/* villa slide: curtains open each time the slide comes into view; click to replay */
-(function(){
-  var p = document.getElementById('villaPoster'); if (!p) return;
-  var t = null;
-  function open(){ p.classList.add('open'); }
-  if (!('IntersectionObserver' in window)) return open();
-  new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      clearTimeout(t);
-      if (e.intersectionRatio > .45) t = setTimeout(open, 350);
-      else if (e.intersectionRatio < .05) p.classList.remove('open');
-    });
-  }, { threshold: [0, .05, .45, .7] }).observe(p);
-  p.addEventListener('click', function(e){
-    if (e.target.closest('a,button')) return;
-    if (!p.classList.contains('open')) return open();
-    p.classList.remove('open'); clearTimeout(t); t = setTimeout(open, 1300);
-  });
-})();
 </script>
 </body>
 </html>
