@@ -121,9 +121,9 @@ function isLocal(req) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
 }
 
-function cookieHeader(req, name, value, maxAge) {
+function cookieHeader(req, name, value, maxAge, sameSite = 'Strict') {
   const secure = isLocal(req) ? '' : '; Secure';
-  return `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
+  return `${name}=${value}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secure}`;
 }
 
 function readCookie(req, name) {
@@ -146,10 +146,16 @@ const USER_COOKIE = 'sr_user';
 const USER_SESSION_SECONDS = 12 * 60 * 60;
 export function setUserSession(req, res, userId, version) {
   const token = sign({ u: userId, v: version, exp: Math.floor(Date.now() / 1000) + USER_SESSION_SECONDS }, 'user');
-  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, token, USER_SESSION_SECONDS));
+  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, token, USER_SESSION_SECONDS, 'Lax'));
+}
+/* investor cookie is SameSite=Lax so a portal link opened in a new tab stays signed in.
+   Re-issue an existing (older, Strict) cookie as Lax with its remaining lifetime. */
+export function touchUserSession(req, res, s) {
+  const left = s.exp - Math.floor(Date.now() / 1000);
+  if (left > 0) res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, readCookie(req, USER_COOKIE), left, 'Lax'));
 }
 export function clearUserSession(req, res) {
-  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, '', 0));
+  res.setHeader('Set-Cookie', cookieHeader(req, USER_COOKIE, '', 0, 'Lax'));
 }
 export function readUserSession(req) {
   return unsign(readCookie(req, USER_COOKIE), 'user');

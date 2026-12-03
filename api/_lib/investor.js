@@ -3,7 +3,7 @@
    password_set_at is null while the investor still has to replace that password with their own
    (when the admin ticked "must change at first sign-in"). */
 import crypto from 'node:crypto';
-import { send, readUserSession, clearUserSession, verifyPassword } from './common.js';
+import { send, readUserSession, clearUserSession, touchUserSession, verifyPassword } from './common.js';
 import { db, T_USERS, DATA_ENV } from './db.js';
 
 const COLS = 'id,name,mobile,email,survey_number,active,password_salt,password_hash,password_set_at';
@@ -30,5 +30,6 @@ export async function requireUser(req, res) {
   if (!s) { send(res, 401, { error: 'Not signed in' }); return null; }
   const [u] = await db('GET', `${T_USERS}?select=${COLS}&id=eq.${s.u}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);
   if (!u || !u.active || !u.password_hash || s.v !== userVersion(u)) { clearUserSession(req, res); send(res, 401, { error: 'Session expired' }); return null; }
+  touchUserSession(req, res, s);
   return { ...u, mustReset: !u.password_set_at };
 }
