@@ -154,10 +154,21 @@
   .mv-backdrop{position:fixed;inset:0;z-index:79;background:rgba(27,23,18,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
   .mv-backdrop[hidden]{display:none}
   body.map-tab .mv-backdrop{display:none}
-  body.map-tab #mapViewer{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
-  #mapViewer{inset:28px;margin:auto;width:min(1120px,calc(100vw - 56px));height:min(780px,calc(100vh - 56px));height:min(780px,calc(100dvh - 56px));
-    border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 1px rgba(239,233,219,.08)}
-  @media(max-width:640px){#mapViewer{inset:10px;width:calc(100vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px);border-radius:12px}}
+  body.map-tab #mapViewer{inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}
+  /* sized from its insets (not vh), so it always fits the visible window, even when the browser is zoomed;
+     overflow:clip so nothing can scroll the header out of view */
+  #mapViewer{inset:28px;margin:auto;width:auto;height:auto;max-width:1120px;max-height:780px;
+    border-radius:16px;overflow:hidden;overflow:clip;box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 1px rgba(239,233,219,.08)}
+  #mapViewer .viewer-bar{flex:none}
+  #mapViewer .viewer-body{min-height:0}
+  @media(max-width:640px){#mapViewer{inset:10px;border-radius:12px}
+    /* phone: buttons (Layout map, close) on the first row, then the title and links at full width */
+    #mapViewer .viewer-bar{flex-wrap:wrap;align-items:flex-start;row-gap:8px;padding:10px 12px}
+    #mapViewer .viewer-tools{order:1;width:100%;justify-content:flex-end}
+    #mapViewer .viewer-t{order:2;flex:1 1 100%}
+    #mapViewer .viewer-t .gm-link{white-space:nowrap}}
+  /* short windows: a tighter header so the map keeps most of the space */
+  @media(max-height:620px){#mapViewer{inset:12px}#mapViewer .viewer-bar{padding:8px 14px}#mapViewer .viewer-t small{font-size:.68rem}#mapViewer .viewer-t .gm-row{margin-top:4px}}
   .viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#16130e;color:#efe9db;border-bottom:1px solid rgba(239,233,219,.12)}
   .viewer-t{min-width:0}.viewer-t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewer-t small{color:#a2977f;font-size:.72rem}
   .viewer-tools{display:flex;align-items:center;gap:8px;flex:none}
