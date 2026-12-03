@@ -343,11 +343,10 @@
   .svy{white-space:nowrap}
   .filters-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
   .fsel[hidden]{display:none}
-  #secEnquiries .panel-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-  #secEnquiries .panel-bar .tabs{justify-self:start}
-  #secEnquiries .panel-bar .enq-proj{grid-column:2;justify-self:center}
-  #secEnquiries .panel-bar .search-box{grid-column:3;justify-self:end}
-  @media(max-width:1100px){#secEnquiries .panel-bar{display:flex;flex-wrap:wrap;justify-content:space-between}#secEnquiries .panel-bar .enq-proj{order:2}#secEnquiries .panel-bar .search-box{order:3}}
+  /* project filter sits with the search box on the right, next to what it filters */
+  #secEnquiries .panel-bar .enq-proj{margin-left:auto}
+  #secEnquiries .panel-bar .enq-proj[hidden]+.search-box{margin-left:auto}
+  #secEnquiries .panel-bar .search-box{min-width:200px;flex:1 1 210px;max-width:300px}
   .fsel{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px 0 12px}
   .fsel:focus-within{border-color:var(--accent)}
   .fsel span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
