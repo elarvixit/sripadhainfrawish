@@ -595,16 +595,29 @@ function openMap(id, focusSurvey){
     : `<a class="gm-link" href="${esc(location.pathname + '?map=' + encodeURIComponent(p.id) + (focusSurvey ? '&sy=' + encodeURIComponent(focusSurvey) : ''))}" target="_blank" rel="noopener">${TAB_IC}Open in new tab ↗</a>`;
   if (gmLinks(p) || newTab) $('mvSub').innerHTML += `<div class="gm-row">${gmLinks(p)}${newTab}</div>`;
   $('mvSvg').innerHTML = '';
-  $('mvBackdrop').hidden = false; $('mapViewer').hidden = false; document.body.style.overflow = 'hidden';
+  $('mvBackdrop').hidden = false; $('mapViewer').hidden = false; document.body.style.overflow = 'hidden'; mvFitWindow();
   // opens on the satellite map when the project has one (the layout map is one click away)
   const sat = mvSatPoints(p), hasSat = !!(sat.areas.length || sat.pins.length); $('mvSat').hidden = !hasSat; mvSetSat(hasSat);
   const show = () => { const fit = mvFitScale(); if (fit) mvScale = fit; mvLayout(true); };
   $('mvImg').onload = show;
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
-function closeMap(){ $('mapViewer').hidden = true; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null;
+function closeMap(){ $('mapViewer').hidden = true; $('mapViewer').style.cssText = ''; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null;
   if (document.body.classList.contains('map-tab')) { document.body.classList.remove('map-tab'); history.replaceState(null, '', location.pathname); } }
 $('mvBackdrop').addEventListener('click', closeMap);
+/* Keep the pop-up inside the part of the page that is actually on screen. When the browser is zoomed in
+   (Ctrl + or a touchpad pinch), the visible area can be smaller than, or moved from, the page's window,
+   which pushed the pop-up's header off the top. visualViewport tells us exactly what is visible. */
+function mvFitWindow(){
+  const v = $('mapViewer'), vv = window.visualViewport;
+  if (v.hidden || !vv || document.body.classList.contains('map-tab')) { v.style.cssText = ''; return; }
+  const pad = vv.width <= 640 ? 10 : vv.height < 620 ? 12 : 28;
+  const w = Math.min(vv.width <= 640 ? 9999 : 1120, vv.width - pad * 2), h = Math.min(vv.width <= 640 ? 9999 : 780, vv.height - pad * 2);
+  v.style.cssText = `inset:auto;margin:0;max-width:none;max-height:none;width:${Math.round(w)}px;height:${Math.round(h)}px;` +
+    `left:${Math.round(vv.offsetLeft + (vv.width - w) / 2)}px;top:${Math.round(vv.offsetTop + (vv.height - h) / 2)}px`;
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', mvFitWindow); visualViewport.addEventListener('scroll', mvFitWindow); }
+addEventListener('resize', mvFitWindow);
 $('projects').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) openMap(b.dataset.map, b.dataset.sy); });
 $('mvClose').addEventListener('click', closeMap);
 $('mvIn').addEventListener('click', () => { mvScale = Math.min(4, +(mvScale + .5).toFixed(2)); mvLayout(true); });
