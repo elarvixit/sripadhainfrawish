@@ -820,6 +820,97 @@
   .pw-card{max-width:520px}
   .pw-rules{font-size:.76rem;color:var(--muted-dark);margin-top:10px}
   body:not(.auth) .pw-rules{color:var(--muted)}
+
+  /* ===== Admin sign-in: same layout as the investor login (/login) ===== */
+  body.signin{background:#F4EEE2}
+  body.signin:before{display:none}
+  body.signin .p-header,body.signin footer.p-footer{display:none}
+  .alog{--g:#8A6A3F;--g2:#B8925A;--g3:#D9BC86;--ink:#1B1712;--cream:#FDFAF2;--muted:#7A7064;--line:#E3D9C6;
+    position:relative;display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;width:100%;color:var(--ink);font-family:Jost,'Segoe UI',sans-serif;font-weight:300}
+  .alog[hidden]{display:none}
+  .al-pic{position:absolute;inset:0;background:#3b3122 url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80') 20% 62%/cover}
+  .al-pic:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 34% 48% at 18% 44%,rgba(20,16,11,.44) 0%,rgba(20,16,11,.24) 50%,rgba(20,16,11,0) 100%),linear-gradient(180deg,rgba(20,16,11,.2) 0%,rgba(20,16,11,0) 20%)}
+  .al-pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(244,238,226,0) 28%,rgba(244,238,226,.009) 31.2%,rgba(244,238,226,.034) 34.5%,rgba(244,238,226,.076) 37.8%,rgba(244,238,226,.132) 41%,rgba(244,238,226,.2) 44.2%,rgba(244,238,226,.278) 47.5%,rgba(244,238,226,.362) 50.8%,rgba(244,238,226,.45) 54%,rgba(244,238,226,.538) 57.2%,rgba(244,238,226,.622) 60.5%,rgba(244,238,226,.7) 63.8%,rgba(244,238,226,.768) 67%,rgba(244,238,226,.824) 70.2%,rgba(244,238,226,.866) 73.5%,rgba(244,238,226,.891) 76.8%,rgba(244,238,226,.9) 80%)}
+  .al-logo{position:absolute;z-index:2;top:32px;left:64px;line-height:0;background:rgba(253,250,243,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);border-radius:3px;padding:9px 15px;box-shadow:0 14px 34px -14px rgba(20,16,11,.55)}
+  .al-logo img{height:36px;width:auto}
+  .al-in{position:absolute;z-index:2;left:64px;right:calc(47.6% + 48px);top:34%;transform:translateY(-50%);color:var(--cream)}
+  .al-in h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:64px;font-weight:400;line-height:1.02;margin:0 0 18px;color:var(--cream);text-shadow:0 2px 22px rgba(20,16,11,.35)}
+  .al-in h1 i{color:var(--g3)}
+  .al-in p{font-size:16px;line-height:1.75;color:rgba(253,250,242,.82);max-width:470px;margin:0}
+  .al-side{grid-column:2;position:relative;z-index:1;display:flex;flex-direction:column;padding:40px clamp(28px,7vw,110px) 34px}
+  .al-head{display:flex;justify-content:space-between;align-items:center;max-width:440px;width:100%;margin:0 auto}
+  .al-badge{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--g);font-weight:500}
+  .al-badge i{width:8px;height:8px;border-radius:50%;background:#D99A2B;box-shadow:0 0 0 5px rgba(217,154,43,.22)}
+  .al-back{display:inline-flex;white-space:nowrap;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;background:rgba(255,255,255,.6);color:#6F522C;box-shadow:0 6px 16px -12px rgba(122,92,51,.6);transition:background .3s,color .3s,border-color .3s}
+  .al-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}
+  .al-back:hover{background:linear-gradient(135deg,#9A7A4A,#7A5C33);border-color:#7A5C33;color:#fff}
+  .al-back:hover svg{transform:translateX(-4px)}
+  .al-form{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:440px;width:100%;margin:0 auto;padding:30px 0}
+  .al-eyebrow{font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:var(--g2);display:flex;align-items:center;gap:14px}
+  .al-eyebrow:before,.al-eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.8}
+  .al-form h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1;color:var(--ink)}
+  .al-form h2 i{color:var(--g)}
+  .al-sub{color:var(--muted);font-size:15px;margin:0 0 32px}
+  .al-form .notice{margin:0 0 18px;font-size:13.5px;padding:11px 14px;border-radius:3px}
+  .al-form .notice.err{background:#FBEDEA;border:1px solid #EBC5BB;color:#8A3B2A}
+  .al-fld{position:relative;margin-bottom:18px}
+  .al-fld svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--g);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .al-fld .eye{left:auto;right:16px;stroke:#A99D8C;cursor:pointer}.al-fld .eye.on{stroke:var(--g)}
+  .al-fld input{width:100%;font:inherit;font-size:15px;font-weight:400;padding:24px 46px 9px 48px;border:1px solid var(--line);background:#fff;border-radius:3px;color:var(--ink);outline:none;transition:border-color .3s,box-shadow .3s}
+  .al-fld label{position:absolute;left:48px;top:9px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted);pointer-events:none;transition:top .28s,transform .28s,font-size .28s,letter-spacing .28s,color .25s}
+  .al-fld:not(.filled):not(:focus-within):not(:has(input:is(:-webkit-autofill,:autofill))) label{top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.16em}
+  .al-fld:focus-within input{border-color:#B8925A;box-shadow:0 0 0 4px rgba(184,146,90,.14)}
+  .al-fld:focus-within label{color:var(--g)}
+  .al-fld input:is(:-webkit-autofill,:autofill){-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 1000px #fff inset}
+  .al-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:2px 0 24px}
+  .al-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;cursor:pointer;font-family:Jost,sans-serif;font-weight:500;font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;padding:19px;border-radius:3px;color:#fff;background:linear-gradient(135deg,#9A7A4A 0%,#7A5C33 100%);box-shadow:0 14px 30px -14px rgba(122,92,51,.8);transition:transform .2s,filter .3s}
+  .al-btn span{font-size:18px;letter-spacing:0}
+  .al-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .al-btn:disabled{opacity:.7;cursor:wait}
+  .al-secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#A99D8C;margin-top:22px}
+  .al-secure svg{width:15px;height:15px;fill:none;stroke:var(--g2);stroke-width:1.5}
+  @media(max-width:900px){.al-in h1{font-size:52px}.al-in{left:44px}.al-logo{left:44px}}
+  @media(max-width:760px){
+    .alog{display:flex;flex-direction:column}
+    .al-pic{position:relative;inset:auto;height:min(420px,58vh);min-height:330px;background-position:50% 62%}
+    .al-pic:after{display:none}
+    .al-pic:before{background:linear-gradient(180deg,rgba(20,16,11,.5) 0%,rgba(20,16,11,.1) 26%,rgba(20,16,11,0) 45%,rgba(20,16,11,.2) 70%,rgba(20,16,11,.5) 100%)}
+    .al-logo{top:18px;left:20px;padding:7px 11px}.al-logo img{height:26px}
+    .al-in{left:22px;right:22px;top:auto;bottom:58px;transform:none}.al-in h1{font-size:40px;margin:0}.al-in p{display:none}
+    .al-side{margin-top:-32px;background:#F4EEE2;border-radius:26px 26px 0 0;padding:28px 22px 30px;box-shadow:0 -16px 34px -22px rgba(20,16,11,.6)}
+    .al-head .al-back{height:38px;padding:0 14px 0 11px;font-size:10px}
+    .al-form{padding:22px 0 0}.al-form h2{font-size:42px}.al-sub{font-size:14.5px;margin-bottom:24px}
+  }
+  /* ===== Admin sign-in: same field-at-sunset look as the investor login ===== */
+  body.auth{background:#3b3122 url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80') 22% 62%/cover fixed;color:var(--ink)}
+  body.auth:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse 38% 50% at 22% 48%,rgba(20,16,11,.46) 0%,rgba(20,16,11,.22) 55%,rgba(20,16,11,0) 100%),
+      linear-gradient(90deg,rgba(244,238,226,0) 38%,rgba(244,238,226,.18) 52%,rgba(244,238,226,.5) 68%,rgba(244,238,226,.72) 100%),
+      linear-gradient(180deg,rgba(20,16,11,.38) 0%,rgba(20,16,11,0) 24%)}
+  body.auth>*{position:relative;z-index:1}
+  body.auth .p-header{background:transparent;border-bottom:0;padding:22px 0}
+  body.auth .p-header .logo img{background:rgba(253,250,242,.93);padding:8px 12px;border-radius:3px;box-shadow:0 6px 18px -8px rgba(20,16,11,.5)}
+  body.auth .p-header .hright #backLink{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:rgba(253,250,243,.9);border:1px solid rgba(255,255,255,.65);color:var(--accent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  body.auth .auth-main{justify-content:space-between;gap:48px;width:100%;max-width:1180px;margin:0 auto;padding:40px 32px 60px}
+  body.auth #viewReset{justify-content:center}
+  body.auth .auth-card{max-width:440px;background:rgba(250,246,238,.9);border:1px solid rgba(255,255,255,.7);border-radius:6px;box-shadow:0 30px 60px -30px rgba(20,16,11,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink)}
+  body.auth .auth-card h1{color:var(--ink)}
+  body.auth .auth-card h1 em{color:var(--accent)}
+  body.auth .auth-card .lead,body.auth .auth-card .pw-rules,body.auth .auth-card .auth-links{color:var(--muted)}
+  body.auth .auth-card .field label{color:var(--muted)}
+  body.auth .auth-card .field input{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+  body.auth .auth-card .field input:focus{border-color:var(--accent)}
+  body.auth .auth-card .notice{color:var(--ink)}
+  body.auth .auth-card .linkbtn{color:var(--accent)}
+  body.auth footer.p-footer{background:transparent;border-color:rgba(255,255,255,.18);color:rgba(253,250,242,.88);text-shadow:0 1px 8px rgba(20,16,11,.55)}
+  body.auth footer.p-footer a{color:#e2c48f}
+  @media(max-width:760px){
+    body.auth{background-attachment:scroll;background-position:50% 0;background-size:auto 70vh;background-repeat:no-repeat;background-color:#f4eee2}
+    body.auth:before{position:absolute;background:linear-gradient(180deg,rgba(20,16,11,.5) 0%,rgba(20,16,11,.1) 30%,rgba(20,16,11,.25) 55%,#f4eee2 70vh)}
+    body.auth .auth-main{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:26px;padding:24px 16px 40px}
+      body.auth .auth-card{max-width:none}
+    body.auth footer.p-footer{color:var(--muted)}
+  }
 </style>
 </head>
 <body class="auth">
@@ -837,18 +928,35 @@
 </header>
 
 <!-- SIGN IN -->
-<main class="auth-main" id="viewLogin" hidden>
-  <div class="auth-card">
-    <div class="kicker">Administration</div>
-    <form id="loginForm" novalidate>
-      <h1>Admin <em>sign in.</em></h1>
-      <p class="lead">Enquiries from the website's investor and landowner forms.</p>
+<main class="alog" id="viewLogin" hidden>
+  <div class="al-pic">
+    <a href="/" class="al-logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <div class="al-in">
+      <h1>Manage every acre,<br><i>in one place.</i></h1>
+      <p>Projects, investors, survey maps, documents and enquiries, all from one private console.</p>
+    </div>
+  </div>
+  <div class="al-side">
+    <div class="al-head"><div class="al-badge"><i></i>Admin portal</div><a href="/" class="al-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to site</a></div>
+    <form class="al-form" id="loginForm" novalidate>
+      <div class="al-eyebrow">Administration</div>
+      <h2>Welcome <i>back.</i></h2>
+      <p class="al-sub">Sign in to manage projects, investors and enquiries.</p>
       <div class="notice err" id="loginNotice" hidden role="alert"></div>
-      <div class="fields">
-        <div class="field full"><label for="lg-email">Email</label><input id="lg-email" type="email" required autocomplete="username" placeholder="admin email"></div>
-        <div class="field full"><label for="lg-pass">Password</label><input id="lg-pass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="al-fld">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>
+        <label for="lg-email">Email address</label>
+        <input id="lg-email" type="email" required autocomplete="username">
       </div>
-      <button class="btn btn-solid" type="submit" style="width:100%;margin-top:26px">Sign In</button>
+      <div class="al-fld">
+        <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <label for="lg-pass">Password</label>
+        <input id="lg-pass" type="password" required autocomplete="current-password">
+        <svg class="eye" viewBox="0 0 24 24" role="button" aria-label="Show or hide password" tabindex="0"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div class="al-row"><span>Admin access only.</span></div>
+      <button class="al-btn" type="submit">Sign in to admin <span aria-hidden="true">&rarr;</span></button>
+      <div class="al-secure"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>Private, secure access for the Sripadha team</div>
     </form>
   </div>
 </main>
@@ -1541,6 +1649,7 @@ function show(name){
   Object.entries(views).forEach(([k, el]) => el.hidden = k !== name);
   document.body.classList.toggle('auth', name !== 'dash');
   document.body.classList.toggle('dash', name === 'dash');
+  document.body.classList.toggle('signin', name === 'login');
   $('sideWho').textContent = $('who').textContent;
   const inside = name !== 'login';
   $('who').hidden = !inside; $('btnLogout').hidden = !inside;
@@ -1567,6 +1676,18 @@ async function boot(){
   if (r.data.mustReset) return openReset(true);
   openDash();
 }
+
+/* sign-in fields: floating labels and show/hide password (same as the investor login) */
+(function(){
+  const sync = i => i.closest('.al-fld').classList.toggle('filled', !!i.value);
+  document.querySelectorAll('.al-fld input').forEach(i => { sync(i); i.addEventListener('input', () => sync(i)); i.addEventListener('change', () => sync(i)); });
+  [300, 1000, 2500].forEach(t => setTimeout(() => document.querySelectorAll('.al-fld input').forEach(sync), t));
+  document.querySelectorAll('.al-fld .eye').forEach(eye => {
+    const toggle = () => { const i = eye.closest('.al-fld').querySelector('input'); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; eye.classList.toggle('on', on); };
+    eye.addEventListener('click', toggle);
+    eye.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+})();
 
 /* ---------- login ---------- */
 $('loginForm').addEventListener('submit', async e => {
