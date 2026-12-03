@@ -1786,17 +1786,17 @@ document.querySelectorAll('.faq-item').forEach(item => {
 });
 
 /* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
-/* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; a click or swipe restarts the count ---------- */
+/* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; it pauses while the mouse is over it; a click or swipe restarts the count ---------- */
 (() => {
   const track = document.getElementById('oppTrack'); if (!track) return;
   const slides = [...track.children], dots = document.getElementById('oppDots');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 0, timer = null, hold = false, seen = false;
+  let cur = 0, timer = null, hold = false, hover = false, seen = false;
   dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join('');
   const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false'));
   const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
   const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); if (!hold && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 5000); };
+  const start = () => { stop(); if (!hold && !hover && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 5000); };
   // keep the dots right when someone swipes or scrolls the track by hand
   let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; mark(); } }, 80); }, { passive: true });
   document.getElementById('oppPrev').addEventListener('click', () => { go(cur - 1); start(); });
@@ -1805,6 +1805,9 @@ document.querySelectorAll('.faq-item').forEach(item => {
   const box = track.parentElement;
   track.addEventListener('touchstart', () => { hold = true; stop(); }, { passive: true });
   track.addEventListener('touchend', () => { hold = false; start(); }, { passive: true });
+  // mouse over the slides (including the arrows and dots): stay on the current slide
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; stop(); } });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; start(); } });
   document.addEventListener('visibilitychange', start);
   new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .1 }).observe(box);
   mark();
