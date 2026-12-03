@@ -182,12 +182,6 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
       <h2 class="serif" id="title">Welcome <i>back.</i></h2>
       <p class="sub" id="lead">Sign in to view your projects and documents.</p>
 
-      <div class="role" role="tablist" aria-label="Sign in as">
-        <button type="button" role="tab" class="on" aria-selected="true" data-role="user">Investor</button>
-        <button type="button" role="tab" aria-selected="false" data-role="admin">Admin</button>
-        <span class="role-ind"></span>
-      </div>
-
       <div class="m-note" id="note" role="status"><b></b><span></span></div>
 
       <div class="fld" id="idField">
@@ -313,7 +307,7 @@ const ICONS = {
 let role = 'user';
 function setRole(r, quiet, keep){
   role = r;
-  $('.role').classList.toggle('admin', r === 'admin');
+  $('.role')?.classList.toggle('admin', r === 'admin');
   $$('.role button').forEach(b => { const on = b.dataset.role === r; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   clearErr($('#idField')); clearErr($('#pwField')); note($('#note'), '');
   if (!keep) { idIn.value = ''; pwIn.value = ''; }
@@ -336,7 +330,7 @@ $$('.role button').forEach(b => b.addEventListener('click', () => { if (b.datase
 
 /* mobile: digits only, max 10 (drops a pasted +91 / 0) */
 idIn.addEventListener('input', () => {
-  if (role === 'user' && idIn.value.includes('@')) return checkAutofill();   // an autofilled or pasted email: it belongs on the Admin tab
+  if (role === 'user' && idIn.value.includes('@')) return checkAutofill();   // an autofilled or pasted email: admins sign in at /admin
   if (role !== 'user') return;
   let d = idIn.value.replace(/\D/g, '');
   if (d.length > 10) d = d.replace(/^(91|0)/, '');
@@ -400,11 +394,14 @@ $('#setpw').addEventListener('submit', async e => {
 });
 
 /* ---------- browser autofill ----------
-   A saved admin email can be autofilled while the Investor tab is showing. When that happens,
-   switch to the Admin tab (keeping what was filled) instead of leaving an email in the mobile box. */
+   This page is for investors only; admins sign in at /admin. If a saved admin email is
+   autofilled or pasted into the mobile box, clear it and point to the admin page. */
 function checkAutofill(){
   [idIn, pwIn].forEach(sync);
-  if (role === 'user' && idIn.value.includes('@')) setRole('admin', true, true);
+  if (role === 'user' && idIn.value.includes('@')) {
+    idIn.value = ''; pwIn.value = ''; [idIn, pwIn].forEach(sync);
+    note($('#note'), 'This page is for investors. Admins sign in at sripadhainfrawish.com/admin.', 'err');
+  }
 }
 document.addEventListener('animationstart', e => { if (e.animationName === 'm-autofill') checkAutofill(); }, true);
 [idIn, pwIn].forEach(i => i.addEventListener('change', checkAutofill));
@@ -412,7 +409,8 @@ document.addEventListener('animationstart', e => { if (e.animationName === 'm-au
 
 /* ---------- start ---------- */
 const params = new URLSearchParams(location.search);
-setRole(params.get('role') === 'admin' ? 'admin' : 'user', true);
+if (params.get('role') === 'admin') return location.replace('/admin');   // old admin link
+setRole('user', true);
 if (params.get('signedout')) note($('#note'), 'You have been signed out.', 'ok');
 api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else location.replace('/portal'); } });
 })();
