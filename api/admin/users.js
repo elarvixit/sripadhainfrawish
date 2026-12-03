@@ -11,9 +11,14 @@
    DELETE ?id=<id>                   — move to "Recently deleted" (cannot sign in; documents kept)
    PATCH  ?id=<id>&action=restore    — bring a deleted investor back
    DELETE ?id=<id>&forever=1         — permanently delete a deleted investor and all of their documents
+   GET    ?id=<id>&action=login      — the login details to send to this investor: { name, mobile, state, password }.
+                                        state 'temp' = still on the first password (password is included),
+                                        'unknown' = on a first password that was never kept, 'own' = they set their own,
+                                        'none' = no login yet.
+
    The admin shares the mobile number and password with the investor. With mustChange the investor
    must replace it with their own password at their first sign-in. */
-import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -70,6 +75,13 @@ async function setTags(userId, projectIds) {
   if (valid.length) await db('POST', T_USER_PROJECTS, valid.map(p => ({ user_id: userId, project_id: p.id })), { Prefer: 'return=minimal' });
 }
 
+/* Keep (or wipe) the first password, locked. Kept only while the investor must still change it.
+   Best effort: saving the investor never fails because of this (e.g. before migration 011 is run). */
+async function rememberTemp(id, password, keep) {
+  try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { temp_password_enc: keep && password ? lockSecret(password) : null }, { Prefer: 'return=minimal' }); }
+  catch { /* the column is added by migration 011 */ }
+}
+
 const duplicate = err => err.status === 409 || /23505|duplicate key/.test(String(err.message));
 const duplicateCode = err => /investor_code/.test(String(err.message));
 
@@ -101,7 +113,7 @@ async function importRow(r) {
       let rec = null;
       if (wantsPw && loginMobile && !existing.password_hash) { rec = newPw(); if (!rec) return { status: 'error', error: 'The password is too weak.' }; }
       const [saved] = await db('PATCH', `${T_USERS}?id=eq.${existing.id}`, { ...fields, ...(rec ? { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null } : {}), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
-      if (rec) { if (!saved || saved.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; }
+      if (rec) { if (!saved || saved.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; await rememberTemp(existing.id, r.password, true); }
       id = existing.id; status = 'updated';
     } else {
       let pw = {}, rec = null;
@@ -110,7 +122,7 @@ async function importRow(r) {
         pw = { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null };   // must change it at first sign-in
       }
       const [row] = await db('POST', T_USERS, { ...fields, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' });
-      if (rec) { if (row.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; }
+      if (rec) { if (row.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; await rememberTemp(row.id, r.password, true); }
       id = row.id; status = 'created';
     }
     if (projectId) {
@@ -139,6 +151,21 @@ export default withErrors(async function handler(req, res) {
 
   const id = clean(req.query?.id, 60);
 
+  if (req.method === 'GET' && req.query?.action === 'login') {
+    if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
+    const [u] = await db('GET', `${T_USERS}?select=id,name,mobile,password_salt,password_hash,password_set_at&id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`);
+    if (!u) return send(res, 404, { error: 'Investor not found' });
+    let state = !(u.mobile && u.password_hash) ? 'none' : u.password_set_at ? 'own' : 'unknown', password = null;
+    if (state === 'unknown') {
+      let enc = null;
+      try { enc = (await db('GET', `${T_USERS}?select=temp_password_enc&id=eq.${id}`))[0]?.temp_password_enc; } catch { /* migration 011 not run yet */ }
+      const pw = enc ? unlockSecret(enc) : null;
+      // only a password that still opens the account is ever handed back
+      if (pw && verifyPassword(pw, { algo: 'scrypt', salt: u.password_salt, hash: u.password_hash })) { state = 'temp'; password = pw; }
+    }
+    return send(res, 200, { name: u.name, mobile: u.mobile || '', state, password });
+  }
+
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
     const rows = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
@@ -162,6 +189,7 @@ export default withErrors(async function handler(req, res) {
     let row;
     try { [row] = await db('POST', T_USERS, { ...u, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' }); }
     catch (err) { if (duplicate(err)) return send(res, 409, { error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'An investor with this mobile number already exists. If you deleted them earlier, restore them from Recently deleted.' }); throw err; }
+    await rememberTemp(row.id, b.password, b.mustChange !== false);
     await setTags(row.id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${row.id}`);
     return send(res, 200, { item: shape(full) });
@@ -190,6 +218,7 @@ export default withErrors(async function handler(req, res) {
     const b = jsonBody(req, res); if (!b) return;
     const pw = passwordFields(b, res); if (!pw) return;
     await db('PATCH', `${T_USERS}?id=eq.${id}`, pw, { Prefer: 'return=minimal' });
+    await rememberTemp(id, b.password, b.mustChange !== false);
     return send(res, 200, { ok: true });
   }
 

@@ -215,6 +215,13 @@
   .dtable .msg-cell{max-width:320px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
   .dtable .ta-r{text-align:right;white-space:nowrap}
   .wa{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:#3d8a4f;margin-top:4px}
+  /* investors: the mobile number and the WhatsApp mark both send the login details on WhatsApp */
+  .wa-cell{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .wa-cell button{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+  .wa-cell .wa-go{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:#2f8f4e;margin:0;padding:3px 9px 3px 7px;border:1px solid #cfe6d5;border-radius:99px;background:#f2faf4;transition:background .2s,border-color .2s,color .2s}
+  .wa-cell .wa-go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .wa-cell .wa-go:hover{background:#25a35a;border-color:#25a35a;color:#fff}
+  .wa-cell.busy{opacity:.55;pointer-events:none}
   .badge{margin-top:0}
   .icon-del{border:1px solid var(--line);background:#fff;width:34px;height:34px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
   .icon-del svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2177,7 +2184,7 @@ const SECTIONS = {
   'advance':      { el: $('secAdvance'),     kicker: 'Overview',  title: 'Advance <em>payments.</em>', sub: 'Details submitted on the website after paying the advance (Ajna, Chikkaballapur). Each one is also sent to the Google Form.', load: () => loadAdvance() },
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
-  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
+  'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents. Click a mobile number to send the login details on WhatsApp.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
   'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() }
 };
 let section = 'dashboard';
@@ -3045,7 +3052,7 @@ function renderInvestors(){
     const tint = 'c' + ([...u.name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
     return `<tr>
       <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
-      <td data-l="Mobile (login)">${u.mobile ? `<a class="lnk" href="tel:${esc(u.mobile)}">${esc(u.mobile)}</a>` : '<span class="sub2">No mobile</span>'}</td>
+      <td data-l="Mobile (login)">${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>` : '<span class="sub2">No mobile</span>'}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
       <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
@@ -3070,6 +3077,8 @@ $('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFPr
 $('invBinBtn').addEventListener('click', () => { invBin = !invBin; renderInvestors(); });
 $('invList').addEventListener('click', async e => {
   const rs = e.target.closest('[data-irestore]'), fv = e.target.closest('[data-iforever]'), dl = e.target.closest('[data-idel]');
+  const wa = e.target.closest('[data-wa]');
+  if (wa) { const u = investors.find(x => x.id === wa.dataset.wa); if (u && u.mobile) await sendLoginOnWhatsApp(u, wa.closest('.wa-cell')); return; }
   if (dl) {
     const u = investors.find(x => x.id === dl.dataset.idel); if (!u) return;
     if (!confirm(`Delete ${u.name}?\n\nThey will no longer be able to sign in. Their details and documents are kept, and you can bring them back any time from "Recently deleted".`)) return;
@@ -3273,6 +3282,48 @@ document.addEventListener('click', async e => {
   }
 });
 
+/* ---------- login details on WhatsApp ---------- */
+const waLink = (mobile, msg) => 'https://wa.me/' + (mobile.length === 10 ? '91' + mobile : mobile) + '?text=' + encodeURIComponent(msg);
+/* password = '' means the investor already uses a password of their own, which nobody else can see */
+const loginMsg = (u, password, must) => `Hello ${u.name},\n\nYour Sripadha Infrawish investor account is ready.\n\nSign in: https://www.sripadhainfrawish.com/login\nLogin ID (mobile number): ${u.mobile}\n` +
+  (password ? `Password: ${password}\n\n` + (must ? 'You will be asked to set your own password when you first sign in.\n\n' : '')
+            : 'Password: the one you set yourself.\n\nIf you have forgotten it, reply here and we will send you a new one.\n\n') + '— Sripadha Infrawish';
+
+/* The mobile number / WhatsApp mark on an investor row: open WhatsApp to that number with the login ID and password typed in. */
+async function sendLoginOnWhatsApp(u, cell){
+  let w = window.open('', '_blank');                       // opened inside the click, so the browser does not block it
+  const shut = () => { try { if (w && !w.closed) w.close(); } catch {} w = null; };
+  const go = (msg, password) => {
+    const url = waLink(u.mobile, msg);
+    if (w && !w.closed) { try { w.opener = null; } catch {} w.location.href = url; return; }
+    if (window.open(url, '_blank', 'noopener')) return;
+    // the browser blocked the new tab: show the details with a WhatsApp button instead
+    if (password) { showCredentials({ ...u, mustChangePassword: true }, password); flash('Click "Send on WhatsApp" below.'); }
+    else flash('Your browser blocked the WhatsApp window. Allow pop-ups for this site and click again.', 'err');
+  };
+  cell.classList.add('busy');
+  try {
+    const r = await api('/api/admin/users?action=login&id=' + encodeURIComponent(u.id));
+    if (!guard(r)) return shut();
+    if (!r.ok) { shut(); return flash(r.data.error || 'Could not get the login details.', 'err'); }
+    const d = r.data;
+    if (d.state === 'temp') return go(loginMsg(u, d.password, true), d.password);
+    if (d.state === 'own') return go(loginMsg(u, '', false), '');
+    // no password on record that can be sent: make a new one, with the admin's OK
+    shut();
+    const ask = d.state === 'none'
+      ? `${u.name} has no login password yet.\n\nCreate one now and send it on WhatsApp?`
+      : `The first password of ${u.name} is not saved here, so it cannot be sent again.\n\nCreate a NEW password and send it on WhatsApp?\n\nThe password in your Excel file for this investor will stop working.`;
+    if (!confirm(ask)) return;
+    const password = makePassword();
+    const p = await api('/api/admin/users?action=password&id=' + encodeURIComponent(u.id), { method:'POST', body: JSON.stringify({ password, mustChange: true }) });
+    if (!guard(p)) return;
+    if (!p.ok) return flash(p.data.error || 'Could not create the password.', 'err');
+    go(loginMsg(u, password, true), password);
+    loadInvestors();
+  } finally { cell.classList.remove('busy'); }
+}
+
 /* ---------- share-login card ---------- */
 let credFor = null;
 function showCredentials(u, password){
@@ -3280,10 +3331,9 @@ function showCredentials(u, password){
   $('credTitle').textContent = `${u.name} is ready to sign in.`;
   $('credMobile').textContent = u.mobile;
   $('credPass').textContent = password;
-  const msg = `Hello ${u.name},\n\nYour Sripadha Infrawish investor account is ready.\n\nSign in: https://www.sripadhainfrawish.com/login\nMobile number: ${u.mobile}\nPassword: ${password}\n\n` +
-    (u.mustChangePassword ? 'You will be asked to set your own password when you first sign in.\n\n' : '') + '— Sripadha Infrawish';
+  const msg = loginMsg(u, password, u.mustChangePassword);
   $('credCard').dataset.msg = msg;
-  $('credWa').href = 'https://wa.me/' + (u.mobile.length === 10 ? '91' + u.mobile : u.mobile) + '?text=' + encodeURIComponent(msg);
+  $('credWa').href = waLink(u.mobile, msg);
   $('credCard').hidden = false;
   $('credCard').scrollIntoView({ behavior:'smooth', block:'start' });
 }

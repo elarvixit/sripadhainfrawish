@@ -60,6 +60,29 @@ export function verifyPassword(password, rec) {
   return crypto.timingSafeEqual(want, got);
 }
 
+/* A first (temporary) password is kept locked (AES-256-GCM, key from SESSION_SECRET) so the admin can
+   send it to the investor again. It is never stored as plain text, and it is wiped once the investor
+   sets their own password. */
+function tempKey() {
+  const seed = process.env.SESSION_SECRET || '';
+  if (seed.length < 32) throw new Error('SESSION_SECRET is missing or shorter than 32 characters');
+  return crypto.createHash('sha256').update('sripadha-first-password|' + DATA_ENV + '|' + seed).digest();
+}
+export function lockSecret(text) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', tempKey(), iv);
+  const body = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
+  return 'v1.' + [iv, c.getAuthTag(), body].map(b => b.toString('base64url')).join('.');
+}
+export function unlockSecret(blob) {
+  try {
+    const [v, iv, tag, body] = String(blob || '').split('.');
+    if (v !== 'v1' || !iv || !tag || !body) return null;
+    const d = crypto.createDecipheriv('aes-256-gcm', tempKey(), Buffer.from(iv, 'base64url'));
+    d.setAuthTag(Buffer.from(tag, 'base64url'));
+    return Buffer.concat([d.update(Buffer.from(body, 'base64url')), d.final()]).toString('utf8');
+  } catch { return null; }
+}
+
 export function safeEqual(a, b) {
   const x = crypto.createHash('sha256').update(String(a)).digest();
   const y = crypto.createHash('sha256').update(String(b)).digest();

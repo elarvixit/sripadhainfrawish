@@ -17,6 +17,7 @@ export default withErrors(async function handler(req, res) {
   const rec = hashPassword(b.next);
   const now = new Date().toISOString();
   await db('PATCH', `${T_USERS}?id=eq.${u.id}`, { password_salt: rec.salt, password_hash: rec.hash, password_set_at: now, updated_at: now }, { Prefer: 'return=minimal' });
+  try { await db('PATCH', `${T_USERS}?id=eq.${u.id}`, { temp_password_enc: null }, { Prefer: 'return=minimal' }); } catch { /* column added by migration 011 */ }
   setUserSession(req, res, u.id, userVersion({ password_hash: rec.hash }));
   send(res, 200, { ok: true });
 });
