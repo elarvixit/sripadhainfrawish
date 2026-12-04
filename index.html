@@ -600,7 +600,7 @@
   .opp-slide-villa{align-self:stretch}
   .opp-slide-villa .opp-poster{position:relative;height:100%;max-width:1120px;gap:0}
   .villa-art{position:relative;width:100%;height:100%;min-height:760px}
-  .villa-art img{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:100%;width:auto;max-width:100%;aspect-ratio:1199/1312;object-fit:contain;
+  .villa-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 91%,rgba(0,0,0,.75) 94%,rgba(0,0,0,.3) 97%,transparent 100%),
                        linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 92%,rgba(0,0,0,.6) 96%,transparent 100%);
     -webkit-mask-composite:source-in;
@@ -1214,7 +1214,7 @@
     <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
       <figure class="opp-poster">
         <div class="villa-art">
-          <img src="assets/villa-coming-soon.jpg" width="1199" height="1312" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
+          <img src="assets/villa-coming-soon.jpg" width="1640" height="1312" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
         </div>
         <button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button>
       </figure>
@@ -1801,10 +1801,10 @@ document.querySelectorAll('.faq-item').forEach(item => {
 (() => {
   const art = document.querySelector('.villa-art'); if (!art) return;
   const img = art.querySelector('img'), fig = art.parentElement;
-  const IW = 1199, IH = 1312, TEXT_END = 660;   // artwork size, and the y just below "Coming Soon"
+  const IW = 1640, IH = 1312, TEXT_END = 660;   // artwork size, and the y just below "Coming Soon"
   const place = () => {
     const W = img.clientWidth, H = img.clientHeight; if (!W || !H) return;
-    const sc = Math.min(W / IW, H / IH), off = (H - IH * sc) / 2;   // the whole artwork is shown (contain)
+    const sc = Math.max(W / IW, H / IH), off = (H - IH * sc) / 2;   // artwork fills the box, centred
     fig.style.setProperty('--vbtn-top', Math.round(art.offsetTop + img.offsetTop + off + TEXT_END * sc) + 'px');
   };
   place(); img.addEventListener('load', place);
