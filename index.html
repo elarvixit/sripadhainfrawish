@@ -595,6 +595,27 @@
     mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);
     mask-composite:intersect}
   .opp-poster .btn{background:linear-gradient(180deg,#22407a,#152a52);color:#fff;border:0;box-shadow:0 16px 30px -16px rgba(21,42,82,.8)}
+  /* villa slide: the "Coming Soon" artwork fills the same box as the Farmland slide,
+     with its edges feathered into the page the same way; the button sits on the picture */
+  .opp-slide-villa{align-self:stretch}
+  .opp-slide-villa .opp-poster{position:relative;height:100%;max-width:1120px;gap:0}
+  .villa-art{position:relative;width:100%;height:100%;min-height:760px}
+  .villa-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 28%;
+    filter:brightness(.86) saturate(.82) sepia(.1) contrast(.97);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 91%,rgba(0,0,0,.75) 94%,rgba(0,0,0,.3) 97%,transparent 100%),
+                       linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 92%,rgba(0,0,0,.6) 96%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 91%,rgba(0,0,0,.75) 94%,rgba(0,0,0,.3) 97%,transparent 100%),
+               linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 92%,rgba(0,0,0,.6) 96%,transparent 100%);
+    mask-composite:intersect}
+  .opp-slide-villa .opp-poster>.btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:2;padding:19px 44px}
+  .opp-slide-villa .opp-caption{color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  @media(max-width:760px){
+    .opp-slide-villa .opp-poster{gap:14px;justify-content:center}
+    .villa-art{height:auto;min-height:0}
+    .villa-art img{position:static;height:auto;object-fit:contain}
+    .opp-slide-villa .opp-poster>.btn{position:static;transform:none}
+  }
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
   .opp-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1193,19 +1214,11 @@
     </div>
     <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
       <figure class="opp-poster">
-        <div class="vp open" id="villaPoster" role="img" aria-label="Sripadha Infrawish. Upcoming villa project, landowner model. Coming soon.">
-          <div class="vp-photo"></div>
-          <div class="vp-copy">
-          <img class="vp-logo" src="logo.png" alt="" width="1520" height="428" loading="lazy">
-          <span class="vp-rule"></span>
-          <div class="vp-up">Upcoming</div>
-          <h3 class="vp-h">Villa <em>Project</em></h3>
-          <div class="vp-model">Landowner Model</div>
-          <div class="vp-soon">Coming Soon</div>
-          <div class="vp-cta"><button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button></div>
-          </div>
-          <span class="vp-cap">Artistic impression</span>
+        <div class="villa-art">
+          <img src="assets/villa-coming-soon.webp" width="1199" height="1312" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
         </div>
+        <button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button>
+        <span class="opp-caption">Artistic impression</span>
       </figure>
     </div>
     </div>
