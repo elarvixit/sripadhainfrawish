@@ -72,6 +72,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .foot a{color:#A99D8C;font-weight:400}
 .newinv{margin-top:26px;padding:16px 18px;border:1px dashed #D8CBB2;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.4)}
 .pw-rules{font-size:12.5px;color:var(--muted);margin:-6px 0 22px}
+.grip{display:none}
 
 /* desktop: the photo fills the whole page and stays faintly visible behind the form */
 @media(min-width:761px){
@@ -95,15 +96,20 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
  .side .head a.back-btn{height:38px;padding:0 14px 0 11px;background:rgba(253,250,243,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.65)}
  .side .head a.back-btn .ar{width:17px;height:17px}
  .side .head .badge{font-size:10px;letter-spacing:.22em;color:#fdfaf2;text-shadow:0 1px 8px rgba(10,8,5,.55)}
- .pic{order:2;margin:0;height:min(440px,60vh);min-height:340px;border-radius:0;-webkit-mask-image:none;mask-image:none;background-position:50% 62%}
+ /* the photo stays put while the page scrolls, so the form sheet slides up over it */
+ .pic{order:2;position:sticky;top:0;z-index:1;margin:0;height:min(440px,60vh);min-height:340px;border-radius:0;-webkit-mask-image:none;mask-image:none;background-position:50% 62%}
  .pic:before{background:linear-gradient(180deg,rgba(20,16,11,.55) 0%,rgba(20,16,11,.12) 24%,rgba(20,16,11,0) 42%,rgba(20,16,11,.18) 70%,rgba(20,16,11,.5) 100%)}
  .pic .in{top:auto;bottom:62px;transform:none;left:22px;right:22px}.pic h1{font-size:40px;margin:0;text-shadow:0 2px 18px rgba(10,8,5,.45)}.pic p{display:none}
  .pic-logo{top:70px;left:22px;padding:7px 11px;border-radius:3px}.pic-logo img{height:24px}
  .form{order:3;position:relative;z-index:3;margin:-34px 0 0;max-width:none;padding:34px 22px 10px;background:var(--paper);border-radius:26px 26px 0 0;box-shadow:0 -16px 34px -22px rgba(20,16,11,.6)}
- .form:before{content:"";position:absolute;top:11px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(138,106,63,.22)}
+ .form{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);justify-content:flex-start}
+ /* the handle at the top of the sheet: tap it (or drag the sheet) to slide the form up over the photo */
+ .grip{display:block;position:absolute;top:0;left:50%;width:120px;height:30px;margin-left:-60px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .grip:before{content:"";position:absolute;top:11px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(138,106,63,.28);transition:background .25s,width .25s,margin .25s}
+ .grip:active:before,.grip:focus-visible:before{background:rgba(138,106,63,.55);width:52px;margin-left:-26px}
  h2{font-size:42px}.sub{font-size:14.5px;margin-bottom:26px}
  .newinv{flex-direction:column;gap:6px;align-items:flex-start}
- .side .foot{order:4;margin:24px 22px 0;padding-bottom:22px;flex-direction:column;gap:6px}
+ .side .foot{order:4;position:relative;z-index:3;margin:0;padding:24px 22px 22px;background:var(--paper);flex-direction:column;gap:6px}
 }
 
 /* ---- motion: one calm entrance, real input feedback ---- */
@@ -185,6 +191,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 
     <!-- SIGN IN -->
     <form class="form" id="signin" novalidate>
+      <button type="button" class="grip" aria-label="Slide the form up"></button>
       <div class="eyebrow" id="eyebrow">Existing investors</div>
       <h2 class="serif" id="title">Welcome <i>back.</i></h2>
       <p class="sub" id="lead">Sign in to view your projects and documents.</p>
@@ -211,6 +218,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 
     <!-- FIRST SIGN-IN: SET OWN PASSWORD (investors) -->
     <form class="form" id="setpw" novalidate hidden>
+      <button type="button" class="grip" aria-label="Slide the form up"></button>
       <div class="eyebrow">First sign-in</div>
       <h2 class="serif">Set your <i>password.</i></h2>
       <p class="sub">For your security, choose your own password. Enter the one shared with you, then your new one. The shared one will stop working.</p>
@@ -413,6 +421,12 @@ function checkAutofill(){
 document.addEventListener('animationstart', e => { if (e.animationName === 'm-autofill') checkAutofill(); }, true);
 [idIn, pwIn].forEach(i => i.addEventListener('change', checkAutofill));
 [300, 1000, 2500].forEach(t => setTimeout(checkAutofill, t));
+
+/* ---------- phone: tap the sheet's handle to slide the form up over the photo (tap again to go back) ---------- */
+$$('.grip').forEach(g => g.addEventListener('click', () => {
+  const top = g.closest('.form').getBoundingClientRect().top + scrollY - 64;
+  scrollTo({ top: scrollY < top - 8 ? top : 0, behavior: 'smooth' });
+}));
 
 /* ---------- start ---------- */
 const params = new URLSearchParams(location.search);
