@@ -607,13 +607,13 @@
     mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 91%,rgba(0,0,0,.75) 94%,rgba(0,0,0,.3) 97%,transparent 100%),
                linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 3%,rgba(0,0,0,.75) 6%,#000 9%,#000 92%,rgba(0,0,0,.6) 96%,transparent 100%);
     mask-composite:intersect}
-  .opp-slide-villa .opp-poster>.btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:2;padding:19px 44px}
+  .opp-slide-villa .opp-poster>.btn{position:absolute;left:50%;top:var(--vbtn-top,61%);transform:translateX(-50%);z-index:2;padding:19px 44px}
   .opp-slide-villa .opp-caption{color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.35)}
   @media(max-width:760px){
     .opp-slide-villa .opp-poster{gap:14px;justify-content:center}
     .villa-art{height:auto;min-height:0}
     .villa-art img{position:static;height:auto;object-fit:contain}
-    .opp-slide-villa .opp-poster>.btn{position:static;transform:none}
+    .opp-slide-villa .opp-poster>.btn{padding:12px 22px;font-size:.68rem;letter-spacing:.14em;width:auto;min-height:0;white-space:nowrap}
   }
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
@@ -1798,6 +1798,19 @@ document.querySelectorAll('.faq-item').forEach(item => {
 });
 
 /* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
+/* ---------- villa slide: keep "I'm Interested" just under the "Coming Soon" lettering of the artwork ---------- */
+(() => {
+  const art = document.querySelector('.villa-art'); if (!art) return;
+  const img = art.querySelector('img'), fig = art.parentElement;
+  const IW = 1199, IH = 1312, TEXT_END = 660, POS_Y = .16;   // artwork size, y just below "Coming Soon", object-position
+  const place = () => {
+    const W = art.clientWidth, H = art.clientHeight; if (!W || !H) return;
+    const sc = Math.max(W / IW, H / IH), off = (H - IH * sc) * POS_Y;
+    fig.style.setProperty('--vbtn-top', Math.round(art.offsetTop + off + TEXT_END * sc) + 'px');
+  };
+  place(); img.addEventListener('load', place);
+  addEventListener('resize', place, { passive: true });
+})();
 /* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; it pauses while the mouse is over it; a click or swipe restarts the count ---------- */
 (() => {
   const track = document.getElementById('oppTrack'); if (!track) return;
