@@ -3,8 +3,9 @@
    existing Google Form, so its Responses sheet keeps working as before.
    Succeeds when at least one of the two stores the submission. */
 import crypto from 'node:crypto';
-import { send, onlyMethods, jsonBody, clean, withErrors } from './_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, sleep, withErrors } from './_lib/common.js';
 import { db, T_ADVANCE, DATA_ENV, uploadObject } from './_lib/db.js';
+import { notifyAdmins } from './_lib/push.js';
 
 const GOOGLE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdlzVioNvdtBNE8b5YQDp6_P3VKyrBgJVdlP4AAmJDGgEpisA/formResponse';
 /* Google Form question ids (read from the form, Dec 2026). If a question in the Google Form is
@@ -123,5 +124,7 @@ export default withErrors(async function handler(req, res) {
   }, { Prefer: 'return=minimal' }).then(() => true, e => { console.error('advance: supabase', e.message); return false; });
 
   if (!saved && !google) return send(res, 502, { error: 'We could not save your details just now. Please try again in a minute, or contact us on WhatsApp.' });
+  // tell the admin's phone (Android app); only when it is in the admin list, and it never delays the form for long
+  if (saved) await Promise.race([notifyAdmins({ title: 'New advance payment', body: `${r.full_name} submitted advance payment details`, url: '/admin#advance' }), sleep(5000)]);
   send(res, 200, { ok: true });
 });

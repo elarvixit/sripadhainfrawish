@@ -11,6 +11,7 @@ export const T_USERS = 'sripadhainfrawish_users';
 export const T_USER_PROJECTS = 'sripadhainfrawish_user_projects';
 export const T_DOCUMENTS = 'sripadhainfrawish_documents';
 export const T_ADVANCE = 'sripadhainfrawish_advance_payments';
+export const T_PUSH = 'sripadhainfrawish_push_devices';
 export const BUCKET = 'sripadhainfrawish-documents';
 
 /* Which slice of data this deployment uses: live site = production, preview links = preview. */

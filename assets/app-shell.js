@@ -123,6 +123,50 @@
   const count = id => { const t = ($('#' + id)?.textContent || '').trim(); return /^[0-9]+$/.test(t) && t !== '0' ? t : ''; };
   const adminSec = () => $('.side-nav button[data-sec].on')?.dataset.sec || '';
 
+  /* Phone notifications (Android app 1.2 and later). The phone gets an address from Google's notification
+     service; after the admin signs in, the app hands it to the site, and Sign out takes it back.
+     Older versions of the app have no pushToken(), so all of this stays off there. */
+  const droid = () => { const b = window.SripadhaAndroid; return b && typeof b.pushToken === 'function' ? b : null; };
+  const pushToken = () => { try { return String(droid()?.pushToken() || ''); } catch { return ''; } };
+  const pushCall = (method, body) => fetch('/api/admin/push', { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(r => r.json().catch(() => ({})).then(d => Object.assign({ status: r.status }, d)));
+  let pushSent = '', pushTries = 0, pushTimer = 0;
+  function pushRegister(){
+    const b = droid();
+    if (!b || mode !== 'admin') return;
+    const token = pushToken();
+    if (!token) {                      // the phone is still getting its address: look again shortly
+      if (!pushTimer && pushTries++ < 8) pushTimer = setTimeout(() => { pushTimer = 0; pushRegister(); }, 4000);
+      return;
+    }
+    if (token === pushSent) return;
+    pushSent = token;
+    pushCall('POST', { token }).then(d => { if (!d.ok) pushSent = ''; }).catch(() => { pushSent = ''; });
+  }
+  function pushForget(){
+    const token = pushToken();
+    pushSent = '';
+    if (!token) return Promise.resolve();
+    return Promise.race([pushCall('DELETE', { token }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+  }
+  function pushTest(){
+    const token = pushToken();
+    if (!token) return alert('This phone has no notification address yet. Check that notifications are allowed for the app, wait a minute and try again.');
+    pushCall('POST', { token, test: true }).then(d => {
+      if (!d.ok) alert(d.error || 'Could not send the test notification.');
+      else if (!d.configured) alert('Notifications are not set up on the website yet (the Firebase key is missing in Vercel).');
+      else if (!d.sent) alert('The test notification could not be sent. Please try again in a minute.');
+      else { pushSent = token; alert('Test notification sent. It should appear on this phone in a few seconds.'); }
+    }).catch(() => alert('Could not reach the website. Check the internet connection.'));
+  }
+  /* A tapped notification opens /admin#enquiries or /admin#advance: go to that page once signed in. */
+  function openHash(){
+    const sec = location.hash.slice(1);
+    if (!/^(enquiries|advance|projects|investors|share)$/.test(sec)) return;
+    history.replaceState(null, '', location.pathname);
+    setTimeout(press('.side-nav button[data-sec="' + sec + '"]'), 0);
+  }
+
   const SETS = {
     visitor: () => [
       { id: 'home', label: 'Home', icon: IC.home, href: '/' },
@@ -140,9 +184,10 @@
           { label: 'Advance payments', icon: IC.card, n: count('cntAdv'), on: adminSec() === 'advance', act: press('.side-nav button[data-sec="advance"]') },
           { label: 'Share documents', icon: IC.share, on: adminSec() === 'share', act: press('.side-nav button[data-sec="share"]') },
           '-',
+          ...(droid() ? [{ label: 'Test notification', icon: IC.chat, act: pushTest }] : []),
           { label: 'Change password', icon: IC.lock, act: () => $('#sideChangePw')?.click() },
           { label: 'View website', icon: IC.globe, href: '/' },
-          { label: 'Sign out', icon: IC.out, act: () => $('#sideLogout')?.click() },
+          { label: 'Sign out', icon: IC.out, act: () => pushForget().then(() => $('#sideLogout')?.click()) },
         ]) },
     ],
     investor: () => [
@@ -179,9 +224,13 @@
   const mark = () => { const id = current(); nav.querySelectorAll('.app-tab').forEach(t => t.classList.toggle('on', t.dataset.appTab === id)); };
 
   function render(){
-    const next = pickMode();
-    if (next !== mode) closeSheet();
+    const next = pickMode(), changed = next !== mode;
+    if (changed) closeSheet();
     mode = next;
+    if (mode === 'admin') {
+      if (changed) { pushTries = 0; try { droid()?.askNotifications(); } catch {} openHash(); }
+      pushRegister();
+    }
     nav.dataset.mode = mode;
     nav.textContent = '';
     SETS[mode]().forEach(t => {

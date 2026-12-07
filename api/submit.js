@@ -1,6 +1,7 @@
 /* POST /api/submit — saves an investor, landowner or quick "I'm Interested" enquiry from the website. */
-import { send, onlyMethods, jsonBody, clean, withErrors } from './_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, sleep, withErrors } from './_lib/common.js';
 import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
+import { notifyAdmins } from './_lib/push.js';
 
 const FIELDS = {
   // investor `location` = preferred location; landowner `location` = where their land is (same column)
@@ -60,5 +61,9 @@ export default withErrors(async function handler(req, res) {
   row.user_agent = clean(req.headers['user-agent'], 300) || null;
 
   await db('POST', T_ENQUIRIES, row, { Prefer: 'return=minimal' });
+
+  // tell the admin's phone (Android app). Short line only; it never delays or fails the form.
+  const what = type === 'landowner' ? `Landowner · ${row.location}` : type === 'interested' ? `Interested in ${row.location}` : `Investor${row.interest ? ' · ' + row.interest : ''}`;
+  await Promise.race([notifyAdmins({ title: 'New enquiry', body: `${row.name} — ${what}`, url: '/admin#enquiries' }), sleep(5000)]);
   send(res, 200, { ok: true });
 });
