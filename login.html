@@ -436,5 +436,6 @@ if (params.get('signedout')) note($('#note'), 'You have been signed out.', 'ok')
 api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else location.replace('/portal'); } });
 })();
 </script>
+<script src="/assets/app-shell.js" defer></script>
 </body>
 </html>
