@@ -3128,10 +3128,19 @@ async function loadShare(){
 const shPool = () => { const fp = $('shProject').value; return investors.filter(u => !fp || u.projectIds.includes(fp)); };
 const shMatched = () => shPool().filter(u => surveyParts(u.surveyNumber).some(x => shPicked.has(x)));
 const shChosen = () => shMatched().filter(u => !shOff.has(u.id));
+/* With a project chosen, only that project's survey numbers are listed. An investor who is in two projects
+   carries the survey numbers of both, so a survey number that investors of ANOTHER project alone hold
+   (and nobody who is only in this project) is that other project's and is left out. */
+function shInProject(){
+  const fp = $('shProject').value; if (!fp) return () => true;
+  const only = pick => new Set(investors.filter(u => u.projectIds.length === 1 && pick(u.projectIds[0])).flatMap(u => surveyParts(u.surveyNumber)));
+  const here = only(p => p === fp), elsewhere = only(p => p !== fp);
+  return x => here.has(x) || !elsewhere.has(x);
+}
 function renderShare(){
-  const pool = shPool(), q = $('shQ').value.trim().toLowerCase();
+  const pool = shPool(), q = $('shQ').value.trim().toLowerCase(), inProject = shInProject();
   const counts = new Map();
-  pool.forEach(u => surveyParts(u.surveyNumber).forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
+  pool.forEach(u => surveyParts(u.surveyNumber).filter(inProject).forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
   [...shPicked].forEach(x => { if (!counts.has(x)) shPicked.delete(x); });
   const all = [...counts.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const shown = all.filter(x => !q || x.toLowerCase().includes(q));
