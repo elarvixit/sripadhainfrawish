@@ -11,6 +11,7 @@
    DELETE ?id=<id>                   — move to "Recently deleted" (cannot sign in; documents kept)
    PATCH  ?id=<id>&action=restore    — bring a deleted investor back
    DELETE ?id=<id>&forever=1         — permanently delete a deleted investor and all of their documents
+   POST   ?action=bulk { op, ids }   — op "restore" or "forever" for many investors in Recently deleted at once
    GET    ?id=<id>&action=login      — the login details to send to this investor: { name, mobile, state, password }.
                                         state 'temp' = still on the first password (password is included),
                                         'unknown' = on a first password that was never kept, 'own' = they set their own,
@@ -180,6 +181,36 @@ export default withErrors(async function handler(req, res) {
     const results = [];
     for (const r of rows) results.push(await importRow(r));      // one at a time, so two rows for the same person cannot collide
     return send(res, 200, { results });
+  }
+
+  // several investors in "Recently deleted" at once: restore them, or delete them for good.
+  // Only rows that are already in Recently deleted are touched, whatever ids are sent.
+  if (req.method === 'POST' && !id && req.query?.action === 'bulk') {
+    const b = jsonBody(req, res); if (!b) return;
+    const op = b.op === 'restore' || b.op === 'forever' ? b.op : '';
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(isUuid))];
+    if (!op) return send(res, 400, { error: 'Unsupported request' });
+    if (!ids.length) return send(res, 400, { error: 'Select at least one investor.' });
+    if (ids.length > 500) return send(res, 400, { error: 'Select at most 500 investors at a time.' });
+    let done = 0, failed = 0;
+    for (let i = 0; i < ids.length; i += 50) {
+      const part = ids.slice(i, i + 50);
+      const gone = (await db('GET', `${T_USERS}?select=id&env=eq.${DATA_ENV}&deleted_at=not.is.null&id=in.(${part.join(',')})`)).map(r => r.id);
+      if (!gone.length) continue;
+      if (op === 'forever') {
+        const docs = await db('GET', `${T_DOCUMENTS}?select=file_path&user_id=in.(${gone.join(',')})`);
+        await removeObjects(docs.map(d => d.file_path));
+        await db('DELETE', `${T_USERS}?env=eq.${DATA_ENV}&deleted_at=not.is.null&id=in.(${gone.join(',')})`, undefined, { Prefer: 'return=minimal' });
+        done += gone.length;
+      } else {
+        // one at a time: a restored investor whose mobile number is now used by someone else must not stop the others
+        for (const g of gone) {
+          try { await db('PATCH', `${T_USERS}?id=eq.${g}`, { deleted_at: null, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); done++; }
+          catch (err) { if (!duplicate(err)) throw err; failed++; }
+        }
+      }
+    }
+    return send(res, 200, { ok: true, done, failed });
   }
 
   if (req.method === 'POST' && !id) {

@@ -444,6 +444,12 @@
   .pcard.gone .pcard-img img{filter:grayscale(1);opacity:.75}
   .pcard.gone h3{color:var(--ink-2)}
   .gone-when{font-size:.78rem;color:#8a3f3f}
+  .bulk-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#fcf7ee;font-size:.84rem;color:var(--ink-2)}
+  .bulk-bar .sp{flex:1}
+  .bulk-bar .mini[disabled]{opacity:.45;pointer-events:none}
+  .bulk-bar .mini.danger{border-color:#e2c4c4;color:#8a3f3f;background:#fbf1f1}
+  .pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
+  th.pick-c,td.pick-c{width:38px;padding-right:0}
   .mini.good{border-color:#bcd2b3;color:#3f6a31;background:#eef4ea}
   /* investors toolbar: search left, filters beside it, tools right */
   #invPanel{overflow:visible}
@@ -3198,10 +3204,19 @@ function filteredInvestors(){
     (!fp || (fp === '__none' ? !u.projectIds.length : u.projectIds.includes(fp))) &&
     (!fs || surveyParts(u.surveyNumber).includes(fs)));
 }
+let goneSel = new Set();
 function renderGoneInvestors(){
-  $('invList').innerHTML = goneInvestors.length ? `<table class="dtable"><thead><tr>
-      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Documents</th><th>Deleted on</th><th></th>
+  goneSel = new Set([...goneSel].filter(id => goneInvestors.some(u => u.id === id)));     // forget ticks for rows that are no longer here
+  const n = goneSel.size, all = goneInvestors.length > 0 && n === goneInvestors.length;
+  $('invList').innerHTML = goneInvestors.length ? `<div class="bulk-bar">
+      <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="pick" id="goneAll" ${all ? 'checked' : ''}> Select all</label>
+      <span id="goneCount">${n ? n + ' selected' : 'Tick the investors you want to restore or delete'}</span><span class="sp"></span>
+      <button type="button" class="mini good" id="goneRestore" ${n ? '' : 'disabled'}>Restore selected</button>
+      <button type="button" class="mini danger" id="goneForever" ${n ? '' : 'disabled'}>Delete selected forever</button>
+    </div><table class="dtable"><thead><tr>
+      <th class="pick-c"></th><th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Documents</th><th>Deleted on</th><th></th>
     </tr></thead><tbody>` + goneInvestors.map(u => `<tr>
+      <td class="pick-c" data-l="Select"><input type="checkbox" class="pick" data-ipick="${esc(u.id)}" aria-label="Select ${esc(u.name)}" ${goneSel.has(u.id) ? 'checked' : ''}></td>
       <td data-l="Investor"><div class="inv-cell"><div><span class="nm">${esc(u.name)}</span>${u.investorId ? `<span class="inv-code">${esc(u.investorId)}</span>` : ''}${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}${u.coInvestors && u.coInvestors.length ? `<span class="sub2" title="Co-investors">With ${esc(u.coInvestors.join(', '))}</span>` : ''}</div></div></td>
       <td data-l="Mobile (login)">${esc(u.mobile)}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
@@ -3266,7 +3281,32 @@ $('invFProject').addEventListener('change', renderInvestors);
 $('invFSurvey').addEventListener('change', renderInvestors);
 $('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; renderInvestors(); });
 $('invBinBtn').addEventListener('click', () => { invBin = !invBin; renderInvestors(); });
+/* Recently deleted: tick boxes, and Restore / Delete forever for everything ticked */
+$('invList').addEventListener('change', e => {
+  if (e.target.id === 'goneAll') goneSel = new Set(e.target.checked ? goneInvestors.map(u => u.id) : []);
+  else if (e.target.dataset.ipick) { if (e.target.checked) goneSel.add(e.target.dataset.ipick); else goneSel.delete(e.target.dataset.ipick); }
+  else return;
+  renderGoneInvestors();
+});
+async function bulkGone(op, btn){
+  const picked = goneInvestors.filter(u => goneSel.has(u.id)); if (!picked.length) return;
+  const n = picked.length, who = n === 1 ? picked[0].name : n + ' investors', docs = picked.reduce((a, u) => a + (u.documents || 0), 0);
+  if (op === 'forever' && !confirm(`Permanently delete ${who}?\n\nThis removes ${n === 1 ? 'the account' : 'these ' + n + ' accounts'} and ${docs} document${docs === 1 ? '' : 's'}. It cannot be undone.`)) return;
+  btn.disabled = true; btn.textContent = op === 'forever' ? 'Deleting…' : 'Restoring…';
+  const r = await api('/api/admin/users?action=bulk', { method:'POST', body: JSON.stringify({ op, ids: picked.map(u => u.id) }) });
+  if (!guard(r)) return;
+  if (!r.ok) { renderGoneInvestors(); return flash(r.data.error || (op === 'forever' ? 'Could not delete.' : 'Could not restore.'), 'err'); }
+  goneSel = new Set();
+  const done = r.data.done || 0, failed = r.data.failed || 0;
+  if (op === 'restore' && done >= goneInvestors.length) invBin = false;
+  await loadInvestors();
+  const people = c => c + ' investor' + (c === 1 ? '' : 's');
+  if (op === 'forever') flash(`${people(done)} permanently deleted.`);
+  else flash(`${people(done)} restored.` + (failed ? ` ${people(failed)} could not be restored because another investor now uses the same mobile number or Investor ID.` : ''), failed ? 'err' : undefined);
+}
 $('invList').addEventListener('click', async e => {
+  const bulk = e.target.closest('#goneRestore, #goneForever');
+  if (bulk) return bulkGone(bulk.id === 'goneForever' ? 'forever' : 'restore', bulk);
   const rs = e.target.closest('[data-irestore]'), fv = e.target.closest('[data-iforever]'), dl = e.target.closest('[data-idel]');
   const wa = e.target.closest('[data-wa]');
   if (wa) { const u = investors.find(x => x.id === wa.dataset.wa); if (u && u.mobile) await sendLoginOnWhatsApp(u, wa.closest('.wa-cell')); return; }
