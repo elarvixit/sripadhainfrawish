@@ -1,6 +1,7 @@
 /* /api/admin/payments — payments the admin records for investors, against a survey number
    GET                      — every payment, newest payment date first
-   POST   { surveyNumber, userIds[], paidOn, mode, amount?, reference?, remarks? }
+   POST   { surveyNumber, userIds[], paidOn, mode, stampDuty?, invoiceAmount?, reference?, remarks? }
+                            — total amount = stamp duty share + GST invoice amount (worked out here)
                             — one payment for each chosen investor (the same details for all of them)
    DELETE ?id=<id>          — remove one payment */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
@@ -28,6 +29,7 @@ export default withErrors(async function handler(req, res) {
     } catch (e) { if (noTable(e)) return send(res, 200, { items: [], setupNeeded: true }); throw e; }
     return send(res, 200, { items: rows.map(r => ({
       id: r.id, userId: r.user_id, surveyNumber: r.survey_number, paidOn: r.paid_on, mode: r.mode,
+      stampDuty: r.stamp_duty == null ? null : Number(r.stamp_duty), invoiceAmount: r.invoice_amount == null ? null : Number(r.invoice_amount),
       amount: r.amount == null ? null : Number(r.amount), reference: r.reference || '', remarks: r.remarks || '', createdAt: r.created_at
     })) });
   }
@@ -51,20 +53,31 @@ export default withErrors(async function handler(req, res) {
   if (!day || isNaN(day) || day.toISOString().slice(0, 10) !== paidOn) return send(res, 400, { error: 'Choose the payment date.' });
   if (day.getUTCFullYear() < 2000 || day.getTime() > Date.now() + 36 * 3600 * 1000) return send(res, 400, { error: 'The payment date cannot be in the future.' });
   if (!PAY_MODES.includes(mode)) return send(res, 400, { error: 'Choose how it was paid: Cheque, DD, RTGS or NEFT.' });
-  let amount = null;
-  if (b.amount !== undefined && b.amount !== null && String(b.amount).trim() !== '') {
-    const t = String(b.amount).replace(/[,₹\s]/g, '');
-    if (!/^\d{1,12}(\.\d{1,2})?$/.test(t)) return send(res, 400, { error: 'Enter the amount in numbers only.' });
-    amount = Number(t);
-  }
+  // money: empty is allowed; otherwise digits only (commas and ₹ are ignored)
+  const money = (v, label) => {
+    if (v === undefined || v === null || String(v).trim() === '') return null;
+    const t = String(v).replace(/[,₹\s]/g, '');
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(t)) { send(res, 400, { error: `Enter the ${label} in numbers only.` }); return false; }
+    return Number(t);
+  };
+  const stampDuty = money(b.stampDuty, 'stamp duty share'); if (stampDuty === false) return;
+  const invoiceAmount = money(b.invoiceAmount, 'GST invoice amount'); if (invoiceAmount === false) return;
+  let amount = money(b.amount, 'amount'); if (amount === false) return;
+  // total amount = stamp duty share + GST invoice amount
+  if (stampDuty !== null || invoiceAmount !== null) amount = Math.round(((stampDuty || 0) + (invoiceAmount || 0)) * 100) / 100;
+  const split = stampDuty !== null || invoiceAmount !== null ? { stamp_duty: stampDuty, invoice_amount: invoiceAmount } : {};
 
   const found = await db('GET', `${T_USERS}?select=id&id=in.(${userIds.join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
   if (found.length !== userIds.length) return send(res, 404, { error: 'One of the investors was not found. Refresh the page and try again.' });
 
   try {
     const made = await db('POST', T_PAYMENTS, userIds.map(id => ({
-      env: DATA_ENV, user_id: id, survey_number: surveyNumber, paid_on: paidOn, mode, amount, reference, remarks
+      env: DATA_ENV, user_id: id, survey_number: surveyNumber, paid_on: paidOn, mode, amount, ...split, reference, remarks
     })), { Prefer: 'return=representation' });
     return send(res, 200, { ok: true, added: made.length });
-  } catch (e) { if (noTable(e)) return send(res, 503, { error: SETUP, setupNeeded: true }); throw e; }
+  } catch (e) {
+    if (/stamp_duty|invoice_amount/i.test(e.message || '')) return send(res, 503, { error: 'Stamp duty and GST invoice amounts are not set up in the database yet. Run supabase/migrations/016_sripadhainfrawish_payment_split.sql in the Supabase SQL Editor.', setupNeeded: true });
+    if (noTable(e)) return send(res, 503, { error: SETUP, setupNeeded: true });
+    throw e;
+  }
 });

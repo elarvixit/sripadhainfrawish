@@ -55,7 +55,10 @@
   .pay + .pay{border-top:1px solid var(--line)}
   .pay b{display:block;font-weight:500;font-size:.98rem}
   .pay small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
-  .pay .amt{flex:none;font-weight:500;font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pay .amt{flex:none;font-weight:500;font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .pay .amt small{font-weight:300}
+  .pay .amt .tot{display:block;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+  .pay .amt .tot i{font-style:normal;font-weight:300;font-size:.8rem;color:var(--muted);margin-right:8px}
   .dl-note{font-size:.72rem;color:#8c2f1c;align-self:center}
   #paySec{margin-bottom:44px}
   .co-list{display:flex;flex-wrap:wrap;gap:8px}
@@ -374,12 +377,14 @@ async function load(){
   renderDocs();
   const pays = me.payments || [];
   if (pays.length) {
-    const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
     const total = pays.reduce((a, p) => a + (p.amount || 0), 0);
     $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) : '');
     $('payList').innerHTML = pays.map(p => `<div class="pay">
       <div><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode + (p.reference ? ' no. ' + p.reference : '')].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
-      <div class="amt">${esc(money(p.amount))}</div>
+      <div class="amt">${p.stampDuty != null || p.invoiceAmount != null
+        ? `<small>Stamp duty share: ${esc(money(p.stampDuty || 0))}</small><small>GST invoice amount: ${esc(money(p.invoiceAmount || 0))}</small><span class="tot"><i>Total amount</i>${esc(money(p.amount))}</span>`
+        : esc(money(p.amount))}</div>
     </div>`).join('');
     $('paySec').hidden = false;
   }

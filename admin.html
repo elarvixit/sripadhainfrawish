@@ -378,6 +378,7 @@
   .pay-names{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;background:#fcfaf5}
   .pay-names label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:300;margin:0}
   .pay-names label:last-child{border-bottom:0}
+  .pay-names label input{width:17px;min-width:17px;flex:none;padding:0;margin:0}
   .pay-names small{color:var(--muted);margin-left:auto;font-size:.74rem}
   .pay-names .none{padding:14px 12px;color:var(--muted);font-size:.86rem}
   .pay-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
@@ -1693,7 +1694,9 @@
           <div class="field wide"><label>2. Who paid? * <button type="button" class="mini" id="payAllNames" style="margin-left:8px" hidden>Tick all</button></label><div class="pay-names" id="payNames"><div class="none">Choose a survey number first.</div></div></div>
           <div class="field"><label for="pay-date">3. Payment date *</label><input type="date" id="pay-date"></div>
           <div class="field"><label for="pay-mode">4. Paid by *</label><select id="pay-mode"><option value="">Choose…</option><option>Cheque</option><option>DD</option><option>RTGS</option><option>NEFT</option></select></div>
-          <div class="field"><label for="pay-amount">Amount (₹)</label><input id="pay-amount" inputmode="decimal" maxlength="16" placeholder="e.g. 250000" autocomplete="off"></div>
+          <div class="field"><label for="pay-stamp">Stamp duty share (₹)</label><input id="pay-stamp" inputmode="decimal" maxlength="16" placeholder="e.g. 50000" autocomplete="off"></div>
+          <div class="field"><label for="pay-invoice">GST invoice amount (₹)</label><input id="pay-invoice" inputmode="decimal" maxlength="16" placeholder="e.g. 200000" autocomplete="off"></div>
+          <div class="field"><label for="pay-amount">Total amount (₹) = stamp duty + invoice</label><input id="pay-amount" readonly tabindex="-1" placeholder="Worked out for you" style="background:#f6efe1;font-weight:500"></div>
           <div class="field"><label for="pay-ref">Cheque / DD / UTR number</label><input id="pay-ref" maxlength="100" autocomplete="off"></div>
           <div class="field wide"><label for="pay-remarks">Remarks</label><input id="pay-remarks" maxlength="1000" autocomplete="off"></div>
         </div>
@@ -2547,7 +2550,7 @@ const PAY_SETUP = 'Payments are not set up in the database yet. Run supabase/mig
 const payUser = id => investors.find(u => u.id === id) || null;
 const payOn = survey => investors.filter(u => surveyParts(u.surveyNumber).includes(survey));
 const payDay = d => { const x = new Date(String(d) + 'T00:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
-const payMoney = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const payMoney = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const paySurveys = () => [...new Set([...investors.flatMap(u => surveyParts(u.surveyNumber)), ...payItems.map(p => p.surveyNumber)])].sort(byNumber);
 async function loadPayments(){
   $('payList').innerHTML = '<div class="loading">Loading…</div>';
@@ -2578,14 +2581,17 @@ function renderPayments(){
     $('payList').innerHTML = `<div class="empty">${payItems.length ? 'No payments match.' : 'No payments yet.<br>Click <b>+ Add payment</b> at the top right to record the first one.'}</div>`;
     return;
   }
-  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Paid by</th><th>Amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
+  const cash = n => n == null ? '<span class="sub2">—</span>' : esc(payMoney(n));
+  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Paid by</th><th>Stamp duty share</th><th>GST invoice amount</th><th>Total amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
     const u = payUser(p.userId);
     return `<tr>
       <td class="when-d" data-l="Payment date">${esc(payDay(p.paidOn))}</td>
       <td data-l="Investor"><span class="nm">${esc(u ? u.name : 'Investor removed')}</span>${u && u.investorId ? `<span class="sub2">${esc(u.investorId)}</span>` : ''}</td>
       <td data-l="Survey no."><span class="svy">${esc(p.surveyNumber)}</span></td>
       <td data-l="Paid by">${esc(p.mode)}${p.reference ? `<span class="sub2">No. ${esc(p.reference)}</span>` : ''}</td>
-      <td data-l="Amount"><span class="amt">${esc(payMoney(p.amount)) || '<span class="sub2">—</span>'}</span></td>
+      <td data-l="Stamp duty share"><span style="white-space:nowrap">${cash(p.stampDuty)}</span></td>
+      <td data-l="GST invoice amount"><span style="white-space:nowrap">${cash(p.invoiceAmount)}</span></td>
+      <td data-l="Total amount"><span class="amt">${cash(p.amount)}</span></td>
       <td data-l="Remarks">${p.remarks ? esc(p.remarks) : '<span class="sub2">—</span>'}</td>
       <td class="ta-r"><button type="button" class="del icon-del" data-paydel="${esc(p.id)}" data-name="${esc(u ? u.name : 'this investor')}" title="Delete" aria-label="Delete this payment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
     </tr>`;
@@ -2606,6 +2612,13 @@ function openPayForm(){
   $('payForm').scrollIntoView({ block: 'start' }); $('pay-survey').focus();
 }
 $('payCancel').addEventListener('click', () => { $('payForm').hidden = true; });
+/* total amount = stamp duty share + GST invoice amount, shown as the admin types */
+const payNum = id => { const t = $(id).value.replace(/[,₹\s]/g, ''); return t === '' ? null : /^\d{1,12}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN; };
+function payTotal(){
+  const a = payNum('pay-stamp'), b = payNum('pay-invoice');
+  $('pay-amount').value = a === null && b === null ? '' : isNaN(a) || isNaN(b) ? 'Numbers only' : payMoney(Math.round(((a || 0) + (b || 0)) * 100) / 100);
+}
+['pay-stamp', 'pay-invoice'].forEach(id => $(id).addEventListener('input', payTotal));
 $('pay-survey').addEventListener('change', renderPayNames);
 $('payAllNames').addEventListener('click', () => { const boxes = [...$('payNames').querySelectorAll('input')], all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); });
 $('payFilter').addEventListener('change', renderPayments);
@@ -2618,12 +2631,14 @@ $('payForm').addEventListener('submit', async e => {
   if (!userIds.length) return msg('Tick who paid.');
   if (!$('pay-date').value) return msg('Choose the payment date.');
   if (!$('pay-mode').value) return msg('Choose how it was paid: Cheque, DD, RTGS or NEFT.');
+  if (isNaN(payNum('pay-stamp'))) return msg('Enter the stamp duty share in numbers only.');
+  if (isNaN(payNum('pay-invoice'))) return msg('Enter the GST invoice amount in numbers only.');
   const btn = $('paySave'); btn.disabled = true; btn.textContent = 'Saving…'; msg('');
-  const r = await api('/api/admin/payments', { method: 'POST', body: JSON.stringify({ surveyNumber, userIds, paidOn: $('pay-date').value, mode: $('pay-mode').value, amount: $('pay-amount').value, reference: $('pay-ref').value, remarks: $('pay-remarks').value }) });
+  const r = await api('/api/admin/payments', { method: 'POST', body: JSON.stringify({ surveyNumber, userIds, paidOn: $('pay-date').value, mode: $('pay-mode').value, stampDuty: $('pay-stamp').value, invoiceAmount: $('pay-invoice').value, reference: $('pay-ref').value, remarks: $('pay-remarks').value }) });
   btn.disabled = false; btn.textContent = 'Save payment';
   if (!guard(r)) return;
   if (!r.ok) return msg(r.data.error || 'Could not save the payment.');
-  ['pay-amount', 'pay-ref', 'pay-remarks'].forEach(id => { $(id).value = ''; });
+  ['pay-stamp', 'pay-invoice', 'pay-amount', 'pay-ref', 'pay-remarks'].forEach(id => { $(id).value = ''; });
   await loadPayments();
   $('payFilter').value = surveyNumber; renderPayments();
   $('payFormMsg').style.color = '#22602c';
@@ -2647,15 +2662,16 @@ $('payCsv').addEventListener('click', async () => {
     payItems.filter(p => p.surveyNumber === sv).forEach(p => { if (!people.has(p.userId)) people.set(p.userId, payUser(p.userId) || { id: p.userId, name: 'Investor removed' }); });
     [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(u => {
       const mine = payItems.filter(p => p.surveyNumber === sv && p.userId === u.id).sort((a, b) => String(a.paidOn).localeCompare(String(b.paidOn)));
-      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', 'No payment recorded']);
-      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, payDay(p.paidOn), p.mode, p.amount == null ? '' : p.amount, p.reference, p.remarks]));
+      const n = v => v == null ? '' : v;
+      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', '', '', 'No payment recorded']);
+      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, payDay(p.paidOn), p.mode, n(p.stampDuty), n(p.invoiceAmount), n(p.amount), p.reference, p.remarks]));
     });
   });
   if (!out.length) return note($('payNotice'), 'There is nothing to export.', 'err');
   const btn = $('payCsv'); btn.disabled = true; note($('payNotice'), '');
   try {
     for (const src of LIBS.xlsx) await loadLib(src);
-    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment date', 'Paid by', 'Amount', 'Cheque / DD / UTR number', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
+    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment date', 'Paid by', 'Stamp duty share', 'GST invoice amount', 'Total amount', 'Cheque / DD / UTR number', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
     const fitted = fitExcelCols(aoa);

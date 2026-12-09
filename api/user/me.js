@@ -55,8 +55,9 @@ export default withErrors(async function handler(req, res) {
   // payments the office has recorded for this investor (and the family members on this login)
   let payments = [];
   try {
-    const rows = await db('GET', T_PAYMENTS + '?select=id,user_id,survey_number,paid_on,mode,amount,reference,remarks&user_id=in.(' + ids + ')&env=eq.' + DATA_ENV + '&order=paid_on.desc,created_at.desc&limit=500');
-    payments = rows.map(p => ({ id: p.id, surveyNumber: p.survey_number, paidOn: p.paid_on, mode: p.mode, amount: p.amount == null ? null : Number(p.amount),
+    const rows = await db('GET', T_PAYMENTS + '?select=*&user_id=in.(' + ids + ')&env=eq.' + DATA_ENV + '&order=paid_on.desc,created_at.desc&limit=500');
+    const num = v => v == null ? null : Number(v);
+    payments = rows.map(p => ({ id: p.id, surveyNumber: p.survey_number, paidOn: p.paid_on, mode: p.mode, stampDuty: num(p.stamp_duty), invoiceAmount: num(p.invoice_amount), amount: num(p.amount),
       reference: p.reference || '', remarks: p.remarks || '', ...(shared ? { owner: nameOf[p.user_id] || null } : {}) }));
   } catch (e) { console.error('me: payments', e.message); }
   // which documents this login has asked to download, and what the office decided (null = the feature is not set up yet)
