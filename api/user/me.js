@@ -1,6 +1,6 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
 import { send, onlyMethods, withErrors } from '../_lib/common.js';
-import { db, signedDownloadUrl, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, DATA_ENV } from '../_lib/db.js';
+import { db, signedDownloadUrl, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, DATA_ENV } from '../_lib/db.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
 /* Investors only view documents in the portal's viewer; that works for PDFs and images. */
@@ -22,6 +22,19 @@ export default withErrors(async function handler(req, res) {
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,map_path,map_regions,deleted_at)&user_id=in.(${ids})`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,user_id,${T_PROJECTS}(name)&user_id=in.(${ids})&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
+  // co-investors: the investor sees their NAMES only (never a mobile, Aadhaar, PAN, land or documents)
+  let coInvestors = [];
+  try {
+    const own = await db('GET', `${T_USERS}?select=investor_code,co_investors&id=in.(${ids})&env=eq.${DATA_ENV}`);
+    const mineCodes = new Set(own.map(o => o.investor_code).filter(Boolean));
+    const codes = [...new Set(own.flatMap(o => Array.isArray(o.co_investors) ? o.co_investors : []))]
+      .filter(c => typeof c === 'string' && /^[A-Za-z0-9_-]{1,30}$/.test(c) && !mineCodes.has(c)).slice(0, 400);
+    if (codes.length) {
+      const rows = await db('GET', `${T_USERS}?select=name,investor_code&investor_code=in.(${codes.map(c => `"${c}"`).join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
+      const at = new Map(codes.map((c, i) => [c, i]));
+      coInvestors = rows.sort((a, b) => at.get(a.investor_code) - at.get(b.investor_code)).map(r => ({ name: r.name }));
+    }
+  } catch { /* the import columns (migration 010) are not there: no co-investors to show */ }
   const seenProject = new Set();
   const tags = allTags.filter(t => { const p = t[T_PROJECTS]; if (!p || seenProject.has(p.id)) return false; seenProject.add(p.id); return true; });   // a project both of them are in is listed once
   // project photos live in the private bucket; hand the page a one-hour link for each
@@ -39,6 +52,7 @@ export default withErrors(async function handler(req, res) {
   })));
   send(res, 200, {
     ...profile,
+    coInvestors,
     projects,
     documents: docs.map(d => ({
       id: d.id, title: d.title, type: d.content_type, size: d.size_bytes, uploadedAt: d.uploaded_at,

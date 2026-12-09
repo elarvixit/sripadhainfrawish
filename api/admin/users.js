@@ -44,7 +44,7 @@ function readExtras(b) {
   if ('aadhaar' in b) x.aadhaar = String(b.aadhaar ?? '').replace(/\D/g, '').slice(0, 16) || null;
   if ('pan' in b) x.pan = clean(b.pan, 20).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || null;
   if ('totalArea' in b) x.total_area = clean(b.totalArea, 60) || null;
-  if ('coInvestors' in b) x.co_investors = [...new Set((Array.isArray(b.coInvestors) ? b.coInvestors : String(b.coInvestors || '').split(/[,;]+/)).map(codeOf).filter(Boolean))].slice(0, 60);
+  if ('coInvestors' in b) x.co_investors = [...new Set((Array.isArray(b.coInvestors) ? b.coInvestors : String(b.coInvestors || '').split(/[,;]+/)).map(codeOf).filter(Boolean))].slice(0, 400);   // a large project can have well over a hundred co-investors
   return x;
 }
 

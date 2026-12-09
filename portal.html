@@ -49,6 +49,12 @@
   /* sections */
   .section-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:48px 0 20px}
   .section-h h2{font-size:1.9rem}
+  /* co-investors: names only */
+  .co-note{margin:-8px 0 16px;font-size:.86rem;color:var(--muted)}
+  .co-list{display:flex;flex-wrap:wrap;gap:8px}
+  .co-list span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.84rem;color:var(--ink)}
+  .co-list span i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe3cd;color:#8a5a2e;font-style:normal;font-size:.72rem;font-weight:500;display:flex;align-items:center;justify-content:center}
+  .co-more{margin-top:14px}
   .section-h .n{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#8a5a2e;background:#efe3cd;border-radius:999px;padding:5px 12px;white-space:nowrap}
 
   /* project cards */
@@ -223,6 +229,13 @@
       <div class="filters" id="filters"></div>
       <div class="docs" id="docs"></div>
 
+      <div id="coSec" hidden>
+        <div class="section-h"><h2>Your <em>co-investors.</em></h2><span class="n" id="coN"></span></div>
+        <p class="co-note">The investors who hold land together with you. Only their names are shown here.</p>
+        <div class="co-list" id="coList"></div>
+        <button type="button" class="btn btn-line btn-sm co-more" id="coMore" hidden></button>
+      </div>
+
       <section class="help">
         <div><h3>Need a hand?</h3><p>Questions about your project or a document? Our team is happy to help.</p></div>
         <div class="acts">
@@ -317,6 +330,13 @@ async function load(){
     $('svyCard').hidden = false;
   } else if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
   docs = me.documents;
+  const co = me.coInvestors || [];
+  if (co.length) {
+    const chip = c => `<span><i>${esc((c.name.trim()[0] || '?').toUpperCase())}</i>${esc(c.name)}</span>`, FIRST = 12;
+    const show = all => { $('coList').innerHTML = (all ? co : co.slice(0, FIRST)).map(chip).join(''); $('coMore').hidden = co.length <= FIRST; $('coMore').textContent = all ? 'Show fewer' : 'Show all ' + co.length; $('coMore').dataset.all = all ? '1' : ''; };
+    $('coN').textContent = plural(co.length, 'co-investor'); $('coSec').hidden = false; show(false);
+    $('coMore').onclick = () => show(!$('coMore').dataset.all);
+  }
   $('stProj').textContent = me.projects.length; $('stDocs').textContent = docs.length;
   $('projN').hidden = !me.projects.length; $('projN').textContent = plural(me.projects.length, 'project');
 
