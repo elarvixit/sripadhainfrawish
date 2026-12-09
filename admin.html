@@ -3143,7 +3143,7 @@ const PH_ART = '<svg class="ph-art" viewBox="0 0 320 200" preserveAspectRatio="x
 let goneProjects = [], projBin = false;
 const setBinCount = (el, n) => { el.textContent = n; el.classList.toggle('zero', !n); };
 async function loadProjects(){
-  $('projList').innerHTML = '<div class="loading">Loading…</div>';
+  if (!projects.length || !$('projList').children.length || $('projList').querySelector('.loading')) $('projList').innerHTML = '<div class="loading">Loading…</div>';
   const [r, rd] = await Promise.all([api('/api/admin/projects'), api('/api/admin/projects?deleted=1')]);
   if (!guard(r)) return;
   if (!r.ok) { $('projList').innerHTML = ''; return flash(r.data.error || 'Could not load projects.', 'err'); }
@@ -3790,7 +3790,8 @@ const checkedIds = wrap => [...wrap.querySelectorAll('input:checked')].map(i => 
 const projectName = id => projects.find(p => p.id === id)?.name || '';
 
 async function loadInvestors(){
-  $('invList').innerHTML = '<div class="loading">Loading…</div>';
+  // the list stays on screen while it refreshes; 'Loading…' only before the first load
+  if (!investors.length || !$('invList').querySelector('table')) $('invList').innerHTML = '<div class="loading">Loading…</div>';
   const [rp, ru, rg] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/users?deleted=1')]);
   if (!guard(rp) || !guard(ru)) return;
   if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
@@ -4101,7 +4102,8 @@ function closeInvestorForm(){
 }
 async function backToInvestors(){
   closeInvestorForm();
-  if (section !== 'investors') openSection('investors'); else await loadInvestors();
+  // closing the pop-up shows the list at once (it was behind it all along) and refreshes it quietly
+  if (section !== 'investors') openSection('investors'); else { if (investors.length) renderInvestors(); await loadInvestors(); }
   window.scrollTo(0, 0);
 }
 $('ivClear').addEventListener('click', backToInvestors);
