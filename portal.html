@@ -51,6 +51,13 @@
   .section-h h2{font-size:1.9rem}
   /* co-investors: names only */
   .co-note{margin:-8px 0 16px;font-size:.86rem;color:var(--muted)}
+  .pay{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 20px}
+  .pay + .pay{border-top:1px solid var(--line)}
+  .pay b{display:block;font-weight:500;font-size:.98rem}
+  .pay small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+  .pay .amt{flex:none;font-weight:500;font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dl-note{font-size:.72rem;color:#8c2f1c;align-self:center}
+  #paySec{margin-bottom:44px}
   .co-list{display:flex;flex-wrap:wrap;gap:8px}
   .co-list span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.84rem;color:var(--ink)}
   .co-list span i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe3cd;color:#8a5a2e;font-style:normal;font-size:.72rem;font-weight:500;display:flex;align-items:center;justify-content:center}
@@ -229,6 +236,12 @@
       <div class="filters" id="filters"></div>
       <div class="docs" id="docs"></div>
 
+      <div id="paySec" hidden>
+        <div class="section-h"><h2>Your <em>payments.</em></h2><span class="n" id="payN"></span></div>
+        <p class="co-note">Payments recorded by our office. If something is missing or not right, please contact our team.</p>
+        <div class="docs" id="payList"></div>
+      </div>
+
       <div id="coSec" hidden>
         <div class="section-h"><h2>Your <em>co-investors.</em></h2><span class="n" id="coN"></span></div>
         <p class="co-note">The investors who hold land together with you. Only their names are shown here.</p>
@@ -359,6 +372,17 @@ async function load(){
 
   renderFilters();
   renderDocs();
+  const pays = me.payments || [];
+  if (pays.length) {
+    const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const total = pays.reduce((a, p) => a + (p.amount || 0), 0);
+    $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) : '');
+    $('payList').innerHTML = pays.map(p => `<div class="pay">
+      <div><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode + (p.reference ? ' no. ' + p.reference : '')].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
+      <div class="amt">${esc(money(p.amount))}</div>
+    </div>`).join('');
+    $('paySec').hidden = false;
+  }
   $('loading').hidden = true; $('app').hidden = false;
   const qs = new URLSearchParams(location.search), mapId = qs.get('map');
   if (mapId && me.projects.some(p => p.id === mapId && p.mapUrl)) { document.body.classList.add('map-tab'); openMap(mapId, qs.get('sy') || undefined); }
@@ -375,7 +399,10 @@ function renderDocs(){
   $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
     <div class="info"><b>${esc(d.title)}</b><small>${d.owner ? esc(d.owner) + ' · ' : ''}${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
-    <div class="acts">${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}</div>
+    <div class="acts">${d.download === 'rejected' ? '<span class="dl-note">Download not approved</span>' : ''}${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}${
+      d.download === 'approved' ? `<button type="button" class="btn btn-line btn-sm" data-dl="${esc(d.id)}">Download</button>`
+      : d.download === 'pending' ? '<span class="view-only" title="Our team will approve it soon">Download requested</span>'
+      : d.download ? `<button type="button" class="btn btn-line btn-sm" data-ask="${esc(d.id)}">${d.download === 'rejected' ? 'Ask again' : 'Request download'}</button>` : ''}</div>
   </div>`).join('') : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
@@ -464,6 +491,24 @@ function closeViewer(){
   $('vwPages').innerHTML = ''; if (vwDoc) vwDoc.destroy(); vwDoc = null; vwImg = null;
 }
 $('docs').addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view); });
+/* downloading a document needs the office's approval: the investor asks, and the Download button appears once approved */
+$('docs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ask],[data-dl]'); if (!b) return;
+  const id = b.dataset.ask || b.dataset.dl, d = docs.find(x => x.id === id); if (!d) return;
+  b.disabled = true;
+  if (b.dataset.ask) {
+    const r = await api('/api/user/document', { id });
+    if (r.status === 401) return location.replace('/login');
+    if (!r.ok) { b.disabled = false; return alert(r.data.error || 'Could not send the request. Please try again.'); }
+    d.download = r.data.status || 'pending'; renderDocs();
+    return;
+  }
+  const r = await api('/api/user/document?id=' + encodeURIComponent(id) + '&download=1');
+  if (r.status === 401) return location.replace('/login');
+  b.disabled = false;
+  if (!r.ok) { if (r.status === 403) { d.download = 'none'; renderDocs(); } return alert(r.data.error || 'Could not download the document. Please try again.'); }
+  const a = document.createElement('a'); a.href = r.data.url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+});
 $('vwClose').addEventListener('click', closeViewer);
 $('vwIn').addEventListener('click', () => { vwScale = Math.min(3, +(vwScale + .25).toFixed(2)); redraw(); });
 $('vwOut').addEventListener('click', () => { vwScale = Math.max(.5, +(vwScale - .25).toFixed(2)); redraw(); });

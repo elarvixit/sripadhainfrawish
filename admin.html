@@ -359,6 +359,32 @@
   .fsel span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
   .fsel select{border:0;outline:none;background:transparent;padding:10px 4px;font-family:inherit;font-size:.86rem;color:var(--ink);max-width:200px;cursor:pointer}
   .fsel input[type=date]{border:0;outline:none;background:transparent;padding:9px 2px;font-family:inherit;font-size:.84rem;color:var(--ink);cursor:pointer}
+  /* ---- groups on advance payments, the payments page, download requests ---- */
+  .grp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff}
+  .grp-bar .k{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+  .grp-chip{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:6px 13px;font-size:.8rem;color:var(--ink);cursor:pointer}
+  .grp-chip b{font-weight:500;color:var(--muted);margin-left:6px;font-size:.74rem}
+  .grp-chip.on{border-color:var(--accent);background:var(--accent-faint)}
+  .grp-bar .mini{margin-left:4px}
+  .sel-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:#f6efe1}
+  .sel-bar b{font-weight:500;font-size:.88rem}
+  .sel-bar label{font-size:.8rem;color:var(--ink-2)}
+  .sel-bar input[type=text]{border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;font:inherit;font-size:.88rem;min-width:200px;background:#fff}
+  .pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
+  .grp-tag{display:inline-block;white-space:nowrap;margin-top:5px;font-size:.7rem;background:#efe6d3;color:#5a4a2f;border-radius:999px;padding:2px 9px}
+  .pay-form{padding:22px 20px;border-bottom:1px solid var(--line);background:#fff}
+  .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 16px}
+  .pay-grid .wide{grid-column:1/-1}
+  .pay-names{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;background:#fcfaf5}
+  .pay-names label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:300;margin:0}
+  .pay-names label:last-child{border-bottom:0}
+  .pay-names small{color:var(--muted);margin-left:auto;font-size:.74rem}
+  .pay-names .none{padding:14px 12px;color:var(--muted);font-size:.86rem}
+  .pay-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  .st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:500}
+  .st.pending{background:#fbf0d2;color:#7a5a08}.st.approved{background:#dff0e1;color:#22602c}.st.rejected{background:#f6dfda;color:#8c2f1c}
+  .row-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .amt{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
   #advPanelBar{justify-content:flex-start;gap:10px}
   #advPanelBar .meta{margin-right:auto}
   #advPanelBar .search-box{flex:1 1 260px;max-width:360px}
@@ -608,6 +634,7 @@
 
   /* the menu no longer shows counts: the Dashboard carries the numbers */
   .side .cnt{display:none}
+  .side #cntReq:not(:empty){display:inline-block}   /* except download requests waiting for the admin */
 
   /* ===== dashboard ===== */
   .db-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
@@ -1118,6 +1145,8 @@
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
       <button type="button" data-sec="share"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>Share documents</button>
+      <button type="button" data-sec="payments"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 8.5h6M9 11.5h6M10 8.5c3.5 0 3.5 5.5 0 5.5H9l4.5 4"/></svg>Payments</button>
+      <button type="button" data-sec="requests"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.500-4.500"/><path d="M5 19h14"/></svg>Download requests<span class="cnt" id="cntReq"></span></button>
     </nav>
 
     <div class="side-foot">
@@ -1152,6 +1181,9 @@
         <span class="enq-acts" id="advActs" hidden>
           <button type="button" class="btn btn-line btn-sm" id="advRefresh">Refresh</button>
           <button type="button" class="btn btn-solid btn-sm" id="advCsv">Export Excel</button>
+        </span>
+        <span class="enq-acts" id="payActs" hidden>
+          <button type="button" class="btn btn-line btn-sm" id="payCsv" title="Download the payments of the chosen survey number, with every investor of that survey number">Export Excel</button>
         </span>
         <button type="button" class="btn btn-line btn-sm" id="invImportBtn" title="Add many investors from an Excel sheet" hidden><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import Excel</button>
         <button type="button" class="btn btn-solid btn-sm" id="headAction" hidden></button>
@@ -1650,6 +1682,44 @@
     </div>
     </section>
 
+    <section id="secPayments" hidden>
+    <div class="notice err" id="payNotice" hidden role="alert"></div>
+    <div class="panel">
+      <form class="pay-form" id="payForm" hidden novalidate>
+        <h3 style="font-size:1.15rem;margin-bottom:4px">Add a payment</h3>
+        <p class="hint" style="margin-bottom:16px">Choose the survey number, tick who paid, then fill in the payment. Old payments can be added too: just pick the past date.</p>
+        <div class="pay-grid">
+          <div class="field"><label for="pay-survey">1. Survey number *</label><select id="pay-survey"></select></div>
+          <div class="field wide"><label>2. Who paid? * <button type="button" class="mini" id="payAllNames" style="margin-left:8px" hidden>Tick all</button></label><div class="pay-names" id="payNames"><div class="none">Choose a survey number first.</div></div></div>
+          <div class="field"><label for="pay-date">3. Payment date *</label><input type="date" id="pay-date"></div>
+          <div class="field"><label for="pay-mode">4. Paid by *</label><select id="pay-mode"><option value="">Choose…</option><option>Cheque</option><option>DD</option><option>RTGS</option><option>NEFT</option></select></div>
+          <div class="field"><label for="pay-amount">Amount (₹)</label><input id="pay-amount" inputmode="decimal" maxlength="16" placeholder="e.g. 250000" autocomplete="off"></div>
+          <div class="field"><label for="pay-ref">Cheque / DD / UTR number</label><input id="pay-ref" maxlength="100" autocomplete="off"></div>
+          <div class="field wide"><label for="pay-remarks">Remarks</label><input id="pay-remarks" maxlength="1000" autocomplete="off"></div>
+        </div>
+        <div class="pay-acts"><button type="submit" class="btn btn-solid btn-sm" id="paySave">Save payment</button><button type="button" class="btn btn-line btn-sm" id="payCancel">Close</button><span class="meta" id="payFormMsg"></span></div>
+      </form>
+      <div class="panel-bar" id="payBar">
+        <p class="meta" id="payCount" style="margin-right:auto"></p>
+        <label class="fsel"><span>Survey no.</span><select id="payFilter"><option value="">All</option></select></label>
+        <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="payQ" type="search" placeholder="Search name, Investor ID, reference or remarks" autocomplete="off"></div>
+      </div>
+      <div id="payList"><div class="loading">Loading…</div></div>
+    </div>
+    </section>
+
+    <section id="secRequests" hidden>
+    <div class="notice err" id="reqNotice" hidden role="alert"></div>
+    <div class="panel">
+      <div class="panel-bar">
+        <p class="meta" id="reqCount" style="margin-right:auto"></p>
+        <label class="fsel"><span>Show</span><select id="reqFilter"><option value="pending">Waiting for you</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select></label>
+        <button type="button" class="mini" id="reqRefresh">Refresh</button>
+      </div>
+      <div id="reqList"><div class="loading">Loading…</div></div>
+    </div>
+    </section>
+
     <section id="secAdvance" hidden>
     <div class="notice err" id="advNotice" hidden role="alert"></div>
     <div class="panel">
@@ -1660,6 +1730,15 @@
         <label class="fsel"><span>Sort</span><select id="advSort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
         <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="advQ" type="search" placeholder="Search name, mobile, PAN, reference or a date (e.g. 01 Dec 2026)…"></div>
         <button type="button" class="mini" id="advClear" hidden>Clear filters</button>
+      </div>
+      <div class="grp-bar" id="advGroups" hidden></div>
+      <div class="sel-bar" id="advSel" hidden>
+        <b id="advSelN"></b>
+        <label for="advGroupName">Group name</label>
+        <input type="text" id="advGroupName" maxlength="80" list="advGroupList" autocomplete="off"><datalist id="advGroupList"></datalist>
+        <button type="button" class="btn btn-solid btn-sm" id="advGroupAdd">Add to group</button>
+        <button type="button" class="mini" id="advGroupOut" hidden>Remove from group</button>
+        <button type="button" class="mini" id="advSelClear">Clear ticks</button>
       </div>
       <div id="advList"><div class="loading">Loading…</div></div>
     </div>
@@ -2170,6 +2249,7 @@ function advVisible(){
     const day = localDay(it.submittedAt);
     if (from && day < from) return false;
     if (to && day > to) return false;
+    if (advGroup !== null && (it.group || '') !== advGroup) return false;
     if (!q) return true;
     const hay = Object.values(it).filter(v => v != null).map(v => String(v)).join(' | ').toLowerCase()
       + ' | ' + dateWords(it.submittedAt) + ' | ' + dateWords(it.transferDate);
@@ -2186,6 +2266,7 @@ function advFiltersChanged(){
 const inr = v => { const n = Number(String(v).replace(/[^\d.]/g, '')); return n ? '₹' + n.toLocaleString('en-IN') : String(v || ''); };
 function renderAdvance(){
   const rows = advVisible();
+  renderAdvGroups();
   const tot = advItems.length;
   $('advCount').textContent = !tot ? '' : rows.length === tot ? `${tot} submission${tot === 1 ? '' : 's'}` : `${rows.length} of ${tot} submissions`;
   if (!rows.length) {
@@ -2196,12 +2277,13 @@ function renderAdvance(){
   const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }); };
   const chip = (l, v) => v ? `<span class="chip"><i>${esc(l)}:</i> ${esc(v)}</span>` : '';
   $('advList').innerHTML = `<table class="dtable"><thead><tr>
-      <th>Received</th><th>Investor</th><th>Contact</th><th>ID &amp; booking</th><th>Payment</th><th class="ta-c">Screenshot</th><th></th>
+      <th class="ta-c"><input type="checkbox" class="pick" id="advAll" title="Tick all shown" aria-label="Tick all shown"${rows.every(it => advPicked.has(it.id)) ? ' checked' : ''}></th><th>Received</th><th>Investor</th><th>Contact</th><th>ID &amp; booking</th><th>Payment</th><th class="ta-c">Screenshot</th><th></th>
     </tr></thead><tbody>` + rows.map(it => {
     const waNum = '91' + String(it.mobile || '');
     return `<tr>
+      <td class="ta-c" data-l="Tick"><input type="checkbox" class="pick" data-pick="${esc(it.id)}" aria-label="Tick ${esc(it.fullName)}"${advPicked.has(it.id) ? ' checked' : ''}></td>
       <td class="when-d" data-l="Received">${esc(day(it.submittedAt))}<small>${esc(time(it.submittedAt))}</small>${it.sentToGoogle ? '' : '<small style="color:#b0452f">Not in Google Form</small>'}</td>
-      <td data-l="Investor"><span class="nm">${esc(it.fullName)}</span><span class="sub2">${esc(it.relation)} · Age ${esc(it.age)}</span><span class="sub2">${esc(it.address)}</span></td>
+      <td data-l="Investor"><span class="nm">${esc(it.fullName)}</span>${it.group ? `<span class="grp-tag">${esc(it.group)}</span>` : ''}<span class="sub2">${esc(it.relation)} · Age ${esc(it.age)}</span><span class="sub2">${esc(it.address)}</span></td>
       <td data-l="Contact"><a class="lnk" href="tel:${esc(it.mobile)}">${esc(it.mobile)}</a>
         <a class="wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener">● WhatsApp</a></td>
       <td data-l="ID & booking"><div class="chips">${chip('Aadhaar', String(it.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 '))}${chip('PAN', it.pan)}${chip('Type', it.investorType)}${chip('Size', it.unitSize)}${chip('Referred by', it.referredBy)}</div></td>
@@ -2244,6 +2326,7 @@ $('advCsv').addEventListener('click', async () => {
       ['Received date', 14, it => day(it.submittedAt)],
       ['Received time', 12, it => time(it.submittedAt)],
       ['Project', 22, it => it.project],
+      ['Group', 18, it => it.group],
       ['Name as per Aadhaar', 32, it => it.fullName],
       ['S/o, W/o, D/o', 26, it => it.relation],
       ['Age', 6, it => it.age],
@@ -2369,8 +2452,274 @@ const SECTIONS = {
   'enquiries':    { el: $('secEnquiries'),   kicker: 'Overview',  title: 'Website <em>enquiries.</em>', sub: 'Registrations from the investor and landowner forms on the website.', load: () => load() },
   'projects':     { el: $('secProjects'),    kicker: 'Projects',  title: 'All <em>projects.</em>', sub: 'Projects you can tag to investors and file documents under.', action: ['+ Add project', 'new-project'], load: () => loadProjects() },
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents. Click a mobile number to send the login details on WhatsApp.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
-  'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() }
+  'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() },
+  'payments':     { el: $('secPayments'),    kicker: 'Investors', title: 'Investor <em>payments.</em>', sub: 'Record each payment against a survey number and investor. Investors see their own payments in their portal.', action: ['+ Add payment', 'new-payment'], load: () => loadPayments() },
+  'requests':     { el: $('secRequests'),    kicker: 'Investors', title: 'Download <em>requests.</em>', sub: 'Investors can view their documents. To download one they ask here, and it downloads only after you approve.', load: () => loadRequests() }
 };
+/* =====================================================================
+   Advance payments: groups (tick submissions, give the group a name)
+   ===================================================================== */
+let advGroup = null;                 // null = all, '' = not in a group, otherwise that group's name
+const advPicked = new Set();
+const byNumber = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+const advGroupNames = () => [...new Set(advItems.map(i => i.group).filter(Boolean))].sort(byNumber);
+function advNextGroupName(){ const have = new Set(advGroupNames().map(n => n.toLowerCase())); let n = 1; while (have.has('group ' + n)) n++; return 'Group ' + n; }
+function renderAdvGroups(){
+  const names = advGroupNames();
+  if (advGroup && !names.includes(advGroup)) advGroup = null;
+  [...advPicked].forEach(id => { if (!advItems.some(i => i.id === id)) advPicked.delete(id); });
+  const count = g => advItems.filter(i => (i.group || '') === g).length;
+  const bar = $('advGroups');
+  bar.hidden = !names.length;
+  bar.innerHTML = '<span class="k">Groups</span>'
+    + `<button type="button" class="grp-chip${advGroup === null ? ' on' : ''}" data-gall>All<b>${advItems.length}</b></button>`
+    + names.map(n => `<button type="button" class="grp-chip${advGroup === n ? ' on' : ''}" data-grp="${esc(n)}">${esc(n)}<b>${count(n)}</b></button>`).join('')
+    + `<button type="button" class="grp-chip${advGroup === '' ? ' on' : ''}" data-gnone>Not in a group<b>${count('')}</b></button>`
+    + (advGroup ? '<button type="button" class="mini" data-grename>Rename group</button><button type="button" class="mini" data-gdelete>Remove group</button>' : '');
+  $('advGroupList').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  const n = advPicked.size, wasOpen = !$('advSel').hidden;
+  $('advSel').hidden = !n;
+  $('advSelN').textContent = n + ' ticked';
+  $('advGroupOut').hidden = ![...advPicked].some(id => (advItems.find(i => i.id === id) || {}).group);
+  if (n && !wasOpen) $('advGroupName').value = advGroup || advNextGroupName();   // a ready name; the admin can type another
+}
+async function advSaveGroup(body){
+  note($('advNotice'), '');
+  const r = await api('/api/admin/advance', { method: 'PATCH', body: JSON.stringify(body) });
+  if (!guard(r)) return null;
+  if (!r.ok) { note($('advNotice'), r.data.error || 'Could not save the group.', 'err'); return null; }
+  return r.data;
+}
+$('advList').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'advAll') advVisible().forEach(it => t.checked ? advPicked.add(it.id) : advPicked.delete(it.id));
+  else if (t.dataset.pick) t.checked ? advPicked.add(t.dataset.pick) : advPicked.delete(t.dataset.pick);
+  else return;
+  renderAdvance();
+});
+$('advSelClear').addEventListener('click', () => { advPicked.clear(); renderAdvance(); });
+$('advGroupAdd').addEventListener('click', async () => {
+  const name = $('advGroupName').value.replace(/\s+/g, ' ').trim();
+  if (!name) { $('advGroupName').focus(); return note($('advNotice'), 'Type a name for the group.', 'err'); }
+  const ids = [...advPicked], btn = $('advGroupAdd');
+  btn.disabled = true; const done = await advSaveGroup({ ids, group: name }); btn.disabled = false;
+  if (!done) return;
+  advItems.forEach(i => { if (ids.includes(i.id)) i.group = done.group; });
+  advPicked.clear(); advGroup = done.group; renderAdvance();
+  note($('advNotice'), `${ids.length} added to the group “${done.group}”. You are now looking at this group.`, 'ok');
+});
+$('advGroupOut').addEventListener('click', async () => {
+  const ids = [...advPicked];
+  const done = await advSaveGroup({ ids, group: '' });
+  if (!done) return;
+  advItems.forEach(i => { if (ids.includes(i.id)) i.group = ''; });
+  advPicked.clear(); renderAdvance();
+  note($('advNotice'), 'Removed from the group.', 'ok');
+});
+$('advGroups').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('gall' in b.dataset) advGroup = null;
+  else if ('gnone' in b.dataset) advGroup = '';
+  else if ('grp' in b.dataset) advGroup = b.dataset.grp;
+  else if ('grename' in b.dataset) {
+    const old = advGroup, name = (prompt('New name for the group “' + old + '”', old) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!name || name === old) return;
+    const done = await advSaveGroup({ rename: old, group: name });
+    if (!done) return;
+    advItems.forEach(i => { if (i.group === old) i.group = done.group; });
+    advGroup = done.group;
+  } else if ('gdelete' in b.dataset) {
+    const old = advGroup;
+    if (!confirm('Remove the group “' + old + '”? The submissions stay; they are only taken out of the group.')) return;
+    const done = await advSaveGroup({ rename: old, group: '' });
+    if (!done) return;
+    advItems.forEach(i => { if (i.group === old) i.group = ''; });
+    advGroup = null;
+  }
+  renderAdvance();
+});
+
+/* =====================================================================
+   Payments: recorded by the admin against a survey number and investor
+   ===================================================================== */
+let payItems = [];
+const PAY_SETUP = 'Payments are not set up in the database yet. Run supabase/migrations/015_sripadhainfrawish_groups_payments_requests.sql in the Supabase SQL Editor. Until then payments cannot be saved.';
+const payUser = id => investors.find(u => u.id === id) || null;
+const payOn = survey => investors.filter(u => surveyParts(u.surveyNumber).includes(survey));
+const payDay = d => { const x = new Date(String(d) + 'T00:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const payMoney = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const paySurveys = () => [...new Set([...investors.flatMap(u => surveyParts(u.surveyNumber)), ...payItems.map(p => p.surveyNumber)])].sort(byNumber);
+async function loadPayments(){
+  $('payList').innerHTML = '<div class="loading">Loading…</div>';
+  note($('payNotice'), '');
+  const [rp, ru] = await Promise.all([api('/api/admin/payments'), api('/api/admin/users')]);
+  if (!guard(rp) || !guard(ru)) return;
+  if (!rp.ok || !ru.ok) { $('payList').innerHTML = ''; return note($('payNotice'), rp.data.error || ru.data.error || 'Could not load payments.', 'err'); }
+  if (rp.data.setupNeeded) note($('payNotice'), PAY_SETUP, 'err');
+  investors = ru.data.items || []; payItems = rp.data.items || [];
+  const keep = (sel, first) => { const v = sel.value; sel.innerHTML = first + paySurveys().map(s => `<option value="${esc(s)}">${esc(s)} (${payOn(s).length})</option>`).join(''); sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
+  keep($('payFilter'), '<option value="">All</option>');
+  keep($('pay-survey'), '<option value="">Choose a survey number…</option>');
+  renderPayNames(); renderPayments();
+}
+function payVisible(){
+  const f = $('payFilter').value, q = $('payQ').value.trim().toLowerCase();
+  return payItems.filter(p => {
+    if (f && p.surveyNumber !== f) return false;
+    if (!q) return true;
+    const u = payUser(p.userId) || {};
+    return [u.name, u.investorId, u.mobile, p.surveyNumber, p.mode, p.reference, p.remarks, payDay(p.paidOn), p.amount].filter(v => v != null).join(' | ').toLowerCase().includes(q);
+  });
+}
+function renderPayments(){
+  const rows = payVisible(), total = rows.reduce((a, p) => a + (p.amount || 0), 0);
+  $('payCount').textContent = !payItems.length ? '' : `${rows.length === payItems.length ? rows.length : rows.length + ' of ' + payItems.length} payment${payItems.length === 1 ? '' : 's'}` + (total ? ' · ' + payMoney(total) + ' in total' : '');
+  if (!rows.length) {
+    $('payList').innerHTML = `<div class="empty">${payItems.length ? 'No payments match.' : 'No payments yet.<br>Click <b>+ Add payment</b> at the top right to record the first one.'}</div>`;
+    return;
+  }
+  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Paid by</th><th>Amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
+    const u = payUser(p.userId);
+    return `<tr>
+      <td class="when-d" data-l="Payment date">${esc(payDay(p.paidOn))}</td>
+      <td data-l="Investor"><span class="nm">${esc(u ? u.name : 'Investor removed')}</span>${u && u.investorId ? `<span class="sub2">${esc(u.investorId)}</span>` : ''}</td>
+      <td data-l="Survey no."><span class="svy">${esc(p.surveyNumber)}</span></td>
+      <td data-l="Paid by">${esc(p.mode)}${p.reference ? `<span class="sub2">No. ${esc(p.reference)}</span>` : ''}</td>
+      <td data-l="Amount"><span class="amt">${esc(payMoney(p.amount)) || '<span class="sub2">—</span>'}</span></td>
+      <td data-l="Remarks">${p.remarks ? esc(p.remarks) : '<span class="sub2">—</span>'}</td>
+      <td class="ta-r"><button type="button" class="del icon-del" data-paydel="${esc(p.id)}" data-name="${esc(u ? u.name : 'this investor')}" title="Delete" aria-label="Delete this payment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
+    </tr>`;
+  }).join('') + '</tbody></table>';
+}
+function renderPayNames(){
+  const sv = $('pay-survey').value, list = sv ? payOn(sv).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  $('payAllNames').hidden = list.length < 2;
+  $('payNames').innerHTML = !sv ? '<div class="none">Choose a survey number first.</div>'
+    : !list.length ? '<div class="none">No investor has this survey number.</div>'
+    : list.map(u => `<label><input type="checkbox" class="pick" value="${esc(u.id)}"${list.length === 1 ? ' checked' : ''}><span>${esc(u.name)}</span><small>${esc(u.investorId || u.mobile || '')}</small></label>`).join('');
+}
+function openPayForm(){
+  const today = localDay(new Date().toISOString());
+  $('pay-date').max = today; if (!$('pay-date').value) $('pay-date').value = today;
+  if (!$('pay-survey').value && $('payFilter').value) { $('pay-survey').value = $('payFilter').value; renderPayNames(); }
+  $('payFormMsg').textContent = ''; $('payForm').hidden = false;
+  $('payForm').scrollIntoView({ block: 'start' }); $('pay-survey').focus();
+}
+$('payCancel').addEventListener('click', () => { $('payForm').hidden = true; });
+$('pay-survey').addEventListener('change', renderPayNames);
+$('payAllNames').addEventListener('click', () => { const boxes = [...$('payNames').querySelectorAll('input')], all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); });
+$('payFilter').addEventListener('change', renderPayments);
+$('payQ').addEventListener('input', renderPayments);
+$('payForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = t => { $('payFormMsg').textContent = t; $('payFormMsg').style.color = '#b0452f'; };
+  const surveyNumber = $('pay-survey').value, userIds = [...$('payNames').querySelectorAll('input:checked')].map(b => b.value);
+  if (!surveyNumber) return msg('Choose the survey number.');
+  if (!userIds.length) return msg('Tick who paid.');
+  if (!$('pay-date').value) return msg('Choose the payment date.');
+  if (!$('pay-mode').value) return msg('Choose how it was paid: Cheque, DD, RTGS or NEFT.');
+  const btn = $('paySave'); btn.disabled = true; btn.textContent = 'Saving…'; msg('');
+  const r = await api('/api/admin/payments', { method: 'POST', body: JSON.stringify({ surveyNumber, userIds, paidOn: $('pay-date').value, mode: $('pay-mode').value, amount: $('pay-amount').value, reference: $('pay-ref').value, remarks: $('pay-remarks').value }) });
+  btn.disabled = false; btn.textContent = 'Save payment';
+  if (!guard(r)) return;
+  if (!r.ok) return msg(r.data.error || 'Could not save the payment.');
+  ['pay-amount', 'pay-ref', 'pay-remarks'].forEach(id => { $(id).value = ''; });
+  await loadPayments();
+  $('payFilter').value = surveyNumber; renderPayments();
+  $('payFormMsg').style.color = '#22602c';
+  $('payFormMsg').textContent = `Saved for ${r.data.added} investor${r.data.added === 1 ? '' : 's'}. You can add the next payment.`;
+});
+$('payList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-paydel]'); if (!b) return;
+  if (!confirm(`Delete this payment of ${b.dataset.name}? This cannot be undone.`)) return;
+  b.disabled = true;
+  const r = await api('/api/admin/payments?id=' + encodeURIComponent(b.dataset.paydel), { method: 'DELETE' });
+  if (!guard(r)) return;
+  if (!r.ok) { b.disabled = false; return note($('payNotice'), r.data.error || 'Could not delete.', 'err'); }
+  payItems = payItems.filter(p => p.id !== b.dataset.paydel); renderPayments();
+});
+/* Excel: every investor of the chosen survey number (or of all of them), with each of their payments on its own row */
+$('payCsv').addEventListener('click', async () => {
+  const f = $('payFilter').value, surveys = f ? [f] : paySurveys();
+  const out = [];
+  surveys.forEach(sv => {
+    const people = new Map(payOn(sv).map(u => [u.id, u]));
+    payItems.filter(p => p.surveyNumber === sv).forEach(p => { if (!people.has(p.userId)) people.set(p.userId, payUser(p.userId) || { id: p.userId, name: 'Investor removed' }); });
+    [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(u => {
+      const mine = payItems.filter(p => p.surveyNumber === sv && p.userId === u.id).sort((a, b) => String(a.paidOn).localeCompare(String(b.paidOn)));
+      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', 'No payment recorded']);
+      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, payDay(p.paidOn), p.mode, p.amount == null ? '' : p.amount, p.reference, p.remarks]));
+    });
+  });
+  if (!out.length) return note($('payNotice'), 'There is nothing to export.', 'err');
+  const btn = $('payCsv'); btn.disabled = true; note($('payNotice'), '');
+  try {
+    for (const src of LIBS.xlsx) await loadLib(src);
+    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment date', 'Paid by', 'Amount', 'Cheque / DD / UTR number', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
+    const fitted = fitExcelCols(aoa);
+    ws['!cols'] = fitted.map(c => ({ wch: c.wch }));
+    styleExcelSheet(ws, aoa, fitted);
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: out.length, c: aoa[0].length - 1 } }) };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Payments');
+    XLSX.writeFile(wb, `sripadha-payments-${f ? 'survey-' + f.replace(/[^0-9A-Za-z]+/g, '-').replace(/^-|-$/g, '') + '-' : ''}${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) { note($('payNotice'), err.message || 'Could not create the Excel file.', 'err'); }
+  btn.disabled = false;
+});
+
+/* =====================================================================
+   Download requests: an investor asks, the admin approves or rejects
+   ===================================================================== */
+let reqItems = [];
+const reqBadge = () => { const n = reqItems.filter(x => x.status === 'pending').length; $('cntReq').textContent = n || ''; };
+async function pingRequests(){ try { const r = await api('/api/admin/documents?requests=1'); if (r.ok) { reqItems = r.data.items || []; reqBadge(); } } catch {} }
+async function loadRequests(){
+  $('reqList').innerHTML = '<div class="loading">Loading…</div>';
+  note($('reqNotice'), '');
+  const r = await api('/api/admin/documents?requests=1');
+  if (!guard(r)) return;
+  if (!r.ok) { $('reqList').innerHTML = ''; return note($('reqNotice'), r.data.error || 'Could not load the requests.', 'err'); }
+  if (r.data.setupNeeded) note($('reqNotice'), 'Download requests are not set up in the database yet. Run supabase/migrations/015_sripadhainfrawish_groups_payments_requests.sql in the Supabase SQL Editor. Until then investors can only view their documents.', 'err');
+  reqItems = r.data.items || []; reqBadge(); renderRequests();
+}
+function renderRequests(){
+  const f = $('reqFilter').value, rows = reqItems.filter(x => !f || x.status === f);
+  const waiting = reqItems.filter(x => x.status === 'pending').length;
+  $('reqCount').textContent = !reqItems.length ? '' : waiting ? `${waiting} waiting for you` : 'Nothing is waiting for you';
+  if (!rows.length) {
+    $('reqList').innerHTML = `<div class="empty">${f === 'pending' ? 'No download requests are waiting.<br>When an investor asks to download a document, it appears here.' : 'Nothing to show.'}</div>`;
+    return;
+  }
+  const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + `<small>${esc(d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }))}</small>`; };
+  const LABEL = { pending: 'Waiting', approved: 'Approved', rejected: 'Rejected' };
+  const act = (id, what, label, solid) => `<button type="button" class="${solid ? 'btn btn-solid btn-sm' : 'mini'}" data-req="${esc(id)}" data-do="${what}">${label}</button>`;
+  $('reqList').innerHTML = `<table class="dtable"><thead><tr><th>Asked on</th><th>Investor</th><th>Document</th><th>Status</th><th></th></tr></thead><tbody>` + rows.map(x => `<tr>
+      <td class="when-d" data-l="Asked on">${when(x.requestedAt)}</td>
+      <td data-l="Investor"><span class="nm">${esc(x.investor || 'Investor')}</span><span class="sub2">${esc([x.investorId, x.mobile].filter(Boolean).join(' · '))}</span></td>
+      <td data-l="Document"><span class="nm">${esc(x.title)}</span><span class="sub2">${esc([x.owner ? 'of ' + x.owner : '', x.surveyNumber ? 'Survey no. ' + x.surveyNumber : ''].filter(Boolean).join(' · '))}</span></td>
+      <td data-l="Status"><span class="st ${esc(x.status)}">${LABEL[x.status] || esc(x.status)}</span></td>
+      <td class="ta-r"><div class="row-acts">${x.status === 'pending' ? act(x.id, 'approved', 'Approve', true) + act(x.id, 'rejected', 'Reject')
+        : x.status === 'approved' ? act(x.id, 'rejected', 'Stop download')
+        : act(x.id, 'approved', 'Approve') + act(x.id, 'remove', 'Remove')}</div></td>
+    </tr>`).join('') + '</tbody></table>';
+}
+$('reqFilter').addEventListener('change', renderRequests);
+$('reqRefresh').addEventListener('click', loadRequests);
+$('reqList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-req]'); if (!b) return;
+  const id = b.dataset.req, what = b.dataset.do;
+  b.disabled = true; note($('reqNotice'), '');
+  const r = what === 'remove'
+    ? await api('/api/admin/documents?request=' + encodeURIComponent(id), { method: 'DELETE' })
+    : await api('/api/admin/documents?request=' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: what }) });
+  if (!guard(r)) return;
+  if (!r.ok) { b.disabled = false; return note($('reqNotice'), r.data.error || 'Could not save.', 'err'); }
+  if (what === 'remove') reqItems = reqItems.filter(x => x.id !== id);
+  else { const x = reqItems.find(y => y.id === id); if (x) x.status = what; }
+  reqBadge(); renderRequests();
+});
+
 let section = 'dashboard';
 const navButtons = () => document.querySelectorAll('.side-nav button[data-sec]');
 navButtons().forEach(b => b.addEventListener('click', () => openSection(b.dataset.sec)));
@@ -2392,6 +2741,9 @@ function openSection(name){
   $('loadedAt').hidden = name !== 'enquiries';
   $('enqActs').hidden = name !== 'enquiries';
   $('advActs').hidden = name !== 'advance';
+  $('payActs').hidden = name !== 'payments';
+  if (name !== 'payments') $('payForm').hidden = true;
+  if (name !== 'requests') pingRequests();
   note($('secNotice'), '');
   closeMenu();
   window.scrollTo(0, 0);
@@ -2402,6 +2754,7 @@ $('headAction').addEventListener('click', () => {
   if (go === 'new-project') openProjectForm();
   else if (go === 'new-investor') openInvestorForm();
   else if (go === 'new-share') openShare();
+  else if (go === 'new-payment') openPayForm();
   else openSection(go);
 });
 

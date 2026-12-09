@@ -1,0 +1,70 @@
+/* /api/admin/payments — payments the admin records for investors, against a survey number
+   GET                      — every payment, newest payment date first
+   POST   { surveyNumber, userIds[], paidOn, mode, amount?, reference?, remarks? }
+                            — one payment for each chosen investor (the same details for all of them)
+   DELETE ?id=<id>          — remove one payment */
+import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
+import { db, T_USERS, T_PAYMENTS, DATA_ENV } from '../_lib/db.js';
+
+export const PAY_MODES = ['Cheque', 'DD', 'RTGS', 'NEFT'];
+const MAX_AT_ONCE = 300;
+export const noTable = e => e && (e.status === 404 || /does not exist|PGRST205|PGRST204|schema cache/i.test(e.message || ''));
+const SETUP = 'Payments are not set up in the database yet. Run supabase/migrations/015_sripadhainfrawish_groups_payments_requests.sql in the Supabase SQL Editor.';
+
+export default withErrors(async function handler(req, res) {
+  if (!onlyMethods(req, res, ['GET', 'POST', 'DELETE'])) return;
+  if (!(await requireAdminReady(req, res))) return;
+  const q = req.query || {};
+
+  if (req.method === 'GET') {
+    const rows = [];
+    try {
+      for (let from = 0; ; from += 1000) {
+        const page = await db('GET', `${T_PAYMENTS}?select=*&env=eq.${DATA_ENV}&order=paid_on.desc,created_at.desc`, undefined,
+          { 'Range-Unit': 'items', Range: `${from}-${from + 999}` });
+        rows.push(...page);
+        if (page.length < 1000) break;
+      }
+    } catch (e) { if (noTable(e)) return send(res, 200, { items: [], setupNeeded: true }); throw e; }
+    return send(res, 200, { items: rows.map(r => ({
+      id: r.id, userId: r.user_id, surveyNumber: r.survey_number, paidOn: r.paid_on, mode: r.mode,
+      amount: r.amount == null ? null : Number(r.amount), reference: r.reference || '', remarks: r.remarks || '', createdAt: r.created_at
+    })) });
+  }
+
+  if (req.method === 'DELETE') {
+    if (!isUuid(q.id)) return send(res, 400, { error: 'Invalid id' });
+    const gone = await db('DELETE', `${T_PAYMENTS}?id=eq.${q.id}&env=eq.${DATA_ENV}`, undefined, { Prefer: 'return=representation' });
+    if (!gone || !gone.length) return send(res, 404, { error: 'Not found' });
+    return send(res, 200, { ok: true });
+  }
+
+  const b = jsonBody(req, res); if (!b) return;
+  const surveyNumber = clean(b.surveyNumber, 120);
+  const userIds = [...new Set(Array.isArray(b.userIds) ? b.userIds : [])];
+  const paidOn = clean(b.paidOn, 12), mode = clean(b.mode, 10);
+  const reference = clean(b.reference, 100) || null, remarks = clean(b.remarks, 1000) || null;
+  if (!surveyNumber) return send(res, 400, { error: 'Choose a survey number.' });
+  if (!userIds.length) return send(res, 400, { error: 'Tick at least one investor.' });
+  if (userIds.length > MAX_AT_ONCE || !userIds.every(isUuid)) return send(res, 400, { error: 'Invalid investors.' });
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(paidOn) ? new Date(paidOn + 'T00:00:00Z') : null;
+  if (!day || isNaN(day) || day.toISOString().slice(0, 10) !== paidOn) return send(res, 400, { error: 'Choose the payment date.' });
+  if (day.getUTCFullYear() < 2000 || day.getTime() > Date.now() + 36 * 3600 * 1000) return send(res, 400, { error: 'The payment date cannot be in the future.' });
+  if (!PAY_MODES.includes(mode)) return send(res, 400, { error: 'Choose how it was paid: Cheque, DD, RTGS or NEFT.' });
+  let amount = null;
+  if (b.amount !== undefined && b.amount !== null && String(b.amount).trim() !== '') {
+    const t = String(b.amount).replace(/[,₹\s]/g, '');
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(t)) return send(res, 400, { error: 'Enter the amount in numbers only.' });
+    amount = Number(t);
+  }
+
+  const found = await db('GET', `${T_USERS}?select=id&id=in.(${userIds.join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
+  if (found.length !== userIds.length) return send(res, 404, { error: 'One of the investors was not found. Refresh the page and try again.' });
+
+  try {
+    const made = await db('POST', T_PAYMENTS, userIds.map(id => ({
+      env: DATA_ENV, user_id: id, survey_number: surveyNumber, paid_on: paidOn, mode, amount, reference, remarks
+    })), { Prefer: 'return=representation' });
+    return send(res, 200, { ok: true, added: made.length });
+  } catch (e) { if (noTable(e)) return send(res, 503, { error: SETUP, setupNeeded: true }); throw e; }
+});
