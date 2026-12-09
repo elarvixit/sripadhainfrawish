@@ -1127,6 +1127,19 @@
   #invList .row-acts .btn-del{width:34px;height:34px;border-radius:8px}
   #invList .row-acts .btn-del svg{width:15px;height:15px}
 
+  /* pages under the investors list */
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;border-top:1px solid rgba(27,23,18,.08);background:#fcfaf5;border-radius:0 0 10px 10px}
+  .pg-info{font-size:.84rem;color:#6e6555}.pg-info b{color:#1b1712;font-weight:600}
+  .pg-nums{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pg-n{min-width:38px;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(27,23,18,.12);background:#fff;color:#1b1712;font-weight:600;font-size:.85rem;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+  .pg-n:hover:not(:disabled):not(.on){border-color:#8a5a2e;color:#8a5a2e}
+  .pg-n.on{background:#1b1712;border-color:#1b1712;color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+  .pg-n:disabled{opacity:.4;cursor:default}
+  .pg-gap{padding:0 4px;color:#8a7d68}
+  .pg-per{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#6e6555}
+  .pg-per select{width:auto;padding:7px 28px 7px 12px;border-radius:10px;border:1px solid rgba(27,23,18,.12);background-color:#fff;font-size:.85rem}
+  @media(max-width:700px){.pager{justify-content:center}.pg-info{width:100%;text-align:center}}
+
   /* ===== Manage window (investor drawer): same look as the Add pop-ups ===== */
   .drawer{width:min(680px,100%);padding:0 0 40px;background:#f5f1e7;border-radius:20px 0 0 20px;box-shadow:-30px 0 80px -30px rgba(0,0,0,.6)}
   .drawer-head{position:sticky;top:0;z-index:3;margin:0;padding:22px 28px 20px;align-items:center;background:radial-gradient(130% 190% at 0% 0%,#40311d 0%,#271f15 52%,#1a150f 100%);color:#f3ecdd}
@@ -3988,9 +4001,13 @@ function renderInvestors(){
       : '<div class="empty">No investors yet. Fill in the form above to create the first one.</div>';
     return;
   }
+  // pages: 25 investors at a time (or 50 / 100 / all), with page numbers under the list
+  const pages = invPer ? Math.max(1, Math.ceil(rows.length / invPer)) : 1;
+  invPage = Math.min(Math.max(1, invPage), pages);
+  const from = invPer ? (invPage - 1) * invPer : 0, shown = invPer ? rows.slice(from, from + invPer) : rows;
   $('invList').innerHTML = `<table class="dtable"><thead><tr>
       <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
-    </tr></thead><tbody>` + rows.map(u => {
+    </tr></thead><tbody>` + shown.map(u => {
     const owner = u.loginWith ? investors.find(x => x.id === u.loginWith) : null;                 // whose login this investor uses
     const family = investors.filter(x => x.loginWith === u.id);                                    // who else this login shows
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
@@ -4010,9 +4027,30 @@ function renderInvestors(){
       <td data-l="Last sign-in" class="when-d">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : '<span class="sub2">Never</span>'}</td>
       <td class="ta-r"><div class="row-acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button><button type="button" class="btn-del" data-idel="${esc(u.id)}" title="Delete ${esc(u.name)}" aria-label="Delete ${esc(u.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></td>
     </tr>`;
-  }).join('') + '</tbody></table>';
+  }).join('') + '</tbody></table>' + invPager(rows.length, from, shown.length, pages);
 }
-$('invQ').addEventListener('input', renderInvestors);
+let invPage = 1, invPer = Number(localStorage.getItem('invPer') ?? 25);
+if (![25, 50, 100, 0].includes(invPer)) invPer = 25;
+function invPager(total, from, count, pages){
+  const nums = [...new Set([1, invPage - 1, invPage, invPage + 1, pages])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+  let last = 0, btns = '';
+  nums.forEach(n => { if (n - last > 1) btns += '<span class="pg-gap">…</span>'; btns += `<button type="button" class="pg-n${n === invPage ? ' on' : ''}" data-pg="${n}"${n === invPage ? ' aria-current="page"' : ''}>${n}</button>`; last = n; });
+  return `<div class="pager">
+    <span class="pg-info">Showing <b>${from + 1}–${from + count}</b> of <b>${total}</b> investor${total === 1 ? '' : 's'}</span>
+    <div class="pg-nums">${pages > 1 ? `<button type="button" class="pg-n pg-arrow" data-pg="${invPage - 1}"${invPage === 1 ? ' disabled' : ''}>‹ Prev</button>${btns}<button type="button" class="pg-n pg-arrow" data-pg="${invPage + 1}"${invPage === pages ? ' disabled' : ''}>Next ›</button>` : ''}</div>
+    <label class="pg-per">Per page <select id="invPer">${[25, 50, 100, 0].map(n => `<option value="${n}"${n === invPer ? ' selected' : ''}>${n || 'All'}</option>`).join('')}</select></label>
+  </div>`;
+}
+$('invList').addEventListener('click', e => {
+  const b = e.target.closest('[data-pg]'); if (!b || b.disabled) return;
+  invPage = Number(b.dataset.pg); renderInvestors();
+  $('invList').closest('.panel, section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('invList').addEventListener('change', e => {
+  if (e.target.id !== 'invPer') return;
+  invPer = Number(e.target.value); localStorage.setItem('invPer', invPer); invPage = 1; renderInvestors();
+});
+$('invQ').addEventListener('input', () => { invPage = 1; renderInvestors(); });
 /* filters: by project, and by each individual survey number ("Sy. No. 45/2, 46/1A" counts as two) */
 /* One investor's survey numbers, as the separate survey numbers they are.
    "139-13,14,18" is ONE survey number (139, parts 13, 14 and 18), exactly as it is written in the sheet;
@@ -4032,9 +4070,9 @@ function fillInvestorFilters(){
   const surveys = [...new Set(investors.flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   keep($('invFSurvey'), '<option value="">All survey numbers</option>' + surveys.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
 }
-$('invFProject').addEventListener('change', renderInvestors);
-$('invFSurvey').addEventListener('change', renderInvestors);
-$('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; renderInvestors(); });
+$('invFProject').addEventListener('change', () => { invPage = 1; renderInvestors(); });
+$('invFSurvey').addEventListener('change', () => { invPage = 1; renderInvestors(); });
+$('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; invPage = 1; renderInvestors(); });
 $('invBinBtn').addEventListener('click', () => { invBin = !invBin; renderInvestors(); });
 /* Recently deleted: tick boxes, and Restore / Delete forever for everything ticked */
 $('invList').addEventListener('change', e => {
