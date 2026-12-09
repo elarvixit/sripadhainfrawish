@@ -372,8 +372,41 @@
   .sel-bar input[type=text]{border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;font:inherit;font-size:.88rem;min-width:200px;background:#fff}
   .pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
   .grp-tag{display:inline-block;white-space:nowrap;margin-top:5px;font-size:.7rem;background:#efe6d3;color:#5a4a2f;border-radius:999px;padding:2px 9px}
-  .pay-form{padding:22px 20px;border-bottom:1px solid var(--line);background:#fff}
-  .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 16px}
+  .pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
+  @media(max-width:900px){.pay-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.pay-grid{grid-template-columns:1fr}}
+  .pay-total{background:linear-gradient(135deg,#f8efdc,#f1e3c6) !important;font-weight:600 !important;color:#5a3d17 !important;font-size:1.05rem !important;border-color:rgba(138,90,46,.35) !important}
+  .pay-pick-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .pay-pick-bar .search-box{flex:1 1 240px}
+  .pay-picked-n{margin-left:auto;font-size:.8rem;color:var(--accent);font-weight:500}
+  .pay-names label .pn{display:flex;flex-direction:column;min-width:0}
+  .pay-names label .pn b{font-weight:500}
+  .pay-names label .pn em{font-style:normal;font-size:.74rem;color:var(--muted)}
+  .pay-names label:has(input:checked){background:#f6ecd9}
+  .pay-names .paid{margin-left:auto;font-size:.72rem;color:#22602c;background:#e3f1e4;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pay-done-row{display:flex;justify-content:flex-end;margin-top:12px}
+  .pay-done-row .btn{padding:11px 30px}
+  .pay-chosen{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+  .pc{border:1px solid rgba(138,90,46,.22);border-radius:12px;background:#fffdf8;padding:14px 16px}
+  .pc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pc-top .av{width:36px;height:36px;font-size:.78rem;flex:none}
+  .pc-top b{display:block;font-weight:500;font-size:.95rem;line-height:1.2}
+  .pc-top small{color:var(--muted);font-size:.74rem}
+  .pc dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line);font-size:.8rem}
+  .pc dt{color:var(--muted)}
+  .pc dd{text-align:right;font-weight:500;word-break:break-word}
+  .pc .chip{font-size:.7rem}
+  .pay-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+  .ps{background:#fff;border:1px solid rgba(27,23,18,.08);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(60,40,20,.04),0 14px 30px -26px rgba(60,40,20,.45)}
+  .ps small{display:block;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .ps b{font-family:var(--serif);font-size:1.6rem;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ps.gold{background:linear-gradient(150deg,#2b2318,#1f1a13);border-color:transparent;color:#efe9db}
+  .ps.gold small{color:#c8a978}.ps.gold b{color:#fff}
+  .ps i{display:block;font-style:normal;font-size:.76rem;color:var(--muted);margin-top:2px}
+  #payList .nm,#reqList .nm{font-family:inherit;font-size:.92rem;font-weight:500;letter-spacing:0;line-height:1.3}
+  #payList .sub2,#reqList .sub2{white-space:nowrap}
+  #payList td,#reqList td{vertical-align:middle}
+  #reqList .row-acts .btn{padding:9px 18px}
   .pay-grid .wide{grid-column:1/-1}
   .pay-names{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;background:#fcfaf5}
   .pay-names label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:300;margin:0}
@@ -1683,25 +1716,91 @@
     </div>
     </section>
 
+    <div class="add-page is-modal" id="payPage" hidden>
+      <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+      <div class="add-modal-head">
+        <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/><circle cx="16.5" cy="15" r="1.4"/></svg></span>
+        <div class="md-tt"><h2 id="payModalTitle">Add a <em>payment.</em></h2><p>Choose the survey number, tick who paid, then fill in the payment. Old payments can be added too.</p></div>
+        <button type="button" class="md-x" id="payBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="add-modal-body">
+      <div class="notice err" id="payMdNotice" data-md-notice hidden role="alert"></div>
+      <div class="add-grid">
+        <form class="add-form" id="payForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">1</span><div><h3>Survey number</h3><p>The investors registered with it are listed in step 2.</p></div></header>
+            <div class="field"><label for="pay-survey">Survey number *</label><select id="pay-survey"></select></div>
+          </section>
+
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">2</span><div><h3>Who paid?</h3><p id="payWhoHint">Tick one or more investors, then click Done.</p></div></header>
+            <div id="payPickWrap">
+              <div class="pay-pick-bar">
+                <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="payNameQ" type="search" placeholder="Search name or Investor ID" autocomplete="off"></div>
+                <button type="button" class="mini" id="payAllNames" hidden>Tick all</button>
+                <span class="pay-picked-n" id="payPickedN"></span>
+              </div>
+              <div class="pay-names" id="payNames"><div class="none">Choose a survey number first.</div></div>
+              <div class="pay-done-row"><button type="button" class="btn btn-solid btn-sm" id="payNamesDone" disabled>Done</button></div>
+            </div>
+            <div id="payChosenWrap" hidden>
+              <div class="pay-chosen" id="payChosen"></div>
+              <button type="button" class="mini" id="payChange">Change who paid</button>
+            </div>
+          </section>
+
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">3</span><div><h3>Payment details</h3><p>Total amount = stamp duty share + GST invoice amount.</p></div></header>
+            <div class="pay-grid">
+              <div class="field"><label for="pay-date">Payment date *</label><input type="date" id="pay-date"></div>
+              <div class="field"><label for="pay-mode">Paid by *</label><select id="pay-mode"><option value="">Choose…</option><option>Cheque</option><option>DD</option><option>RTGS</option><option>NEFT</option></select></div>
+              <div class="field"><label for="pay-ref">Cheque / DD / UTR number</label><input id="pay-ref" maxlength="100" autocomplete="off" placeholder="optional"></div>
+              <div class="field"><label for="pay-stamp">Stamp duty share (₹)</label><input id="pay-stamp" inputmode="decimal" maxlength="16" placeholder="e.g. 50000" autocomplete="off"></div>
+              <div class="field"><label for="pay-invoice">GST invoice amount (₹)</label><input id="pay-invoice" inputmode="decimal" maxlength="16" placeholder="e.g. 200000" autocomplete="off"></div>
+              <div class="field"><label for="pay-amount">Total amount (₹)</label><input id="pay-amount" class="pay-total" readonly tabindex="-1" placeholder="Worked out for you"></div>
+              <div class="field wide"><label for="pay-remarks">Remarks</label><input id="pay-remarks" maxlength="1000" autocomplete="off" placeholder="optional"></div>
+            </div>
+          </section>
+
+          <div class="add-actions">
+            <button class="btn btn-solid" type="submit" id="paySave">Save payment</button>
+            <button class="btn btn-line btn-sm" type="button" id="payCancel">Cancel</button>
+            <span class="meta" id="payFormMsg"></span>
+          </div>
+        </form>
+
+        <aside class="add-side">
+          <div class="pv-card">
+            <div class="pv-k">Payment summary</div>
+            <div class="pv-top"><span class="av" id="pvPayAv">₹</span><div><b id="pvPayTotal">₹0</b><small>Total amount for each investor</small></div></div>
+            <dl class="pv-list">
+              <div><dt>Survey number</dt><dd id="pvPaySurvey">—</dd></div>
+              <div><dt>Who paid</dt><dd id="pvPayWho">—</dd></div>
+              <div><dt>Payment date</dt><dd id="pvPayDate">—</dd></div>
+              <div><dt>Paid by</dt><dd id="pvPayMode">—</dd></div>
+              <div><dt>Stamp duty share</dt><dd id="pvPayStamp">—</dd></div>
+              <div><dt>GST invoice amount</dt><dd id="pvPayInvoice">—</dd></div>
+            </dl>
+          </div>
+          <div class="howto">
+            <div class="pv-k">How it works</div>
+            <ol>
+              <li><b>Pick the survey number.</b> Its investors are listed.</li>
+              <li><b>Tick who paid and click Done.</b> You see their projects and payments so far.</li>
+              <li><b>Save.</b> Each ticked investor gets this payment, and sees it in their portal.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+      </div>
+      </div>
+    </div>
+
     <section id="secPayments" hidden>
     <div class="notice err" id="payNotice" hidden role="alert"></div>
+    <div class="pay-stats" id="payTop" hidden></div>
     <div class="panel">
-      <form class="pay-form" id="payForm" hidden novalidate>
-        <h3 style="font-size:1.15rem;margin-bottom:4px">Add a payment</h3>
-        <p class="hint" style="margin-bottom:16px">Choose the survey number, tick who paid, then fill in the payment. Old payments can be added too: just pick the past date.</p>
-        <div class="pay-grid">
-          <div class="field"><label for="pay-survey">1. Survey number *</label><select id="pay-survey"></select></div>
-          <div class="field wide"><label>2. Who paid? * <button type="button" class="mini" id="payAllNames" style="margin-left:8px" hidden>Tick all</button></label><div class="pay-names" id="payNames"><div class="none">Choose a survey number first.</div></div></div>
-          <div class="field"><label for="pay-date">3. Payment date *</label><input type="date" id="pay-date"></div>
-          <div class="field"><label for="pay-mode">4. Paid by *</label><select id="pay-mode"><option value="">Choose…</option><option>Cheque</option><option>DD</option><option>RTGS</option><option>NEFT</option></select></div>
-          <div class="field"><label for="pay-stamp">Stamp duty share (₹)</label><input id="pay-stamp" inputmode="decimal" maxlength="16" placeholder="e.g. 50000" autocomplete="off"></div>
-          <div class="field"><label for="pay-invoice">GST invoice amount (₹)</label><input id="pay-invoice" inputmode="decimal" maxlength="16" placeholder="e.g. 200000" autocomplete="off"></div>
-          <div class="field"><label for="pay-amount">Total amount (₹) = stamp duty + invoice</label><input id="pay-amount" readonly tabindex="-1" placeholder="Worked out for you" style="background:#f6efe1;font-weight:500"></div>
-          <div class="field"><label for="pay-ref">Cheque / DD / UTR number</label><input id="pay-ref" maxlength="100" autocomplete="off"></div>
-          <div class="field wide"><label for="pay-remarks">Remarks</label><input id="pay-remarks" maxlength="1000" autocomplete="off"></div>
-        </div>
-        <div class="pay-acts"><button type="submit" class="btn btn-solid btn-sm" id="paySave">Save payment</button><button type="button" class="btn btn-line btn-sm" id="payCancel">Close</button><span class="meta" id="payFormMsg"></span></div>
-      </form>
+
       <div class="panel-bar" id="payBar">
         <p class="meta" id="payCount" style="margin-right:auto"></p>
         <label class="fsel"><span>Survey no.</span><select id="payFilter"><option value="">All</option></select></label>
@@ -2555,11 +2654,12 @@ const paySurveys = () => [...new Set([...investors.flatMap(u => surveyParts(u.su
 async function loadPayments(){
   $('payList').innerHTML = '<div class="loading">Loading…</div>';
   note($('payNotice'), '');
-  const [rp, ru] = await Promise.all([api('/api/admin/payments'), api('/api/admin/users')]);
+  const [rp, ru, rj] = await Promise.all([api('/api/admin/payments'), api('/api/admin/users'), api('/api/admin/projects')]);
   if (!guard(rp) || !guard(ru)) return;
   if (!rp.ok || !ru.ok) { $('payList').innerHTML = ''; return note($('payNotice'), rp.data.error || ru.data.error || 'Could not load payments.', 'err'); }
   if (rp.data.setupNeeded) note($('payNotice'), PAY_SETUP, 'err');
   investors = ru.data.items || []; payItems = rp.data.items || [];
+  if (rj.ok) projects = rj.data.items || [];
   const keep = (sel, first) => { const v = sel.value; sel.innerHTML = first + paySurveys().map(s => `<option value="${esc(s)}">${esc(s)} (${payOn(s).length})</option>`).join(''); sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
   keep($('payFilter'), '<option value="">All</option>');
   keep($('pay-survey'), '<option value="">Choose a survey number…</option>');
@@ -2576,6 +2676,12 @@ function payVisible(){
 }
 function renderPayments(){
   const rows = payVisible(), total = rows.reduce((a, p) => a + (p.amount || 0), 0);
+  const sum = k => rows.reduce((a, p) => a + (p[k] || 0), 0);
+  $('payTop').hidden = !payItems.length;
+  $('payTop').innerHTML = `<div class="ps gold"><small>Total amount${$('payFilter').value ? ' · ' + esc($('payFilter').value) : ''}</small><b>${esc(payMoney(total) || '₹0')}</b></div>
+    <div class="ps"><small>Stamp duty share</small><b>${esc(payMoney(sum('stampDuty')) || '₹0')}</b></div>
+    <div class="ps"><small>GST invoice amount</small><b>${esc(payMoney(sum('invoiceAmount')) || '₹0')}</b></div>
+    <div class="ps"><small>Payments</small><b>${rows.length}</b><i>from ${new Set(rows.map(p => p.userId)).size} investor${new Set(rows.map(p => p.userId)).size === 1 ? '' : 's'}</i></div>`;
   $('payCount').textContent = !payItems.length ? '' : `${rows.length === payItems.length ? rows.length : rows.length + ' of ' + payItems.length} payment${payItems.length === 1 ? '' : 's'}` + (total ? ' · ' + payMoney(total) + ' in total' : '');
   if (!rows.length) {
     $('payList').innerHTML = `<div class="empty">${payItems.length ? 'No payments match.' : 'No payments yet.<br>Click <b>+ Add payment</b> at the top right to record the first one.'}</div>`;
@@ -2597,36 +2703,89 @@ function renderPayments(){
     </tr>`;
   }).join('') + '</tbody></table>';
 }
+/* ---- the Add payment pop-up (same look as Add investor) ---- */
+const payPicked = new Set();
+let payDone = false;
+const payPaidSoFar = (uid, sv) => { const mine = payItems.filter(p => p.userId === uid && (!sv || p.surveyNumber === sv)); return { n: mine.length, total: mine.reduce((a, p) => a + (p.amount || 0), 0) }; };
+const payInitials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const payProjects = u => (u.projectIds || []).map(projectName).filter(Boolean);
+function payList(){ const sv = $('pay-survey').value; return sv ? payOn(sv).sort((a, b) => a.name.localeCompare(b.name)) : []; }
 function renderPayNames(){
-  const sv = $('pay-survey').value, list = sv ? payOn(sv).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const sv = $('pay-survey').value, all = payList(), q = $('payNameQ').value.trim().toLowerCase();
+  const list = all.filter(u => !q || [u.name, u.investorId, u.mobile].filter(Boolean).join(' ').toLowerCase().includes(q));
   $('payAllNames').hidden = list.length < 2;
+  $('payAllNames').textContent = list.length && list.every(u => payPicked.has(u.id)) ? 'Untick all' : 'Tick all';
   $('payNames').innerHTML = !sv ? '<div class="none">Choose a survey number first.</div>'
-    : !list.length ? '<div class="none">No investor has this survey number.</div>'
-    : list.map(u => `<label><input type="checkbox" class="pick" value="${esc(u.id)}"${list.length === 1 ? ' checked' : ''}><span>${esc(u.name)}</span><small>${esc(u.investorId || u.mobile || '')}</small></label>`).join('');
+    : !all.length ? '<div class="none">No investor has this survey number.</div>'
+    : !list.length ? '<div class="none">No name matches.</div>'
+    : list.map(u => { const so = payPaidSoFar(u.id, sv), pj = payProjects(u);
+      return `<label><input type="checkbox" class="pick" value="${esc(u.id)}"${payPicked.has(u.id) ? ' checked' : ''}><span class="pn"><b>${esc(u.name)}</b><em>${esc([u.investorId, pj.join(', ')].filter(Boolean).join(' · '))}</em></span>${so.n ? `<span class="paid">${so.n} paid · ${esc(payMoney(so.total))}</span>` : ''}</label>`; }).join('');
+  $('payPickedN').textContent = payPicked.size ? payPicked.size + ' ticked' : '';
+  $('payNamesDone').disabled = !payPicked.size;
+  payPreview();
+}
+function renderPayChosen(){
+  const sv = $('pay-survey').value, chosen = investors.filter(u => payPicked.has(u.id)).sort((a, b) => a.name.localeCompare(b.name));
+  $('payChosen').innerHTML = chosen.map(u => { const so = payPaidSoFar(u.id, sv), pj = payProjects(u);
+    return `<div class="pc"><div class="pc-top"><span class="av">${esc(payInitials(u.name))}</span><div><b>${esc(u.name)}</b><small>${esc([u.investorId, u.mobile].filter(Boolean).join(' · '))}</small></div></div>
+      <dl><div><dt>Project</dt><dd>${pj.length ? pj.map(p => `<span class="chip">${esc(p)}</span>`).join(' ') : '—'}</dd></div>
+      <div><dt>Survey number(s)</dt><dd>${esc(u.surveyNumber || '—')}</dd></div>
+      <div><dt>Paid so far (${esc(sv)})</dt><dd>${so.n ? esc(so.n + ' · ' + payMoney(so.total)) : 'Nothing yet'}</dd></div></dl></div>`; }).join('');
+}
+function paySetDone(done){
+  payDone = done && payPicked.size > 0;
+  $('payPickWrap').hidden = payDone; $('payChosenWrap').hidden = !payDone;
+  $('payWhoHint').textContent = payDone ? `${payPicked.size} investor${payPicked.size === 1 ? '' : 's'} chosen. Check the details below.` : 'Tick one or more investors, then click Done.';
+  if (payDone) renderPayChosen(); else renderPayNames();
+  payPreview();
+}
+function payPreview(){
+  const a = payNum('pay-stamp'), b = payNum('pay-invoice'), ok = v => v !== null && !isNaN(v);
+  const tot = ok(a) || ok(b) ? Math.round(((ok(a) ? a : 0) + (ok(b) ? b : 0)) * 100) / 100 : 0;
+  $('pvPayTotal').textContent = payMoney(tot) || '₹0';
+  $('pvPaySurvey').textContent = $('pay-survey').value || '—';
+  const names = investors.filter(u => payPicked.has(u.id)).map(u => u.name);
+  $('pvPayWho').textContent = !names.length ? '—' : names.length <= 2 ? names.join(', ') : `${names[0]} and ${names.length - 1} more`;
+  $('pvPayDate').textContent = $('pay-date').value ? payDay($('pay-date').value) : '—';
+  $('pvPayMode').textContent = $('pay-mode').value || '—';
+  $('pvPayStamp').textContent = ok(a) ? payMoney(a) : '—';
+  $('pvPayInvoice').textContent = ok(b) ? payMoney(b) : '—';
 }
 function openPayForm(){
   const today = localDay(new Date().toISOString());
   $('pay-date').max = today; if (!$('pay-date').value) $('pay-date').value = today;
-  if (!$('pay-survey').value && $('payFilter').value) { $('pay-survey').value = $('payFilter').value; renderPayNames(); }
-  $('payFormMsg').textContent = ''; $('payForm').hidden = false;
-  $('payForm').scrollIntoView({ block: 'start' }); $('pay-survey').focus();
+  if (!$('pay-survey').value && $('payFilter').value) $('pay-survey').value = $('payFilter').value;
+  $('payFormMsg').textContent = '';
+  $('payPage').hidden = false; modalState($('payPage'), true);
+  paySetDone(false);
+  setTimeout(() => $('pay-survey').focus(), 150);
 }
-$('payCancel').addEventListener('click', () => { $('payForm').hidden = true; });
+function closePayForm(){ if ($('payPage').hidden) return; $('payPage').hidden = true; modalState($('payPage'), false); }
+$('payCancel').addEventListener('click', closePayForm);
+$('payBack').addEventListener('click', closePayForm);
+$('payPage').addEventListener('mousedown', e => { if (e.target === $('payPage')) closePayForm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('payPage').hidden) closePayForm(); });
+$('payNames').addEventListener('change', e => { const t = e.target; if (!t.value) return; t.checked ? payPicked.add(t.value) : payPicked.delete(t.value); renderPayNames(); });
+$('payNameQ').addEventListener('input', renderPayNames);
+$('payNamesDone').addEventListener('click', () => paySetDone(true));
+$('payChange').addEventListener('click', () => paySetDone(false));
+['pay-date', 'pay-mode'].forEach(id => $(id).addEventListener('change', payPreview));
 /* total amount = stamp duty share + GST invoice amount, shown as the admin types */
 const payNum = id => { const t = $(id).value.replace(/[,₹\s]/g, ''); return t === '' ? null : /^\d{1,12}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN; };
 function payTotal(){
   const a = payNum('pay-stamp'), b = payNum('pay-invoice');
   $('pay-amount').value = a === null && b === null ? '' : isNaN(a) || isNaN(b) ? 'Numbers only' : payMoney(Math.round(((a || 0) + (b || 0)) * 100) / 100);
+  payPreview();
 }
 ['pay-stamp', 'pay-invoice'].forEach(id => $(id).addEventListener('input', payTotal));
-$('pay-survey').addEventListener('change', renderPayNames);
-$('payAllNames').addEventListener('click', () => { const boxes = [...$('payNames').querySelectorAll('input')], all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); });
+$('pay-survey').addEventListener('change', () => { payPicked.clear(); $('payNameQ').value = ''; const l = payList(); if (l.length === 1) payPicked.add(l[0].id); paySetDone(false); });
+$('payAllNames').addEventListener('click', () => { const boxes = [...$('payNames').querySelectorAll('input')], all = boxes.every(b => b.checked); boxes.forEach(b => { all ? payPicked.delete(b.value) : payPicked.add(b.value); }); renderPayNames(); });
 $('payFilter').addEventListener('change', renderPayments);
 $('payQ').addEventListener('input', renderPayments);
 $('payForm').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = t => { $('payFormMsg').textContent = t; $('payFormMsg').style.color = '#b0452f'; };
-  const surveyNumber = $('pay-survey').value, userIds = [...$('payNames').querySelectorAll('input:checked')].map(b => b.value);
+  const surveyNumber = $('pay-survey').value, userIds = [...payPicked];
   if (!surveyNumber) return msg('Choose the survey number.');
   if (!userIds.length) return msg('Tick who paid.');
   if (!$('pay-date').value) return msg('Choose the payment date.');
@@ -2639,10 +2798,13 @@ $('payForm').addEventListener('submit', async e => {
   if (!guard(r)) return;
   if (!r.ok) return msg(r.data.error || 'Could not save the payment.');
   ['pay-stamp', 'pay-invoice', 'pay-amount', 'pay-ref', 'pay-remarks'].forEach(id => { $(id).value = ''; });
+  const added = r.data.added;
   await loadPayments();
   $('payFilter').value = surveyNumber; renderPayments();
-  $('payFormMsg').style.color = '#22602c';
-  $('payFormMsg').textContent = `Saved for ${r.data.added} investor${r.data.added === 1 ? '' : 's'}. You can add the next payment.`;
+  payPicked.clear(); paySetDone(false);
+  note($('payMdNotice'), `Saved for ${added} investor${added === 1 ? '' : 's'}. You can add the next payment, or close this window.`, 'ok');
+  document.querySelector('#payPage .add-modal-body').scrollTo({ top: 0, behavior: 'smooth' });
+  msg('');
 });
 $('payList').addEventListener('click', async e => {
   const b = e.target.closest('[data-paydel]'); if (!b) return;
@@ -2758,7 +2920,7 @@ function openSection(name){
   $('enqActs').hidden = name !== 'enquiries';
   $('advActs').hidden = name !== 'advance';
   $('payActs').hidden = name !== 'payments';
-  if (name !== 'payments') $('payForm').hidden = true;
+  if (name !== 'payments') closePayForm();
   if (name !== 'requests') pingRequests();
   note($('secNotice'), '');
   closeMenu();
