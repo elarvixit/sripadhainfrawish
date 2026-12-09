@@ -1178,6 +1178,23 @@
   .drawer .form-actions .btn-solid{padding:13px 28px;border-radius:10px}
   .drawer .form-actions .btn-line{border-radius:10px}
   .drawer .doc-list{margin-top:14px}
+  /* Save bar fixed to the bottom of the Manage window */
+  .dw-savebar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 24px;background:rgba(245,241,231,.96);backdrop-filter:blur(6px);border-top:1px solid rgba(27,23,18,.1);box-shadow:0 -12px 24px -20px rgba(40,28,14,.5)}
+  .dw-save-msg{flex:1;font-size:.84rem;color:#6e6555;display:flex;align-items:center;gap:8px}
+  .dw-save-msg::before{content:"";width:9px;height:9px;border-radius:50%;background:#5d8f49;flex:none}
+  .dw-savebar.dirty{background:#fff4df;border-top-color:#e2c48f}
+  .dw-savebar.dirty .dw-save-msg{color:#7a4e1d;font-weight:600}
+  .dw-savebar.dirty .dw-save-msg::before{background:#d08a2e;box-shadow:0 0 0 4px rgba(208,138,46,.2)}
+  .dw-savebar .btn-solid{padding:12px 24px;border-radius:10px}
+  .dw-savebar .btn-solid:disabled{opacity:.45;cursor:default}
+  .dw-savebar .btn-line{border-radius:10px}
+  .drawer .field.dw-changed > input,.drawer .field.dw-changed > select{border-color:#d08a2e;background:#fffaf0;box-shadow:0 0 0 3px rgba(208,138,46,.15)}
+  .drawer .field.dw-changed > label::after,.drawer .consent-row.dw-changed::after{content:"changed";margin-left:8px;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#d08a2e;padding:2px 7px;border-radius:999px;vertical-align:middle}
+  .drawer .field.dw-changed .chk-group{outline:2px solid rgba(208,138,46,.45);outline-offset:4px;border-radius:12px}
+  /* tagged projects: small tick box on the left, name beside it */
+  .drawer .chk-group label{justify-content:flex-start;text-align:left;gap:9px;padding:9px 14px;line-height:1.3}
+  .drawer .chk-group label input{width:16px;height:16px;flex:none;margin:0;accent-color:#8a5a2e}
+  @media(max-width:640px){.dw-savebar{padding:12px 14px;flex-wrap:wrap}.dw-save-msg{flex-basis:100%}}
   @media(max-width:640px){.drawer{border-radius:0}.drawer-head{padding:18px 18px 16px}.drawer #dwForm,.drawer .dw-block{margin:14px 12px 0;padding:18px 16px}}
 
   /* ===== Website enquiries: a cleaner, warmer look ===== */
@@ -2059,6 +2076,13 @@
       </div>
       <div class="form-actions"><button type="submit" class="btn btn-line btn-sm">Set Password</button></div>
     </form>
+  </div>
+
+  <!-- always visible at the bottom of the window: shows whether the details above are saved -->
+  <div class="dw-savebar" id="dwSaveBar">
+    <span class="dw-save-msg" id="dwSaveMsg">No changes</span>
+    <button type="button" class="btn btn-line btn-sm" id="dwDiscard" hidden>Undo changes</button>
+    <button type="submit" form="dwForm" class="btn btn-solid btn-sm" id="dwSaveNow" disabled>Save changes</button>
   </div>
 
   <div class="dw-block danger">
@@ -4387,9 +4411,36 @@ $('invList').addEventListener('click', e => {
 /* ---------- investor panel ---------- */
 const dwNote = (msg, kind = 'ok') => note($('dwNotice'), msg, kind);
 function closeDrawer(){ $('drawer').hidden = true; $('drawerBg').hidden = true; document.body.style.overflow = ''; current = null; }
-$('dwClose').addEventListener('click', closeDrawer);
-$('drawerBg').addEventListener('click', closeDrawer);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+/* unsaved changes: every field remembers its value when the window opens; changed fields are marked,
+   the Save bar at the bottom lights up, and closing asks first so nothing is lost by mistake */
+const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects'];
+let dwBase = {};
+const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : String($(id).value).trim();
+function dwRemember(){ dwBase = Object.fromEntries(DW_FIELDS.map(id => [id, dwVal(id)])); dwCheck(); }
+function dwChanged(){ return DW_FIELDS.filter(id => dwVal(id) !== dwBase[id]); }
+function dwCheck(){
+  const changed = dwChanged();
+  DW_FIELDS.forEach(id => { const f = $(id).closest('.field, .consent-row'); if (f) f.classList.toggle('dw-changed', changed.includes(id)); });
+  const n = changed.length;
+  $('dwSaveBar').classList.toggle('dirty', n > 0);
+  $('dwSaveMsg').textContent = n ? `${n} unsaved change${n === 1 ? '' : 's'} – click Save changes` : 'All details saved';
+  $('dwSaveNow').disabled = !n; $('dwDiscard').hidden = !n;
+}
+$('dwForm').addEventListener('input', dwCheck);
+$('dwForm').addEventListener('change', dwCheck);
+$('dwDiscard').addEventListener('click', () => { if (current) openDrawer(current.id); });
+function tryCloseDrawer(){
+  if ($('drawer').hidden) return;
+  const left = [];
+  if (dwChanged().length) left.push('• changes to the details are not saved');
+  if ($('dw-pass').value.trim()) left.push('• the new password is typed but not set');
+  if ($('up-file').files.length) left.push('• a document is chosen but not uploaded');
+  if (left.length && !confirm(`Before you close:\n\n${left.join('\n')}\n\nClose anyway? (Cancel to go back and save.)`)) return;
+  closeDrawer();
+}
+$('dwClose').addEventListener('click', tryCloseDrawer);
+$('drawerBg').addEventListener('click', tryCloseDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) tryCloseDrawer(); });
 
 function openDrawer(id){
   const u = investors.find(x => x.id === id); if (!u) return;
@@ -4412,13 +4463,14 @@ function openDrawer(id){
   dwNote('');
   $('drawer').hidden = false; $('drawerBg').hidden = false; document.body.style.overflow = 'hidden';
   $('drawer').scrollTop = 0;
+  dwRemember();
   loadDocs();
 }
 
 /* An investor who shares a login has no number of their own. Typing a number for them here separates them:
    they get their own login and are no longer shown in the other investor's portal. */
 function dwShareSync(){ const on = !$('dwShareWrap').hidden && !!$('dw-loginwith').value; if (on) $('dw-mobile').value = ''; $('dw-mobile').placeholder = on ? 'Type their own number to give them a separate login' : ''; }
-$('dw-loginwith').addEventListener('change', dwShareSync);
+$('dw-loginwith').addEventListener('change', () => { dwShareSync(); dwCheck(); });
 $('dw-mobile').addEventListener('input', () => { if (!$('dwShareWrap').hidden && $('dw-loginwith').value && $('dw-mobile').value.replace(/\D/g, '')) { $('dw-loginwith').value = ''; $('dw-mobile').placeholder = ''; } });
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
@@ -4428,7 +4480,7 @@ $('dwForm').addEventListener('submit', async e => {
   if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
-  if (!r.ok) return dwNote(r.data.error || 'Could not save.', 'err');
+  if (!r.ok) { $('drawer').scrollTop = 0; return dwNote(r.data.error || 'Could not save.', 'err'); }
   investors = investors.map(x => x.id === current.id ? r.data.item : x);
   const was = current, now = r.data.item, separated = was.loginWith && !now.loginWith && now.mobile;
   renderInvestors(); openDrawer(current.id);
