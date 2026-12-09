@@ -108,9 +108,9 @@ async function importRow(r) {
   const projectIds = [...new Set([...(Array.isArray(r?.projectIds) ? r.projectIds : []), r?.projectId].filter(isUuid))].slice(0, 30);
   try {
     let existing = null;
-    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
-    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
-    let id, status, passwordSet = false;
+    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
+    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    let id, status, passwordSet = false, firstPassword = null;
     // A login password is created only for someone who has a mobile number and no password yet, so an
     // investor who already signs in is never locked out by a second import.
     const wantsPw = typeof r?.password === 'string' && r.password;
@@ -137,6 +137,16 @@ async function importRow(r) {
       const [saved] = await db('PATCH', `${T_USERS}?id=eq.${existing.id}`, { ...fields, ...(rec ? { password_salt: rec.salt, password_hash: rec.hash, password_set_at: null } : {}), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
       if (rec) { if (!saved || saved.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; await rememberTemp(existing.id, r.password, true); }
       id = existing.id; status = 'updated';
+      // Importing the same sheet again (for example after an import that was interrupted before its password
+      // sheet downloaded): an investor who is still on their first password gets that SAME password back in
+      // the new sheet. Nothing is changed for them; a password the investor chose themselves is never shown.
+      if (!rec && wantsPw && loginMobile && existing.password_hash && !existing.password_set_at) {
+        try {
+          const enc = (await db('GET', `${T_USERS}?select=temp_password_enc&id=eq.${existing.id}`))[0]?.temp_password_enc;
+          const pw = enc ? unlockSecret(enc) : null;
+          if (pw && verifyPassword(pw, { algo: 'scrypt', salt: existing.password_salt, hash: existing.password_hash })) firstPassword = pw;
+        } catch { /* migration 011 not run: the first password was never kept */ }
+      }
     } else {
       let pw = {}, rec = null;
       if (mobile && wantsPw) {
@@ -160,7 +170,7 @@ async function importRow(r) {
         if (owner && owner.id !== id && !owner.login_with) { await db('PATCH', `${T_USERS}?id=eq.${id}`, { login_with: owner.id }, { Prefer: 'return=minimal' }); shared = true; }
       } catch { /* migration 014 not run yet: saved without a login */ }
     }
-    return { status, id, login: !!(mobile || existing?.mobile), passwordSet, shared };
+    return { status, id, login: !!(mobile || existing?.mobile), passwordSet, shared, ...(firstPassword ? { firstPassword } : {}) };
   } catch (err) {
     if (duplicate(err)) return { status: 'error', error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'This mobile number is already used by another investor (check Recently deleted too).' };
     return { status: 'error', error: 'Could not save this row.' };

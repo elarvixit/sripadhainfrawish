@@ -3962,7 +3962,7 @@ $('impGo').addEventListener('click', async () => {
   if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.\n\nWhen it finishes, an Excel file with the login passwords downloads. Keep it safe: the passwords cannot be shown again.`)) return;
   impBusy = true; $('impGo').disabled = true; $('impGo').textContent = 'Importing…'; note($('secNotice'), ''); modalClear();
   impProgress(0, rows.length, 'Getting ready…');
-  const failed = []; let added = 0, updated = 0, pwCount = 0;
+  const failed = []; let added = 0, updated = 0, pwCount = 0, pwAgain = 0;
   impRows.forEach(r => { r._pw = ''; r._result = r.errors.length ? 'Not imported: ' + r.errors.join('; ') : ''; });
   try {
     // projects the sheet names that are not in the admin yet
@@ -3996,7 +3996,8 @@ $('impGo').addEventListener('click', async () => {
           else if (x.shared) { r._result = 'Shares the login of the investor with mobile ' + r.shareMobile + ' (no password of their own)'; r._loginMobile = r.shareMobile; }
           else if (r.shareMobile) r._result = 'Saved without a login: the login could not be shared (run SQL file 014 in Supabase, then import again)';
           else if (!r._loginMobile) r._result = 'Saved without a login: no mobile number';
-          else r._result = 'Already has a login: password not changed';
+          else if (x.firstPassword) { r._pw = x.firstPassword; pwAgain++; r._result = 'Already has a login: same first password as before (not changed)'; }
+          else r._result = 'Already has a login: the investor has set their own password';
         } else { r._result = 'Not imported: ' + (x.error || 'not saved'); failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved')); }
         r._try = '';
         // the same person's other rows share this row's result (the password is listed once, on the first row)
@@ -4017,10 +4018,11 @@ $('impGo').addEventListener('click', async () => {
       const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       XLSX.writeFile(wb, 'sripadha-investors-with-passwords-' + stamp + '.xlsx'); impSaved = true;
     };
-    impSaved = false; impNeedSave = pwCount > 0;
+    impSaved = false; impNeedSave = pwCount + pwAgain > 0;
     const box = $('impDone'); box.hidden = false;
     box.innerHTML = `<b>Import finished.</b> ${added} investor${added === 1 ? '' : 's'} added, ${updated} updated${failed.length ? ', ' + failed.length + ' not saved' : ''}.` +
-      (pwCount ? `<br>${pwCount} login password${pwCount === 1 ? ' was' : 's were'} created. <b>Your sheet has downloaded with a Password column.</b> Check your Downloads folder now: the passwords cannot be shown again.` : '<br>No new passwords were needed. Your sheet has downloaded with the result for each row.') +
+      (pwCount ? `<br>${pwCount} login password${pwCount === 1 ? ' was' : 's were'} created. <b>Your sheet has downloaded with a Password column.</b> Check your Downloads folder now: the passwords cannot be shown again.` : pwAgain ? '<br>No new passwords were needed. <b>Your sheet has downloaded with a Password column.</b>' : '<br>No new passwords were needed. Your sheet has downloaded with the result for each row.') +
+      (pwAgain ? `<br>${pwAgain} investor${pwAgain === 1 ? ' was' : 's were'} already saved earlier and ${pwAgain === 1 ? 'has' : 'have'} not signed in yet: the sheet shows the same first password again for ${pwAgain === 1 ? 'this investor' : 'them'}.` : '') +
       (failed.length ? '<ul>' + failed.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       `<div class="acts"><button type="button" class="btn btn-solid btn-sm" id="impCreds">Download the Excel again</button><button type="button" class="btn btn-line btn-sm" id="impFinish">Close</button></div>`;
     $('impCreds').addEventListener('click', saveSheet);
