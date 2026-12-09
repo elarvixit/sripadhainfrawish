@@ -3737,6 +3737,7 @@ const IMP_COL = { investorId: 'INVESTORID', name: 'NAME OF INVESTOR', mobile: 'M
 const IMP_GROUPS = {
   noName:   ['bad',  'name',       'The name is empty', 'Type the investor’s name in this row, or delete the row if it is not an investor.'],
   dupDiff:  ['bad',  'investorId', 'Two different people have the same Investor ID', 'Each investor needs their own ID. Give the second person a new Investor ID (the first row that uses the ID is imported, this one is not).'],
+  dupName:  ['warn', 'investorId', 'Same Investor ID, but the name is written differently', 'The Investor ID decides who the investor is, so these rows are joined to the first row that has this ID and that row’s name is kept. Their project and survey number are added to that investor. If this is really another person, give them their own Investor ID in the sheet and choose the file again.'],
   dupSame:  ['info', 'investorId', 'The same investor is on more than one row', 'Nothing to correct. The rows are joined into one investor: every project on these rows is tagged, their survey numbers are listed together and their areas are added up. The investor still has one login.'],
   noId:     ['warn', 'investorId', 'No Investor ID', 'The row is imported, but it cannot be linked as a co-investor, and importing the sheet again would add this investor a second time.'],
   noMob:    ['warn', 'mobile',     'No mobile number', 'The investor is saved without a login. Add the mobile number in the sheet, or later in Manage.'],
@@ -3765,9 +3766,9 @@ function impCheck() {
       if (!r.investorId || !r.name) return;
       const first = firstOf.get(r.investorId);
       if (!first) return void firstOf.set(r.investorId, r);
-      if (!impSame(first, r)) return;
-      r.joinTo = first; first.joined.push(r);
-      for (const k of ['mobile', 'aadhaar', 'pan']) if (!first[k] && r[k]) first[k] = r[k];
+      // the same Investor ID is always the same investor (one row per project), even when the name is typed differently
+      r.joinTo = first; first.joined.push(r); r.nameDiffers = !impSame(first, r);
+      if (!r.nameDiffers) for (const k of ['mobile', 'aadhaar', 'pan']) if (!first[k] && r[k]) first[k] = r[k];
     });
   }
   impRows.forEach(r => {
@@ -3781,6 +3782,7 @@ function impCheck() {
     if (r.joinTo) {                      // checked as part of its first row; only what this row itself adds is looked at
       r.existing = r.joinTo.existing; r.kind = r.joinTo.kind; r.useMobile = ''; r.co = [];
       add('dupSame', 'Same investor as row ' + r.joinTo.line + ': ' + (r.project ? 'project ' + r.project + (r.survey ? ' and survey no. ' + r.survey : '') + ' are' : (r.survey ? 'survey no. ' + r.survey + ' is' : 'this row is')) + ' added to that investor.');
+      if (r.nameDiffers) add('dupName', 'this row says "' + r.name + '", row ' + r.joinTo.line + ' says "' + r.joinTo.name + '". Joined as one investor; the name on row ' + r.joinTo.line + ' is kept.');
       if (!r.survey) add('noSurvey', 'empty');
       const co = impCoInvestors(r.coRaw, r.investorId, known); r.co = co.ids;
       if (co.missing.length) add('coMiss', 'not found: ' + co.missing.join(', '));
