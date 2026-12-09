@@ -1127,6 +1127,11 @@
   #invList .row-acts .btn-del{width:34px;height:34px;border-radius:8px}
   #invList .row-acts .btn-del svg{width:15px;height:15px}
 
+  /* column titles stay at the top of the screen while a long list is scrolled (moved by stickHeads()) */
+  .dtable thead{position:relative;z-index:4;will-change:transform}
+  .dtable thead.stuck th{box-shadow:0 10px 16px -12px rgba(40,28,14,.45);border-bottom-color:rgba(27,23,18,.18)}
+  #invList .dtable thead th,#payList .dtable thead th,#advList .dtable thead th,#reqList .dtable thead th{background:#f4eee2}
+
   /* pages under the investors list */
   .pager{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;border-top:1px solid rgba(27,23,18,.08);background:#fcfaf5;border-radius:0 0 10px 10px}
   .pg-info{font-size:.84rem;color:#6e6555}.pg-info b{color:#1b1712;font-weight:600}
@@ -4029,6 +4034,23 @@ function renderInvestors(){
     </tr>`;
   }).join('') + '</tbody></table>' + invPager(rows.length, from, shown.length, pages);
 }
+/* Column titles stay in view while a long list is scrolled. The lists scroll sideways on smaller screens,
+   so CSS "sticky" cannot be used; the header row is moved down instead, never past the end of its table. */
+function stickHeads(){
+  document.querySelectorAll('.dtable').forEach(t => {
+    const head = t.tHead; if (!head) return;
+    if (!t.offsetParent || getComputedStyle(head).display === 'none') { head.style.transform = ''; head.classList.remove('stuck'); return; }
+    const r = t.getBoundingClientRect(), h = head.offsetHeight;
+    const off = Math.round(Math.min(Math.max(0, -r.top), Math.max(0, r.height - h * 2)));
+    head.style.transform = off ? `translateY(${off}px)` : '';
+    head.classList.toggle('stuck', off > 0);
+  });
+}
+let stickQueued = false;
+const stickSoon = () => { if (stickQueued) return; stickQueued = true; requestAnimationFrame(() => { stickQueued = false; stickHeads(); }); };
+window.addEventListener('scroll', stickSoon, { passive: true });
+window.addEventListener('resize', stickSoon);
+new MutationObserver(stickSoon).observe(document.body, { childList: true, subtree: true });
 let invPage = 1, invPer = Number(localStorage.getItem('invPer') ?? 25);
 if (![25, 50, 100, 0].includes(invPer)) invPer = 25;
 function invPager(total, from, count, pages){
