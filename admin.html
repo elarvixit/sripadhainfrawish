@@ -3617,8 +3617,11 @@ function openDrawer(id){
   loadDocs();
 }
 
-function dwShareSync(){ const on = !$('dwShareWrap').hidden && !!$('dw-loginwith').value; $('dw-mobile').disabled = on; if (on) $('dw-mobile').value = ''; $('dw-mobile').placeholder = on ? 'Uses the other investor’s number' : ''; }
+/* An investor who shares a login has no number of their own. Typing a number for them here separates them:
+   they get their own login and are no longer shown in the other investor's portal. */
+function dwShareSync(){ const on = !$('dwShareWrap').hidden && !!$('dw-loginwith').value; if (on) $('dw-mobile').value = ''; $('dw-mobile').placeholder = on ? 'Type their own number to give them a separate login' : ''; }
 $('dw-loginwith').addEventListener('change', dwShareSync);
+$('dw-mobile').addEventListener('input', () => { if (!$('dwShareWrap').hidden && $('dw-loginwith').value && $('dw-mobile').value.replace(/\D/g, '')) { $('dw-loginwith').value = ''; $('dw-mobile').placeholder = ''; } });
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
@@ -3629,7 +3632,12 @@ $('dwForm').addEventListener('submit', async e => {
   if (!guard(r)) return;
   if (!r.ok) return dwNote(r.data.error || 'Could not save.', 'err');
   investors = investors.map(x => x.id === current.id ? r.data.item : x);
-  renderInvestors(); openDrawer(current.id); dwNote('Saved.');
+  const was = current, now = r.data.item, separated = was.loginWith && !now.loginWith && now.mobile;
+  renderInvestors(); openDrawer(current.id);
+  dwNote(separated ? (now.canLogin ? 'Saved. ' + now.name + ' now has a separate login with mobile ' + now.mobile + ' and is no longer shown with the other investor.'
+                                   : 'Saved. ' + now.name + ' now has their own mobile number and is no longer shown with the other investor. Set a password below so they can sign in.')
+       : !was.loginWith && now.loginWith ? 'Saved. ' + now.name + ' now shares the login of ' + (investors.find(x => x.id === now.loginWith)?.name || 'the other investor') + ' and is shown in their portal.'
+       : 'Saved.');
 });
 
 /* passwords chosen by the admin */
