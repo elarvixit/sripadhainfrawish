@@ -1001,6 +1001,7 @@
     .phil-values span + span::before{display:none}
   }
 </style>
+<link rel="preload" as="image" href="assets/villa-coming-soon.jpg" fetchpriority="high">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -1560,7 +1561,7 @@
   <div class="modal up-modal">
     <div class="up-timer" aria-hidden="true"><span id="upTimerBar"></span></div>
     <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
-    <div class="up-art"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."></div>
+    <div class="up-art"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" fetchpriority="high" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."></div>
     <div class="up-body">
       <div class="up-kicker"><span class="up-dot"></span>Coming soon</div>
       <h3 id="upTitle">Our upcoming <em>villa project.</em></h3>
@@ -2168,7 +2169,7 @@ addEventListener('keydown', e => {
     if (document.querySelector('.modal-backdrop.open')) return;
     openModal(up);
     bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
-  }, 1500);
+  }, 250);   // almost straight away when the page opens
 })();
 
 /* ---------- footer year ---------- */
