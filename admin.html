@@ -1150,7 +1150,7 @@
   @media(max-width:700px){.pager{justify-content:center}.pg-info{width:100%;text-align:center}}
 
   /* ===== Manage window (investor drawer): same look as the Add pop-ups ===== */
-  .drawer{width:min(680px,100%);padding:0 0 40px;background:#f5f1e7;border-radius:20px 0 0 20px;box-shadow:-30px 0 80px -30px rgba(0,0,0,.6)}
+  .drawer{width:min(680px,100%);padding:0;background:#f5f1e7;border-radius:20px 0 0 20px;box-shadow:-30px 0 80px -30px rgba(0,0,0,.6)}
   .drawer-head{position:sticky;top:0;z-index:3;margin:0;padding:22px 28px 20px;align-items:center;background:radial-gradient(130% 190% at 0% 0%,#40311d 0%,#271f15 52%,#1a150f 100%);color:#f3ecdd}
   .drawer-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#d9b97f,#8a5a2e 42%,rgba(138,90,46,0) 92%)}
   .drawer-head .kicker{color:#c8a978}
@@ -1179,7 +1179,9 @@
   .drawer .form-actions .btn-line{border-radius:10px}
   .drawer .doc-list{margin-top:14px}
   /* Save bar fixed to the bottom of the Manage window */
-  .dw-savebar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 24px;background:rgba(245,241,231,.96);backdrop-filter:blur(6px);border-top:1px solid rgba(27,23,18,.1);box-shadow:0 -12px 24px -20px rgba(40,28,14,.5)}
+  .dw-savebar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 24px;background:#f5f1e7;border-top:1px solid rgba(27,23,18,.1);box-shadow:0 -12px 24px -20px rgba(40,28,14,.5)}
+  /* the drawer has no bottom padding so the Save bar sits flush on the bottom edge; the last card keeps its space */
+  .drawer > .dw-block:last-of-type{margin-bottom:40px}
   .dw-save-msg{flex:1;font-size:.84rem;color:#6e6555;display:flex;align-items:center;gap:8px}
   .dw-save-msg::before{content:"";width:9px;height:9px;border-radius:50%;background:#5d8f49;flex:none}
   .dw-savebar.dirty{background:#fff4df;border-top-color:#e2c48f}
