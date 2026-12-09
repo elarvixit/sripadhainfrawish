@@ -941,6 +941,29 @@
   .modal-sec p{color:var(--muted);font-size:.9rem}
   .modal-body .btn{width:100%;margin-top:26px}
   body.modal-open{overflow:hidden}
+  /* upcoming project pop-up */
+  .up-backdrop{align-items:center;padding:24px 18px}
+  .up-modal{width:min(880px,100%);display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:0;box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
+  .up-art{background:#efe6d4;display:flex;align-items:center;justify-content:center;min-height:100%}
+  .up-art img{width:100%;height:100%;max-height:78vh;object-fit:cover;display:block}
+  .up-body{padding:44px 38px 38px;display:flex;flex-direction:column;justify-content:center}
+  .up-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+  .up-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(176,138,82,.6);animation:upPulse 1.8s infinite}
+  @keyframes upPulse{0%{box-shadow:0 0 0 0 rgba(176,138,82,.55)}70%{box-shadow:0 0 0 10px rgba(176,138,82,0)}100%{box-shadow:0 0 0 0 rgba(176,138,82,0)}}
+  .up-body h3{font-size:2.1rem;line-height:1.12;margin-bottom:14px;color:var(--ink)}
+  .up-body p{color:var(--muted);font-size:.95rem;line-height:1.65}
+  .up-ctas{display:flex;flex-direction:column;gap:10px;margin-top:26px}
+  .up-ctas .btn{width:100%;justify-content:center}
+  .up-also{margin-top:18px;font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .up-also b{color:var(--ink);font-weight:500}
+  .up-also:hover{color:var(--accent)}
+  @media(max-width:720px){
+    .up-backdrop{align-items:flex-start;padding:4vh 12px 24px}
+    .up-modal{grid-template-columns:1fr}
+    .up-art img{max-height:38vh}
+    .up-body{padding:24px 22px 26px}
+    .up-body h3{font-size:1.6rem}
+  }
   @media(max-width:560px){
     .modal-backdrop{padding:3vh 12px 32px}
     .modal-body{padding:20px 22px 34px}
@@ -1526,6 +1549,24 @@
 </div>
 
 <!-- ================= LEGAL MODAL ================= -->
+<!-- upcoming project: shown a moment after every visit to the home page -->
+<div class="modal-backdrop up-backdrop" id="upcomingModal" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <div class="modal up-modal">
+    <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+    <div class="up-art"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."></div>
+    <div class="up-body">
+      <div class="up-kicker"><span class="up-dot"></span>Coming soon</div>
+      <h3 id="upTitle">Our upcoming <em>villa project.</em></h3>
+      <p>A new villa community by Sripadha Infrawish is on the way. Register your interest now and be among the first to receive the project details.</p>
+      <div class="up-ctas">
+        <button type="button" class="btn btn-solid" id="upInterest">I'm Interested <span class="ar">→</span></button>
+        <a href="#opportunities" class="btn btn-line" id="upExplore">See all opportunities</a>
+      </div>
+      <a href="#opportunities" class="up-also" id="upAjna"><b>Also upcoming:</b> Ajna farmland, Chikkaballapur <span class="ar">→</span></a>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="interestModal" role="dialog" aria-modal="true" aria-labelledby="interestTitle">
   <div class="modal">
     <button class="modal-close" data-close aria-label="Close dialog" style="border-color:var(--line-strong);background:var(--bg);color:var(--ink)">✕</button>
@@ -2104,6 +2145,17 @@ document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
 addEventListener('keydown', e => {
   if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
 });
+
+/* ---------- upcoming project pop-up: every time the home page is opened ---------- */
+(function(){
+  const up = document.getElementById('upcomingModal'); if (!up) return;
+  const villaBtn = document.querySelector('.opp-slide-villa [data-im-project]');
+  const goOpps = e => { e.preventDefault(); closeModal(up); document.getElementById('opportunities').scrollIntoView({ behavior: 'smooth' }); };
+  document.getElementById('upInterest').addEventListener('click', () => { closeModal(up); if (villaBtn) villaBtn.click(); });
+  document.getElementById('upExplore').addEventListener('click', goOpps);
+  document.getElementById('upAjna').addEventListener('click', goOpps);
+  setTimeout(() => { if (!document.querySelector('.modal-backdrop.open')) openModal(up); }, 1500);
+})();
 
 /* ---------- footer year ---------- */
 document.getElementById('year').textContent = new Date().getFullYear();
