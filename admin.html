@@ -3722,7 +3722,7 @@ function impParse(grid) {
   grid.slice(hi + 1).forEach((r, i) => {
     if (!r.some(c => String(c ?? '').trim())) return;
     rows.push({
-      line: hi + i + 2, investorId: txt(cell(r, 'investorId')).toUpperCase().replace(/\s+/g, ''), name: txt(cell(r, 'name')),
+      line: hi + i + 2, investorId: txt(cell(r, 'investorId')).toUpperCase().replace(/\s+/g, ''), name: impName(txt(cell(r, 'name'))),
       aadhaar: String(cell(r, 'aadhaar') ?? '').replace(/\D/g, ''), pan: txt(cell(r, 'pan')).toUpperCase().replace(/[^A-Z0-9]/g, ''),
       project: txt(cell(r, 'project')), survey: txt(cell(r, 'survey')), area: txt(cell(r, 'area')), mobile: impMobile(cell(r, 'mobile')), coRaw: txt(cell(r, 'co'))
     });
@@ -3752,6 +3752,8 @@ const IMP_GROUPS = {
   coNoId:   ['warn', 'co',         'Co-investors need an Investor ID on the row', 'Fill the INVESTORID column for this row so the co-investors can be linked.']
 };
 /* are two rows the same person? same Aadhaar or PAN, or the same name allowing for a title, word order or a slipped letter */
+/* Names are saved without Mr / Mrs / Miss / Ms. in front: the sheet has them on some rows and not on others. */
+const impName = v => { const n = String(v || '').replace(/^\s*(?:(?:(?:MRS|MISS|MR)\b\s*\.?|MS\s*\.)\s*)+/i, '').replace(/\s+/g, ' ').trim(); return n || String(v || '').trim(); };
 const impPerson = v => String(v || '').toUpperCase().replace(/^\s*(MRS|MISS|MR|MS|DR|SMT|SHRI|SRI)[.\s]+/, '').replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join('');
 const impSame = (x, y) => (x.aadhaar && x.aadhaar === y.aadhaar) || (x.pan && x.pan === y.pan) || impDistance(impPerson(x.name), impPerson(y.name)) <= 2;
 /* works out, for every row: new or update, what is wrong (and in which column), and what needs a second look */
