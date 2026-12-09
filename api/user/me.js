@@ -1,5 +1,5 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
-import { send, onlyMethods, withErrors } from '../_lib/common.js';
+import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
 import { db, signedDownloadUrl, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, DATA_ENV } from '../_lib/db.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
@@ -40,7 +40,9 @@ export default withErrors(async function handler(req, res) {
   // project photos live in the private bucket; hand the page a one-hour link for each
   // the investor only ever receives the plots marked with their own survey number(s)
   const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/^[^0-9]+(?=[0-9])/, '');   // "Sy. No. 54/5" → "54/5"
-  const mine = people.flatMap(p => String(p.survey_number || '').split(/[,;]+/)).map(norm).filter(Boolean);
+  // a plot is the investor's when it is marked with one of their survey numbers ("139-13, 14, 18" as a whole);
+  // plots marked earlier with a single piece of it ("139-13") still count
+  const mine = people.flatMap(p => [...surveyGroups(p.survey_number), ...String(p.survey_number || '').split(/[,;]+/)]).map(norm).filter(Boolean);
   const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
     ...p, imageUrl: await link(image_path), mapUrl: await link(map_path),

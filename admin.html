@@ -2804,7 +2804,7 @@ $('projXlsx').addEventListener('click', async () => {
 const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 let mapSt = null, mapZoom = 1, mapPageOpen = false, pdfLibLoad = null;
 const mapNorm = v => String(v || '').toLowerCase().replace(/\s+/g, '').replace(/^[^0-9]+(?=[0-9])/, '');   // "Sy. No. 54/5" → "54/5"
-function mapInvestorsFor(survey){ return investors.filter(u => surveyParts(u.surveyNumber).some(x => mapNorm(x) === mapNorm(survey))); }
+function mapInvestorsFor(survey){ return investors.filter(u => [...surveyParts(u.surveyNumber), ...String(u.surveyNumber || '').split(/[,;]+/)].some(x => mapNorm(x) === mapNorm(survey))); }   // also a plot marked earlier with one piece ("139-13")
 async function openMapPage(p){
   mapSt = { id: p.id, name: p.name, url: p.mapUrl || '', blob: null, existing: !!p.mapUrl, removed: false, regions: JSON.parse(JSON.stringify(p.map_regions || [])), draft: [] };
   mapZoom = 1; mapPageOpen = true;
@@ -3286,7 +3286,18 @@ function renderInvestors(){
 }
 $('invQ').addEventListener('input', renderInvestors);
 /* filters: by project, and by each individual survey number ("Sy. No. 45/2, 46/1A" counts as two) */
-const surveyParts = s => String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+/* One investor's survey numbers, as the separate survey numbers they are.
+   "139-13,14,18" is ONE survey number (139, parts 13, 14 and 18), exactly as it is written in the sheet;
+   "45/2, 46/1A" are two. A piece with no "-" or "/" belongs to the survey number before it.
+   Different survey numbers of one investor are kept apart with ";" ("53-3; 139-4, 11, 12, 15"). */
+const surveyParts = s => String(s || '').split(/[;\n]+/).flatMap(chunk => {
+  const out = [];
+  chunk.split(',').map(x => x.trim()).filter(Boolean).forEach(t => {
+    const last = out[out.length - 1];
+    if (/[-\/]/.test(t) || !last || !/[-\/]/.test(last[0])) out.push([t]); else last.push(t);
+  });
+  return out.map(g => g.join(', '));
+});
 function fillInvestorFilters(){
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
   keep($('invFProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__none">No project tagged</option>');
@@ -3848,7 +3859,7 @@ function impCombined(r) {
   const nums = areas.map(a => { const t = String(a).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; });
   return {
     projectIds: uniq(rows.map(x => impProjMap[x.project] || '')),
-    survey: uniq(rows.flatMap(x => surveyParts(x.survey))).join(', '),
+    survey: uniq(rows.flatMap(x => surveyParts(x.survey))).join('; '),
     area: !areas.length ? '' : areas.length === 1 ? areas[0] : nums.every(n => n !== null) ? String(Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100) : uniq(areas).join(' + '),
     co: uniq(rows.flatMap(x => x.co || [])).filter(id => id !== r.investorId)
   };

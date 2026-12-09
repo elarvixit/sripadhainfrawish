@@ -19,7 +19,7 @@
 
    The admin shares the mobile number and password with the investor. With mustChange the investor
    must replace it with their own password at their first sign-in. */
-import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret, surveyGroups } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -94,7 +94,7 @@ async function loginLinks() {
   catch { return { on: false, map: {} }; }
 }
 
-const splitList = s => String(s || '').split(/[,;]+/).map(v => v.trim()).filter(Boolean);
+const splitList = surveyGroups;
 const plainNumber = s => { const t = String(s ?? '').replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 
 /* One row of an imported sheet → created / updated / error. Never throws for a bad row. */
@@ -127,7 +127,7 @@ async function importRow(r) {
       if (projectIds.length && (fields.survey_number || fields.total_area)) {
         const tagged = (await db('GET', `${T_USER_PROJECTS}?select=project_id&user_id=eq.${existing.id}`)).map(t => t.project_id);
         if (tagged.length && projectIds.every(p => !tagged.includes(p))) {
-          if (fields.survey_number && existing.survey_number) fields.survey_number = clean([...new Set([...splitList(existing.survey_number), ...splitList(fields.survey_number)])].join(', '), 300);
+          if (fields.survey_number && existing.survey_number) fields.survey_number = clean([...new Set([...splitList(existing.survey_number), ...splitList(fields.survey_number)])].join('; '), 300);
           if (fields.total_area && existing.total_area) { const a = plainNumber(existing.total_area), b = plainNumber(fields.total_area); if (a !== null && b !== null) fields.total_area = String(Math.round((a + b) * 100) / 100); }
         }
       }

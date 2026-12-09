@@ -185,6 +185,19 @@ export function readUserSession(req) {
 }
 
 /* ---------- mobile numbers: stored as digits, Indian numbers as their 10 digits ---------- */
+/* One investor's survey numbers, as the separate survey numbers they are.
+   "139-13,14,18" is ONE survey number (139, parts 13, 14 and 18), exactly as it is written in the sheet;
+   "45/2, 46/1A" are two. A piece with no "-" or "/" belongs to the survey number before it.
+   Different survey numbers of one investor are kept apart with ";" ("53-3; 139-4, 11, 12, 15"). */
+export const surveyGroups = s => String(s || '').split(/[;\n]+/).flatMap(chunk => {
+  const out = [];
+  chunk.split(',').map(x => x.trim()).filter(Boolean).forEach(t => {
+    const last = out[out.length - 1];
+    if (/[-\/]/.test(t) || !last || !/[-\/]/.test(last[0])) out.push([t]); else last.push(t);
+  });
+  return out.map(g => g.join(', '));
+});
+
 export function normalizeMobile(v) {
   let d = String(v || '').replace(/\D/g, '').replace(/^00/, '');           // 00971… is the same as +971…
   if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
