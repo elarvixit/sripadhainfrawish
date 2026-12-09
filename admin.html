@@ -561,6 +561,16 @@
   .imp-iss{border:1px solid rgba(138,90,46,.3);border-left-width:4px;border-radius:10px;background:#fdf9f1;overflow:hidden}
   .imp-iss.bad{border-color:rgba(160,60,50,.35);border-left-color:#b3402f;background:#fdf5f4}
   .imp-iss.warn{border-left-color:#c79a4b}
+  /* progress while the import runs */
+  .imp-prog{display:inline-flex;flex-direction:column;gap:7px;min-width:min(340px,100%);vertical-align:middle}
+  .imp-prog-top{display:flex;justify-content:space-between;gap:14px;font-size:.84rem;color:var(--ink,#2b2118)}
+  .imp-prog-top b{font-weight:600;font-variant-numeric:tabular-nums}
+  .imp-prog-track{display:block;height:9px;border-radius:99px;background:rgba(138,106,63,.18);overflow:hidden}
+  .imp-prog-fill{display:block;position:relative;height:100%;min-width:9px;border-radius:99px;background:linear-gradient(90deg,#8a6a3f,#c9a56a);transition:width .6s ease;overflow:hidden}
+  .imp-prog-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:impShine 1.3s linear infinite}
+  .imp-prog small{font-size:.74rem;color:var(--muted)}
+  @keyframes impShine{to{transform:translateX(100%)}}
+  @media (prefers-reduced-motion:reduce){.imp-prog-fill:after{animation:none}.imp-prog-fill{transition:none}}
   .imp-iss.info{border-left-color:#5b7fb8;background:#f6f8fc}
   .imp-iss.info .k{background:#e8edf6;color:#1f3b6c}
   .imp-iss summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:11px 14px;cursor:pointer;list-style:none;font-size:.9rem}
@@ -3676,6 +3686,14 @@ $('dwDelete').addEventListener('click', async () => {
 
 /* ---------- import investors from an Excel sheet ---------- */
 let impRows = [], impProjMap = {}, impOpen = false, impBusy = false, impSaved = false, impNeedSave = false;
+/* the bar shown beside the Import button while investors are being saved */
+function impProgress(done, total, label) {
+  const box = $('impStatus'), pct = total ? Math.round(done / total * 100) : 0;
+  if (!box.querySelector('.imp-prog')) box.innerHTML = '<span class="imp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="imp-prog-top"><span></span><b></b></span><span class="imp-prog-track"><span class="imp-prog-fill" style="width:0%"></span></span><small>Please keep this page open until it finishes.</small></span>';
+  const p = box.querySelector('.imp-prog');
+  p.setAttribute('aria-valuenow', pct); p.querySelector('.imp-prog-top span').textContent = label; p.querySelector('b').textContent = pct + '%';
+  p.querySelector('.imp-prog-fill').style.width = pct + '%';
+}
 /* leaving the page (refresh, close, another menu) while the password sheet has not been kept */
 window.addEventListener('beforeunload', e => { if (impNeedSave) { e.preventDefault(); e.returnValue = ''; } });
 const impKey = h => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -3942,13 +3960,14 @@ $('impSample').addEventListener('click', async () => {
 $('impGo').addEventListener('click', async () => {
   const rows = impPeople(); if (!rows.length || impBusy) return;
   if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.\n\nWhen it finishes, an Excel file with the login passwords downloads. Keep it safe: the passwords cannot be shown again.`)) return;
-  impBusy = true; $('impGo').disabled = true; note($('secNotice'), ''); modalClear();
+  impBusy = true; $('impGo').disabled = true; $('impGo').textContent = 'Importing…'; note($('secNotice'), ''); modalClear();
+  impProgress(0, rows.length, 'Getting ready…');
   const failed = []; let added = 0, updated = 0, pwCount = 0;
   impRows.forEach(r => { r._pw = ''; r._result = r.errors.length ? 'Not imported: ' + r.errors.join('; ') : ''; });
   try {
     // projects the sheet names that are not in the admin yet
     for (const n of Object.keys(impProjMap).filter(k => impProjMap[k] === '__new')) {
-      $('impStatus').textContent = 'Creating project ' + n + '…';
+      impProgress(0, rows.length, 'Creating project ' + n + '…');
       const r = await api('/api/admin/projects', { method: 'POST', body: JSON.stringify({ name: n, status: 'upcoming' }) });
       if (!guard(r)) return;
       if (!r.ok) throw new Error('Could not create the project “' + n + '”: ' + (r.data.error || 'unknown error'));
@@ -3956,7 +3975,7 @@ $('impGo').addEventListener('click', async () => {
     }
     for (let i = 0; i < rows.length; i += 20) {
       const part = rows.slice(i, i + 20);
-      $('impStatus').textContent = `Importing ${Math.min(i + part.length, rows.length)} of ${rows.length}…`;
+      impProgress(i, rows.length, `Saving investors: ${i} of ${rows.length} done`);
       const payload = part.map(r => {
         // anyone with a mobile number gets a login (numbers outside India are not 10 digits); the server uses the password only if the investor has none yet
         const loginMobile = r.useMobile || (r.existing && r.existing.mobile) || '';
@@ -3968,6 +3987,7 @@ $('impGo').addEventListener('click', async () => {
       const res = await api('/api/admin/users?action=import', { method: 'POST', body: JSON.stringify({ rows: payload }) });
       if (!guard(res)) return;
       if (!res.ok) throw new Error(res.data.error || 'The import stopped. Rows before this point were saved.');
+      { const d = Math.min(i + part.length, rows.length); impProgress(d, rows.length, d < rows.length ? `Saving investors: ${d} of ${rows.length} done` : 'All saved. Preparing the password sheet…'); }
       (res.data.results || []).forEach((x, j) => {
         const r = part[j];
         if (x.status === 'created' || x.status === 'updated') {
