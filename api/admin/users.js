@@ -86,6 +86,9 @@ async function rememberTemp(id, password, keep) {
 const duplicate = err => err.status === 409 || /23505|duplicate key/.test(String(err.message));
 const duplicateCode = err => /investor_code/.test(String(err.message));
 
+const splitList = s => String(s || '').split(/[,;]+/).map(v => v.trim()).filter(Boolean);
+const plainNumber = s => { const t = String(s ?? '').replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+
 /* One row of an imported sheet → created / updated / error. Never throws for a bad row. */
 async function importRow(r) {
   const name = clean(r?.name, 150), mobile = normalizeMobile(r?.mobile), x = readExtras({ investorId: r?.investorId, aadhaar: r?.aadhaar, pan: r?.pan, totalArea: r?.totalArea, coInvestors: r?.coInvestors });
@@ -93,11 +96,12 @@ async function importRow(r) {
   if (String(r?.mobile ?? '').trim() && !mobile) return { status: 'error', error: 'The mobile number is not valid.' };
   const fields = { name, ...x, survey_number: clean(r?.surveyNumber, 300) || null };
   if (mobile) fields.mobile = mobile;
-  const projectId = isUuid(r?.projectId) ? r.projectId : null;
+  // one investor can be in several projects: the sheet's rows for the same person arrive as one row with all their projects
+  const projectIds = [...new Set([...(Array.isArray(r?.projectIds) ? r.projectIds : []), r?.projectId].filter(isUuid))].slice(0, 30);
   try {
     let existing = null;
-    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
-    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
+    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_hash,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
     let id, status, passwordSet = false;
     // A login password is created only for someone who has a mobile number and no password yet, so an
     // investor who already signs in is never locked out by a second import.
@@ -110,6 +114,15 @@ async function importRow(r) {
     if (existing) {
       if (!fields.survey_number) delete fields.survey_number;                      // an empty cell never wipes what is already saved
       for (const k of ['aadhaar', 'pan', 'total_area']) if (!fields[k]) delete fields[k];
+      // A sheet for a project this investor is not in yet ADDS its survey numbers and area to what is saved
+      // (the same person joining a second project); a sheet for a project they are already in replaces them.
+      if (projectIds.length && (fields.survey_number || fields.total_area)) {
+        const tagged = (await db('GET', `${T_USER_PROJECTS}?select=project_id&user_id=eq.${existing.id}`)).map(t => t.project_id);
+        if (tagged.length && projectIds.every(p => !tagged.includes(p))) {
+          if (fields.survey_number && existing.survey_number) fields.survey_number = clean([...new Set([...splitList(existing.survey_number), ...splitList(fields.survey_number)])].join(', '), 300);
+          if (fields.total_area && existing.total_area) { const a = plainNumber(existing.total_area), b = plainNumber(fields.total_area); if (a !== null && b !== null) fields.total_area = String(Math.round((a + b) * 100) / 100); }
+        }
+      }
       const loginMobile = mobile || existing.mobile;
       let rec = null;
       if (wantsPw && loginMobile && !existing.password_hash) { rec = newPw(); if (!rec) return { status: 'error', error: 'The password is too weak.' }; }
@@ -126,9 +139,9 @@ async function importRow(r) {
       if (rec) { if (row.password_hash !== rec.hash) return { status: 'error', error: 'The password could not be saved. Import this row again.' }; passwordSet = true; await rememberTemp(row.id, r.password, true); }
       id = row.id; status = 'created';
     }
-    if (projectId) {
-      const [p] = await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`);
-      if (p) await db('POST', `${T_USER_PROJECTS}?on_conflict=user_id,project_id`, { user_id: id, project_id: projectId }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
+    if (projectIds.length) {
+      const live = await db('GET', `${T_PROJECTS}?select=id&id=in.(${projectIds.join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
+      for (const p of live) await db('POST', `${T_USER_PROJECTS}?on_conflict=user_id,project_id`, { user_id: id, project_id: p.id }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
     }
     return { status, id, login: !!(mobile || existing?.mobile), passwordSet };
   } catch (err) {

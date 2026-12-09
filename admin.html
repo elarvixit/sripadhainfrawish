@@ -561,6 +561,8 @@
   .imp-iss{border:1px solid rgba(138,90,46,.3);border-left-width:4px;border-radius:10px;background:#fdf9f1;overflow:hidden}
   .imp-iss.bad{border-color:rgba(160,60,50,.35);border-left-color:#b3402f;background:#fdf5f4}
   .imp-iss.warn{border-left-color:#c79a4b}
+  .imp-iss.info{border-left-color:#5b7fb8;background:#f6f8fc}
+  .imp-iss.info .k{background:#e8edf6;color:#1f3b6c}
   .imp-iss summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:11px 14px;cursor:pointer;list-style:none;font-size:.9rem}
   .imp-iss summary::-webkit-details-marker{display:none}
   .imp-iss summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.5;transition:transform .2s}
@@ -3724,7 +3726,7 @@ const IMP_COL = { investorId: 'INVESTORID', name: 'NAME OF INVESTOR', mobile: 'M
 const IMP_GROUPS = {
   noName:   ['bad',  'name',       'The name is empty', 'Type the investor’s name in this row, or delete the row if it is not an investor.'],
   dupDiff:  ['bad',  'investorId', 'Two different people have the same Investor ID', 'Each investor needs their own ID. Give the second person a new Investor ID (the first row that uses the ID is imported, this one is not).'],
-  dupSame:  ['bad',  'investorId', 'The same investor is on more than one row', 'An investor can have only one row. Put all their survey numbers on the first row, separated by commas (for example 53-2, 125-4), then delete the repeated row. If the repeated row is for another project, tick that project for the investor in Manage after the import.'],
+  dupSame:  ['info', 'investorId', 'The same investor is on more than one row', 'Nothing to correct. The rows are joined into one investor: every project on these rows is tagged, their survey numbers are listed together and their areas are added up. The investor still has one login.'],
   noId:     ['warn', 'investorId', 'No Investor ID', 'The row is imported, but it cannot be linked as a co-investor, and importing the sheet again would add this investor a second time.'],
   noMob:    ['warn', 'mobile',     'No mobile number', 'The investor is saved without a login. Add the mobile number in the sheet, or later in Manage.'],
   mobLen:   ['warn', 'mobile',     'The mobile number is not 10 digits', 'Type the 10-digit number only, without +91, a leading 0, or extra digits. Until it is corrected the investor cannot sign in.'],
@@ -3743,20 +3745,41 @@ const impSame = (x, y) => (x.aadhaar && x.aadhaar === y.aadhaar) || (x.pan && x.
 function impCheck() {
   const known = new Set([...impRows.map(r => r.investorId).filter(Boolean), ...investors.map(u => u.investorId).filter(Boolean)]);
   const seenId = new Map(), seenMob = new Map();
+  /* The same person on several rows (one row per project) is ONE investor: later rows join the first one.
+     A mobile, Aadhaar or PAN missing on the first row is taken from a later row of the same person. */
+  { const firstOf = new Map();
+    impRows.forEach(r => { r.own = r.own || { mobile: r.mobile, aadhaar: r.aadhaar, pan: r.pan }; Object.assign(r, r.own); r.joinTo = null; r.joined = []; });
+    impRows.forEach(r => {
+      if (!r.investorId || !r.name) return;
+      const first = firstOf.get(r.investorId);
+      if (!first) return void firstOf.set(r.investorId, r);
+      if (!impSame(first, r)) return;
+      r.joinTo = first; first.joined.push(r);
+      for (const k of ['mobile', 'aadhaar', 'pan']) if (!first[k] && r[k]) first[k] = r[k];
+    });
+  }
   impRows.forEach(r => {
-    r.errors = []; r.warns = []; r.issues = []; r.marks = {}; r.useMobile = r.mobile;
+    r.errors = []; r.warns = []; r.notes = []; r.issues = []; r.marks = {}; r.useMobile = r.mobile;
     const add = (group, msg) => {
       const [kind, col] = IMP_GROUPS[group];
+      if (kind === 'info') { r.notes.push(msg); r.issues.push(group); return; }
       (kind === 'bad' ? r.errors : r.warns).push(IMP_COL[col] + ': ' + msg);
       r.issues.push(group); if (kind === 'bad' || !r.marks[col]) r.marks[col] = kind;
     };
+    if (r.joinTo) {                      // checked as part of its first row; only what this row itself adds is looked at
+      r.existing = r.joinTo.existing; r.kind = r.joinTo.kind; r.useMobile = ''; r.co = [];
+      add('dupSame', 'Same investor as row ' + r.joinTo.line + ': ' + (r.project ? 'project ' + r.project + (r.survey ? ' and survey no. ' + r.survey : '') + ' are' : (r.survey ? 'survey no. ' + r.survey + ' is' : 'this row is')) + ' added to that investor.');
+      if (!r.survey) add('noSurvey', 'empty');
+      const co = impCoInvestors(r.coRaw, r.investorId, known); r.co = co.ids;
+      if (co.missing.length) add('coMiss', 'not found: ' + co.missing.join(', '));
+      return;
+    }
     const ex = (r.investorId && investors.find(u => u.investorId === r.investorId)) || (!r.investorId && r.mobile && investors.find(u => u.mobile === r.mobile)) || null;
     r.existing = ex; r.kind = ex ? 'upd' : 'new';
     if (!r.name) add('noName', 'the name is empty');
     if (r.investorId) {
       const first = seenId.get(r.investorId);
       if (!first) seenId.set(r.investorId, r);
-      else if (impSame(first, r)) add('dupSame', r.investorId + ' is already on row ' + first.line + ' (the same investor). Only one row per investor is imported.');
       else add('dupDiff', r.investorId + ' is already used on row ' + first.line + ' by ' + first.name + ', a different person. Give this row its own Investor ID.');
     } else add('noId', 'empty');
     if (r.mobile) {
@@ -3774,6 +3797,20 @@ function impCheck() {
     if (r.coRaw && !r.investorId) add('coNoId', 'this row has no Investor ID');
   });
 }
+/* the investors that will be saved: one per person, with everything their joined rows add */
+const impPeople = () => impRows.filter(r => !r.errors.length && !r.joinTo);
+function impCombined(r) {
+  const rows = [r, ...r.joined.filter(x => !x.errors.length)];
+  const uniq = list => [...new Set(list.filter(Boolean))];
+  const areas = uniq(rows.map(x => x.area)).length ? rows.map(x => x.area).filter(Boolean) : [];
+  const nums = areas.map(a => { const t = String(a).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; });
+  return {
+    projectIds: uniq(rows.map(x => impProjMap[x.project] || '')),
+    survey: uniq(rows.flatMap(x => surveyParts(x.survey))).join(', '),
+    area: !areas.length ? '' : areas.length === 1 ? areas[0] : nums.every(n => n !== null) ? String(Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100) : uniq(areas).join(' + '),
+    co: uniq(rows.flatMap(x => x.co || [])).filter(id => id !== r.investorId)
+  };
+}
 let impFilter = 'all';
 function impRender() {
   const names = [...new Set(impRows.map(r => r.project).filter(Boolean))];
@@ -3784,8 +3821,8 @@ function impRender() {
       projects.map(p => `<option value="${esc(p.id)}" ${impProjMap[n] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') +
       `<option value="__new" ${impProjMap[n] === '__new' ? 'selected' : ''}>Create a new project “${esc(n)}”</option><option value="" ${impProjMap[n] === '' ? 'selected' : ''}>Do not tag a project</option></select>`;
   }).join('');
-  const good = impRows.filter(r => !r.errors.length);
-  const c = { n: good.filter(r => r.kind === 'new').length, u: good.filter(r => r.kind === 'upd').length, w: good.filter(r => r.warns.length).length, b: impRows.length - good.length, nl: good.filter(r => !r.useMobile).length };
+  const good = impRows.filter(r => !r.errors.length), people = impPeople();
+  const c = { n: people.filter(r => r.kind === 'new').length, u: people.filter(r => r.kind === 'upd').length, w: good.filter(r => r.warns.length).length, b: impRows.length - good.length, nl: people.filter(r => !r.useMobile).length, j: good.filter(r => r.joinTo).length };
   if ((impFilter === 'bad' && !c.b) || (impFilter === 'warn' && !c.w)) impFilter = 'all';
 
   /* the mistakes, one entry per kind: which column, what is wrong, how to put it right, which rows */
@@ -3793,22 +3830,22 @@ function impRender() {
   impRows.forEach(r => r.issues.forEach(g => { (by[g] = by[g] || []).push(r.line); }));
   const found = Object.keys(IMP_GROUPS).filter(g => by[g]);
   $('impIssues').innerHTML = !found.length ? '<div class="imp-clean">No mistakes found in this sheet. Every row can be imported as it is.</div>'
-    : '<h4>What needs correcting in your sheet</h4><p>Each entry names the Excel column, what is wrong and how to put it right. Click a row number to jump to that row; the wrong cell is marked in colour.</p>' +
+    : (found.every(g => IMP_GROUPS[g][0] === 'info') ? '<div class="imp-clean">No mistakes found in this sheet. Every row can be imported as it is.</div>' : '') + '<h4>What needs correcting in your sheet</h4><p>Each entry names the Excel column, what is wrong and how to put it right. Click a row number to jump to that row; the wrong cell is marked in colour.</p>' +
       found.map(g => { const [kind, col, title, fix] = IMP_GROUPS[g], rows = [...new Set(by[g])];
-        return `<details class="imp-iss ${kind}" ${kind === 'bad' ? 'open' : ''}><summary><span class="k">${kind === 'bad' ? 'Cannot be imported' : 'Please check'}</span><span class="c">Column <b>${esc(IMP_COL[col])}</b></span><b>${esc(title)}</b><i>${rows.length} row${rows.length === 1 ? '' : 's'}</i></summary><div class="in"><p><b>How to correct it:</b> ${esc(fix)}</p><div class="rows">${rows.map(n => `<button type="button" data-irow="${n}">Row ${n}</button>`).join('')}</div></div></details>`; }).join('');
+        return `<details class="imp-iss ${kind}" ${kind === 'bad' ? 'open' : ''}><summary><span class="k">${kind === 'bad' ? 'Cannot be imported' : kind === 'info' ? 'Joined automatically' : 'Please check'}</span><span class="c">Column <b>${esc(IMP_COL[col])}</b></span><b>${esc(title)}</b><i>${rows.length} row${rows.length === 1 ? '' : 's'}</i></summary><div class="in"><p><b>${kind === 'info' ? 'What happens:' : 'How to correct it:'}</b> ${esc(fix)}</p><div class="rows">${rows.map(n => `<button type="button" data-irow="${n}">Row ${n}</button>`).join('')}</div></div></details>`; }).join('');
 
   const fb = (k, cls, label) => `<button type="button" class="${cls}${impFilter === k ? ' on' : ''}" data-if="${k}">${label}</button>`;
   $('impSum').innerHTML = fb('all', '', 'All ' + impRows.length + ' rows') + (c.b ? fb('bad', 'bad', c.b + ' cannot be imported') : '') + (c.w ? fb('warn', 'warn', c.w + ' to double-check') : '') +
-    `<span class="new">${c.n} new</span><span class="upd">${c.u} to update</span>${c.nl ? `<span class="warn">${c.nl} without a login</span>` : ''}`;
+    `<span class="new">${c.n} new</span><span class="upd">${c.u} to update</span>${c.j ? `<span class="upd">${c.j} row${c.j === 1 ? '' : 's'} joined to the same investor</span>` : ''}${c.nl ? `<span class="warn">${c.nl} without a login</span>` : ''}`;
 
   const shown = impRows.filter(r => impFilter === 'bad' ? r.errors.length : impFilter === 'warn' ? (!r.errors.length && r.warns.length) : true);
   const td = (r, col, text) => `<td${r.marks[col] ? ` class="c-${r.marks[col]}"` : ''}>${text || (r.marks[col] ? '<em class="none">empty</em>' : '')}</td>`;
   $('impTable').innerHTML = '<thead><tr><th>Row</th><th>What will happen</th><th>Investor ID</th><th>Name</th><th>Mobile</th><th>Aadhaar</th><th>PAN</th><th>Project</th><th>Sy. no.</th><th>Total area</th><th>Co-investors</th></tr></thead><tbody>' +
     shown.map(r => `<tr data-line="${r.line}" class="${r.errors.length ? 'skip' : ''}"><td>${r.line}</td>
-      <td class="st">${r.errors.length ? '<span class="imp-tag bad"><b>Not imported</b></span>' + r.errors.map(e => `<span class="imp-tag bad">${esc(e)}</span>`).join('') : `<span class="imp-tag ${r.kind}">${r.kind === 'new' ? 'New investor' : 'Updates ' + esc(r.existing.name)}</span>`}${r.warns.map(w => `<span class="imp-tag warn">${esc(w)}</span>`).join('')}</td>
+      <td class="st">${r.errors.length ? '<span class="imp-tag bad"><b>Not imported</b></span>' + r.errors.map(e => `<span class="imp-tag bad">${esc(e)}</span>`).join('') : r.joinTo ? '' : `<span class="imp-tag ${r.kind}">${r.kind === 'new' ? 'New investor' : 'Updates ' + esc(r.existing.name)}</span>`}${r.notes.map(n => `<span class="imp-tag upd">${esc(n)}</span>`).join('')}${!r.errors.length && r.joined.some(x => !x.errors.length) ? `<span class="imp-tag upd">Also on row${r.joined.length === 1 ? '' : 's'} ${r.joined.filter(x => !x.errors.length).map(x => x.line).join(', ')}: all their projects and survey numbers are added here</span>` : ''}${r.warns.map(w => `<span class="imp-tag warn">${esc(w)}</span>`).join('')}</td>
       ${td(r, 'investorId', esc(r.investorId))}${td(r, 'name', esc(r.name))}${td(r, 'mobile', esc(r.mobile))}${td(r, 'aadhaar', esc(r.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ')))}${td(r, 'pan', esc(r.pan))}${td(r, 'project', esc(r.project))}${td(r, 'survey', esc(r.survey))}<td>${esc(r.area)}</td>${td(r, 'co', esc(r.coRaw && r.marks.co ? r.coRaw : r.co.join(', ')))}</tr>`).join('') + '</tbody>';
   $('impPrevSec').hidden = false; $('impActions').hidden = false; $('impDone').hidden = true;
-  const total = good.length;
+  const total = people.length;
   $('impGo').disabled = !total || impBusy; $('impGo').textContent = total ? `Import ${total} investor${total === 1 ? '' : 's'}` : 'Nothing to import';
 }
 $('impSum').addEventListener('click', e => { const b = e.target.closest('[data-if]'); if (!b) return; impFilter = b.dataset.if; impRender(); });
@@ -3879,7 +3916,7 @@ $('impSample').addEventListener('click', async () => {
   } catch (err) { flash(err.message || 'Could not create the sample file.', 'err'); }
 });
 $('impGo').addEventListener('click', async () => {
-  const rows = impRows.filter(r => !r.errors.length); if (!rows.length || impBusy) return;
+  const rows = impPeople(); if (!rows.length || impBusy) return;
   if (!confirm(`Import ${rows.length} investor${rows.length === 1 ? '' : 's'}?\n\n${rows.filter(r => r.kind === 'new').length} will be added and ${rows.filter(r => r.kind === 'upd').length} updated.\n\nWhen it finishes, an Excel file with the login passwords downloads. Keep it safe: the passwords cannot be shown again.`)) return;
   impBusy = true; $('impGo').disabled = true; note($('secNotice'), ''); modalClear();
   const failed = []; let added = 0, updated = 0, pwCount = 0;
@@ -3901,7 +3938,8 @@ $('impGo').addEventListener('click', async () => {
         const loginMobile = r.useMobile || (r.existing && r.existing.mobile) || '';
         const password = loginMobile.length === 10 ? makePassword() : '';
         r._try = password; r._loginMobile = loginMobile;
-        return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectId: impProjMap[r.project] || null, surveyNumber: r.survey, totalArea: r.area, coInvestors: r.co, password };
+        const all = impCombined(r);
+        return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectIds: all.projectIds, surveyNumber: all.survey, totalArea: all.area, coInvestors: all.co, password };
       });
       const res = await api('/api/admin/users?action=import', { method: 'POST', body: JSON.stringify({ rows: payload }) });
       if (!guard(res)) return;
@@ -3916,6 +3954,8 @@ $('impGo').addEventListener('click', async () => {
           else r._result = 'Already has a login: password not changed';
         } else { r._result = 'Not imported: ' + (x.error || 'not saved'); failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved')); }
         r._try = '';
+        // the same person's other rows share this row's result (the password is listed once, on the first row)
+        r.joined.filter(j => !j.errors.length).forEach(j => { j._loginMobile = r._loginMobile; j._result = (x.status === 'created' || x.status === 'updated') ? 'Joined to row ' + r.line + ' (same investor): project and survey number added' : r._result; });
       });
     }
     await loadInvestors(); setImportView(true);          // the list behind is refreshed; the pop-up stays open to show the result
