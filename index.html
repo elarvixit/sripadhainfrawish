@@ -610,12 +610,21 @@
   .opp-slide-villa .opp-poster>.btn{position:absolute;left:50%;top:var(--vbtn-top,61%);transform:translateX(-50%);z-index:2;padding:19px 44px}
   .opp-slide-villa .opp-caption{color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.35)}
   @media(max-width:760px){
-    .opp-slide-villa .opp-poster{gap:14px;justify-content:center}
-    .villa-art{height:auto;min-height:0}
-    .villa-art img{position:static;transform:none;width:100%;height:auto}
+    /* phones: each slide keeps its own height (the box follows the slide on show), and the artwork is a tall
+       picture that fills the width, cropped at the sides so the lettering stays large and readable */
+    .opp-track{align-items:flex-start;overflow-y:hidden;transition:height .45s ease}
+    .opp-slide-villa{align-self:flex-start}
+    .opp-slide-villa .opp-poster{gap:0;height:auto;justify-content:center}
+    .villa-art{height:auto;min-height:0;aspect-ratio:5/6;overflow:hidden}
+    .villa-art img{
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 4%,#000 95%,transparent 100%);
+      -webkit-mask-composite:source-in;
+      mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 4%,#000 95%,transparent 100%);
+      mask-composite:intersect}
     .opp-slide-villa .opp-caption{display:none}
-    .opp-slide-villa .opp-poster>.btn{padding:12px 22px;font-size:.68rem;letter-spacing:.14em;width:auto;min-height:0;white-space:nowrap}
+    .opp-slide-villa .opp-poster>.btn{padding:13px 24px;font-size:.7rem;letter-spacing:.14em;width:auto;min-height:0;white-space:nowrap}
   }
+  @media(max-width:760px) and (prefers-reduced-motion:reduce){ .opp-track{transition:none} }
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
   .opp-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1818,10 +1827,17 @@ document.querySelectorAll('.faq-item').forEach(item => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, timer = null, hold = false, hover = false, seen = false;
   dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join('');
-  const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+  // phones: the box is as tall as the slide on show, so a short slide leaves no empty space above and below it
+  const phone = matchMedia('(max-width:760px)');
+  const fit = () => { track.style.height = phone.matches && slides[cur].offsetHeight ? slides[cur].offsetHeight + 'px' : ''; };
+  const mark = () => { [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false')); fit(); };
   const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
   const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); if (!hold && !hover && seen && !document.hidden) timer = setInterval(() => go(cur + 1), 5000); };
+  const start = () => { stop(); if (!hold && !hover && seen && !document.hidden) timer = setInterval(() => {
+    // phones: once the content under the slides is on screen, stay put, so a change of height cannot move what is being read
+    if (phone.matches && track.parentElement.getBoundingClientRect().bottom < innerHeight) return;
+    go(cur + 1);
+  }, 5000); };
   // keep the dots right when someone swipes or scrolls the track by hand
   let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; mark(); } }, 80); }, { passive: true });
   document.getElementById('oppPrev').addEventListener('click', () => { go(cur - 1); start(); });
@@ -1835,6 +1851,8 @@ document.querySelectorAll('.faq-item').forEach(item => {
   box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; start(); } });
   document.addEventListener('visibilitychange', start);
   new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .1 }).observe(box);
+  addEventListener('resize', fit, { passive: true }); addEventListener('load', fit);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); slides.forEach(sl => ro.observe(sl)); }
   mark();
 })();
 document.querySelectorAll('a[data-interest]').forEach(a => {
