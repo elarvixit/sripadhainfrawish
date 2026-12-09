@@ -957,6 +957,12 @@
   .up-also{margin-top:18px;font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
   .up-also b{color:var(--ink);font-weight:500}
   .up-also:hover{color:var(--accent)}
+  .up-modal{position:relative}
+  .up-timer{position:absolute;left:0;right:0;top:0;height:6px;z-index:6;background:rgba(27,23,18,.18)}
+  .up-timer span{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#d9b97f,#8a5a2e)}
+  .up-timer span.run{animation:upTime 3s linear forwards}
+  .up-modal:hover .up-timer span.run{animation-play-state:paused}
+  @keyframes upTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media(max-width:720px){
     .up-backdrop{align-items:flex-start;padding:4vh 12px 24px}
     .up-modal{grid-template-columns:1fr}
@@ -1552,6 +1558,7 @@
 <!-- upcoming project: shown a moment after every visit to the home page -->
 <div class="modal-backdrop up-backdrop" id="upcomingModal" role="dialog" aria-modal="true" aria-labelledby="upTitle">
   <div class="modal up-modal">
+    <div class="up-timer" aria-hidden="true"><span id="upTimerBar"></span></div>
     <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
     <div class="up-art"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."></div>
     <div class="up-body">
@@ -2154,7 +2161,14 @@ addEventListener('keydown', e => {
   document.getElementById('upInterest').addEventListener('click', () => { closeModal(up); if (villaBtn) villaBtn.click(); });
   document.getElementById('upExplore').addEventListener('click', goOpps);
   document.getElementById('upAjna').addEventListener('click', goOpps);
-  setTimeout(() => { if (!document.querySelector('.modal-backdrop.open')) openModal(up); }, 1500);
+  // closes by itself after 3 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
+  const bar = document.getElementById('upTimerBar');
+  bar.addEventListener('animationend', () => { if (up.classList.contains('open')) closeModal(up); });
+  setTimeout(() => {
+    if (document.querySelector('.modal-backdrop.open')) return;
+    openModal(up);
+    bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
+  }, 1500);
 })();
 
 /* ---------- footer year ---------- */
