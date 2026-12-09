@@ -24,6 +24,14 @@ export async function findUserByMobile(mobile) {
   return u || null;
 }
 
+/* Investors who share this investor's login (for example a husband and wife on one mobile number).
+   They have no login of their own and are shown in this investor's portal.
+   Needs supabase/migrations/014; until that is run nobody is linked. */
+export async function sharedWith(u) {
+  try { return await db('GET', `${T_USERS}?select=id,name,survey_number&login_with=eq.${u.id}&env=eq.${DATA_ENV}&deleted_at=is.null&active=eq.true&order=created_at.asc&limit=20`); }
+  catch { return []; }
+}
+
 /* Returns the signed-in, active investor ({ id, name, ..., mustReset }) or sends 401. */
 export async function requireUser(req, res) {
   const s = readUserSession(req);

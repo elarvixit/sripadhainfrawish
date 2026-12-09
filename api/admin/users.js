@@ -86,6 +86,14 @@ async function rememberTemp(id, password, keep) {
 const duplicate = err => err.status === 409 || /23505|duplicate key/.test(String(err.message));
 const duplicateCode = err => /investor_code/.test(String(err.message));
 
+/* Shared logins (migration 014): investor → the investor whose login they use. Empty until that SQL is run. */
+const NO_014 = 'Sharing a login is not switched on yet. Run the SQL file 014 in Supabase, then try again.';
+const missing014 = err => /login_with|PGRST204|42703/.test(String(err.message));
+async function loginLinks() {
+  try { return { on: true, map: Object.fromEntries((await db('GET', `${T_USERS}?select=id,login_with&env=eq.${DATA_ENV}&login_with=not.is.null`)).map(r => [r.id, r.login_with])) }; }
+  catch { return { on: false, map: {} }; }
+}
+
 const splitList = s => String(s || '').split(/[,;]+/).map(v => v.trim()).filter(Boolean);
 const plainNumber = s => { const t = String(s ?? '').replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 
@@ -143,7 +151,16 @@ async function importRow(r) {
       const live = await db('GET', `${T_PROJECTS}?select=id&id=in.(${projectIds.join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
       for (const p of live) await db('POST', `${T_USER_PROJECTS}?on_conflict=user_id,project_id`, { user_id: id, project_id: p.id }, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
     }
-    return { status, id, login: !!(mobile || existing?.mobile), passwordSet };
+    // the same mobile number as another investor (husband and wife): no login of their own, they share that investor's
+    let shared = false;
+    const shareMobile = normalizeMobile(r?.shareLoginMobile);
+    if (shareMobile && !mobile && !existing?.mobile) {
+      try {
+        const [owner] = await db('GET', `${T_USERS}?select=id,login_with&mobile=eq.${shareMobile}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);
+        if (owner && owner.id !== id && !owner.login_with) { await db('PATCH', `${T_USERS}?id=eq.${id}`, { login_with: owner.id }, { Prefer: 'return=minimal' }); shared = true; }
+      } catch { /* migration 014 not run yet: saved without a login */ }
+    }
+    return { status, id, login: !!(mobile || existing?.mobile), passwordSet, shared };
   } catch (err) {
     if (duplicate(err)) return { status: 'error', error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'This mobile number is already used by another investor (check Recently deleted too).' };
     return { status: 'error', error: 'Could not save this row.' };
@@ -183,7 +200,8 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
     const rows = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
-    return send(res, 200, { items: rows.map(shape) });
+    const links = await loginLinks();
+    return send(res, 200, { items: rows.map(r => ({ ...shape(r), loginWith: links.map[r.id] || null })), sharedLogin: links.on });
   }
 
   if (req.method === 'POST' && !id && req.query?.action === 'import') {
@@ -268,13 +286,31 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
-    const u = readUser(b, res, false, !existing.mobile); if (!u) return;
+    // "signs in with another investor's login": this investor then has no mobile number of their own
+    const linking = 'loginWith' in b, link = isUuid(b.loginWith) ? b.loginWith : null;
+    if (link) {
+      if (link === id) return send(res, 400, { error: 'An investor cannot share their own login.' });
+      try {
+        const [owner] = await db('GET', `${T_USERS}?select=id,mobile,login_with&id=eq.${link}&env=eq.${DATA_ENV}&deleted_at=is.null`);
+        if (!owner || !owner.mobile) return send(res, 400, { error: 'Choose an investor who has a mobile number to sign in with.' });
+        if (owner.login_with) return send(res, 400, { error: 'That investor already shares someone else’s login. Choose the investor who owns the mobile number.' });
+        const [dependant] = await db('GET', `${T_USERS}?select=id&login_with=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null&limit=1`);
+        if (dependant) return send(res, 400, { error: 'Other investors sign in with this investor’s login, so this one must keep their own mobile number.' });
+      } catch (err) { if (missing014(err)) return send(res, 409, { error: NO_014 }); throw err; }
+      b.mobile = '';
+    }
+    const u = readUser(b, res, false, !existing.mobile || !!link); if (!u) return;
+    if (linking) u.login_with = link;
     if (typeof b.active === 'boolean') u.active = b.active;
     try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { ...u, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }
-    catch (err) { if (duplicate(err)) return send(res, 409, { error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'Another investor already uses this mobile number.' }); throw err; }
+    catch (err) {
+      if (duplicate(err)) return send(res, 409, { error: duplicateCode(err) ? 'Another investor already has this Investor ID.' : 'Another investor already uses this mobile number. If they are family and share one number, choose that investor under “Signs in with another investor’s login” instead.' });
+      if (linking && missing014(err)) return send(res, 409, { error: NO_014 });
+      throw err;
+    }
     if (Array.isArray(b.projectIds)) await setTags(id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${id}`);
-    return send(res, 200, { item: shape(full) });
+    return send(res, 200, { item: { ...shape(full), loginWith: (await loginLinks()).map[id] || null } });
   }
 
   if (req.method === 'DELETE') {

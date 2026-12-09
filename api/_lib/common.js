@@ -186,7 +186,7 @@ export function readUserSession(req) {
 
 /* ---------- mobile numbers: stored as digits, Indian numbers as their 10 digits ---------- */
 export function normalizeMobile(v) {
-  let d = String(v || '').replace(/\D/g, '');
+  let d = String(v || '').replace(/\D/g, '').replace(/^00/, '');           // 00971… is the same as +971…
   if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
   else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   return /^[0-9]{6,15}$/.test(d) ? d : '';

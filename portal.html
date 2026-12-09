@@ -309,9 +309,13 @@ async function load(){
   if (!r.ok || r.data.mustReset) return location.replace('/login');
   const me = r.data;
   $('who').textContent = me.name; $('whoI').textContent = (me.name.trim()[0] || '?');
-  $('greet').innerHTML = 'Welcome, <em>' + esc(me.name.split(' ')[0]) + '.</em>';
+  $('greet').innerHTML = 'Welcome, <em>' + esc((me.name.replace(/^\s*((mr|mrs|ms|miss|dr|smt|sri|shri|kum)\b\.?\s*)+/i, '').trim() || me.name).split(' ')[0]) + '.</em>';   // "MR. RAVI KUMAR" → "RAVI"
   me_ = me;
-  if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
+  if (me.people && me.people.length > 1) {              // one login for several investors (a family on one mobile number)
+    $('svyCard').querySelector('span').textContent = 'Investors on this login';
+    $('svyNo').innerHTML = me.people.map(p => `<span style="display:block;margin-top:4px">${esc(p.name)}${p.surveyNumber ? ` <small style="opacity:.75;font-weight:400">· Sy. ${esc(p.surveyNumber)}</small>` : ''}</span>`).join('');
+    $('svyCard').hidden = false;
+  } else if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
   docs = me.documents;
   $('stProj').textContent = me.projects.length; $('stDocs').textContent = docs.length;
   $('projN').hidden = !me.projects.length; $('projN').textContent = plural(me.projects.length, 'project');
@@ -350,7 +354,7 @@ function renderDocs(){
   $('docs').classList.toggle('none', !rows.length);
   $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
-    <div class="info"><b>${esc(d.title)}</b><small>${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
+    <div class="info"><b>${esc(d.title)}</b><small>${d.owner ? esc(d.owner) + ' · ' : ''}${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
     <div class="acts">${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}</div>
   </div>`).join('') : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
 }

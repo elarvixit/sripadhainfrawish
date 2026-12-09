@@ -1672,6 +1672,7 @@
     <div class="fields">
       <div class="field"><label for="dw-name">Full name *</label><input id="dw-name" maxlength="150"></div>
       <div class="field"><label for="dw-mobile">Mobile number *</label><input id="dw-mobile" inputmode="tel" maxlength="20"></div>
+      <div class="field" id="dwShareWrap" hidden><label for="dw-loginwith">Signs in with another investor’s login (family on one mobile number)</label><select id="dw-loginwith"></select></div>
       <div class="field"><label for="dw-email">Email</label><input id="dw-email" type="email" maxlength="200"></div>
       <div class="field"><label for="dw-survey">Survey number(s) *</label><input id="dw-survey" required maxlength="300" placeholder="e.g. Sy. No. 45/2, 46/1A"></div>
       <div class="field"><label for="dw-notes">Notes (admin only)</label><input id="dw-notes" maxlength="1000"></div>
@@ -3187,7 +3188,7 @@ async function loadInvestors(){
   const [rp, ru, rg] = await Promise.all([api('/api/admin/projects'), api('/api/admin/users'), api('/api/admin/users?deleted=1')]);
   if (!guard(rp) || !guard(ru)) return;
   if (!rp.ok || !ru.ok) { $('invList').innerHTML = ''; return flash((ru.data.error || rp.data.error) || 'Could not load investors.', 'err'); }
-  projects = rp.data.items || []; investors = ru.data.items || [];
+  projects = rp.data.items || []; investors = ru.data.items || []; sharedLoginOn = !!ru.data.sharedLogin;
   goneInvestors = rg.ok ? (rg.data.items || []) : [];
   // tags to projects sitting in Recently deleted are not shown
   investors.forEach(u => { u.projectIds = u.projectIds.filter(id => projects.some(p => p.id === id)); });
@@ -3197,7 +3198,7 @@ async function loadInvestors(){
   updatePwUi(); updateLoginId();
   renderInvestors();
 }
-let goneInvestors = [], invBin = false;
+let goneInvestors = [], invBin = false, sharedLoginOn = false;
 function filteredInvestors(){
   const q = $('invQ').value.trim().toLowerCase();
   const fp = $('invFProject').value, fs = $('invFSurvey').value;
@@ -3252,7 +3253,10 @@ function renderInvestors(){
   $('invList').innerHTML = `<table class="dtable"><thead><tr>
       <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
     </tr></thead><tbody>` + rows.map(u => {
+    const owner = u.loginWith ? investors.find(x => x.id === u.loginWith) : null;                 // whose login this investor uses
+    const family = investors.filter(x => x.loginWith === u.id);                                    // who else this login shows
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
+      : owner ? `<span class="st-pill ok" title="Signs in with ${esc(owner.name)}’s mobile number and password">Shared login</span>`
       : u.canLogin === false ? `<span class="st-pill warn" title="${u.mobile ? 'No password yet: set one in Manage' : 'No mobile number yet: add one in Manage'}">No login yet</span>`
       : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
       : '<span class="st-pill ok">Active</span>';
@@ -3260,7 +3264,7 @@ function renderInvestors(){
     const tint = 'c' + ([...u.name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
     return `<tr>
       <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
-      <td data-l="Mobile (login)">${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>` : '<span class="sub2">No mobile</span>'}</td>
+      <td data-l="Mobile (login)">${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
       <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
@@ -3440,7 +3444,7 @@ function updatePwUi(){
   help.classList.toggle('ok', pwOk(p));
 }
 function updateLoginId(){
-  let d = $('iv-mobile').value.replace(/\D/g, '');
+  let d = $('iv-mobile').value.replace(/\D/g, '').replace(/^00/, '');
   if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   $('ivLoginId').textContent = d || 'Mobile number';
   $('ivLoginId').classList.toggle('ph', !d);
@@ -3593,11 +3597,15 @@ function openDrawer(id){
   const u = investors.find(x => x.id === id); if (!u) return;
   current = u;
   $('dwTitle').textContent = u.name;
-  $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : 'No mobile number: cannot sign in yet'} · ${u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
+  $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : u.loginWith ? 'Signs in with ' + (investors.find(x => x.id === u.loginWith)?.name || 'another investor') + '’s login' : 'No mobile number: cannot sign in yet'} · ${u.loginWith ? 'shown in that investor’s portal' : u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
   $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || ''; $('dw-co').value = (u.coInvestors || []).join(', ');
   $('dw-active').checked = u.active;
+  // sharing a login: offered when it is switched on (SQL 014) and nobody else signs in through this investor
+  $('dwShareWrap').hidden = !sharedLoginOn || investors.some(x => x.loginWith === u.id);
+  $('dw-loginwith').innerHTML = '<option value="">No: uses their own mobile number</option>' + investors.filter(x => x.id !== u.id && x.mobile && !x.loginWith).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.mobile)})</option>`).join('');
+  $('dw-loginwith').value = u.loginWith || ''; dwShareSync();
   projectChecks($('dw-projects'), u.projectIds);
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
   if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
@@ -3609,10 +3617,13 @@ function openDrawer(id){
   loadDocs();
 }
 
+function dwShareSync(){ const on = !$('dwShareWrap').hidden && !!$('dw-loginwith').value; $('dw-mobile').disabled = on; if (on) $('dw-mobile').value = ''; $('dw-mobile').placeholder = on ? 'Uses the other investor’s number' : ''; }
+$('dw-loginwith').addEventListener('change', dwShareSync);
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
     investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coInvestors: $('dw-co').value.split(/[,;]+/) };
+  if (!$('dwShareWrap').hidden) body.loginWith = $('dw-loginwith').value || null;
   if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
@@ -3675,7 +3686,7 @@ const IMP_COLS = [                                  // sheet heading → field (
 const VH_D = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
 const VH_P = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
 const aadhaarOk = n => { if (!/^[2-9]\d{11}$/.test(n)) return false; let c = 0; n.split('').reverse().forEach((d, i) => { c = VH_D[c][VH_P[i % 8][+d]]; }); return c === 0; };
-const impMobile = v => { let d = String(v ?? '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const impMobile = v => { let d = String(v ?? '').replace(/\D/g, '').replace(/^00/, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
 const impNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function impDistance(a, b) {                       // how many letters differ (small = likely the same name spelt differently)
   const m = a.length, n = b.length; if (!m || !n) return m + n;
@@ -3729,9 +3740,10 @@ const IMP_GROUPS = {
   dupSame:  ['info', 'investorId', 'The same investor is on more than one row', 'Nothing to correct. The rows are joined into one investor: every project on these rows is tagged, their survey numbers are listed together and their areas are added up. The investor still has one login.'],
   noId:     ['warn', 'investorId', 'No Investor ID', 'The row is imported, but it cannot be linked as a co-investor, and importing the sheet again would add this investor a second time.'],
   noMob:    ['warn', 'mobile',     'No mobile number', 'The investor is saved without a login. Add the mobile number in the sheet, or later in Manage.'],
-  mobLen:   ['warn', 'mobile',     'The mobile number is not 10 digits', 'Type the 10-digit number only, without +91, a leading 0, or extra digits. Until it is corrected the investor cannot sign in.'],
-  mobDup:   ['warn', 'mobile',     'The same mobile number is on two investors', 'The mobile number is the login ID, so only the first investor gets a login. Give the other investor their own number.'],
-  mobUsed:  ['warn', 'mobile',     'The mobile number already belongs to an investor in the admin', 'This row is saved without a login. Use a different number, or check whether it is the same person under another Investor ID.'],
+  mobLen:   ['warn', 'mobile',     'The mobile number is too short or too long', 'A mobile number has 6 to 15 digits (10 in India). Correct it in the sheet. Until then the investor is saved without a login.'],
+  mobIntl:  ['warn', 'mobile',     'The mobile number is not 10 digits', 'For an investor outside India this is fine: they get a login and sign in with exactly these digits. So that WhatsApp messages reach them, write the number with its country code (for example 971501234567 for the UAE). If it is an Indian number, a digit is missing or extra: correct it.'],
+  mobDup:   ['info', 'mobile',     'The same mobile number is on two investors', 'They share one login, as a family on one number does. The first investor signs in with this number and sees both investors: both names, survey numbers, projects and documents. If they are not family and this is a typing mistake, correct the number in the sheet.', 'One login for both'],
+  mobUsed:  ['info', 'mobile',     'The mobile number already belongs to an investor in the admin', 'This investor will share that investor’s login: when that investor signs in, both names, survey numbers, projects and documents are shown. If they are not family, use a different number.', 'One login for both'],
   aadhaar:  ['warn', 'aadhaar',    'The Aadhaar number looks wrong', 'An Aadhaar number has exactly 12 digits. Check it against the card: a digit may be missing, extra or mistyped.'],
   pan:      ['warn', 'pan',        'The PAN does not look right', 'A PAN is 5 letters, 4 digits and 1 letter, like ABCDE1234F. Check it against the card.'],
   noSurvey: ['warn', 'survey',     'No survey number', 'Add the survey number, so the investor’s land shows on the project map and documents can be shared by survey number.'],
@@ -3759,7 +3771,7 @@ function impCheck() {
     });
   }
   impRows.forEach(r => {
-    r.errors = []; r.warns = []; r.notes = []; r.issues = []; r.marks = {}; r.useMobile = r.mobile;
+    r.errors = []; r.warns = []; r.notes = []; r.issues = []; r.marks = {}; r.useMobile = r.mobile; r.shareMobile = '';
     const add = (group, msg) => {
       const [kind, col] = IMP_GROUPS[group];
       if (kind === 'info') { r.notes.push(msg); r.issues.push(group); return; }
@@ -3784,10 +3796,10 @@ function impCheck() {
     } else add('noId', 'empty');
     if (r.mobile) {
       const other = investors.find(u => u.mobile === r.mobile && (!ex || u.id !== ex.id));
-      if (r.mobile.length < 6 || r.mobile.length > 15) { r.useMobile = ''; add('mobLen', 'has ' + r.mobile.length + ' digits, it should have 10. Saved without a login.'); }
-      else if (seenMob.has(r.mobile)) { r.useMobile = ''; if (!r.errors.length) add('mobDup','the same number is on row ' + seenMob.get(r.mobile) + '. Saved without a login.'); }
-      else if (other) { r.useMobile = ''; add('mobUsed', 'already used by ' + other.name + ' in the admin. Saved without a login.'); }
-      else { seenMob.set(r.mobile, r.line); if (r.mobile.length !== 10) add('mobLen', 'has ' + r.mobile.length + ' digits, it should have 10. The investor cannot sign in.'); }
+      if (r.mobile.length < 6 || r.mobile.length > 15) { r.useMobile = ''; add('mobLen', 'has ' + r.mobile.length + ' digits. Saved without a login.'); }
+      else if (seenMob.has(r.mobile)) { r.useMobile = ''; if (!r.errors.length && !(ex && ex.mobile)) { r.shareMobile = r.mobile; add('mobDup', 'Same mobile number as row ' + seenMob.get(r.mobile) + ': this investor shares that investor’s login and is shown in their portal.'); } }
+      else if (other) { r.useMobile = ''; if (!(ex && ex.mobile)) { r.shareMobile = r.mobile; add('mobUsed', 'Same mobile number as ' + other.name + ' in the admin: this investor shares that login and is shown in their portal.'); } }
+      else { seenMob.set(r.mobile, r.line); if (r.mobile.length !== 10) add('mobIntl', 'has ' + r.mobile.length + ' digits. Fine for a number outside India; the investor signs in with exactly these digits.'); }
     } else add('noMob', 'empty. Saved without a login.');
     if (r.aadhaar && !aadhaarOk(r.aadhaar)) add('aadhaar', r.aadhaar.length === 12 ? 'this number is not a valid Aadhaar (a digit looks mistyped)' : 'has ' + r.aadhaar.length + ' digits, it should have 12');
     if (r.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(r.pan)) add('pan', 'should be 5 letters, 4 digits, 1 letter');
@@ -3822,7 +3834,7 @@ function impRender() {
       `<option value="__new" ${impProjMap[n] === '__new' ? 'selected' : ''}>Create a new project “${esc(n)}”</option><option value="" ${impProjMap[n] === '' ? 'selected' : ''}>Do not tag a project</option></select>`;
   }).join('');
   const good = impRows.filter(r => !r.errors.length), people = impPeople();
-  const c = { n: people.filter(r => r.kind === 'new').length, u: people.filter(r => r.kind === 'upd').length, w: good.filter(r => r.warns.length).length, b: impRows.length - good.length, nl: people.filter(r => !r.useMobile).length, j: good.filter(r => r.joinTo).length };
+  const c = { n: people.filter(r => r.kind === 'new').length, u: people.filter(r => r.kind === 'upd').length, w: good.filter(r => r.warns.length).length, b: impRows.length - good.length, nl: people.filter(r => !r.useMobile && !r.shareMobile && !(r.existing && r.existing.mobile)).length, j: good.filter(r => r.joinTo).length, sh: people.filter(r => r.shareMobile).length };
   if ((impFilter === 'bad' && !c.b) || (impFilter === 'warn' && !c.w)) impFilter = 'all';
 
   /* the mistakes, one entry per kind: which column, what is wrong, how to put it right, which rows */
@@ -3832,11 +3844,11 @@ function impRender() {
   $('impIssues').innerHTML = !found.length ? '<div class="imp-clean">No mistakes found in this sheet. Every row can be imported as it is.</div>'
     : (found.every(g => IMP_GROUPS[g][0] === 'info') ? '<div class="imp-clean">No mistakes found in this sheet. Every row can be imported as it is.</div>' : '') + '<h4>What needs correcting in your sheet</h4><p>Each entry names the Excel column, what is wrong and how to put it right. Click a row number to jump to that row; the wrong cell is marked in colour.</p>' +
       found.map(g => { const [kind, col, title, fix] = IMP_GROUPS[g], rows = [...new Set(by[g])];
-        return `<details class="imp-iss ${kind}" ${kind === 'bad' ? 'open' : ''}><summary><span class="k">${kind === 'bad' ? 'Cannot be imported' : kind === 'info' ? 'Joined automatically' : 'Please check'}</span><span class="c">Column <b>${esc(IMP_COL[col])}</b></span><b>${esc(title)}</b><i>${rows.length} row${rows.length === 1 ? '' : 's'}</i></summary><div class="in"><p><b>${kind === 'info' ? 'What happens:' : 'How to correct it:'}</b> ${esc(fix)}</p><div class="rows">${rows.map(n => `<button type="button" data-irow="${n}">Row ${n}</button>`).join('')}</div></div></details>`; }).join('');
+        return `<details class="imp-iss ${kind}" ${kind === 'bad' ? 'open' : ''}><summary><span class="k">${kind === 'bad' ? 'Cannot be imported' : kind === 'info' ? (IMP_GROUPS[g][4] || 'Joined automatically') : 'Please check'}</span><span class="c">Column <b>${esc(IMP_COL[col])}</b></span><b>${esc(title)}</b><i>${rows.length} row${rows.length === 1 ? '' : 's'}</i></summary><div class="in"><p><b>${kind === 'info' ? 'What happens:' : 'How to correct it:'}</b> ${esc(fix)}</p><div class="rows">${rows.map(n => `<button type="button" data-irow="${n}">Row ${n}</button>`).join('')}</div></div></details>`; }).join('');
 
   const fb = (k, cls, label) => `<button type="button" class="${cls}${impFilter === k ? ' on' : ''}" data-if="${k}">${label}</button>`;
   $('impSum').innerHTML = fb('all', '', 'All ' + impRows.length + ' rows') + (c.b ? fb('bad', 'bad', c.b + ' cannot be imported') : '') + (c.w ? fb('warn', 'warn', c.w + ' to double-check') : '') +
-    `<span class="new">${c.n} new</span><span class="upd">${c.u} to update</span>${c.j ? `<span class="upd">${c.j} row${c.j === 1 ? '' : 's'} joined to the same investor</span>` : ''}${c.nl ? `<span class="warn">${c.nl} without a login</span>` : ''}`;
+    `<span class="new">${c.n} new</span><span class="upd">${c.u} to update</span>${c.j ? `<span class="upd">${c.j} row${c.j === 1 ? '' : 's'} joined to the same investor</span>` : ''}${c.sh ? `<span class="upd">${c.sh} share another investor’s login</span>` : ''}${c.nl ? `<span class="warn">${c.nl} without a login</span>` : ''}`;
 
   const shown = impRows.filter(r => impFilter === 'bad' ? r.errors.length : impFilter === 'warn' ? (!r.errors.length && r.warns.length) : true);
   const td = (r, col, text) => `<td${r.marks[col] ? ` class="c-${r.marks[col]}"` : ''}>${text || (r.marks[col] ? '<em class="none">empty</em>' : '')}</td>`;
@@ -3934,12 +3946,12 @@ $('impGo').addEventListener('click', async () => {
       const part = rows.slice(i, i + 20);
       $('impStatus').textContent = `Importing ${Math.min(i + part.length, rows.length)} of ${rows.length}…`;
       const payload = part.map(r => {
-        // sign-in needs a 10-digit mobile; the server uses the password only if the investor has none yet
+        // anyone with a mobile number gets a login (numbers outside India are not 10 digits); the server uses the password only if the investor has none yet
         const loginMobile = r.useMobile || (r.existing && r.existing.mobile) || '';
-        const password = loginMobile.length === 10 ? makePassword() : '';
+        const password = loginMobile ? makePassword() : '';
         r._try = password; r._loginMobile = loginMobile;
         const all = impCombined(r);
-        return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectIds: all.projectIds, surveyNumber: all.survey, totalArea: all.area, coInvestors: all.co, password };
+        return { investorId: r.investorId, name: r.name, mobile: r.useMobile, aadhaar: r.aadhaar, pan: r.pan, projectIds: all.projectIds, surveyNumber: all.survey, totalArea: all.area, coInvestors: all.co, password, shareLoginMobile: r.shareMobile || '' };
       });
       const res = await api('/api/admin/users?action=import', { method: 'POST', body: JSON.stringify({ rows: payload }) });
       if (!guard(res)) return;
@@ -3949,8 +3961,9 @@ $('impGo').addEventListener('click', async () => {
         if (x.status === 'created' || x.status === 'updated') {
           x.status === 'created' ? added++ : updated++;
           if (x.passwordSet && r._try) { r._pw = r._try; pwCount++; r._result = 'New login created'; }       // only a password the server confirmed goes in the sheet
+          else if (x.shared) { r._result = 'Shares the login of the investor with mobile ' + r.shareMobile + ' (no password of their own)'; r._loginMobile = r.shareMobile; }
+          else if (r.shareMobile) r._result = 'Saved without a login: the login could not be shared (run SQL file 014 in Supabase, then import again)';
           else if (!r._loginMobile) r._result = 'Saved without a login: no mobile number';
-          else if (r._loginMobile.length !== 10) r._result = 'Saved without a login: the mobile is not 10 digits';
           else r._result = 'Already has a login: password not changed';
         } else { r._result = 'Not imported: ' + (x.error || 'not saved'); failed.push('Row ' + r.line + ' (' + (r.investorId || r.name) + '): ' + (x.error || 'not saved')); }
         r._try = '';
@@ -3967,7 +3980,7 @@ $('impGo').addEventListener('click', async () => {
       Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });       // text cells: no 8.01E+11, no dropped zeros
       ws['!cols'] = [6, 12, 34, 16, 14, 22, 10, 12, 16, 20, 18, 44].map(wch => ({ wch }));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Investors');
-      const info = XLSX.utils.aoa_to_sheet([['How to sign in'], ['Login page', location.origin + '/login'], ['Mobile number', 'The 10-digit number in the "Mobile number" column'], ['Password', 'Exactly as in the "Password" column. Capital and small letters matter.'], ['First sign-in', 'The investor is asked to choose their own password.'], ['Keep this file safe', 'These passwords cannot be shown again. Anyone with this file can sign in as these investors until they change their password.']]);
+      const info = XLSX.utils.aoa_to_sheet([['How to sign in'], ['Login page', location.origin + '/login'], ['Mobile number', 'The number in the "Mobile number" column, digits only (10 digits in India)'], ['Shared login', 'Investors marked "Shares the login" have no password: they are shown when the investor with that mobile number signs in.'], ['Password', 'Exactly as in the "Password" column. Capital and small letters matter.'], ['First sign-in', 'The investor is asked to choose their own password.'], ['Keep this file safe', 'These passwords cannot be shown again. Anyone with this file can sign in as these investors until they change their password.']]);
       info['!cols'] = [22, 100].map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, info, 'How to sign in');
       const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       XLSX.writeFile(wb, 'sripadha-investors-with-passwords-' + stamp + '.xlsx'); impSaved = true;

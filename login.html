@@ -343,13 +343,11 @@ function setRole(r, quiet, keep){
 }
 $$('.role button').forEach(b => b.addEventListener('click', () => { if (b.dataset.role !== role) setRole(b.dataset.role); }));
 
-/* mobile: digits only, max 10 (drops a pasted +91 / 0) */
+/* mobile: digits only. Indian numbers are 10 digits; investors abroad type their number as it is registered (up to 15 digits). */
 idIn.addEventListener('input', () => {
   if (role === 'user' && idIn.value.includes('@')) return checkAutofill();   // an autofilled or pasted email: admins sign in at /admin
   if (role !== 'user') return;
-  let d = idIn.value.replace(/\D/g, '');
-  if (d.length > 10) d = d.replace(/^(91|0)/, '');
-  idIn.value = d.slice(0, 10); sync(idIn);
+  idIn.value = idIn.value.replace(/\D/g, '').slice(0, 17); sync(idIn);
 });
 
 /* ---------- sign in ---------- */
@@ -357,8 +355,12 @@ let firstPassword = '';
 $('#signin').addEventListener('submit', async e => {
   e.preventDefault(); if (go.classList.contains('m-busy')) return;
   note($('#note'), '');
-  const id = idIn.value.trim(), password = pwIn.value;
-  if (role === 'user' && id.length !== 10) return showErr($('#idField'), id ? 'Enter a 10-digit mobile number.' : 'Enter your mobile number.');
+  let id = idIn.value.trim(); const password = pwIn.value;
+  if (role === 'user') {                                 // a typed +91, 0 or 00 in front is dropped, as the server does
+    id = id.replace(/\D/g, '').replace(/^00/, '');
+    if (id.length === 12 && id.startsWith('91')) id = id.slice(2); else if (id.length === 11 && id.startsWith('0')) id = id.slice(1);
+    if (id.length < 6 || id.length > 15) return showErr($('#idField'), id ? 'Enter your full mobile number (10 digits in India).' : 'Enter your mobile number.');
+  }
   if (role === 'admin' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id)) return showErr($('#idField'), id ? "That email address doesn't look right." : 'Enter your email address.');
   if (!password) return showErr($('#pwField'), 'Enter your password.');
 
