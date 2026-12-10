@@ -2241,6 +2241,7 @@ let items = [], filter = 'all';
 /* follow-up status of an enquiry: where the conversation with that person stands */
 const FU = [['new', 'New'], ['called', 'Called'], ['site_visit', 'Site visit'], ['converted', 'Converted'], ['not_interested', 'Not interested']];
 const FU_NAME = Object.fromEntries(FU);
+const FU_ICON = { new: "✨", called: "📞", site_visit: "📍", converted: "✅", not_interested: "❌" };   // shown before each status in the drop-down
 const fuKey = it => FU_NAME[it.status] ? it.status : 'new';
 let fuFilter = '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -2336,7 +2337,7 @@ function render(){
         ${tel ? `<a class="enq-wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.7 1 1.4 1.6 1.9.6.5 1.2.8 1.6 1 .2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.4 0 .5-.1 1.1-.5 1.4-.5.4-1.1.6-1.8.5-1-.2-2.4-.8-3.6-1.9-1.4-1.2-2.2-2.6-2.5-3.6-.2-.8 0-1.6.4-2.2z"/></svg>WhatsApp</a>` : ''}
       </div></td>
       <td data-l="Details"><div class="chips">${facts || (it.message ? '' : '<span class="sub2">—</span>')}</div>${it.message ? `<div class="msg-cell in-det" title="${esc(it.message)}">${esc(it.message)}</div>` : ''}</td>
-      <td data-l="Status"><select class="fu-sel s-${fuKey(it)}" data-fu="${esc(it.id)}" aria-label="Follow-up status of ${esc(it.name)}">${FU.map(([k, l]) => `<option value="${k}"${fuKey(it) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td data-l="Status"><select class="fu-sel s-${fuKey(it)}" data-fu="${esc(it.id)}" aria-label="Follow-up status of ${esc(it.name)}">${FU.map(([k, l]) => `<option value="${k}"${fuKey(it) === k ? ' selected' : ''}>${FU_ICON[k]} ${l}</option>`).join('')}</select></td>
       <td data-l="Note"><div class="fu-note" data-note="${esc(it.id)}">${noteCell(it)}</div></td>
       <td class="ta-r"><button type="button" class="del icon-del" data-id="${esc(it.id)}" data-name="${esc(it.name)}" title="Delete" aria-label="Delete enquiry from ${esc(it.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
     </tr>`;
