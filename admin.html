@@ -59,7 +59,16 @@
   .tag.st-upcoming{background:#f3ead9}.tag.st-ongoing{background:#e3ecdc;color:#4c7a3c;border-color:#bcd2b3}.tag.st-completed{background:#e6e9f0;color:#1f3b6c;border-color:#c2cbe0}
   .pill-warn{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2e;background:#f6ecdd;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
   .pill-off{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a3f3f;background:#f3e1e1;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
-  .done-pop{position:fixed;inset:0;z-index:90;background:rgba(22,19,14,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .upbar{margin-top:14px;padding:12px 14px;border:1px solid rgba(138,90,46,.2);border-radius:12px;background:#fcf8f0}
+  .upbar[hidden]{display:none}
+  .upbar-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;color:#5b4128;margin-bottom:8px}
+  .upbar-p{font-variant-numeric:tabular-nums;font-weight:600}
+  .upbar-track{height:10px;border-radius:999px;background:#ece3d3;overflow:hidden;box-shadow:inset 0 1px 2px rgba(40,28,14,.12)}
+  .upbar-track span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#c9a46c,#8a5a2e);background-size:200% 100%;transition:width .25s ease;animation:upbarMove 1.2s linear infinite}
+  .upbar.done .upbar-track span{background:linear-gradient(90deg,#8fbf7a,#4d7f3b);animation:none}
+  .upbar.fail .upbar-track span{background:#c0533c;animation:none}
+  @keyframes upbarMove{to{background-position:-200% 0}}
+  .done-pop{position:fixed;inset:0;z-index:400;background:rgba(22,19,14,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
   .done-pop[hidden]{display:none}
   .done-card{position:relative;overflow:hidden;width:min(420px,100%);background:#fff;border-radius:18px;padding:34px 28px 26px;text-align:center;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);animation:doneIn .35s cubic-bezier(.2,.8,.2,1)}
   @keyframes doneIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
@@ -1275,6 +1284,25 @@
   #list .fu-sel{border-radius:10px;font-weight:600;min-width:140px}
   #list .fu-note .fu-add{color:#8a6a3f;font-weight:500}
   @media(max-width:900px){#list .enq-row td:first-child{box-shadow:none}#list .enq-row{box-shadow:inset 4px 0 0 var(--fu,#c8a978)}}
+
+  /* ===== buttons that look like buttons, everywhere in the admin ===== */
+  .btn{border-radius:10px;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s,color .2s,filter .2s}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn-solid{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 16px -10px rgba(110,78,40,.9)}
+  .btn-solid:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 20px -10px rgba(110,78,40,.95);transform:translateY(-1px)}
+  .btn-solid:disabled{background:linear-gradient(180deg,#c9b89c,#b9a684);border-color:#b3a07e;box-shadow:none;opacity:.85}
+  .btn-line{background:linear-gradient(180deg,#fff,#f6f1e7);border-color:rgba(27,23,18,.22);color:var(--ink);box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,28,14,.08)}
+  .btn-line:hover:not(:disabled){border-color:var(--accent);color:#6f4f29;background:linear-gradient(180deg,#fffdf8,#f3eadb);box-shadow:0 1px 0 #fff inset,0 6px 12px -6px rgba(110,78,40,.35);transform:translateY(-1px)}
+  .mini{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(27,23,18,.2);background:linear-gradient(180deg,#fff,#f5efe4);border-radius:8px;padding:8px 13px;font-size:.62rem;font-weight:600;letter-spacing:.12em;color:#3b342a;cursor:pointer;box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,28,14,.08);transition:transform .15s,box-shadow .2s,background .2s,border-color .2s,color .2s}
+  .mini:hover:not(:disabled){border-color:var(--accent);color:#6f4f29;background:linear-gradient(180deg,#fffdf8,#f1e7d6);box-shadow:0 1px 0 #fff inset,0 5px 10px -5px rgba(110,78,40,.4);transform:translateY(-1px)}
+  .mini:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 2px rgba(40,28,14,.15) inset}
+  .mini.danger{border-color:rgba(176,58,38,.35);color:#a33a26;background:linear-gradient(180deg,#fff,#fbefec)}
+  .mini.danger:hover:not(:disabled){border-color:#a33a26!important;color:#fff!important;background:linear-gradient(180deg,#c0533c,#9c3523)}
+  .mini.good{border-color:#a9c79c;color:#3f6a31;background:linear-gradient(180deg,#f6fbf3,#e7f1e1)}
+  .mini.solid{border-color:#6f4f29;color:#fff;background:linear-gradient(180deg,#9b7446,#7d5a30);box-shadow:0 6px 12px -8px rgba(110,78,40,.9)}
+  .mini.solid:hover:not(:disabled){color:#fff;filter:brightness(1.08);background:linear-gradient(180deg,#9b7446,#7d5a30)}
+  input[type=file]::file-selector-button{margin-right:12px;border:1px solid #6f4f29;border-radius:8px;padding:9px 16px;background:linear-gradient(180deg,#9b7446,#7d5a30);color:#fff;font-family:inherit;font-weight:600;font-size:.64rem;line-height:1;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 12px -8px rgba(110,78,40,.9);transition:filter .2s}
+  input[type=file]::file-selector-button:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body class="auth">
@@ -1814,6 +1842,7 @@
             <button class="btn btn-line btn-sm" type="button" id="shCancel">Cancel</button>
             <span id="shStatus"></span>
           </div>
+          <div class="upbar" id="shBar" hidden><div class="upbar-t"><span class="upbar-l"></span><b class="upbar-p">0%</b></div><div class="upbar-track"><span></span></div></div>
         </form>
 
         <aside class="add-side">
@@ -2102,6 +2131,7 @@
         <div class="field full"><label for="up-file">File * (PDF or image is best, up to 25 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="up-hint">Investors can <b>view</b> PDFs and images in their portal but cannot download them. Word/Excel files are kept for admins only.</span></div>
       </div>
       <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit" id="upBtn">Upload</button><span class="up-status" id="upStatus"></span></div>
+      <div class="upbar" id="upBar" hidden><div class="upbar-t"><span class="upbar-l"></span><b class="upbar-p">0%</b></div><div class="upbar-track"><span></span></div></div>
     </form>
     <div class="doc-list" id="dwDocs"></div>
   </div>
@@ -3091,7 +3121,8 @@ $('payForm').addEventListener('submit', async e => {
   if (!guard(r)) return;
   if (!r.ok) return msg(r.data.error || 'Could not save the payment.');
   ['pa-amount', 'pc-ref', 'pc-amount', 'pg-stamp', 'pg-invno', 'pg-invamt', 'pg-total', 'pay-remarks'].forEach(id => { $(id).value = ''; });
-  const added = r.data.added;
+  const added = r.data.added, paidBy = investors.filter(u => userIds.includes(u.id)).map(u => u.name);
+  donePop('Payment saved', `${PAY_KIND_NAME[payKind]} payment saved for ${added} investor${added === 1 ? '' : 's'} (survey no. ${surveyNumber}). It shows in their portal now.`, paidBy);
   await loadPayments();
   $('payFilter').value = surveyNumber; renderPayments();
   payPicked.clear(); paySetDone(false);
@@ -3997,24 +4028,44 @@ $('shForm').addEventListener('submit', async e => {
   const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, title, fileName: f.name, contentType, size: f.size };
   $('shBtn').disabled = true; note($('secNotice'), ''); shBusy = true;
   try {
-    $('shStatus').textContent = 'Preparing…';
+    $('shStatus').textContent = ''; upBar('shBar', 3, 'Preparing…');
     const start = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-start' }) });
     if (!guard(start)) return;
     if (!start.ok) throw new Error(start.data.error || 'Could not start the upload.');
-    $('shStatus').textContent = 'Uploading ' + fmtSize(f.size) + '…';
-    const put = await fetch(start.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type': contentType, 'x-upsert':'false' }, body: f });
+    upBar('shBar', 5, 'Uploading ' + fmtSize(f.size) + '…');
+    const put = await putFile(start.data.uploadUrl, f, contentType, p => upBar('shBar', 5 + p * 80, 'Uploading ' + fmtSize(f.size) + '…'));
     if (!put.ok) throw new Error('Upload failed (' + put.status + '). Please try again.');
-    $('shStatus').textContent = 'Sharing with ' + people.length + ' investor' + (people.length === 1 ? '' : 's') + '…';
+    upBar('shBar', 90, 'Sharing with ' + people.length + ' investor' + (people.length === 1 ? '' : 's') + '…');
     const fin = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-finish', path: start.data.path }) });
     if (!fin.ok) throw new Error(fin.data.error || 'Could not share the document.');
     $('sh-title').value = ''; $('sh-file').value = '';
     people.forEach(u => { u.documents = (u.documents || 0) + 1; });
+    upBar('shBar', 100, 'Sent', 'done'); setTimeout(() => upBar('shBar', null), 1500);
     shBusy = false; closeShare();
     window.scrollTo(0, 0);
     donePop('File sent', `"${title}" was shared with ${fin.data.shared} investor${fin.data.shared === 1 ? '' : 's'}. They can see it in their portal now, and it is listed in each investor's Manage window.`, people.map(u => u.name));
-  } catch (err) { flash(err.message, 'err'); }
+  } catch (err) { upBar('shBar', 100, 'Not sent', 'fail'); setTimeout(() => upBar('shBar', null), 4000); flash(err.message, 'err'); }
   finally { shBusy = false; $('shStatus').textContent = ''; renderShare(); }
 });
+
+/* upload with a filling bar: the file goes straight to storage and the bar follows the bytes sent */
+function upBar(id, pct, label, state = ''){
+  const b = $(id); b.hidden = pct == null; if (pct == null) return;
+  b.classList.toggle('done', state === 'done'); b.classList.toggle('fail', state === 'fail');
+  b.querySelector('.upbar-track span').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  b.querySelector('.upbar-p').textContent = Math.round(pct) + '%';
+  b.querySelector('.upbar-l').textContent = label;
+}
+function putFile(url, file, type, onPct){
+  return new Promise(ok => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url); x.setRequestHeader('Content-Type', type); x.setRequestHeader('x-upsert', 'false');
+    x.upload.onprogress = e => { if (e.lengthComputable) onPct(e.loaded / e.total); };
+    x.onload = () => ok({ ok: x.status >= 200 && x.status < 300, status: x.status });
+    x.onerror = () => ok({ ok: false, status: 0 });
+    x.send(file);
+  });
+}
 
 /* "done" pop-up: a green tick, what happened and who it went to; closes by itself after 4 seconds (or OK, Esc, a click outside) */
 let donePopT = null;
@@ -5031,26 +5082,27 @@ $('upForm').addEventListener('submit', async e => {
   const meta = { userId: current.id, projectId: $('up-project').value || null, title, fileName: f.name, contentType, size: f.size };
   $('upBtn').disabled = true; dwNote('');
   try {
-    $('upStatus').textContent = 'Preparing…';
+    $('upStatus').textContent = ''; upBar('upBar', 3, 'Preparing…');
     const start = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'start' }) });
     if (!guard(start)) return;
     if (!start.ok) throw new Error(start.data.error || 'Could not start the upload.');
 
-    $('upStatus').textContent = 'Uploading ' + fmtSize(f.size) + '…';
-    const put = await fetch(start.data.uploadUrl, { method:'PUT', headers:{ 'Content-Type': contentType, 'x-upsert':'false' }, body: f });
+    upBar('upBar', 5, 'Uploading ' + fmtSize(f.size) + '…');
+    const put = await putFile(start.data.uploadUrl, f, contentType, p => upBar('upBar', 5 + p * 87, 'Uploading ' + fmtSize(f.size) + '…'));
     if (!put.ok) throw new Error('Upload failed (' + put.status + '). Please try again.');
 
-    $('upStatus').textContent = 'Saving…';
+    upBar('upBar', 95, 'Saving…');
     const fin = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'finish', path: start.data.path }) });
     if (!fin.ok) throw new Error(fin.data.error || 'Could not save the document.');
 
     $('upForm').reset(); if (current.projectIds.length === 1) $('up-project').value = current.projectIds[0];
     $('upStatus').textContent = '';
     current.documents += 1; renderInvestors();
-    dwNote(`"${title}" uploaded. ${current.name} can see it in their portal.`);
+    upBar('upBar', 100, 'Uploaded', 'done'); setTimeout(() => upBar('upBar', null), 2500);
+    donePop('Document uploaded', `"${title}" was uploaded. ${current.name} can see it in their portal now.`);
     loadDocs();
   } catch (err) {
-    $('upStatus').textContent = ''; dwNote(err.message, 'err');
+    $('upStatus').textContent = ''; upBar('upBar', 100, 'Not uploaded', 'fail'); setTimeout(() => upBar('upBar', null), 4000); dwNote(err.message, 'err');
   } finally { $('upBtn').disabled = false; }
 });
 
