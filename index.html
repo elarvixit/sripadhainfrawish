@@ -943,20 +943,25 @@
   body.modal-open{overflow:hidden}
   /* upcoming project pop-up */
   .up-backdrop{align-items:center;padding:24px 18px}
-  .up-modal{width:min(960px,100%);background:#f7f1e6;border-radius:18px;border:0;box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
+  .up-modal{width:min(820px,100%);background:#f7f1e6;border-radius:18px;border:0;box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
   .up-head{padding:34px 70px 4px;text-align:center}
   .up-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
   .up-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(176,138,82,.6);animation:upPulse 1.8s infinite}
   @keyframes upPulse{0%{box-shadow:0 0 0 0 rgba(176,138,82,.55)}70%{box-shadow:0 0 0 10px rgba(176,138,82,0)}100%{box-shadow:0 0 0 0 rgba(176,138,82,0)}}
   .up-head h3{font-size:2.1rem;line-height:1.12;color:var(--ink)}
-  .up-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 28px 6px}
-  .up-card{background:#fff;border:1px solid rgba(27,23,18,.08);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px -26px rgba(60,40,20,.45);transition:transform .35s var(--ease),box-shadow .35s}
-  .up-card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -26px rgba(60,40,20,.55)}
-  .up-pic{position:relative;aspect-ratio:16/10;background:#efe6d4;overflow:hidden}
+  /* the two projects slide sideways, one at a time */
+  .up-grid{overflow:hidden;margin:22px 28px 0;border-radius:14px}
+  .up-track{display:flex;transition:transform .6s var(--ease)}
+  .up-dots{display:flex;justify-content:center;gap:8px;padding-top:14px}
+  .up-dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(27,23,18,.2);transition:width .3s,background .3s}
+  .up-dots button.on{width:26px;background:var(--accent)}
+  .up-card{flex:0 0 100%;background:#fff;border:1px solid rgba(27,23,18,.08);border-radius:14px;overflow:hidden;display:flex}
+  .up-pic{position:relative;width:54%;flex:none;min-height:320px;background:#efe6d4;overflow:hidden}
+  .up-pic img{position:absolute;inset:0}
   .up-pic img{width:100%;height:100%;object-fit:cover;display:block}
   .up-pic.ajna img{object-position:50% 80%}
   .up-tag{position:absolute;left:12px;top:12px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(27,23,18,.62);backdrop-filter:blur(4px);padding:6px 10px;border-radius:999px}
-  .up-txt{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .up-txt{padding:26px 26px 24px;display:flex;flex-direction:column;justify-content:center;flex:1}
   .up-txt h4{font-family:var(--serif);font-size:1.45rem;line-height:1.15;color:var(--ink);margin-bottom:6px}
   .up-txt .up-loc{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
   .up-txt p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:18px}
@@ -967,21 +972,21 @@
   .up-modal{position:relative}
   .up-timer{position:absolute;left:0;right:0;top:0;height:6px;z-index:6;background:rgba(27,23,18,.18)}
   .up-timer span{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#d9b97f,#8a5a2e)}
-  .up-timer span.run{animation:upTime 3s linear forwards}
+  .up-timer span.run{animation:upTime 5s linear forwards}
   .up-modal:hover .up-timer span.run{animation-play-state:paused}
   @keyframes upTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media(max-width:720px){
     .up-backdrop{align-items:flex-start;padding:3vh 12px 24px}
     .up-head{padding:26px 56px 0}
     .up-head h3{font-size:1.5rem}
-    .up-grid{grid-template-columns:1fr;gap:12px;padding:16px 14px 4px}
-    .up-card{flex-direction:row}
-    .up-pic{aspect-ratio:auto;width:38%;flex:none}
-    .up-txt{padding:14px 14px 14px}
+    .up-grid{margin:16px 14px 0}
+    .up-card{flex-direction:column}
+    .up-pic{width:100%;min-height:0;aspect-ratio:16/10}
+    .up-txt{padding:16px 16px 16px}
     .up-txt h4{font-size:1.15rem}
     .up-txt p{display:none}
     .up-txt .up-loc{margin-bottom:10px;font-size:.62rem}
-    .up-txt .btn{padding:11px 12px;font-size:.66rem;letter-spacing:.12em}
+    .up-txt .btn{margin-top:4px;padding:11px 12px;font-size:.66rem;letter-spacing:.12em}
     .up-foot{padding:12px 16px 20px}
     .up-tag{left:8px;top:8px;font-size:.5rem;padding:4px 8px}
   }
@@ -1582,6 +1587,7 @@
       <h3 id="upTitle">Our upcoming <em>projects.</em></h3>
     </div>
     <div class="up-grid">
+     <div class="up-track" id="upTrack">
       <div class="up-card">
         <div class="up-pic"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" fetchpriority="high" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."><span class="up-tag">Villas</span></div>
         <div class="up-txt">
@@ -1600,7 +1606,9 @@
           <button type="button" class="btn btn-solid" data-up-go="#interestBtn">I'm Interested <span class="ar">→</span></button>
         </div>
       </div>
+     </div>
     </div>
+    <div class="up-dots" id="upDots"><button type="button" class="on" aria-label="Villa project"></button><button type="button" aria-label="Ajna farmland"></button></div>
     <div class="up-foot"><a href="#opportunities" id="upExplore">See all opportunities →</a></div>
   </div>
 </div>
@@ -2191,12 +2199,19 @@ addEventListener('keydown', e => {
   // each card's I'm Interested opens that project's interest form
   up.querySelectorAll('[data-up-go]').forEach(b => b.addEventListener('click', () => { closeModal(up); const t = document.querySelector(b.dataset.upGo); if (t) t.click(); }));
   document.getElementById('upExplore').addEventListener('click', goOpps);
-  // closes by itself after 3 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
+  // the two projects slide sideways every second (they wait while the mouse is on the pop-up)
+  const track = document.getElementById('upTrack'), dots = [...document.querySelectorAll('#upDots button')];
+  let slide = 0, slider = null;
+  const show = i => { slide = (i + dots.length) % dots.length; track.style.transform = 'translateX(' + (-100 * slide) + '%)'; dots.forEach((d, k) => d.classList.toggle('on', k === slide)); };
+  dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
+  const startSlides = () => { clearInterval(slider); show(0); slider = setInterval(() => { if (!up.querySelector('.up-modal:hover')) show(slide + 1); }, 1000); };
+  new MutationObserver(() => { if (!up.classList.contains('open')) clearInterval(slider); }).observe(up, { attributes: true, attributeFilter: ['class'] });
+  // closes by itself after 5 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
   const bar = document.getElementById('upTimerBar');
   bar.addEventListener('animationend', () => { if (up.classList.contains('open')) closeModal(up); });
   setTimeout(() => {
     if (document.querySelector('.modal-backdrop.open')) return;
-    openModal(up);
+    openModal(up); startSlides();
     bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
   }, 250);   // almost straight away when the page opens
 })();
