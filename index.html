@@ -2199,12 +2199,12 @@ addEventListener('keydown', e => {
   // each card's I'm Interested opens that project's interest form
   up.querySelectorAll('[data-up-go]').forEach(b => b.addEventListener('click', () => { closeModal(up); const t = document.querySelector(b.dataset.upGo); if (t) t.click(); }));
   document.getElementById('upExplore').addEventListener('click', goOpps);
-  // the two projects slide sideways every second (they wait while the mouse is on the pop-up)
+  // the two projects slide sideways every 2 seconds (they wait while the mouse is on the pop-up)
   const track = document.getElementById('upTrack'), dots = [...document.querySelectorAll('#upDots button')];
   let slide = 0, slider = null;
   const show = i => { slide = (i + dots.length) % dots.length; track.style.transform = 'translateX(' + (-100 * slide) + '%)'; dots.forEach((d, k) => d.classList.toggle('on', k === slide)); };
   dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
-  const startSlides = () => { clearInterval(slider); show(0); slider = setInterval(() => { if (!up.querySelector('.up-modal:hover')) show(slide + 1); }, 1000); };
+  const startSlides = () => { clearInterval(slider); show(0); slider = setInterval(() => { if (!up.querySelector('.up-modal:hover')) show(slide + 1); }, 2000); };
   new MutationObserver(() => { if (!up.classList.contains('open')) clearInterval(slider); }).observe(up, { attributes: true, attributeFilter: ['class'] });
   // closes by itself after 5 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
   const bar = document.getElementById('upTimerBar');
