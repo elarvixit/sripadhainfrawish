@@ -943,20 +943,27 @@
   body.modal-open{overflow:hidden}
   /* upcoming project pop-up */
   .up-backdrop{align-items:center;padding:24px 18px}
-  .up-modal{width:min(880px,100%);display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:0;box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
-  .up-art{background:#efe6d4;display:flex;align-items:center;justify-content:center;min-height:100%}
-  .up-art img{width:100%;height:100%;max-height:78vh;object-fit:cover;display:block}
-  .up-body{padding:44px 38px 38px;display:flex;flex-direction:column;justify-content:center}
-  .up-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+  .up-modal{width:min(960px,100%);background:#f7f1e6;border-radius:18px;border:0;box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
+  .up-head{padding:34px 70px 4px;text-align:center}
+  .up-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
   .up-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(176,138,82,.6);animation:upPulse 1.8s infinite}
   @keyframes upPulse{0%{box-shadow:0 0 0 0 rgba(176,138,82,.55)}70%{box-shadow:0 0 0 10px rgba(176,138,82,0)}100%{box-shadow:0 0 0 0 rgba(176,138,82,0)}}
-  .up-body h3{font-size:2.1rem;line-height:1.12;margin-bottom:14px;color:var(--ink)}
-  .up-body p{color:var(--muted);font-size:.95rem;line-height:1.65}
-  .up-ctas{display:flex;flex-direction:column;gap:10px;margin-top:26px}
-  .up-ctas .btn{width:100%;justify-content:center}
-  .up-also{margin-top:18px;font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
-  .up-also b{color:var(--ink);font-weight:500}
-  .up-also:hover{color:var(--accent)}
+  .up-head h3{font-size:2.1rem;line-height:1.12;color:var(--ink)}
+  .up-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 28px 6px}
+  .up-card{background:#fff;border:1px solid rgba(27,23,18,.08);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px -26px rgba(60,40,20,.45);transition:transform .35s var(--ease),box-shadow .35s}
+  .up-card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -26px rgba(60,40,20,.55)}
+  .up-pic{position:relative;aspect-ratio:16/10;background:#efe6d4;overflow:hidden}
+  .up-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .up-pic.ajna img{object-position:50% 80%}
+  .up-tag{position:absolute;left:12px;top:12px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(27,23,18,.62);backdrop-filter:blur(4px);padding:6px 10px;border-radius:999px}
+  .up-txt{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .up-txt h4{font-family:var(--serif);font-size:1.45rem;line-height:1.15;color:var(--ink);margin-bottom:6px}
+  .up-txt .up-loc{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+  .up-txt p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:18px}
+  .up-txt .btn{margin-top:auto;width:100%;justify-content:center}
+  .up-foot{text-align:center;padding:16px 20px 26px}
+  .up-foot a{font-size:.84rem;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:2px}
+  .up-foot a:hover{color:var(--accent);border-color:var(--accent)}
   .up-modal{position:relative}
   .up-timer{position:absolute;left:0;right:0;top:0;height:6px;z-index:6;background:rgba(27,23,18,.18)}
   .up-timer span{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#d9b97f,#8a5a2e)}
@@ -964,11 +971,19 @@
   .up-modal:hover .up-timer span.run{animation-play-state:paused}
   @keyframes upTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media(max-width:720px){
-    .up-backdrop{align-items:flex-start;padding:4vh 12px 24px}
-    .up-modal{grid-template-columns:1fr}
-    .up-art img{max-height:38vh}
-    .up-body{padding:24px 22px 26px}
-    .up-body h3{font-size:1.6rem}
+    .up-backdrop{align-items:flex-start;padding:3vh 12px 24px}
+    .up-head{padding:26px 56px 0}
+    .up-head h3{font-size:1.5rem}
+    .up-grid{grid-template-columns:1fr;gap:12px;padding:16px 14px 4px}
+    .up-card{flex-direction:row}
+    .up-pic{aspect-ratio:auto;width:38%;flex:none}
+    .up-txt{padding:14px 14px 14px}
+    .up-txt h4{font-size:1.15rem}
+    .up-txt p{display:none}
+    .up-txt .up-loc{margin-bottom:10px;font-size:.62rem}
+    .up-txt .btn{padding:11px 12px;font-size:.66rem;letter-spacing:.12em}
+    .up-foot{padding:12px 16px 20px}
+    .up-tag{left:8px;top:8px;font-size:.5rem;padding:4px 8px}
   }
   @media(max-width:560px){
     .modal-backdrop{padding:3vh 12px 32px}
@@ -1002,6 +1017,7 @@
   }
 </style>
 <link rel="preload" as="image" href="assets/villa-coming-soon.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ajna-scene.jpg" fetchpriority="high">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -1561,17 +1577,31 @@
   <div class="modal up-modal">
     <div class="up-timer" aria-hidden="true"><span id="upTimerBar"></span></div>
     <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
-    <div class="up-art"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" fetchpriority="high" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."></div>
-    <div class="up-body">
+    <div class="up-head">
       <div class="up-kicker"><span class="up-dot"></span>Coming soon</div>
-      <h3 id="upTitle">Our upcoming <em>villa project.</em></h3>
-      <p>A new villa community by Sripadha Infrawish is on the way. Register your interest now and be among the first to receive the project details.</p>
-      <div class="up-ctas">
-        <button type="button" class="btn btn-solid" id="upInterest">I'm Interested <span class="ar">→</span></button>
-        <a href="#opportunities" class="btn btn-line" id="upExplore">See all opportunities</a>
-      </div>
-      <a href="#opportunities" class="up-also" id="upAjna"><b>Also upcoming:</b> Ajna farmland, Chikkaballapur <span class="ar">→</span></a>
+      <h3 id="upTitle">Our upcoming <em>projects.</em></h3>
     </div>
+    <div class="up-grid">
+      <div class="up-card">
+        <div class="up-pic"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" fetchpriority="high" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."><span class="up-tag">Villas</span></div>
+        <div class="up-txt">
+          <h4>Upcoming villa project</h4>
+          <div class="up-loc">Bengaluru · Coming soon</div>
+          <p>A new villa community by Sripadha Infrawish is on the way. Register your interest to get the project details first.</p>
+          <button type="button" class="btn btn-solid" data-up-go=".opp-slide-villa [data-im-project]">I'm Interested <span class="ar">→</span></button>
+        </div>
+      </div>
+      <div class="up-card">
+        <div class="up-pic ajna"><img src="assets/ajna-scene.jpg" width="2400" height="1231" fetchpriority="high" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression."><span class="up-tag">Farmland</span></div>
+        <div class="up-txt">
+          <h4>Ajna, farmland reimagined for well-being</h4>
+          <div class="up-loc">Chikkaballapur · Near Isha Adiyogi</div>
+          <p>A wellness-themed farmland community within easy reach of Bengaluru, designed around nature and sustainable living.</p>
+          <button type="button" class="btn btn-solid" data-up-go="#interestBtn">I'm Interested <span class="ar">→</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="up-foot"><a href="#opportunities" id="upExplore">See all opportunities →</a></div>
   </div>
 </div>
 
@@ -2157,11 +2187,10 @@ addEventListener('keydown', e => {
 /* ---------- upcoming project pop-up: every time the home page is opened ---------- */
 (function(){
   const up = document.getElementById('upcomingModal'); if (!up) return;
-  const villaBtn = document.querySelector('.opp-slide-villa [data-im-project]');
   const goOpps = e => { e.preventDefault(); closeModal(up); document.getElementById('opportunities').scrollIntoView({ behavior: 'smooth' }); };
-  document.getElementById('upInterest').addEventListener('click', () => { closeModal(up); if (villaBtn) villaBtn.click(); });
+  // each card's I'm Interested opens that project's interest form
+  up.querySelectorAll('[data-up-go]').forEach(b => b.addEventListener('click', () => { closeModal(up); const t = document.querySelector(b.dataset.upGo); if (t) t.click(); }));
   document.getElementById('upExplore').addEventListener('click', goOpps);
-  document.getElementById('upAjna').addEventListener('click', goOpps);
   // closes by itself after 3 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
   const bar = document.getElementById('upTimerBar');
   bar.addEventListener('animationend', () => { if (up.classList.contains('open')) closeModal(up); });
