@@ -307,7 +307,7 @@
             <button type="button" class="btn btn-line btn-sm nb-replay" id="nbReplay">Replay animation</button>
           </div>
         </div>
-        <p class="nb-note">Distances are approximate, measured in a straight line from the project. Places from OpenStreetMap.</p>
+        <p class="nb-note">Distances are approximate, measured in a straight line from the project. Places and other builders' projects from OpenStreetMap.</p>
       </div>
 
       <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
@@ -772,7 +772,7 @@ function mvFitScale(){
 /* ---------- around the project: nearby hospitals, schools, metro, railway, airport, malls ----------
    The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the project's first word. */
 const NB_TYPES = {
-  project: { n: 'Our projects', i: '🏘️', c: '#8a5a2e' },
+  apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' },
   hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
   metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping', i: '🛍️', c: '#d4730f' }
 };
@@ -831,7 +831,7 @@ async function nbDraw(animate){
     const pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [32, 32], iconAnchor: [16, 16] }), title: x.n, riseOnHover: true }).addTo(nbLayer);
     pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${x.k} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
     const km = L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng(pts[Math.floor(pts.length / 2)]).setContent(x.k + ' km');
-    if (x.k <= 15) km.addTo(nbLayer);
+    if (x.k <= 15 && (i < 5 || x.t === 'metro' || x.t === 'rail')) km.addTo(nbLayer);   // labels on the closest few only, so they do not crowd
     pin.getElement()?.style.setProperty('--c', T.c);
     const path = arc.getElement();
     const len = path.getTotalLength ? path.getTotalLength() : 600;
