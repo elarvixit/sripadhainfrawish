@@ -80,6 +80,46 @@
   .upc-in p{font-size:.86rem;color:var(--muted);line-height:1.6;margin-bottom:16px}
   .upc-ctas{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
   @media(max-width:720px){.upc{grid-template-columns:1fr}}
+  /* around the project map */
+  .nb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .nb-tabs:empty{display:none}
+  .nb-tabs button,.nb-cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .nb-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
+  .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
+  .nb-map{height:480px;background:#eef0ea}
+  .nb-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:480px;overflow:auto}
+  .nb-cats{display:flex;flex-wrap:wrap;gap:6px}
+  .nb-cats button{padding:5px 10px;font-size:.72rem}
+  .nb-cats button.off{opacity:.45;text-decoration:line-through}
+  .nb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .nb-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+  .nb-list li:hover,.nb-list li.on{border-color:#b8925a;background:#fbf6ec;transform:translateX(2px)}
+  .nb-list .ic{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:color-mix(in srgb,var(--c,#8a5a2e) 12%,#fff);border:1px solid var(--c,#8a5a2e)}
+  .nb-list .tx{flex:1;min-width:0}
+  .nb-list .tx b{display:block;font-weight:500;font-size:.84rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nb-list .tx small{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .nb-list .km{flex:none;font-size:.8rem;font-weight:600;color:#5b4128;font-variant-numeric:tabular-nums}
+  .nb-replay{margin-top:auto;align-self:flex-start}
+  .nb-note{margin:10px 0 0;font-size:.74rem;color:var(--muted)}
+  .nb-pin{width:44px;height:44px}
+  .nb-pin span{position:absolute;inset:8px;border-radius:50%;background:linear-gradient(145deg,#b8925a,#7d5a30);border:3px solid #fff;box-shadow:0 6px 16px rgba(60,40,20,.5)}
+  .nb-pin::before,.nb-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #b8925a;animation:nbPulse 2.2s ease-out infinite}
+  .nb-pin::after{animation-delay:1.1s}
+  @keyframes nbPulse{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6);opacity:0}}
+  .nb-place{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid var(--c);font-size:15px;box-shadow:0 4px 12px rgba(40,28,14,.3);transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+  .nb-place.show{transform:scale(1)}
+  .nb-place.on{box-shadow:0 0 0 5px rgba(184,146,90,.35),0 4px 12px rgba(40,28,14,.3)}
+  .nb-arc{fill:none;stroke-linecap:round}
+  .nb-arc.flow{animation:nbFlow 1.1s linear infinite}
+  @keyframes nbFlow{to{stroke-dashoffset:-20}}
+  .nb-arrow{width:16px;height:16px;opacity:0;transition:opacity .3s}
+  .nb-arrow.show{opacity:1}
+  .nb-arrow svg{width:16px;height:16px;display:block}
+  .nb-km{background:#1b1712;color:#f4eede;border:0;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;box-shadow:none;opacity:0;transition:opacity .4s}
+  .nb-km.show{opacity:.92}
+  .nb-km::before{display:none}
+  .nb-tip{font-size:12px;font-weight:500}
+  @media(max-width:860px){.nb-wrap{grid-template-columns:1fr}.nb-map{height:360px}.nb-side{border-left:0;border-top:1px solid var(--line);max-height:none}.nb-replay{display:none}}
   .co-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
   .co-tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .co-tabs button b{font-weight:600;margin-left:6px;color:#8a5a2e}
@@ -215,7 +255,7 @@
   .vw-pages{display:flex;flex-direction:column;align-items:center;gap:16px}
   .vw-page{position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff;line-height:0;max-width:100%}
   .vw-page canvas{display:block;max-width:100%;height:auto;pointer-events:none}
-  .vw-page::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--wm);background-repeat:repeat;opacity:.16}
+  .vw-page::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--wm);background-repeat:no-repeat;background-position:center;background-size:min(100%,100vh) auto;opacity:.26}
   .vw-msg{color:#cfc4ad;font-size:.9rem;padding:60px 0;text-align:center;line-height:1.6}
   @media print{body *{visibility:hidden!important}body::after{content:"Printing is not available for these documents.";visibility:visible;display:block;padding:40px;font-size:18px}}
 </style>
@@ -254,6 +294,21 @@
 
       <div class="section-h"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
+
+      <!-- around the project: hospitals, schools, metro, railway, airport and malls nearby, with animated arcs -->
+      <div id="nbSec" hidden>
+        <div class="section-h"><h2>Around your <em>project.</em></h2><span class="n" id="nbN"></span></div>
+        <div class="nb-tabs" id="nbTabs" role="tablist" aria-label="Choose a project"></div>
+        <div class="nb-wrap">
+          <div class="nb-map" id="nbMap" aria-label="Map of places near the project"></div>
+          <div class="nb-side">
+            <div class="nb-cats" id="nbCats"></div>
+            <ol class="nb-list" id="nbList"></ol>
+            <button type="button" class="btn btn-line btn-sm nb-replay" id="nbReplay">Replay animation</button>
+          </div>
+        </div>
+        <p class="nb-note">Distances are approximate, measured in a straight line from the project. Places from OpenStreetMap.</p>
+      </div>
 
       <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
       <div class="filters" id="filters"></div>
@@ -434,6 +489,7 @@ async function load(){
     </div>
   </article>`; }).join('') : '<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>No projects are linked to your account yet.</div>';
 
+  nearby(me.projects);
   renderFilters();
   renderDocs();
   const pays = me.payments || [];
@@ -495,9 +551,12 @@ function loadPdfJs(){
   });
   return pdfjsReady;
 }
+/* one watermark per page, across the middle: the investor's name and today's date */
+const wmName = () => (me_ ? me_.name : 'Sripadha Infrawish').replace(/\s+/g, ' ').trim();
+const wmDate = () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 function watermark(){
-  const text = `${me_ ? me_.name + ' · ' + me_.mobile : 'Sripadha Infrawish'} · ${new Date().toLocaleDateString('en-IN')}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240"><text x="20" y="140" transform="rotate(-24 210 120)" font-family="Arial" font-size="17" fill="#6b4a22">${text.replace(/[&<>]/g, '')}</text></svg>`;
+  const clean = t => t.replace(/[&<>"]/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><g transform="rotate(-35 500 500)" font-family="Arial, Helvetica, sans-serif" fill="#6b4a22" text-anchor="middle"><text x="500" y="490" font-size="64" font-weight="700">${clean(wmName())}</text><text x="500" y="570" font-size="40">${clean(wmDate())}</text></g></svg>`;
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }
 const vwMsg = t => { $('vwPages').innerHTML = `<div class="vw-msg">${t}</div>`; };
@@ -575,8 +634,65 @@ $('docs').addEventListener('click', async e => {
   if (r.status === 401) return location.replace('/login');
   b.disabled = false;
   if (!r.ok) { if (r.status === 403) { d.download = 'none'; renderDocs(); } return alert(r.data.error || 'Could not download the document. Please try again.'); }
-  const a = document.createElement('a'); a.href = r.data.url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  const label = b.textContent; b.disabled = true; b.textContent = 'Preparing…';
+  try {
+    const res = await fetch(r.data.url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not download the document. Please try again.');
+    const out = await stampFile(await res.arrayBuffer(), r.data.type || '', r.data.fileName || d.title);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = out.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  } catch (err) { alert(err.message || 'Could not download the document. Please try again.'); }
+  finally { b.disabled = false; b.textContent = label; }
 });
+
+/* the downloaded copy carries the same watermark: the investor's name and the date, once on every page */
+const PDFLIB = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+let pdfLibReady = null;
+function loadPdfLib(){
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return pdfLibReady || (pdfLibReady = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = PDFLIB; s.onload = () => ok(window.PDFLib);
+    s.onerror = () => { pdfLibReady = null; no(new Error('Could not prepare the download. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  }));
+}
+async function stampFile(buf, type, name){
+  const who = wmName(), when = wmDate();
+  if (type === 'application/pdf') {
+    const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
+    const pdf = await PDFDocument.load(buf, { ignoreEncryption: true });
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold), reg = await pdf.embedFont(StandardFonts.Helvetica);
+    const safe = (f, t) => [...t].map(ch => { try { f.encodeText(ch); return ch; } catch { return ''; } }).join('').trim() || 'Sripadha Infrawish';
+    const n = safe(bold, who), dt = safe(reg, when);
+    for (const page of pdf.getPages()) {
+      const { width, height } = page.getSize(), ang = 35, rad = ang * Math.PI / 180;
+      const size = Math.min(width, height) / Math.max(10, n.length * .62) , small = size * .6;
+      const put = (t, f, sz, dy) => {
+        const w = f.widthOfTextAtSize(t, sz);
+        // centre the text on the page, turned 35°, moved down by dy along the text's own up direction
+        const cx = width / 2 + Math.sin(rad) * dy, cy = height / 2 - Math.cos(rad) * dy;
+        page.drawText(t, { x: cx - Math.cos(rad) * w / 2, y: cy - Math.sin(rad) * w / 2, size: sz, font: f, color: rgb(.42, .29, .13), opacity: .2, rotate: degrees(ang) });
+      };
+      put(n, bold, size, 0); put(dt, reg, small, size * 1.1);
+    }
+    return { blob: new Blob([await pdf.save()], { type }), name };
+  }
+  if (/^image\//.test(type)) {
+    const img = await createImageBitmap(new Blob([buf], { type }));
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const size = Math.min(img.width, img.height) / Math.max(10, who.length * .62);
+    g.save(); g.translate(img.width / 2, img.height / 2); g.rotate(-35 * Math.PI / 180);
+    g.globalAlpha = .2; g.fillStyle = '#6b4a22'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `700 ${size}px Arial, Helvetica, sans-serif`; g.fillText(who, 0, 0);
+    g.font = `400 ${size * .6}px Arial, Helvetica, sans-serif`; g.fillText(when, 0, size * 1.1);
+    g.restore();
+    const outType = type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise(ok => c.toBlob(ok, outType, .92));
+    return { blob, name: outType === 'image/jpeg' ? name.replace(/\.(png|webp)$/i, '.jpg') : name };
+  }
+  return { blob: new Blob([buf], { type: type || 'application/octet-stream' }), name };   // Word / Excel are saved as they are
+}
 $('vwClose').addEventListener('click', closeViewer);
 $('vwIn').addEventListener('click', () => { vwScale = Math.min(3, +(vwScale + .25).toFixed(2)); redraw(); });
 $('vwOut').addEventListener('click', () => { vwScale = Math.max(.5, +(vwScale - .25).toFixed(2)); redraw(); });
@@ -651,6 +767,91 @@ function mvFitScale(){
   const sx = .8 * body.clientWidth / (Math.max(b[2] - b[0], .02) * base);
   const sy = .74 * body.clientHeight / (Math.max(b[3] - b[1] + .04, .02) * base * ratio);     // room for the name above
   return Math.min(4, Math.max(1, +Math.min(sx, sy).toFixed(2)));
+}
+
+/* ---------- around the project: nearby hospitals, schools, metro, railway, airport, malls ----------
+   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the project's first word. */
+const NB_TYPES = {
+  hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
+  metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping', i: '🛍️', c: '#d4730f' }
+};
+let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbOff = new Set(), nbItems = [], nbSeen = false, nbTimers = [];
+const nbKey = name => String(name || '').toLowerCase().split(/[\s–-]+/)[0];
+async function nearby(projects){
+  try { nbData = nbData || await (await fetch('/assets/nearby.json', { cache: 'force-cache' })).json(); } catch { return; }
+  const list = projects.filter(p => nbData[nbKey(p.name)]);
+  if (!list.length) return;
+  nbProj = list[0];
+  $('nbTabs').innerHTML = list.length > 1 ? list.map((p, i) => `<button type="button" role="tab" data-nb="${esc(p.id)}"${i ? '' : ' class="on" aria-selected="true"'}>${esc(p.name)}</button>`).join('') : '';
+  $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(true); };
+  $('nbSec').hidden = false;
+  $('nbReplay').onclick = () => nbDraw(true);
+  // the map is built (and the arcs animate) when the section comes into view
+  const go = () => { if (nbSeen) return; nbSeen = true; nbDraw(true); };
+  if ('IntersectionObserver' in window) new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { threshold: .25 }).observe($('nbMap'));
+  else go();
+}
+function nbCurve(a, b, bend){
+  // a gentle arc between two points (a quadratic curve bent to one side)
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+  const cx = mx - dy * bend, cy = my + dx * bend, pts = [];
+  for (let t = 0; t <= 1.0001; t += 1 / 48) pts.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * cx + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * cy + t * t * b[1]]);
+  return pts;
+}
+async function nbDraw(animate){
+  try { await loadLeaflet(); } catch { $('nbMap').innerHTML = '<p style="padding:24px;color:var(--muted)">The map could not be loaded. Check your connection.</p>'; return; }
+  const d = nbData[nbKey(nbProj.name)];
+  nbTimers.forEach(clearTimeout); nbTimers = [];
+  if (!nbMap) {
+    nbMap = L.map('nbMap', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nbMap);
+    nbLayer = L.layerGroup().addTo(nbMap);
+    if (window.ResizeObserver) new ResizeObserver(() => nbMap.invalidateSize()).observe($('nbMap'));
+  }
+  nbLayer.clearLayers();
+  const types = [...new Set(d.p.map(x => x.t))];
+  $('nbN').textContent = d.p.length + ' places nearby';
+  $('nbCats').innerHTML = types.map(t => `<button type="button" data-nbt="${t}" class="${nbOff.has(t) ? 'off' : ''}">${NB_TYPES[t].i} ${NB_TYPES[t].n}</button>`).join('');
+  $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOff.has(b.dataset.nbt) ? nbOff.delete(b.dataset.nbt) : nbOff.add(b.dataset.nbt); nbDraw(false); };
+  const places = d.p.filter(x => !nbOff.has(x.t)).sort((a, b) => a.k - b.k);
+  // the project, with a pulsing ring
+  L.marker(d.c, { icon: L.divIcon({ className: 'nb-pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000, keyboard: false })
+    .bindTooltip(esc(nbProj.name), { permanent: true, direction: 'top', offset: [0, -20], className: 'nb-tip' }).addTo(nbLayer);
+  // fit the closer places; far ones (an airport 35 km away) are reached by clicking them in the list
+  const near = places.filter(x => x.k <= 15);
+  nbMap.fitBounds(L.latLngBounds([d.c, ...(near.length ? near : places).map(x => x.a)]), { padding: [46, 46], maxZoom: 15, animate: false });
+  nbItems = places.map((x, i) => {
+    const T = NB_TYPES[x.t], pts = nbCurve(d.c, x.a, i % 2 ? .22 : -.22), delay = animate ? 250 + i * 260 : 0;
+    const arc = L.polyline(pts, { color: T.c, weight: 3, opacity: .9, className: 'nb-arc', interactive: false }).addTo(nbLayer);
+    const end = nbMap.latLngToLayerPoint(pts[pts.length - 1]), prev = nbMap.latLngToLayerPoint(pts[pts.length - 4]);
+    const ang = Math.atan2(end.y - prev.y, end.x - prev.x) * 180 / Math.PI;
+    const tip = pts[pts.length - 6];
+    const arrow = L.marker(tip, { icon: L.divIcon({ className: 'nb-arrow', html: `<svg viewBox="0 0 16 16" style="transform:rotate(${ang}deg)"><path d="M2 2 14 8 2 14 5 8z" fill="${T.c}"/></svg>`, iconSize: [16, 16], iconAnchor: [8, 8] }), interactive: false, keyboard: false }).addTo(nbLayer);
+    const pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [32, 32], iconAnchor: [16, 16] }), title: x.n, riseOnHover: true }).addTo(nbLayer);
+    pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${x.k} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
+    const km = L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng(pts[Math.floor(pts.length / 2)]).setContent(x.k + ' km');
+    if (x.k <= 15) km.addTo(nbLayer);
+    pin.getElement()?.style.setProperty('--c', T.c);
+    const path = arc.getElement();
+    const len = path.getTotalLength ? path.getTotalLength() : 600;
+    const showAll = () => { path.style.transition = 'none'; path.style.strokeDasharray = '8 12'; path.style.strokeDashoffset = '0'; path.classList.add('flow'); arrow.getElement()?.classList.add('show'); pin.getElement()?.classList.add('show'); km.getElement()?.classList.add('show'); };
+    if (!animate) showAll();
+    else {
+      path.style.strokeDasharray = len + ' ' + len; path.style.strokeDashoffset = len;
+      nbTimers.push(setTimeout(() => { path.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.6,.05,.3,1)'; path.style.strokeDashoffset = '0'; }, delay));
+      nbTimers.push(setTimeout(showAll, delay + 1150));
+    }
+    return { x, pin };
+  });
+  $('nbList').innerHTML = places.map((x, i) => { const T = NB_TYPES[x.t]; return `<li data-i="${i}"><span class="ic" style="--c:${T.c}">${T.i}</span><span class="tx"><b>${esc(x.n)}</b><small>${T.n}</small></span><span class="km">${x.k} km</span></li>`; }).join('');
+  $('nbList').onclick = e => {
+    const li = e.target.closest('[data-i]'); if (!li) return;
+    const it = nbItems[+li.dataset.i];
+    $('nbList').querySelectorAll('li').forEach(l => l.classList.toggle('on', l === li));
+    nbItems.forEach(o => o.pin.getElement()?.classList.toggle('on', o === it));
+    nbMap.flyToBounds(L.latLngBounds([d.c, it.x.a]), { padding: [60, 60], maxZoom: 15, duration: .8 });
+    it.pin.openTooltip();
+  };
 }
 
 /* Leaflet (the satellite map), loaded only when someone opens it */

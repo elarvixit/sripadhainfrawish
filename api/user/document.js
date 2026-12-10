@@ -46,7 +46,8 @@ export default withErrors(async function handler(req, res) {
     try { [ok] = await db('GET', `${mine}&status=eq.approved&select=id`); }
     catch (e) { if (noTable(e)) return send(res, 503, { error: NOT_YET }); throw e; }
     if (!ok) return send(res, 403, { error: 'Our team has not approved this download yet.' });
-    return send(res, 200, { url: await signedDownloadUrl(d.file_path, d.file_name || 'document', 120) });
+    // the portal stamps the investor's name and the date on the file before saving it
+    return send(res, 200, { url: await signedDownloadUrl(d.file_path, d.file_name || 'document', 120), fileName: d.file_name || 'document', type: d.content_type });
   }
 
   if (!VIEWABLE.includes(d.content_type)) return send(res, 415, { error: 'This document can be viewed only at the Sripadha office. Please contact our team.' });
