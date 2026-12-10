@@ -67,6 +67,24 @@
   .co-list span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.84rem;color:var(--ink)}
   .co-list span i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe3cd;color:#8a5a2e;font-style:normal;font-size:.72rem;font-weight:500;display:flex;align-items:center;justify-content:center}
   .co-more{margin-top:14px}
+  /* upcoming projects (the same two as the home page pop-up) */
+  .upc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:44px}
+  .upc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .upc-pic{position:relative;aspect-ratio:16/9;background:#efe6d4;overflow:hidden}
+  .upc-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .upc-pic.ajna img{object-position:50% 80%}
+  .upc-pic span{position:absolute;left:12px;top:12px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(27,23,18,.62);padding:6px 10px;border-radius:999px}
+  .upc-in{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .upc-in h3{font-size:1.3rem;line-height:1.2;margin-bottom:6px}
+  .upc-loc{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#8a5a2e;font-weight:600;margin-bottom:10px}
+  .upc-in p{font-size:.86rem;color:var(--muted);line-height:1.6;margin-bottom:16px}
+  .upc-ctas{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+  @media(max-width:720px){.upc{grid-template-columns:1fr}}
+  .co-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .co-tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .co-tabs button b{font-weight:600;margin-left:6px;color:#8a5a2e}
+  .co-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
+  .co-tabs button.on b{color:#dcbd85}
   .section-h .n{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#8a5a2e;background:#efe3cd;border-radius:999px;padding:5px 12px;white-space:nowrap}
 
   /* project cards */
@@ -250,8 +268,32 @@
       <div id="coSec" hidden>
         <div class="section-h"><h2>Your <em>co-investors.</em></h2><span class="n" id="coN"></span></div>
         <p class="co-note">The investors who hold land together with you. Only their names are shown here.</p>
+        <div class="co-tabs" id="coTabs" role="tablist" aria-label="Choose a project" hidden></div>
         <div class="co-list" id="coList"></div>
         <button type="button" class="btn btn-line btn-sm co-more" id="coMore" hidden></button>
+      </div>
+
+      <!-- the same two upcoming projects as the pop-up on the home page -->
+      <div class="section-h"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
+      <div class="upc">
+        <article class="upc-card">
+          <div class="upc-pic ajna"><img src="/assets/ajna-scene.jpg" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression." loading="lazy"><span>Farmland</span></div>
+          <div class="upc-in">
+            <h3>Ajna, farmland reimagined for well-being</h3>
+            <div class="upc-loc">Chikkaballapur · Near Isha Adiyogi</div>
+            <p>A wellness-themed farmland community within easy reach of Bengaluru, designed around nature and sustainable living.</p>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/#opportunities">View details</a></div>
+          </div>
+        </article>
+        <article class="upc-card">
+          <div class="upc-pic"><img src="/assets/villa-coming-soon.jpg" alt="Sripadha Infrawish villa project, coming soon. Artistic impression." loading="lazy"><span>Villas</span></div>
+          <div class="upc-in">
+            <h3>Upcoming villa project</h3>
+            <div class="upc-loc">Bengaluru · Coming soon</div>
+            <p>A new villa community by Sripadha Infrawish is on the way. Register your interest to get the project details first.</p>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20the%20upcoming%20villa%20project.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/#opportunities">View details</a></div>
+          </div>
+        </article>
       </div>
 
       <section class="help">
@@ -348,11 +390,28 @@ async function load(){
     $('svyCard').hidden = false;
   } else if (me.surveyNumber) { $('svyNo').textContent = me.surveyNumber; $('svyCard').hidden = false; }
   docs = me.documents;
-  const co = me.coInvestors || [];
-  if (co.length) {
+  // co-investors, project by project: a project picker on top when they are in more than one project
+  const coAll = me.coInvestors || [];
+  if (coAll.length) {
+    const OTHER = 'Other', groups = [...new Set(coAll.map(c => c.project || OTHER))];
+    const named = groups.filter(g => g !== OTHER);
+    let pick = named.length ? groups[0] : '';
+    const listOf = g => g ? coAll.filter(c => (c.project || OTHER) === g) : coAll.filter((c, i) => coAll.findIndex(x => x.name === c.name) === i);
     const chip = c => `<span><i>${esc((c.name.trim()[0] || '?').toUpperCase())}</i>${esc(c.name)}</span>`, FIRST = 12;
-    const show = all => { $('coList').innerHTML = (all ? co : co.slice(0, FIRST)).map(chip).join(''); $('coMore').hidden = co.length <= FIRST; $('coMore').textContent = all ? 'Show fewer' : 'Show all ' + co.length; $('coMore').dataset.all = all ? '1' : ''; };
-    $('coN').textContent = plural(co.length, 'co-investor'); $('coSec').hidden = false; show(false);
+    const show = all => {
+      const co = listOf(pick);
+      $('coList').innerHTML = (all ? co : co.slice(0, FIRST)).map(chip).join('');
+      $('coMore').hidden = co.length <= FIRST; $('coMore').textContent = all ? 'Show fewer' : 'Show all ' + co.length; $('coMore').dataset.all = all ? '1' : '';
+      $('coN').textContent = plural(co.length, 'co-investor') + (pick && named.length ? ' · ' + pick : '');
+    };
+    if (named.length) {
+      const tabs = groups.map(g => [g, listOf(g).length]);
+      if (groups.length > 1) tabs.push(['', listOf('').length]);
+      $('coTabs').innerHTML = tabs.map(([g, n]) => `<button type="button" role="tab" data-co="${esc(g)}"${g === pick ? ' class="on" aria-selected="true"' : ''}>${esc(g || 'All projects')}<b>${n}</b></button>`).join('');
+      $('coTabs').hidden = false;
+      $('coTabs').onclick = e => { const t = e.target.closest('[data-co]'); if (!t) return; pick = t.dataset.co; $('coTabs').querySelectorAll('button').forEach(x => { const on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); show(false); };
+    }
+    $('coSec').hidden = false; show(false);
     $('coMore').onclick = () => show(!$('coMore').dataset.all);
   }
   $('stProj').textContent = me.projects.length; $('stDocs').textContent = docs.length;

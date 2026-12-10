@@ -22,21 +22,27 @@ export default withErrors(async function handler(req, res) {
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,map_path,map_regions,deleted_at)&user_id=in.(${ids})`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,user_id,${T_PROJECTS}(name)&user_id=in.(${ids})&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
-  // co-investors: the investor sees their NAMES only (never a mobile, Aadhaar, PAN, land or documents)
+  const seenProject = new Set();
+  const tags = allTags.filter(t => { const p = t[T_PROJECTS]; if (!p || seenProject.has(p.id)) return false; seenProject.add(p.id); return true; });   // a project both of them are in is listed once
+  // co-investors: the investor sees their NAMES only (never a mobile, Aadhaar, PAN, land or documents),
+  // each with the project they share (null when the office has not tied them to a project)
   let coInvestors = [];
   try {
     const own = await db('GET', `${T_USERS}?select=investor_code,co_investors&id=in.(${ids})&env=eq.${DATA_ENV}`);
     const mineCodes = new Set(own.map(o => o.investor_code).filter(Boolean));
-    const codes = [...new Set(own.flatMap(o => Array.isArray(o.co_investors) ? o.co_investors : []))]
-      .filter(c => typeof c === 'string' && /^[A-Za-z0-9_-]{1,30}$/.test(c) && !mineCodes.has(c)).slice(0, 400);
+    const projName = Object.fromEntries(tags.map(t => [t[`${T_PROJECTS}`].id, t[`${T_PROJECTS}`].name]));
+    const ok = c => typeof c === 'string' && /^[A-Za-z0-9_-]{1,30}$/.test(c) && !mineCodes.has(c);
+    const groups = new Map();                         // project id ('' = no project) → codes
+    const add = (k, list) => { if (k && !projName[k]) return; const g = groups.get(k) || []; list.filter(ok).forEach(c => { if (!g.includes(c)) g.push(c); }); groups.set(k, g); };
+    own.forEach(o => { const c = o.co_investors; if (Array.isArray(c)) add('', c); else if (c && typeof c === 'object') Object.entries(c).forEach(([k, v]) => Array.isArray(v) && add(k, v)); });
+    const codes = [...new Set([...groups.values()].flat())].slice(0, 400);
     if (codes.length) {
       const rows = await db('GET', `${T_USERS}?select=name,investor_code&investor_code=in.(${codes.map(c => `"${c}"`).join(',')})&env=eq.${DATA_ENV}&deleted_at=is.null`);
-      const at = new Map(codes.map((c, i) => [c, i]));
-      coInvestors = rows.sort((a, b) => at.get(a.investor_code) - at.get(b.investor_code)).map(r => ({ name: r.name }));
+      const nameOf = Object.fromEntries(rows.map(r => [r.investor_code, r.name]));
+      const keys = [...groups.keys()].sort((a, b) => !a ? 1 : !b ? -1 : projName[a].localeCompare(projName[b]));
+      coInvestors = keys.flatMap(k => groups.get(k).filter(c => nameOf[c]).map(c => ({ name: nameOf[c], project: k ? projName[k] : null })));
     }
   } catch { /* the import columns (migration 010) are not there: no co-investors to show */ }
-  const seenProject = new Set();
-  const tags = allTags.filter(t => { const p = t[T_PROJECTS]; if (!p || seenProject.has(p.id)) return false; seenProject.add(p.id); return true; });   // a project both of them are in is listed once
   // project photos live in the private bucket; hand the page a one-hour link for each
   // the investor only ever receives the plots marked with their own survey number(s)
   const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/^[^0-9]+(?=[0-9])/, '');   // "Sy. No. 54/5" → "54/5"

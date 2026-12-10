@@ -59,6 +59,23 @@
   .tag.st-upcoming{background:#f3ead9}.tag.st-ongoing{background:#e3ecdc;color:#4c7a3c;border-color:#bcd2b3}.tag.st-completed{background:#e6e9f0;color:#1f3b6c;border-color:#c2cbe0}
   .pill-warn{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2e;background:#f6ecdd;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
   .pill-off{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a3f3f;background:#f3e1e1;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+  .done-pop{position:fixed;inset:0;z-index:90;background:rgba(22,19,14,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .done-pop[hidden]{display:none}
+  .done-card{position:relative;overflow:hidden;width:min(420px,100%);background:#fff;border-radius:18px;padding:34px 28px 26px;text-align:center;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);animation:doneIn .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes doneIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  .done-bar{position:absolute;left:0;right:0;top:0;height:5px;background:#efe7d8}
+  .done-bar span{display:block;height:100%;background:linear-gradient(90deg,#9bc28a,#5d8f49);transform-origin:left}
+  .done-bar span.run{animation:doneTime 4s linear forwards}
+  .done-card:hover .done-bar span.run{animation-play-state:paused}
+  @keyframes doneTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  .done-tick{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#e9f3e4;display:flex;align-items:center;justify-content:center}
+  .done-tick svg{width:32px;height:32px;fill:none;stroke:#4d7f3b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:doneDraw .5s .15s ease-out forwards}
+  @keyframes doneDraw{to{stroke-dashoffset:0}}
+  .done-card h3{font-size:1.6rem;margin:0 0 8px}
+  .done-card p{color:#6e6555;font-size:.9rem;line-height:1.55;margin:0 0 12px}
+  .done-card ul{list-style:none;margin:0 0 18px;padding:0;max-height:150px;overflow:auto;font-size:.82rem;color:#3b342a}
+  .done-card li{padding:5px 0;border-top:1px solid rgba(27,23,18,.07)}
+  .done-card .btn{min-width:120px}
   .drawer-bg{position:fixed;inset:0;background:rgba(22,19,14,.45);z-index:40}
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);z-index:41;overflow-y:auto;padding:30px 32px 60px;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35)}
   @media(max-width:560px){.drawer{padding:24px 18px 50px}}
@@ -1182,6 +1199,12 @@
   .dw-savebar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 24px;background:#f5f1e7;border-top:1px solid rgba(27,23,18,.1);box-shadow:0 -12px 24px -20px rgba(40,28,14,.5)}
   /* the drawer has no bottom padding so the Save bar sits flush on the bottom edge; the last card keeps its space */
   .drawer > .dw-block:last-of-type{margin-bottom:40px}
+  /* co-investors, project by project */
+  .co-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .co-pick select{flex:0 1 260px;min-width:0}
+  .co-sum{font-size:.74rem;color:#6e6555;display:flex;flex-wrap:wrap;gap:6px}
+  .co-sum b{font-weight:600;background:#f3ecdf;border:1px solid rgba(138,90,46,.18);border-radius:999px;padding:3px 9px;color:#5b4128}
+  .co-hint{display:block;margin-top:6px;font-size:.74rem;color:#8a8070;line-height:1.45}
   .dw-save-msg{flex:1;font-size:.84rem;color:#6e6555;display:flex;align-items:center;gap:8px}
   .dw-save-msg::before{content:"";width:9px;height:9px;border-radius:50%;background:#5d8f49;flex:none}
   .dw-savebar.dirty{background:#fff4df;border-top-color:#e2c48f}
@@ -1883,7 +1906,7 @@
       <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
       <div class="add-modal-head">
         <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/><circle cx="16.5" cy="15" r="1.4"/></svg></span>
-        <div class="md-tt"><h2 id="payModalTitle">Add a <em>payment.</em></h2><p>Choose the survey number, tick who paid, then fill in the payment. Old payments can be added too.</p></div>
+        <div class="md-tt"><h2 id="payModalTitle">Add a <em>payment.</em></h2><p>Choose the project and survey number, tick who paid, then fill in the payment. Old payments can be added too.</p></div>
         <button type="button" class="md-x" id="payBack" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="add-modal-body">
@@ -1891,8 +1914,9 @@
       <div class="add-grid">
         <form class="add-form" id="payForm" novalidate autocomplete="off">
           <section class="add-sec">
-            <header class="add-sec-h"><span class="num">1</span><div><h3>Survey number</h3><p>The investors registered with it are listed in step 2.</p></div></header>
-            <div class="field"><label for="pay-survey">Survey number *</label><select id="pay-survey"></select></div>
+            <header class="add-sec-h"><span class="num">1</span><div><h3>Project and survey number</h3><p>Choose the project first; its survey numbers then appear. The investors registered with the survey number are listed in step 2.</p></div></header>
+            <div class="fields"><div class="field"><label for="pay-project">Project *</label><select id="pay-project"></select></div>
+            <div class="field"><label for="pay-survey">Survey number *</label><select id="pay-survey" disabled></select></div></div>
           </section>
 
           <section class="add-sec">
@@ -1960,7 +1984,7 @@
           <div class="howto">
             <div class="pv-k">How it works</div>
             <ol>
-              <li><b>Pick the survey number.</b> Its investors are listed.</li>
+              <li><b>Pick the project, then the survey number.</b> Its investors are listed.</li>
               <li><b>Tick who paid and click Done.</b> You see their projects and payments so far.</li>
               <li><b>Choose the type</b>: Advance, DD / Cheque or GST, and fill in its details.</li>
               <li><b>Save.</b> Each ticked investor gets this payment, and sees it in their portal.</li>
@@ -2026,6 +2050,17 @@
 </div>
 
 <!-- ===== INVESTOR DETAIL PANEL ===== -->
+<!-- "done" pop-up: confirms that something was sent, then closes by itself -->
+<div class="done-pop" id="donePop" hidden role="alertdialog" aria-modal="true" aria-labelledby="donePopT">
+  <div class="done-card">
+    <div class="done-bar"><span id="donePopBar"></span></div>
+    <div class="done-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="donePopT">Files sent</h3>
+    <p id="donePopP"></p>
+    <ul id="donePopL"></ul>
+    <button type="button" class="btn btn-solid btn-sm" id="donePopOk">OK</button>
+  </div>
+</div>
 <div class="drawer-bg" id="drawerBg" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Investor details">
   <div class="drawer-head">
@@ -2048,7 +2083,10 @@
       <div class="field"><label for="dw-area">Total area</label><input id="dw-area" maxlength="60" placeholder="e.g. 5400"></div>
       <div class="field"><label for="dw-aadhaar">Aadhaar number</label><input id="dw-aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"></div>
       <div class="field"><label for="dw-pan">PAN</label><input id="dw-pan" maxlength="10" autocomplete="off"></div>
-      <div class="field full"><label for="dw-co">Co-investors (Investor IDs, separated by commas)</label><input id="dw-co" maxlength="400" placeholder="e.g. SIW02, SIW03"></div>
+      <div class="field full dw-cofield"><label for="dw-co">Co-investors, project by project</label>
+        <div class="co-pick"><select id="dw-coproj" aria-label="Project for these co-investors"></select><span class="co-sum" id="dwCoSum"></span></div>
+        <input id="dw-co" maxlength="1500" placeholder="Investor IDs for this project, e.g. SIW02, SIW03">
+        <small class="co-hint">Choose a project, then type the Investor IDs (separated by commas) of the people who invest together with this investor in it. In their portal the investor sees these names under that project.</small></div>
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
     </div>
@@ -2851,7 +2889,7 @@ async function loadPayments(){
   if (rj.ok) projects = rj.data.items || [];
   const keep = (sel, first) => { const v = sel.value; sel.innerHTML = first + paySurveys().map(s => `<option value="${esc(s)}">${esc(s)} (${payOn(s).length})</option>`).join(''); sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
   keep($('payFilter'), '<option value="">All</option>');
-  keep($('pay-survey'), '<option value="">Choose a survey number…</option>');
+  fillPayProjects();
   renderPayNames(); renderPayments();
 }
 function payVisible(){
@@ -2898,7 +2936,24 @@ let payDone = false;
 const payPaidSoFar = (uid, sv) => { const mine = payItems.filter(p => p.userId === uid && (!sv || p.surveyNumber === sv)); return { n: mine.length, total: mine.reduce((a, p) => a + (p.amount || 0), 0) }; };
 const payInitials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const payProjects = u => (u.projectIds || []).map(projectName).filter(Boolean);
-function payList(){ const sv = $('pay-survey').value; return sv ? payOn(sv).sort((a, b) => a.name.localeCompare(b.name)) : []; }
+/* Add payment: the project is chosen first, then only that project's survey numbers and investors are offered */
+const PAY_NOPROJ = '__none';
+const payInProject = u => { const p = $('pay-project').value; return p === PAY_NOPROJ ? !(u.projectIds || []).length : (u.projectIds || []).includes(p); };
+function fillPayProjects(){
+  const sel = $('pay-project'), v = sel.value, n = id => investors.filter(u => id === PAY_NOPROJ ? !(u.projectIds || []).length : (u.projectIds || []).includes(id)).length;
+  const opts = projects.filter(p => n(p.id)).sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${n(p.id)})</option>`);
+  if (n(PAY_NOPROJ)) opts.push(`<option value="${PAY_NOPROJ}">No project tagged (${n(PAY_NOPROJ)})</option>`);
+  sel.innerHTML = '<option value="">Choose a project…</option>' + opts.join('');
+  sel.value = [...sel.options].some(o => o.value === v) ? v : '';
+  fillPaySurveys();
+}
+function fillPaySurveys(){
+  const sel = $('pay-survey'), v = sel.value, on = !!$('pay-project').value;
+  const svs = on ? [...new Set(investors.filter(payInProject).flatMap(u => surveyParts(u.surveyNumber)))].sort(byNumber) : [];
+  sel.innerHTML = (on ? '<option value="">Choose a survey number…</option>' : '<option value="">Choose the project first</option>') + svs.map(x => `<option value="${esc(x)}">${esc(x)} (${payList(x).length})</option>`).join('');
+  sel.disabled = !on; sel.value = [...sel.options].some(o => o.value === v) ? v : '';
+}
+function payList(sv = $('pay-survey').value){ return sv && $('pay-project').value ? payOn(sv).filter(payInProject).sort((a, b) => a.name.localeCompare(b.name)) : []; }
 function renderPayNames(){
   const sv = $('pay-survey').value, all = payList(), q = $('payNameQ').value.trim().toLowerCase();
   const list = all.filter(u => !q || [u.name, u.investorId, u.mobile].filter(Boolean).join(' ').toLowerCase().includes(q));
@@ -2956,7 +3011,8 @@ function payPreview(){
   $('pvPayKind').textContent = PAY_KIND_NAME[payKind] || '—';
   document.querySelectorAll('#payPage [data-pv]').forEach(el => { el.hidden = !el.dataset.pv.split(' ').includes(payKind); });
   $('pvPayRef').textContent = $('pc-ref').value.trim() || '—';
-  $('pvPaySurvey').textContent = $('pay-survey').value || '—';
+  const pj = $('pay-project'), pjName = pj.value ? pj.selectedOptions[0].textContent.replace(/ \(\d+\)$/, '') : '';
+  $('pvPaySurvey').textContent = [pjName, $('pay-survey').value].filter(Boolean).join(' · ') || '—';
   const names = investors.filter(u => payPicked.has(u.id)).map(u => u.name);
   $('pvPayWho').textContent = !names.length ? '—' : names.length <= 2 ? names.join(', ') : `${names[0]} and ${names.length - 1} more`;
   $('pvPayDate').textContent = $('pay-date').value ? payDay($('pay-date').value) : '—';
@@ -2967,11 +3023,11 @@ function payPreview(){
 function openPayForm(){
   const today = localDay(new Date().toISOString());
   $('pay-date').max = today; if (!$('pay-date').value) $('pay-date').value = today;
-  if (!$('pay-survey').value && $('payFilter').value) $('pay-survey').value = $('payFilter').value;
+  fillPayProjects();
   $('payFormMsg').textContent = '';
   $('payPage').hidden = false; modalState($('payPage'), true);
   paySetDone(false); setPayKind(payKind);
-  setTimeout(() => $('pay-survey').focus(), 150);
+  setTimeout(() => ($('pay-project').value ? $('pay-survey') : $('pay-project')).focus(), 150);
 }
 function closePayForm(){ if ($('payPage').hidden) return; $('payPage').hidden = true; modalState($('payPage'), false); }
 $('payCancel').addEventListener('click', closePayForm);
@@ -2995,6 +3051,7 @@ function payTotal(){
   payPreview();
 }
 ['pg-stamp', 'pg-invamt'].forEach(id => $(id).addEventListener('input', payTotal));
+$('pay-project').addEventListener('change', () => { fillPaySurveys(); $('pay-survey').value = ''; payPicked.clear(); $('payNameQ').value = ''; paySetDone(false); });
 $('pay-survey').addEventListener('change', () => { payPicked.clear(); $('payNameQ').value = ''; const l = payList(); if (l.length === 1) payPicked.add(l[0].id); paySetDone(false); });
 $('payAllNames').addEventListener('click', () => { const boxes = [...$('payNames').querySelectorAll('input')], all = boxes.every(b => b.checked); boxes.forEach(b => { all ? payPicked.delete(b.value) : payPicked.add(b.value); }); renderPayNames(); });
 $('payFilter').addEventListener('change', renderPayments);
@@ -3954,10 +4011,25 @@ $('shForm').addEventListener('submit', async e => {
     people.forEach(u => { u.documents = (u.documents || 0) + 1; });
     shBusy = false; closeShare();
     window.scrollTo(0, 0);
-    flash(`"${title}" shared with ${fin.data.shared} investor${fin.data.shared === 1 ? '' : 's'}. They can see it in their portal now.`);
+    donePop('File sent', `"${title}" was shared with ${fin.data.shared} investor${fin.data.shared === 1 ? '' : 's'}. They can see it in their portal now, and it is listed in each investor's Manage window.`, people.map(u => u.name));
   } catch (err) { flash(err.message, 'err'); }
   finally { shBusy = false; $('shStatus').textContent = ''; renderShare(); }
 });
+
+/* "done" pop-up: a green tick, what happened and who it went to; closes by itself after 4 seconds (or OK, Esc, a click outside) */
+let donePopT = null;
+function donePop(title, text, names = []){
+  $('donePopT').textContent = title; $('donePopP').textContent = text;
+  $('donePopL').innerHTML = names.slice(0, 50).map(n => '<li>' + esc(n) + '</li>').join('') + (names.length > 50 ? '<li>…and ' + (names.length - 50) + ' more</li>' : '');
+  $('donePopL').hidden = !names.length;
+  const bar = $('donePopBar'); bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
+  $('donePop').hidden = false; $('donePopOk').focus();
+}
+const doneClose = () => { $('donePop').hidden = true; };
+$('donePopBar').addEventListener('animationend', doneClose);
+$('donePopOk').addEventListener('click', doneClose);
+$('donePop').addEventListener('mousedown', e => { if (e.target === $('donePop')) doneClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('donePop').hidden) doneClose(); });
 
 /* ---------- investors ---------- */
 let investors = [], current = null;
@@ -3991,7 +4063,7 @@ function filteredInvestors(){
   const fp = $('invFProject').value, fs = $('invFSurvey').value;
   return investors.filter(u =>
     (!q || [u.name, u.mobile, u.email, u.surveyNumber, u.investorId, u.pan, u.aadhaar].some(v => String(v || '').toLowerCase().includes(q))) &&
-    (!fp || (fp === '__none' ? !u.projectIds.length : u.projectIds.includes(fp))) &&
+    (!fp || (fp === '__none' ? !u.projectIds.length : fp === '__many' ? u.projectIds.length > 1 : u.projectIds.includes(fp))) &&
     (!fs || surveyParts(u.surveyNumber).includes(fs)));
 }
 let goneSel = new Set();
@@ -4103,7 +4175,7 @@ const surveyParts = s => String(s || '').split(/[;\n]+/).flatMap(chunk => {
 });
 function fillInvestorFilters(){
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
-  keep($('invFProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__none">No project tagged</option>');
+  keep($('invFProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__many">In 2 or more projects (' + investors.filter(u => u.projectIds.length > 1).length + ')</option><option value="__none">No project tagged</option>');
   const surveys = [...new Set(investors.flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   keep($('invFSurvey'), '<option value="">All survey numbers</option>' + surveys.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
 }
@@ -4418,7 +4490,36 @@ function closeDrawer(){ $('drawer').hidden = true; $('drawerBg').hidden = true; 
    the Save bar at the bottom lights up, and closing asks first so nothing is lost by mistake */
 const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects'];
 let dwBase = {};
-const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : String($(id).value).trim();
+const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : String($(id).value).trim();
+
+/* co-investors are kept per project: dwCo holds the typed IDs for each project ('' = not tied to a project) */
+let dwCo = {};
+const coCodes = t => [...new Set(String(t || '').split(/[,;]+/).map(x => x.trim().toUpperCase().replace(/\s+/g, '')).filter(Boolean))];
+const dwCoBody = () => Object.fromEntries(Object.entries(dwCo).map(([k, v]) => [k, coCodes(v)]).filter(([, v]) => v.length).sort(([a], [b]) => a.localeCompare(b)));
+function dwCoOptions(){
+  const sel = $('dw-coproj'), keep = sel.value, tagged = checkedIds($('dw-projects'));
+  const keys = [...new Set([...tagged, ...Object.keys(dwCo).filter(k => k && coCodes(dwCo[k]).length)])];
+  const opts = keys.map(k => `<option value="${esc(k)}">${esc(projectName(k) || 'Removed project')}${tagged.includes(k) ? '' : ' (not tagged)'}</option>`);
+  if (coCodes(dwCo['']).length || !keys.length) opts.push('<option value="">Not tied to a project</option>');
+  sel.innerHTML = opts.join('');
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : sel.options[0]?.value ?? '';
+  $('dw-co').value = dwCo[sel.value] || '';
+  dwCoSum();
+}
+function dwCoSum(){
+  const parts = Object.entries(dwCoBody()).map(([k, v]) => `<b>${esc(k ? projectName(k) || 'Removed project' : 'No project')} · ${v.length}</b>`);
+  $('dwCoSum').innerHTML = parts.join('');
+}
+function dwCoFill(u){
+  const m = { ...(u.coByProject || {}) };
+  // co-investors saved before they were kept per project belong to the investor's only project, if there is one
+  if (m[''] && u.projectIds.length === 1 && !m[u.projectIds[0]]) { m[u.projectIds[0]] = m['']; delete m['']; }
+  dwCo = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.join(', ')]));
+  $('dw-coproj').innerHTML = ''; dwCoOptions();
+}
+$('dw-coproj').addEventListener('change', () => { $('dw-co').value = dwCo[$('dw-coproj').value] || ''; });
+$('dw-co').addEventListener('input', () => { dwCo[$('dw-coproj').value] = $('dw-co').value; dwCoSum(); });
+$('dw-projects').addEventListener('change', dwCoOptions);
 function dwRemember(){ dwBase = Object.fromEntries(DW_FIELDS.map(id => [id, dwVal(id)])); dwCheck(); }
 function dwChanged(){ return DW_FIELDS.filter(id => dwVal(id) !== dwBase[id]); }
 function dwCheck(){
@@ -4452,13 +4553,14 @@ function openDrawer(id){
   $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : u.loginWith ? 'Signs in with ' + (investors.find(x => x.id === u.loginWith)?.name || 'another investor') + '’s login' : 'No mobile number: cannot sign in yet'} · ${u.loginWith ? 'shown in that investor’s portal' : u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
-  $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || ''; $('dw-co').value = (u.coInvestors || []).join(', ');
+  $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || '';
   $('dw-active').checked = u.active;
   // sharing a login: offered when it is switched on (SQL 014) and nobody else signs in through this investor
   $('dwShareWrap').hidden = !sharedLoginOn || investors.some(x => x.loginWith === u.id);
   $('dw-loginwith').innerHTML = '<option value="">No: uses their own mobile number</option>' + investors.filter(x => x.id !== u.id && x.mobile && !x.loginWith).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.mobile)})</option>`).join('');
   $('dw-loginwith').value = u.loginWith || ''; dwShareSync();
   projectChecks($('dw-projects'), u.projectIds);
+  dwCoFill(u);
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
   if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
   $('upForm').reset(); $('upStatus').textContent = '';
@@ -4478,7 +4580,7 @@ $('dw-mobile').addEventListener('input', () => { if (!$('dwShareWrap').hidden &&
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
-    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coInvestors: $('dw-co').value.split(/[,;]+/) };
+    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody() };
   if (!$('dwShareWrap').hidden) body.loginWith = $('dw-loginwith').value || null;
   if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });

@@ -27,7 +27,7 @@ const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadh
 function shape(u) {
   return {
     id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, surveyNumber: u.survey_number, active: u.active,
-    investorId: u.investor_code || '', aadhaar: u.aadhaar || '', pan: u.pan || '', totalArea: u.total_area || '', coInvestors: Array.isArray(u.co_investors) ? u.co_investors : [],
+    investorId: u.investor_code || '', aadhaar: u.aadhaar || '', pan: u.pan || '', totalArea: u.total_area || '', coInvestors: coAll(u.co_investors), coByProject: coMap(u.co_investors),
     canLogin: !!(u.mobile && u.password_hash),        // the hash itself never leaves the server
     mustChangePassword: !u.password_set_at, passwordSetAt: u.password_set_at,
     lastLoginAt: u.last_login_at, createdAt: u.created_at, deletedAt: u.deleted_at || null,
@@ -38,13 +38,23 @@ function shape(u) {
 
 /* Investor ID (e.g. SIW01), Aadhaar, PAN, total area and co-investors: only the ones present in the request are touched. */
 const codeOf = v => clean(v, 40).toUpperCase().replace(/\s+/g, '');
+/* co-investors are stored as a list (not tied to a project, e.g. from the Excel import) or, once they are set
+   per project in Manage, as { "<project id>": [IDs], "": [IDs not tied to a project] } */
+const coMap = c => Array.isArray(c) ? (c.length ? { '': c } : {}) : c && typeof c === 'object' ? Object.fromEntries(Object.entries(c).filter(([, v]) => Array.isArray(v) && v.length)) : {};
+const coAll = c => [...new Set(Object.values(coMap(c)).flat())];
+const codesOf = v => [...new Set((Array.isArray(v) ? v : String(v || '').split(/[,;]+/)).map(codeOf).filter(Boolean))].slice(0, 400);   // a large project can have well over a hundred co-investors
 function readExtras(b) {
   const x = {};
   if ('investorId' in b) x.investor_code = codeOf(b.investorId) || null;
   if ('aadhaar' in b) x.aadhaar = String(b.aadhaar ?? '').replace(/\D/g, '').slice(0, 16) || null;
   if ('pan' in b) x.pan = clean(b.pan, 20).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || null;
   if ('totalArea' in b) x.total_area = clean(b.totalArea, 60) || null;
-  if ('coInvestors' in b) x.co_investors = [...new Set((Array.isArray(b.coInvestors) ? b.coInvestors : String(b.coInvestors || '').split(/[,;]+/)).map(codeOf).filter(Boolean))].slice(0, 400);   // a large project can have well over a hundred co-investors
+  if (b.coByProject && typeof b.coByProject === 'object' && !Array.isArray(b.coByProject)) {
+    const m = {};
+    for (const [k, v] of Object.entries(b.coByProject).slice(0, 60)) { if (k && !isUuid(k)) continue; const codes = codesOf(v); if (codes.length) m[k] = codes; }
+    const keys = Object.keys(m);
+    x.co_investors = !keys.length ? [] : keys.length === 1 && keys[0] === '' ? m[''] : m;
+  } else if ('coInvestors' in b) x.co_investors = codesOf(b.coInvestors);
   return x;
 }
 
@@ -108,8 +118,14 @@ async function importRow(r) {
   const projectIds = [...new Set([...(Array.isArray(r?.projectIds) ? r.projectIds : []), r?.projectId].filter(isUuid))].slice(0, 30);
   try {
     let existing = null;
-    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
-    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    if (x.investor_code) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area,co_investors&env=eq.${DATA_ENV}&deleted_at=is.null&investor_code=eq.${encodeURIComponent(x.investor_code)}&limit=1`);
+    if (!existing && mobile) [existing] = await db('GET', `${T_USERS}?select=id,mobile,password_salt,password_hash,password_set_at,survey_number,total_area,co_investors&env=eq.${DATA_ENV}&deleted_at=is.null&mobile=eq.${mobile}&limit=1`);
+    // a sheet for ONE project files its co-investors under that project, next to the ones saved for other projects
+    if (Array.isArray(fields.co_investors)) {
+      const codes = fields.co_investors, key = projectIds.length === 1 ? projectIds[0] : '', m = coMap(existing?.co_investors);
+      if (!codes.length) { if (existing) delete fields.co_investors; }
+      else if (key || Object.keys(m).some(k => k)) { m[key] = codes; const keys = Object.keys(m); fields.co_investors = keys.length === 1 && keys[0] === '' ? m[''] : m; }
+    }
     let id, status, passwordSet = false, firstPassword = null;
     // A login password is created only for someone who has a mobile number and no password yet, so an
     // investor who already signs in is never locked out by a second import.
