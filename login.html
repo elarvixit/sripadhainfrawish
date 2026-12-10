@@ -132,9 +132,11 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .fld input{transition:border-color .3s,box-shadow .3s}
 .fld label{transition:top .28s var(--m-ease),transform .28s var(--m-ease),font-size .28s var(--m-ease),letter-spacing .28s,color .25s}
 .fld:not(.filled):not(:focus-within):not(:has(input:is(:-webkit-autofill,:autofill))) label{top:50%;transform:translateY(-50%);font-size:12px;letter-spacing:.16em}
-.fld input:is(:-webkit-autofill,:autofill){-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 1000px #fff inset;caret-color:var(--ink);animation:m-autofill .01s both}
+.fld input:is(:-webkit-autofill,:autofill){-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 1000px #fff inset;caret-color:var(--ink);animation:m-autofill .01s}
 .fld:focus-within input:is(:-webkit-autofill,:autofill){box-shadow:0 0 0 1000px #fff inset,0 0 0 4px rgba(184,146,90,.14)}
 @keyframes m-autofill{from{opacity:.999}to{opacity:1}}
+/* the icon and the label always stay above the box, even while the browser is filling it in */
+.fld svg,.fld label{z-index:2}
 .fld:focus-within input{border-color:#B8925A;box-shadow:0 0 0 4px rgba(184,146,90,.14)}
 .fld:focus-within label{color:#8A6A3F}
 .fld svg{transition:stroke .25s}
@@ -417,7 +419,7 @@ function checkAutofill(){
   [idIn, pwIn].forEach(sync);
   if (role === 'user' && idIn.value.includes('@')) {
     idIn.value = ''; pwIn.value = ''; [idIn, pwIn].forEach(sync);
-    note($('#note'), 'This page is for investors. Admins sign in at sripadhainfrawish.com/admin.', 'err');
+    note($('#note'), 'Your browser filled in a saved admin email, so it was cleared. Investors: type your mobile number. Admins: sign in at sripadhainfrawish.com/admin.', 'err');
   }
 }
 document.addEventListener('animationstart', e => { if (e.animationName === 'm-autofill') checkAutofill(); }, true);
