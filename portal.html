@@ -58,6 +58,19 @@
   .pay .amt{flex:none;font-weight:500;font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
   .pay .amt small{font-weight:300}
   .pay .amt .tot{display:block;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+  .pay-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+  .pay-sum > div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:3px solid var(--line)}
+  .pay-sum small{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .pay-sum b{display:block;font-family:var(--serif);font-size:1.45rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
+  .pay-sum i{display:block;font-style:normal;font-size:.74rem;color:var(--muted);margin-top:3px}
+  .pay-sum .s-tot{background:#1f1a14;color:#f6efe2;border-color:#1f1a14}
+  .pay-sum .s-tot small,.pay-sum .s-tot i{color:rgba(246,239,226,.65)}
+  .pay-sum .s-adv{border-top-color:#3c5d96}.pay-sum .s-chq{border-top-color:#5c8a45}.pay-sum .s-gst{border-top-color:#b8743f}
+  .pay-sum .two{display:flex;gap:14px;flex-wrap:wrap}
+  .pay-sum .two span{display:flex;flex-direction:column}
+  .pay-sum .two em{font-style:normal;font-size:.68rem;color:var(--muted)}
+  .pay-sum .two b{font-size:1.1rem}
+  @media (max-width:760px){ .pay-sum{grid-template-columns:repeat(2,minmax(0,1fr))} .pay-sum .s-tot,.pay-sum .s-gst{grid-column:1 / -1} }
   .pk-tag{display:inline-block;margin:0 8px 4px 0;font-size:.58rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;vertical-align:middle}
   .pk-tag.k-advance{background:#e8eef8;color:#1f3b6c}.pk-tag.k-cheque{background:#e6f0e1;color:#3f6a2f}.pk-tag.k-gst{background:#f8eadf;color:#9a5427}
   .pay .amt .tot i{font-style:normal;font-weight:300;font-size:.8rem;color:var(--muted);margin-right:8px}
@@ -331,6 +344,7 @@
       <div id="paySec" hidden>
         <div class="section-h"><h2>Your <em>payments.</em></h2><span class="n" id="payN"></span></div>
         <p class="co-note">Payments recorded by our office. If something is missing or not right, please contact our team.</p>
+        <div class="pay-sum" id="paySum"></div>
         <div class="docs" id="payList"></div>
       </div>
 
@@ -546,11 +560,18 @@ async function load(){
     const kindOf = p => p.kind || (p.stampDuty != null || p.invoiceAmount != null ? 'gst' : ['Online', 'Bank transfer'].includes(p.mode) ? 'advance' : 'cheque');
     const total = pays.filter(p => kindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);   // GST is not part of the total
     $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) + ' (without GST)' : '');
+    /* summary: Total = Advance + DD / Cheque; GST's stamp duty share and invoice amount are shown on their own, never added */
+    const of = k => pays.filter(p => kindOf(p) === k), sum = (list, key) => list.reduce((a, p) => a + (p[key] || 0), 0);
+    const cnt = n => n + ' payment' + (n === 1 ? '' : 's'), adv = of('advance'), chq = of('cheque'), gst = of('gst');
+    $('paySum').innerHTML = `<div class="s-tot"><small>Total amount</small><b>${esc(money(total) || '₹0')}</b><i>Advance + DD / Cheque · GST not included</i></div>`
+      + `<div class="s-adv"><small>Advance</small><b>${esc(money(sum(adv, 'amount')) || '₹0')}</b><i>${cnt(adv.length)}</i></div>`
+      + `<div class="s-chq"><small>DD / Cheque</small><b>${esc(money(sum(chq, 'amount')) || '₹0')}</b><i>${cnt(chq.length)}</i></div>`
+      + `<div class="s-gst"><small>GST · shown only, not added</small><div class="two"><span><em>Stamp duty share</em><b>${esc(money(sum(gst, 'stampDuty')) || '₹0')}</b></span><span><em>GST invoice</em><b>${esc(money(sum(gst, 'invoiceAmount')) || '₹0')}</b></span></div><i>${cnt(gst.length)}</i></div>`;
     $('payList').innerHTML = pays.map(p => { const k = kindOf(p); return `<div class="pay">
       <div><span class="pk-tag k-${k}">${KIND[k]}</span><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode ? p.mode + (p.reference ? ' no. ' + p.reference : '') : '', p.invoiceNumber ? 'GST invoice no. ' + p.invoiceNumber : ''].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
       <div class="amt">${k === 'gst' && (p.stampDuty != null || p.invoiceAmount != null)
         ? `<small>Stamp duty share: <b>${esc(money(p.stampDuty || 0))}</b></small><small>GST invoice amount: <b>${esc(money(p.invoiceAmount || 0))}</b></small>`
-        : `<span class="tot" style="border:0;margin:0;padding:0"><i>${k === 'advance' ? 'Total amount' : 'Amount'}</i>${esc(money(p.amount))}</span>`}</div>
+        : `<span class="tot" style="border:0;margin:0;padding:0"><i>${k === 'advance' ? 'Advance amount' : 'DD / Cheque amount'}</i>${esc(money(p.amount))}</span>`}</div>
     </div>`; }).join('');
     $('paySec').hidden = false;
   }
