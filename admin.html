@@ -1839,7 +1839,7 @@
             <div class="fields">
               <div class="field"><label for="sh-title">Title *</label><input id="sh-title" maxlength="200" placeholder="e.g. Layout approval plan"></div>
               <div class="field"><label for="sh-docproject">File under project</label><select id="sh-docproject"></select></div>
-              <div class="field full"><label for="sh-file">File *</label><input id="sh-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="hint">PDF, JPG, PNG, WEBP, Word or Excel, up to 25 MB. Investors can view PDFs and images in their portal.</span></div>
+              <div class="field full"><label for="sh-file">File *</label><input id="sh-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="hint">PDF, JPG, PNG, WEBP, Word or Excel, up to 50 MB. Investors can view PDFs and images in their portal.</span></div>
             </div>
           </section>
 
@@ -2135,7 +2135,7 @@
       <div class="fields">
         <div class="field"><label for="up-title">Title *</label><input id="up-title" maxlength="200" placeholder="e.g. Sale agreement"></div>
         <div class="field"><label for="up-project">Project</label><select id="up-project"></select></div>
-        <div class="field full"><label for="up-file">File * (PDF or image is best, up to 25 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="up-hint">Investors can <b>view</b> PDFs and images in their portal but cannot download them. Word/Excel files are kept for admins only.</span></div>
+        <div class="field full"><label for="up-file">File * (PDF or image is best, up to 50 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="up-hint">Investors can <b>view</b> PDFs and images in their portal but cannot download them. Word/Excel files are kept for admins only.</span></div>
       </div>
       <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit" id="upBtn">Upload</button><span class="up-status" id="upStatus"></span></div>
       <div class="upbar" id="upBar" hidden><div class="upbar-t"><span class="upbar-l"></span><b class="upbar-p">0%</b></div><div class="upbar-track"><span></span></div></div>
@@ -4030,7 +4030,7 @@ $('shForm').addEventListener('submit', async e => {
   if (!title || !f) return flash('Add a title and choose a file.', 'err');
   const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return flash('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
-  if (f.size > 25 * 1024 * 1024) return flash('Files must be smaller than 25 MB.', 'err');
+  if (f.size > 50 * 1024 * 1024) return flash('Files must be smaller than 50 MB.', 'err');
   if (!confirm(`Share "${title}" with ${people.length} investor${people.length === 1 ? '' : 's'}?\n\n${people.slice(0, 12).map(u => '• ' + u.name).join('\n')}${people.length > 12 ? '\n…and ' + (people.length - 12) + ' more' : ''}`)) return;
   const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, title, fileName: f.name, contentType, size: f.size };
   $('shBtn').disabled = true; note($('secNotice'), ''); shBusy = true;
@@ -5094,7 +5094,7 @@ $('upForm').addEventListener('submit', async e => {
   if (!title || !f) return dwNote('Add a title and choose a file.', 'err');
   const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return dwNote('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
-  if (f.size > 25 * 1024 * 1024) return dwNote('Files must be smaller than 25 MB.', 'err');
+  if (f.size > 50 * 1024 * 1024) return dwNote('Files must be smaller than 50 MB.', 'err');
 
   const meta = { userId: current.id, projectId: $('up-project').value || null, title, fileName: f.name, contentType, size: f.size };
   $('upBtn').disabled = true; dwNote('');

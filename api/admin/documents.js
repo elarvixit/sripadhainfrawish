@@ -22,7 +22,7 @@ export const ALLOWED_TYPES = {
   'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
   'application/vnd.ms-excel': 'xls', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
 };
-const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_SHARE = 300;   // investors per shared document
 const DOC_COLS = `id,title,file_name,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)`;
 
@@ -112,7 +112,7 @@ export default withErrors(async function handler(req, res) {
   const title = clean(b.title, 200), contentType = clean(b.contentType, 120), size = Number(b.size) || 0;
   if (!title) return send(res, 400, { error: 'Give the document a title.' });
   if (!ALLOWED_TYPES[contentType]) return send(res, 400, { error: 'Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.' });
-  if (size <= 0 || size > MAX_BYTES) return send(res, 400, { error: 'Files must be smaller than 25 MB.' });
+  if (size <= 0 || size > MAX_BYTES) return send(res, 400, { error: 'Files must be smaller than 50 MB.' });
 
   // one document shared with many investors
   if (b.step === 'bulk-start' || b.step === 'bulk-finish') {
