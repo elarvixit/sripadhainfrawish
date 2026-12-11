@@ -59,6 +59,12 @@
   .tag.st-upcoming{background:#f3ead9}.tag.st-ongoing{background:#e3ecdc;color:#4c7a3c;border-color:#bcd2b3}.tag.st-completed{background:#e6e9f0;color:#1f3b6c;border-color:#c2cbe0}
   .pill-warn{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2e;background:#f6ecdd;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
   .pill-off{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8a3f3f;background:#f3e1e1;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+  .dw-fam{border:1px solid rgba(27,23,18,.14);border-radius:10px;background:#fbf8f1;padding:6px 14px}
+  .dw-fam > div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed rgba(27,23,18,.12);font-size:.86rem}
+  .dw-fam > div:last-child{border-bottom:0}
+  .dw-fam span{color:#8a7d6b;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+  .dw-fam b{font-weight:500;text-align:right}
+  .dw-fam-none{margin:8px 0;font-size:.82rem;color:#8a7d6b}
   .upbar{margin-top:14px;padding:12px 14px;border:1px solid rgba(138,90,46,.2);border-radius:12px;background:#fcf8f0}
   .upbar[hidden]{display:none}
   .upbar-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;color:#5b4128;margin-bottom:8px}
@@ -2112,6 +2118,7 @@
       <div class="field"><label for="dw-area">Total area</label><input id="dw-area" maxlength="60" placeholder="e.g. 5400"></div>
       <div class="field"><label for="dw-aadhaar">Aadhaar number</label><input id="dw-aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"></div>
       <div class="field"><label for="dw-pan">PAN</label><input id="dw-pan" maxlength="10" autocomplete="off"></div>
+      <div class="field full"><label>Family details (filled in by the investor)</label><div class="dw-fam" id="dwFam"></div></div>
       <div class="field full dw-cofield"><label for="dw-co">Co-investors, project by project</label>
         <div class="co-pick"><select id="dw-coproj" aria-label="Project for these co-investors"></select><span class="co-sum" id="dwCoSum"></span></div>
         <input id="dw-co" maxlength="1500" placeholder="Investor IDs for this project, e.g. SIW02, SIW03">
@@ -4539,6 +4546,15 @@ const dwNote = (msg, kind = 'ok') => note($('dwNotice'), msg, kind);
 function closeDrawer(){ $('drawer').hidden = true; $('drawerBg').hidden = true; document.body.style.overflow = ''; current = null; }
 /* unsaved changes: every field remembers its value when the window opens; changed fields are marked,
    the Save bar at the bottom lights up, and closing asks first so nothing is lost by mistake */
+/* family details the investor filled in after their first sign-in (read only here) */
+function dwFamFill(u){
+  const f = u.family, d = v => { if (!v) return "—"; const x = new Date(v + "T00:00:00"); return isNaN(x) ? v : x.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); };
+  const row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  $("dwFam").innerHTML = !f ? '<p class="dw-fam-none">Not filled in yet. The investor is asked for these after they set their own password.</p>'
+    : row("Date of birth", d(f.dob))
+      + (f.married && f.spouse ? row("Spouse", esc(f.spouse.name) + " · " + d(f.spouse.dob)) : row("Married", "No"))
+      + (f.children && f.children.length ? f.children.map((c, i) => row("Child " + (i + 1), esc(c.name) + " · " + d(c.dob))).join("") : row("Children", "None"));
+}
 const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects'];
 let dwBase = {};
 const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : String($(id).value).trim();
@@ -4604,6 +4620,7 @@ function openDrawer(id){
   $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : u.loginWith ? 'Signs in with ' + (investors.find(x => x.id === u.loginWith)?.name || 'another investor') + '’s login' : 'No mobile number: cannot sign in yet'} · ${u.loginWith ? 'shown in that investor’s portal' : u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
+  dwFamFill(u);
   $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || '';
   $('dw-active').checked = u.active;
   // sharing a login: offered when it is switched on (SQL 014) and nobody else signs in through this investor

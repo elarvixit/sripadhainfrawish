@@ -12,6 +12,8 @@ export default withErrors(async function handler(req, res) {
 
   const profile = { name: u.name, mobile: u.mobile, email: u.email, surveyNumber: u.survey_number || null, mustReset: u.mustReset };
   if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
+  // family details (migration 018): asked once after the first sign-in; until 018 is run nothing is asked
+  try { const [f] = await db('GET', `${T_USERS}?select=family&id=eq.${u.id}`); profile.needsFamily = !f?.family; } catch { profile.needsFamily = false; }
 
   // this login may also show other investors (a husband and wife on one mobile number)
   const people = [u, ...(await sharedWith(u))], shared = people.length > 1;

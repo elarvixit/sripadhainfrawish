@@ -71,6 +71,14 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .foot{display:flex;justify-content:space-between;font-size:12px;color:#A99D8C;border-top:1px solid var(--line);padding-top:18px}
 .foot a{color:#A99D8C;font-weight:400}
 .newinv{margin-top:26px;padding:16px 18px;border:1px dashed #D8CBB2;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.4)}
+.fld.dt label{top:9px!important;transform:none!important;font-size:10px!important;letter-spacing:.2em!important}
+.fld input[type=date]{min-height:58px;color:var(--ink)}
+.fam-chk{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;font-size:15px;color:var(--ink);transition:border-color .25s,background .25s}
+.fam-chk:has(input:checked){border-color:#B8925A;background:#fbf6ec}
+.fam-chk input{width:20px;height:20px;accent-color:#8A6A3F;margin:0;flex:none}
+.fam-grp{padding:16px 16px 2px;margin:-8px 0 16px;border:1px dashed rgba(184,146,90,.55);border-top:0;border-radius:0 0 4px 4px;background:rgba(251,246,236,.6)}
+.fam-grp[hidden]{display:none}
+.kid-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8A6A3F;font-weight:600;margin:4px 0 10px}
 .pw-rules{font-size:12.5px;color:var(--muted);margin:-6px 0 22px}
 .grip{display:none}
 
@@ -223,14 +231,8 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
       <button type="button" class="grip" aria-label="Slide the form up"></button>
       <div class="eyebrow">First sign-in</div>
       <h2 class="serif">Set your <i>password.</i></h2>
-      <p class="sub">For your security, choose your own password. Enter the one shared with you, then your new one. The shared one will stop working.</p>
+      <p class="sub">For your security, choose your own password. The one shared with you will stop working.</p>
       <div class="m-note" id="note2" role="status"><b></b><span></span></div>
-      <div class="fld">
-        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.500 19 4M16 7l2.500 2.500M13.500 9.500l2 2"/></svg>
-        <label for="np0">Old password (shared with you)</label>
-        <input id="np0" type="password" autocomplete="current-password">
-        <svg class="eye" viewBox="0 0 24 24" role="button" aria-label="Show or hide password" tabindex="0"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      </div>
       <div class="fld">
         <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
         <label for="np1">New password</label>
@@ -244,6 +246,27 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
       </div>
       <p class="pw-rules">At least 8 characters, with letters and numbers.</p>
       <button class="btn" type="submit" id="go2"></button>
+    </form>
+
+    <!-- AFTER THE PASSWORD: FAMILY DETAILS (asked once) -->
+    <form class="form" id="family" novalidate hidden>
+      <button type="button" class="grip" aria-label="Slide the form up"></button>
+      <div class="eyebrow">One last step</div>
+      <h2 class="serif">About your <i>family.</i></h2>
+      <p class="sub">Please share these details once. Only our team can see them.</p>
+      <div class="m-note" id="note3" role="status"><b></b><span></span></div>
+      <div class="fld dt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label for="fb-dob">Your date of birth (original)</label><input id="fb-dob" type="date"></div>
+      <label class="fam-chk"><input type="checkbox" id="fb-married"><span>I am married</span></label>
+      <div class="fam-grp" id="fbSpouse" hidden>
+        <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg><label for="fb-sname">Spouse name</label><input id="fb-sname" maxlength="100" autocomplete="off"></div>
+        <div class="fld dt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label for="fb-sdob">Spouse date of birth</label><input id="fb-sdob" type="date"></div>
+      </div>
+      <label class="fam-chk"><input type="checkbox" id="fb-kids"><span>I have children</span></label>
+      <div class="fam-grp" id="fbKids" hidden>
+        <div class="fld"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19.5c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5M14.5 15c.8-.6 1.6-.9 2.5-.9 2 0 3.5 1.4 4 4"/></svg><label for="fb-kcount">Number of children</label><input id="fb-kcount" type="number" inputmode="numeric" min="1" max="15"></div>
+        <div id="fbKidList"></div>
+      </div>
+      <button class="btn" type="submit" id="go3"></button>
     </form>
 
     <div class="foot"><span>© <span id="yr"></span> Sripadha Infrawish</span><span>Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></span></div>
@@ -381,7 +404,7 @@ $('#signin').addEventListener('submit', async e => {
     firstPassword = password; pwIn.value = ''; busy(go, false);
     return showSetPassword();
   }
-  location.replace('/portal');
+  afterSignIn();
 });
 
 /* ---------- first sign-in: set own password ---------- */
@@ -389,26 +412,80 @@ const go2 = $('#go2'); setBtn(go2, 'Save & continue');
 function showSetPassword(){
   $('#signin').hidden = true; $('#setpw').hidden = false;
   enter([...$('#setpw').children]);
-  $('#np0').value = ''; $('#np0').focus();
+  $('#np1').value = ''; $('#np1').focus();
 }
 $('#setpw').addEventListener('submit', async e => {
   e.preventDefault(); if (go2.classList.contains('m-busy')) return;
   note($('#note2'), '');
-  const old = $('#np0').value, a = $('#np1').value, b = $('#np2').value;
-  if (!old.trim()) return showErr($('#np0').closest('.fld'), 'Enter the password that was shared with you.');
+  // the password shared with them was typed on the sign-in step a moment ago; the server checks it again
+  const old = firstPassword, a = $('#np1').value, b = $('#np2').value;
   if (a.length < 8 || !/[A-Za-z]/.test(a) || !/[0-9]/.test(a)) return showErr($('#np1').closest('.fld'), 'Use at least 8 characters, with letters and numbers.');
   if (a !== b) return showErr($('#np2').closest('.fld'), 'The passwords do not match.');
-  if (a === old.trim()) return showErr($('#np1').closest('.fld'), 'Choose a new password, different from the old one.');
+  if (old && a === old.trim()) return showErr($('#np1').closest('.fld'), 'Choose a new password, different from the old one.');
   if (!firstPassword) { $('#setpw').hidden = true; $('#signin').hidden = false; return note($('#note'), 'Please sign in again with the password shared with you.'); }
   busy(go2, true, 'Saving');
   const r = await api('/api/user/password', { current: old, next: a });
   if (!r.ok) {
     busy(go2, false);
-    if (r.status === 401 && /current password/i.test(r.data.error || '')) return showErr($('#np0').closest('.fld'), 'That is not the password shared with you. Check it and try again.');
     if (r.status === 401) { $('#setpw').hidden = true; $('#signin').hidden = false; firstPassword = ''; return note($('#note'), 'Please sign in again with the password shared with you.'); }
     return note($('#note2'), r.data.error || 'Could not save your password.', 'err');
   }
   firstPassword = '';
+  afterSignIn();
+});
+
+/* ---------- family details: asked once, after the password ---------- */
+const go3 = $('#go3'); setBtn(go3, 'Save & continue');
+const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+$$('#family input[type=date]').forEach(i => { i.max = today; i.min = '1900-01-01'; });
+async function afterSignIn(){
+  const r = await api('/api/user/family');
+  if (r.ok && r.data.needed) return showFamily();
+  location.replace('/portal');
+}
+function showFamily(){
+  $('#signin').hidden = true; $('#setpw').hidden = true; $('#family').hidden = false;
+  enter([...$('#family').children]);
+  $('#fb-dob').focus();
+}
+$('#fb-married').addEventListener('change', e => { $('#fbSpouse').hidden = !e.target.checked; if (e.target.checked) $('#fb-sname').focus(); });
+$('#fb-kids').addEventListener('change', e => { $('#fbKids').hidden = !e.target.checked; if (e.target.checked) { if (!$('#fb-kcount').value) $('#fb-kcount').value = 1; sync($('#fb-kcount')); kidRows(); $('#fb-kcount').focus(); } });
+// one name and one date of birth for each child; what was typed stays when the number changes
+function kidRows(){
+  const n = Math.max(0, Math.min(15, parseInt($('#fb-kcount').value, 10) || 0)), box = $('#fbKidList');
+  const have = $$('.kid', box);
+  for (let i = have.length; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'kid';
+    d.innerHTML = `<div class="kid-h">Child ${i + 1}</div>
+      <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg><label for="fb-kn${i}">Child ${i + 1} name</label><input id="fb-kn${i}" maxlength="100" autocomplete="off"></div>
+      <div class="fld dt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label for="fb-kd${i}">Child ${i + 1} date of birth</label><input id="fb-kd${i}" type="date" min="1900-01-01" max="${today}"></div>`;
+    box.appendChild(d);
+  }
+  have.slice(n).forEach(d => d.remove());
+}
+$('#fb-kcount').addEventListener('input', kidRows);
+$('#family').addEventListener('submit', async e => {
+  e.preventDefault(); if (go3.classList.contains('m-busy')) return;
+  note($('#note3'), '');
+  const dob = $('#fb-dob').value, need = (id, msg) => { if (!$('#' + id).value.trim()) { showErr($('#' + id).closest('.fld'), msg); return true; } };
+  if (!dob) return showErr($('#fb-dob').closest('.fld'), 'Enter your date of birth.');
+  const body = { dob, married: $('#fb-married').checked, spouse: null, children: [] };
+  if (body.married) {
+    if (need('fb-sname', "Enter your spouse's name.") || need('fb-sdob', "Enter your spouse's date of birth.")) return;
+    body.spouse = { name: $('#fb-sname').value.trim(), dob: $('#fb-sdob').value };
+  }
+  if ($('#fb-kids').checked) {
+    const n = parseInt($('#fb-kcount').value, 10) || 0;
+    if (n < 1) return showErr($('#fb-kcount').closest('.fld'), 'Enter how many children you have.');
+    for (let i = 0; i < n; i++) {
+      if (need('fb-kn' + i, `Enter the name of child ${i + 1}.`) || need('fb-kd' + i, `Enter the date of birth of child ${i + 1}.`)) return;
+      body.children.push({ name: $('#fb-kn' + i).value.trim(), dob: $('#fb-kd' + i).value });
+    }
+  }
+  busy(go3, true, 'Saving');
+  const r = await api('/api/user/family', body);
+  if (r.status === 401) { busy(go3, false); $('#family').hidden = true; $('#signin').hidden = false; return note($('#note'), 'Please sign in again.'); }
+  if (!r.ok && r.status !== 503) { busy(go3, false); return note($('#note3'), r.data.error || 'Could not save these details. Please try again.', 'err'); }
   location.replace('/portal');
 });
 
@@ -437,7 +514,7 @@ const params = new URLSearchParams(location.search);
 if (params.get('role') === 'admin') return location.replace('/admin');   // old admin link
 setRole('user', true);
 if (params.get('signedout')) note($('#note'), 'You have been signed out.', 'ok');
-api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else location.replace('/portal'); } });
+api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else if (r.data.needsFamily) showFamily(); else location.replace('/portal'); } });
 })();
 </script>
 <script src="/assets/app-shell.js" defer></script>

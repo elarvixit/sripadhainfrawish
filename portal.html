@@ -434,7 +434,7 @@ function gmLinks(p, verb = 'open in'){
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
-  if (!r.ok || r.data.mustReset) return location.replace('/login');
+  if (!r.ok || r.data.mustReset || r.data.needsFamily) return location.replace('/login');
   const me = r.data;
   $('who').textContent = me.name; $('whoI').textContent = (me.name.trim()[0] || '?');
   $('greet').innerHTML = 'Welcome, <em>' + esc((me.name.replace(/^\s*((mr|mrs|ms|miss|dr|smt|sri|shri|kum)\b\.?\s*)+/i, '').trim() || me.name).split(' ')[0]) + '.</em>';   // "MR. RAVI KUMAR" → "RAVI"

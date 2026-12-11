@@ -24,6 +24,16 @@ import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, D
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
 
+/* family details live in their own column (migration 018), read separately so the page works before 018 is run */
+async function addFamily(rows, one){
+  if (!rows.length) return rows;
+  try {
+    const f = await db('GET', `${T_USERS}?select=id,family&${one ? 'id=eq.' + rows[0].id : 'env=eq.' + DATA_ENV + '&family=not.is.null'}`);
+    const m = Object.fromEntries(f.map(x => [x.id, x.family]));
+    rows.forEach(r => { r.family = m[r.id] || null; });
+  } catch { /* 018 not run yet */ }
+  return rows;
+}
 function shape(u) {
   return {
     id: u.id, name: u.name, mobile: u.mobile, email: u.email, notes: u.notes, surveyNumber: u.survey_number, active: u.active,
@@ -32,7 +42,8 @@ function shape(u) {
     mustChangePassword: !u.password_set_at, passwordSetAt: u.password_set_at,
     lastLoginAt: u.last_login_at, createdAt: u.created_at, deletedAt: u.deleted_at || null,
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
-    documents: u[T_DOCUMENTS]?.[0]?.count || 0
+    documents: u[T_DOCUMENTS]?.[0]?.count || 0,
+    family: u.family || null                         // filled in by the investor after their first sign-in (migration 018)
   };
 }
 
@@ -227,6 +238,7 @@ export default withErrors(async function handler(req, res) {
     const deleted = !!req.query?.deleted;
     const rows = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
     const links = await loginLinks();
+    await addFamily(rows);
     return send(res, 200, { items: rows.map(r => ({ ...shape(r), loginWith: links.map[r.id] || null })), sharedLogin: links.on });
   }
 
@@ -336,6 +348,7 @@ export default withErrors(async function handler(req, res) {
     }
     if (Array.isArray(b.projectIds)) await setTags(id, b.projectIds);
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${id}`);
+    await addFamily([full], true);
     return send(res, 200, { item: { ...shape(full), loginWith: (await loginLinks()).map[id] || null } });
   }
 
