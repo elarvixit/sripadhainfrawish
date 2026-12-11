@@ -2939,13 +2939,13 @@ function payVisible(){
   });
 }
 function renderPayments(){
-  const rows = payVisible(), total = rows.reduce((a, p) => a + (p.amount || 0), 0);
+  const rows = payVisible(), total = rows.filter(p => payKindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);
   const byKind = k => rows.filter(p => payKindOf(p) === k), kSum = k => byKind(k).reduce((a, p) => a + (p.amount || 0), 0);
   const people = new Set(rows.map(p => p.userId)).size;
   $('payTop').hidden = !payItems.length;
-  $('payTop').innerHTML = `<div class="ps gold"><small>Total amount${$('payFilter').value ? ' · ' + esc($('payFilter').value) : ''}</small><b>${esc(payMoney(total) || '₹0')}</b><i>${rows.length} payment${rows.length === 1 ? '' : 's'} · ${people} investor${people === 1 ? '' : 's'}</i></div>` +
+  $('payTop').innerHTML = `<div class="ps gold"><small>Total amount${$('payFilter').value ? ' · ' + esc($('payFilter').value) : ''}</small><b>${esc(payMoney(total) || '₹0')}</b><i>Advance + DD / Cheque · GST not included · ${people} investor${people === 1 ? '' : 's'}</i></div>` +
     ['advance', 'cheque', 'gst'].map(k => `<div class="ps k-${k}"><small>${PAY_KIND_NAME[k]}</small><b>${esc(payMoney(kSum(k)) || '₹0')}</b><i>${byKind(k).length} payment${byKind(k).length === 1 ? '' : 's'}</i></div>`).join('');
-  $('payCount').textContent = !payItems.length ? '' : `${rows.length === payItems.length ? rows.length : rows.length + ' of ' + payItems.length} payment${payItems.length === 1 ? '' : 's'}` + (total ? ' · ' + payMoney(total) + ' in total' : '');
+  $('payCount').textContent = !payItems.length ? '' : `${rows.length === payItems.length ? rows.length : rows.length + ' of ' + payItems.length} payment${payItems.length === 1 ? '' : 's'}` + (total ? ' · ' + payMoney(total) + ' in total (without GST)' : '');
   if (!rows.length) {
     $('payList').innerHTML = `<div class="empty">${payItems.length ? 'No payments match.' : 'No payments yet.<br>Click <b>+ Add payment</b> at the top right to record the first one.'}</div>`;
     return;
@@ -2970,7 +2970,7 @@ function renderPayments(){
 /* ---- the Add payment pop-up (same look as Add investor) ---- */
 const payPicked = new Set();
 let payDone = false;
-const payPaidSoFar = (uid, sv) => { const mine = payItems.filter(p => p.userId === uid && (!sv || p.surveyNumber === sv)); return { n: mine.length, total: mine.reduce((a, p) => a + (p.amount || 0), 0) }; };
+const payPaidSoFar = (uid, sv) => { const mine = payItems.filter(p => p.userId === uid && (!sv || p.surveyNumber === sv)); return { n: mine.length, total: mine.filter(p => payKindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0) }; };
 const payInitials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const payProjects = u => (u.projectIds || []).map(projectName).filter(Boolean);
 /* Add payment: the project is chosen first, then only that project's survey numbers and investors are offered */

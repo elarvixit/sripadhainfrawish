@@ -542,10 +542,10 @@ async function load(){
   const pays = me.payments || [];
   if (pays.length) {
     const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
-    const total = pays.reduce((a, p) => a + (p.amount || 0), 0);
-    $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) : '');
     const KIND = { advance: 'Advance', cheque: 'DD / Cheque', gst: 'GST' };
     const kindOf = p => p.kind || (p.stampDuty != null || p.invoiceAmount != null ? 'gst' : ['Online', 'Bank transfer'].includes(p.mode) ? 'advance' : 'cheque');
+    const total = pays.filter(p => kindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);   // GST is not part of the total
+    $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) + ' (without GST)' : '');
     $('payList').innerHTML = pays.map(p => { const k = kindOf(p); return `<div class="pay">
       <div><span class="pk-tag k-${k}">${KIND[k]}</span><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode ? p.mode + (p.reference ? ' no. ' + p.reference : '') : '', p.invoiceNumber ? 'GST invoice no. ' + p.invoiceNumber : ''].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
       <div class="amt">${k === 'gst' && (p.stampDuty != null || p.invoiceAmount != null)
