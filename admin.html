@@ -436,7 +436,15 @@
   .ps.gold small{color:#c8a978}.ps.gold b{color:#fff}
   /* payments table: tighter so the amount columns fit without sideways scrolling */
   #payList .dtable th{white-space:normal;padding:12px 12px;line-height:1.35;vertical-align:bottom}
-  #payList .dtable td{padding:16px 12px}
+  #payList .dtable td{padding:16px 10px}
+  #payList .dtable th{padding-left:10px;padding-right:10px}
+  #payList .dtable td[data-l="Investor"]{width:170px;max-width:170px}
+  #payList .dtable td[data-l="Investor"] .nm{white-space:normal}
+  #payList .dtable td[data-l="Remarks"]{max-width:140px}
+  #payList .tot-c{color:#2f5e22;font-weight:600}
+  #payList .pay-foot td{background:#f3ece0;border-top:2px solid #d8c7a6;font-weight:500;padding-top:14px;padding-bottom:14px}
+  #payList .pay-foot b{display:block;font-size:.95rem}
+  #payList .muted-amt{color:var(--muted);font-weight:400}
   #payList .dtable th:first-child,#payList .dtable td:first-child{padding-left:20px}
   .ps-two{display:flex;gap:18px;flex-wrap:wrap}
   .ps-two span{display:flex;flex-direction:column}
@@ -466,7 +474,7 @@
   .pk-pill.k-advance{background:#e8eef8;color:#1f3b6c}
   .pk-pill.k-cheque{background:#e6f0e1;color:#3f6a2f}
   .pk-pill.k-gst{background:#f8eadf;color:#9a5427}
-  #payList td[data-l="Investor"]{min-width:210px}
+  #payList td[data-l="Investor"]{min-width:150px}
   .ps.k-advance{border-top:3px solid #3e64a8}.ps.k-cheque{border-top:3px solid #5d8f49}.ps.k-gst{border-top:3px solid #b46a3c}
   .pay-names{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;background:#fcfaf5}
   .pay-names label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:300;margin:0}
@@ -2960,7 +2968,7 @@ function renderPayments(){
     return;
   }
   const cash = n => n == null ? '<span class="sub2">—</span>' : esc(payMoney(n));
-  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Type</th><th>Paid by</th><th>Advance amount</th><th>DD / Cheque amount</th><th>Stamp duty share</th><th>GST invoice</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
+  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Type</th><th>Paid by</th><th>Advance amount</th><th>DD / Cheque amount</th><th>Stamp duty share</th><th>GST invoice</th><th>Total amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
     const u = payUser(p.userId), k = payKindOf(p);
     return `<tr>
       <td class="when-d" data-l="Payment date">${esc(payDay(p.paidOn))}</td>
@@ -2972,10 +2980,20 @@ function renderPayments(){
       <td data-l="DD / Cheque amount">${k === 'cheque' ? `<span class="amt">${cash(p.amount)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Stamp duty share"><span style="white-space:nowrap">${cash(p.stampDuty)}</span></td>
       <td data-l="GST invoice"><span style="white-space:nowrap">${cash(p.invoiceAmount)}</span>${p.invoiceNumber ? `<span class="sub2">No. ${esc(p.invoiceNumber)}</span>` : ''}</td>
+      <td data-l="Total amount">${k === 'gst' ? '<span class="sub2">—</span>' : `<span class="amt tot-c">${cash(p.amount)}</span>`}</td>
       <td data-l="Remarks">${p.remarks ? esc(p.remarks) : '<span class="sub2">—</span>'}</td>
       <td class="ta-r"><button type="button" class="del icon-del" data-paydel="${esc(p.id)}" data-name="${esc(u ? u.name : 'this investor')}" title="Delete" aria-label="Delete this payment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>
     </tr>`;
-  }).join('') + '</tbody></table>';
+  }).join('') + '</tbody>' + (() => {
+    const sumK = (k, key) => rows.filter(p => payKindOf(p) === k).reduce((a, p) => a + (p[key] || 0), 0);
+    const m = v => esc(payMoney(v) || '₹0');
+    return `<tfoot><tr class="pay-foot"><td colspan="5"><b>Total</b><span class="sub2">${rows.length} payment${rows.length === 1 ? '' : 's'} shown · GST not added</span></td>
+      <td data-l="Advance amount"><span class="amt">${m(sumK('advance', 'amount'))}</span></td>
+      <td data-l="DD / Cheque amount"><span class="amt">${m(sumK('cheque', 'amount'))}</span></td>
+      <td data-l="Stamp duty share"><span class="amt muted-amt">${m(sumK('gst', 'stampDuty'))}</span></td>
+      <td data-l="GST invoice"><span class="amt muted-amt">${m(sumK('gst', 'invoiceAmount'))}</span></td>
+      <td data-l="Total amount"><span class="amt tot-c">${m(total)}</span></td><td></td><td></td></tr></tfoot>`;
+  })() + '</table>';
 }
 /* ---- the Add payment pop-up (same look as Add investor) ---- */
 const payPicked = new Set();
@@ -3162,15 +3180,15 @@ $('payCsv').addEventListener('click', async () => {
     [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(u => {
       const mine = payItems.filter(p => p.surveyNumber === sv && p.userId === u.id).sort((a, b) => String(a.paidOn).localeCompare(String(b.paidOn)));
       const n = v => v == null ? '' : v;
-      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', '', '', '', '', '', 'No payment recorded']);
-      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, PAY_KIND_NAME[payKindOf(p)], payDay(p.paidOn), p.mode, p.reference, payKindOf(p) === 'advance' ? n(p.amount) : '', payKindOf(p) === 'cheque' ? n(p.amount) : '', n(p.stampDuty), p.invoiceNumber, n(p.invoiceAmount), p.remarks]));
+      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', '', '', '', '', '', '', 'No payment recorded']);
+      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, PAY_KIND_NAME[payKindOf(p)], payDay(p.paidOn), p.mode, p.reference, payKindOf(p) === 'advance' ? n(p.amount) : '', payKindOf(p) === 'cheque' ? n(p.amount) : '', n(p.stampDuty), p.invoiceNumber, n(p.invoiceAmount), payKindOf(p) === 'gst' ? '' : n(p.amount), p.remarks]));
     });
   });
   if (!out.length) return note($('payNotice'), 'There is nothing to export.', 'err');
   const btn = $('payCsv'); btn.disabled = true; note($('payNotice'), '');
   try {
     for (const src of LIBS.xlsx) await loadLib(src);
-    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment type', 'Payment date', 'Paid by', 'Cheque / DD / UTR number', 'Advance amount', 'DD / Cheque amount', 'Stamp duty share', 'GST invoice number', 'GST invoice amount', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
+    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment type', 'Payment date', 'Paid by', 'Cheque / DD / UTR number', 'Advance amount', 'DD / Cheque amount', 'Stamp duty share', 'GST invoice number', 'GST invoice amount', 'Total amount', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
     const fitted = fitExcelCols(aoa);
