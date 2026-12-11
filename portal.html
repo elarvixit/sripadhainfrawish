@@ -549,7 +549,7 @@ async function load(){
     $('payList').innerHTML = pays.map(p => { const k = kindOf(p); return `<div class="pay">
       <div><span class="pk-tag k-${k}">${KIND[k]}</span><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode ? p.mode + (p.reference ? ' no. ' + p.reference : '') : '', p.invoiceNumber ? 'GST invoice no. ' + p.invoiceNumber : ''].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
       <div class="amt">${k === 'gst' && (p.stampDuty != null || p.invoiceAmount != null)
-        ? `<small>Stamp duty share: ${esc(money(p.stampDuty || 0))}</small><small>GST invoice amount: ${esc(money(p.invoiceAmount || 0))}</small><span class="tot"><i>Total amount</i>${esc(money(p.amount))}</span>`
+        ? `<small>Stamp duty share: <b>${esc(money(p.stampDuty || 0))}</b></small><small>GST invoice amount: <b>${esc(money(p.invoiceAmount || 0))}</b></small>`
         : `<span class="tot" style="border:0;margin:0;padding:0"><i>${k === 'advance' ? 'Total amount' : 'Amount'}</i>${esc(money(p.amount))}</span>`}</div>
     </div>`; }).join('');
     $('paySec').hidden = false;
