@@ -222,6 +222,20 @@
   .help p{font-size:.88rem;color:var(--muted)}
   .help .acts{display:flex;gap:10px;flex-wrap:wrap}
   @media(max-width:560px){.help{padding:22px 20px}.help .acts{width:100%}.help .acts .btn{flex:1}}
+  .fam-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 20px;max-width:640px}
+  .fam-card > div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+  .fam-card > div:last-child{border-bottom:0}
+  .fam-card span{color:var(--muted);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
+  .fam-card b{font-weight:500;text-align:right}
+  .fam-card .none{display:block;color:var(--muted);padding:16px 0;border:0}
+  #famSec .section-h{align-items:center}
+  .fam-modal{max-width:520px;max-height:92vh;overflow:auto}
+  .fam-chk{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:.95rem}
+  .fam-chk:has(input:checked){border-color:#b8925a;background:#fbf6ec}
+  .fam-chk input{width:19px;height:19px;accent-color:#8a5a2e;margin:0;flex:none}
+  .fam-grp{border:1px dashed rgba(184,146,90,.55);border-top:0;border-radius:0 0 8px 8px;padding:14px 14px 4px;background:rgba(251,246,236,.6)}
+  .fam-grp[hidden]{display:none}
+  .fam-kid-h{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#8a5a2e;font-weight:600;margin:12px 0 6px}
   .pw-modal-bg{position:fixed;inset:0;background:rgba(22,19,14,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
   .pw-modal{background:var(--bg);border-radius:12px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);max-width:440px;width:100%;padding:34px 30px}
   .viewer{position:fixed;inset:0;z-index:80;background:#1b1712;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
@@ -328,6 +342,13 @@
         <button type="button" class="btn btn-line btn-sm co-more" id="coMore" hidden></button>
       </div>
 
+      <!-- the investor's own family details: view, add or change them at any time -->
+      <div id="famSec" hidden>
+        <div class="section-h"><h2>Your <em>family.</em></h2><button type="button" class="btn btn-line btn-sm" id="famEdit">Edit details</button></div>
+        <p class="co-note">Your date of birth and your family's details. Only our team can see them.</p>
+        <div class="fam-card" id="famCard"></div>
+      </div>
+
       <!-- the same two upcoming projects as the pop-up on the home page -->
       <div class="section-h"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
       <div class="upc">
@@ -379,6 +400,31 @@
     <div class="viewer-tools"><button type="button" class="mv-sat" id="mvSat" hidden>Satellite</button><button type="button" id="mvOut" aria-label="Zoom out">−</button><span id="mvZoom">100%</span><button type="button" id="mvIn" aria-label="Zoom in">+</button><button type="button" class="vw-x" id="mvClose" aria-label="Close">×</button></div>
   </div>
   <div class="viewer-body" id="mvBody"><div class="mv-geo" id="mvGeo" hidden></div><div class="mv-stage" id="mvStage"><img id="mvImg" alt="Project map" draggable="false"><svg id="mvSvg" preserveAspectRatio="none"></svg></div></div>
+</div>
+
+<div class="pw-modal-bg" id="famModal" hidden>
+  <form class="pw-modal fam-modal" id="famForm" novalidate>
+    <div class="kicker">Your family</div>
+    <h2 style="font-size:2rem;margin-bottom:8px">Family <em>details.</em></h2>
+    <div class="notice" id="famNotice" hidden role="alert"></div>
+    <div class="fields" style="margin-top:16px">
+      <div class="field full"><label for="fm-dob">Your date of birth (original) *</label><input id="fm-dob" type="date"></div>
+    </div>
+    <label class="fam-chk"><input type="checkbox" id="fm-married"><span>I am married</span></label>
+    <div class="fam-grp fields" id="famSpouse" hidden>
+      <div class="field full"><label for="fm-sname">Spouse name *</label><input id="fm-sname" maxlength="100" autocomplete="off"></div>
+      <div class="field full"><label for="fm-sdob">Spouse date of birth *</label><input id="fm-sdob" type="date"></div>
+    </div>
+    <label class="fam-chk"><input type="checkbox" id="fm-kids"><span>I have children</span></label>
+    <div class="fam-grp" id="famKids" hidden>
+      <div class="fields"><div class="field full"><label for="fm-kcount">Number of children *</label><input id="fm-kcount" type="number" inputmode="numeric" min="1" max="15"></div></div>
+      <div id="famKidList"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
+      <button class="btn btn-solid btn-sm" type="submit" id="famSave">Save details</button>
+      <button class="btn btn-line btn-sm" type="button" id="famCancel">Cancel</button>
+    </div>
+  </form>
 </div>
 
 <div class="pw-modal-bg" id="pwModal" hidden>
@@ -490,6 +536,7 @@ async function load(){
   </article>`; }).join('') : '<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>No projects are linked to your account yet.</div>';
 
   nearby(me.projects);
+  loadFamily();
   renderFilters();
   renderDocs();
   const pays = me.payments || [];
@@ -965,6 +1012,77 @@ $('mapViewer').addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mapViewer').hidden) closeMap(); });
 
 $('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); location.replace('/login?signedout=1'); });
+
+/* ---------- your family: view, add or change (saved with /api/user/family) ---------- */
+let famData = null;
+const famDate = v => { if (!v) return '—'; const x = new Date(v + 'T00:00:00'); return isNaN(x) ? v : x.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const famToday = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+async function loadFamily(){
+  const r = await api('/api/user/family');
+  if (!r.ok || !('family' in r.data)) return;          // not available yet (database step not run)
+  famData = r.data.family; renderFamily(); $('famSec').hidden = false;
+}
+function renderFamily(){
+  const f = famData, row = (k, v) => '<div><span>' + k + '</span><b>' + v + '</b></div>';
+  $('famEdit').textContent = f ? 'Edit details' : 'Add details';
+  $('famCard').innerHTML = !f ? '<p class="none">Not added yet. Tap Add details to add your date of birth and your family.</p>'
+    : row('Your date of birth', famDate(f.dob))
+      + (f.married && f.spouse ? row('Spouse', esc(f.spouse.name) + ' · ' + famDate(f.spouse.dob)) : row('Married', 'No'))
+      + (f.children && f.children.length ? f.children.map((c, i) => row('Child ' + (i + 1), esc(c.name) + ' · ' + famDate(c.dob))).join('') : row('Children', 'None'));
+}
+function famKidRows(keep){
+  const n = Math.max(0, Math.min(15, parseInt($('fm-kcount').value, 10) || 0)), box = $('famKidList'), have = [...box.querySelectorAll('.fam-kid')];
+  for (let i = have.length; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'fam-kid';
+    d.innerHTML = '<div class="fam-kid-h">Child ' + (i + 1) + '</div><div class="fields"><div class="field full"><label for="fm-kn' + i + '">Child ' + (i + 1) + ' name *</label><input id="fm-kn' + i + '" maxlength="100" autocomplete="off"></div>'
+      + '<div class="field full"><label for="fm-kd' + i + '">Child ' + (i + 1) + ' date of birth *</label><input id="fm-kd' + i + '" type="date" min="1900-01-01" max="' + famToday + '"></div></div>';
+    if (keep && keep[i]) { d.querySelector('#fm-kn' + i).value = keep[i].name; d.querySelector('#fm-kd' + i).value = keep[i].dob; }
+    box.appendChild(d);
+  }
+  have.slice(n).forEach(d => d.remove());
+}
+$('famEdit').addEventListener('click', () => {
+  const f = famData || {};
+  say($('famNotice'), '');
+  ['fm-dob', 'fm-sdob'].forEach(id => { $(id).max = famToday; $(id).min = '1900-01-01'; });
+  $('fm-dob').value = f.dob || '';
+  $('fm-married').checked = !!f.married; $('famSpouse').hidden = !f.married;
+  $('fm-sname').value = f.spouse?.name || ''; $('fm-sdob').value = f.spouse?.dob || '';
+  const kids = f.children || [];
+  $('fm-kids').checked = kids.length > 0; $('famKids').hidden = !kids.length;
+  $('fm-kcount').value = kids.length || ''; $('famKidList').innerHTML = ''; famKidRows(kids);
+  $('famModal').hidden = false; $('fm-dob').focus();
+});
+$('famCancel').addEventListener('click', () => $('famModal').hidden = true);
+$('fm-married').addEventListener('change', e => { $('famSpouse').hidden = !e.target.checked; });
+$('fm-kids').addEventListener('change', e => { $('famKids').hidden = !e.target.checked; if (e.target.checked && !$('fm-kcount').value) { $('fm-kcount').value = 1; famKidRows(); } });
+$('fm-kcount').addEventListener('input', () => famKidRows());
+$('famForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const bad = (id, msg) => { say($('famNotice'), msg, 'err'); $(id).focus(); $('famForm').scrollTo({ top: 0, behavior: 'smooth' }); };
+  const body = { dob: $('fm-dob').value, married: $('fm-married').checked, spouse: null, children: [] };
+  if (!body.dob) return bad('fm-dob', 'Enter your date of birth.');
+  if (body.married) {
+    if ($('fm-sname').value.trim().length < 2) return bad('fm-sname', "Enter your spouse's name.");
+    if (!$('fm-sdob').value) return bad('fm-sdob', "Enter your spouse's date of birth.");
+    body.spouse = { name: $('fm-sname').value.trim(), dob: $('fm-sdob').value };
+  }
+  if ($('fm-kids').checked) {
+    const n = parseInt($('fm-kcount').value, 10) || 0;
+    if (n < 1) return bad('fm-kcount', 'Enter how many children you have.');
+    for (let i = 0; i < n; i++) {
+      if ($('fm-kn' + i).value.trim().length < 2) return bad('fm-kn' + i, 'Enter the name of child ' + (i + 1) + '.');
+      if (!$('fm-kd' + i).value) return bad('fm-kd' + i, 'Enter the date of birth of child ' + (i + 1) + '.');
+      body.children.push({ name: $('fm-kn' + i).value.trim(), dob: $('fm-kd' + i).value });
+    }
+  }
+  const btn = $('famSave'); btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await api('/api/user/family', body);
+  btn.disabled = false; btn.textContent = 'Save details';
+  if (r.status === 401) return location.replace('/login');
+  if (!r.ok) return say($('famNotice'), r.data.error || 'Could not save. Please try again.', 'err');
+  famData = body; renderFamily(); $('famModal').hidden = true;
+});
 
 $('pwBtn').addEventListener('click', () => { $('pwForm').reset(); say($('pwNotice'), ''); $('pwModal').hidden = false; $('pw-cur').focus(); });
 $('pwCancel').addEventListener('click', () => $('pwModal').hidden = true);
