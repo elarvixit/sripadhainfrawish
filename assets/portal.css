@@ -105,9 +105,9 @@ body.auth .notice{color:var(--ink-dark)}
 .p-actions .status.ok{color:var(--success)}
 .p-actions .status.err{color:var(--danger)}
 .loading{text-align:center;padding:80px 0;color:var(--muted);font-size:.9rem;letter-spacing:.08em;text-transform:uppercase}
-footer.p-footer{border-top:1px solid var(--line);padding:26px 0;font-size:.74rem;color:var(--muted);letter-spacing:.04em}
+footer.p-footer{border-top:1px solid var(--line);padding:26px 0;font-size:.88rem;font-weight:400;color:var(--ink-2);letter-spacing:.02em}
 footer.p-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 body.auth footer.p-footer{border-color:var(--line-dark);color:var(--muted-dark)}
-footer.p-footer a{color:var(--accent);text-decoration:none}
+footer.p-footer a{color:#6f4e22;font-weight:600;text-decoration:none}
 body.auth footer.p-footer a{color:var(--accent-soft)}
 footer.p-footer a:hover{text-decoration:underline}
