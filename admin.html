@@ -1104,7 +1104,10 @@
   .al-btn span{font-size:18px;letter-spacing:0}
   .al-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
   .al-btn:disabled{opacity:.7;cursor:wait}
-  .al-secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#A99D8C;margin-top:22px}
+  .al-foot{margin-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;font-weight:400;color:#2E2720;background:rgba(255,255,255,.72);border-radius:3px;padding:11px 14px}
+  .al-foot a{color:#6F4E22;font-weight:600}
+  .al-foot a:hover{text-decoration:underline}
+  .al-secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:400;color:#3F362B;margin-top:22px}
   .al-secure svg{width:15px;height:15px;fill:none;stroke:var(--g2);stroke-width:1.5}
   @media(max-width:900px){.al-in h1{font-size:52px}.al-in{left:44px}.al-logo{left:44px}}
   @media(max-width:760px){
@@ -1382,6 +1385,7 @@
       <button class="al-btn" type="submit">Sign in to admin <span aria-hidden="true">&rarr;</span></button>
       <div class="al-secure"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>Private, secure access for the Sripadha team</div>
     </form>
+    <div class="al-foot"><span>© <span id="alYear"></span> Sripadha Infrawish</span><span>Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></span></div>
   </div>
 </main>
 
@@ -2283,6 +2287,7 @@ async function boot(){
 })();
 
 /* ---------- login ---------- */
+$('alYear').textContent = new Date().getFullYear();
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.submitter || e.target.querySelector('button[type=submit]');
