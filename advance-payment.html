@@ -75,7 +75,7 @@ h1 em{color:var(--copper)}
 .picked .meta{flex:1;min-width:0}
 .picked .meta b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picked .meta small{color:#6b8a5e}
-.picked button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6F522C;cursor:pointer}
+.picked button{border:1px solid #b89668;box-shadow:0 2px 5px rgba(40,28,14,.14);background:linear-gradient(180deg,#fff,#f3eadb);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6F522C;cursor:pointer}
 .picked button:hover{border-color:var(--copper)}
 
 /* choice pills */
@@ -130,6 +130,7 @@ footer a{color:#6f4e22;font-weight:600}
 .af p b{font-weight:500;color:#4a3324}
 .af-btns{display:flex;gap:10px;flex-wrap:wrap}
 .af-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:6px;border:1px solid var(--copper-d);background:var(--copper-d);color:#fff;font-family:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:background .25s,opacity .25s}
+.af-btn{box-shadow:0 2px 6px rgba(40,28,14,.16)}
 .af-btn.line{background:#fff;color:var(--copper-d)}
 .af-btn:hover{background:#74411f;color:#fff}
 .af-btn:disabled{opacity:.55;cursor:progress}
@@ -200,7 +201,7 @@ input.af-done,textarea.af-done{border-color:#9dbb8f!important;background:#f7fbf4
           <div class="f"><label for="aadhaar">Aadhaar number <i>*</i></label>
             <input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="1234 5678 9012"><span class="msg">Please enter the 12-digit Aadhaar number.</span></div>
           <div class="f"><label for="pan">PAN <i>*</i></label>
-            <input id="pan" class="upper" maxlength="10" autocomplete="off" placeholder="ABCDE1234F"><span class="msg">Please enter a valid PAN (e.g. ABCDE1234F).</span></div>
+            <input id="pan" class="upper" maxlength="10" autocomplete="off" placeholder="ABCPE1234F"><span class="msg">Please enter a valid PAN (e.g. ABCPE1234F).</span></div>
           <div class="f full"><label for="address">Residing / current address <i>*</i></label>
             <textarea id="address" maxlength="600" autocomplete="street-address" placeholder="House no., street, area, city, PIN code"></textarea><span class="msg">Please enter your address.</span></div>
           <div class="f"><label for="mobile">Mobile number <i>*</i></label>
@@ -275,6 +276,7 @@ input.af-done,textarea.af-done{border-color:#9dbb8f!important;background:#f7fbf4
   <div class="af-cam-bar"><button type="button" class="af-btn" id="afCapture">Capture</button><button type="button" class="af-btn line" id="afCancel">Cancel</button></div>
 </div>
 <script src="/assets/aadhaar-scan.js" defer></script>
+<script src="/assets/validate.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -290,23 +292,32 @@ $('aadhaar').addEventListener('input', e => { e.target.value = e.target.value.re
 
 const val = id => $(id).value.trim();
 const radio = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
+/* each check gives '' when the box is fine, or the message to show under it (rules: /assets/validate.js, the server uses the same) */
+const V = window.SIWCheck;
 const CHECKS = [
-  ['fullName', () => val('fullName').length > 0],
-  ['relation', () => val('relation').length > 0],
-  ['age', () => { const a = +val('age'); return a >= 18 && a <= 120; }],
-  ['aadhaar', () => /^\d{12}$/.test(val('aadhaar').replace(/\s/g, ''))],
-  ['pan', () => /^[A-Z]{5}\d{4}[A-Z]$/.test(val('pan'))],
-  ['address', () => val('address').length > 0],
-  ['mobile', () => /^\d{10}$/.test(val('mobile').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''))],
-  ['referredBy', () => val('referredBy').length > 0],
-  ['investorType', () => !!radio('investorType')],
-  ['unitSize', () => !!radio('unitSize')],
-  ['bankAccount', () => val('bankAccount').length > 0],
-  ['txnRef', () => val('txnRef').length > 0],
-  ['transferDate', () => /^\d{4}-\d{2}-\d{2}$/.test(val('transferDate')) && val('transferDate') <= today],
-  ['amount', () => /\d/.test(val('amount'))],
-  ['shot', () => !!shotFile]
+  ['fullName', () => V.name(val('fullName'), 'your name')],
+  ['relation', () => V.relation(val('relation'))],
+  ['age', () => V.age(val('age'))],
+  ['aadhaar', () => V.aadhaar(val('aadhaar'))],
+  ['pan', () => V.pan(val('pan'))],
+  ['address', () => V.address(val('address'))],
+  ['mobile', () => V.mobile(val('mobile'))],
+  ['referredBy', () => V.place(val('referredBy'), 'name of the person who referred you')],
+  ['investorType', () => radio('investorType') ? '' : 'Please choose one.'],
+  ['unitSize', () => radio('unitSize') ? '' : 'Please choose a size.'],
+  ['bankAccount', () => V.words(val('bankAccount'), 'bank name and account holder name', 4)],
+  ['txnRef', () => V.reference(val('txnRef'))],
+  ['transferDate', () => V.past(val('transferDate'), 'date of transfer', '2015-01-01')],
+  ['amount', () => V.amount(val('amount'))],
+  ['remarks', () => V.optional(v => V.words(v, 'remarks', 1))(val('remarks'))],
+  ['shot', () => shotFile ? '' : 'Please attach the payment screenshot.']
 ];
+function mark(id, msg){
+  const f = box(id); let m = f.querySelector('.msg');
+  if (!m) { m = document.createElement('span'); m.className = 'msg'; f.appendChild(m); }
+  if (msg) m.textContent = msg;
+  f.classList.toggle('bad', !!msg);
+}
 const box = id => ($(id) || document.querySelector(`input[name="${id}"]`)).closest('.f');
 
 /* ---- payment screenshot: photos are shrunk in the browser so phone screenshots upload fast ---- */
@@ -360,9 +371,9 @@ $('drop').addEventListener('drop', e => { e.preventDefault(); pickShot(e.dataTra
 function check(){
   let first = null;
   for (const [id, ok] of CHECKS) {
-    const good = ok();
-    box(id).classList.toggle('bad', !good);
-    if (!good && !first) first = id;
+    const msg = ok();
+    mark(id, msg);
+    if (msg && !first) first = id;
   }
   const consent = $('consent').checked;
   $('declare').classList.toggle('bad', !consent);
@@ -370,9 +381,11 @@ function check(){
 }
 // clear an error as soon as the field is fixed
 document.querySelectorAll('#advForm input, #advForm textarea').forEach(el => el.addEventListener('input', () => {
-  const f = el.closest('.f'); if (f && f.classList.contains('bad')) { const c = CHECKS.find(([id]) => box(id) === f); if (c && c[1]()) f.classList.remove('bad'); }
+  const f = el.closest('.f'); if (f && f.classList.contains('bad')) { const c = CHECKS.find(([id]) => box(id) === f); if (c) mark(c[0], c[1]()); }
   if (el.id === 'consent' && el.checked) $('declare').classList.remove('bad');
 }));
+// and check a box as soon as the person leaves it
+CHECKS.forEach(([id, ok]) => { const el = $(id); if (el && id !== 'shot') el.addEventListener('blur', () => { if (el.value.trim()) mark(id, ok()); }); });
 document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', () => el.closest('.f').classList.remove('bad')));
 $('consent').addEventListener('change', () => { if ($('consent').checked) $('declare').classList.remove('bad'); });
 
@@ -402,6 +415,7 @@ $('advForm').addEventListener('submit', async e => {
   try {
     const r = await fetch('/api/advance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const data = await r.json().catch(() => ({}));
+    if (!r.ok && CHECKS.some(c => c[0] === data.field)) { mark(data.field, data.error); box(data.field).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
     $('advForm').style.display = 'none';
     $('done').classList.add('on');

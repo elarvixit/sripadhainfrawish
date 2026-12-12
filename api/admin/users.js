@@ -21,6 +21,7 @@
    must replace it with their own password at their first sign-in. */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret, surveyGroups } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
+import '../../assets/validate.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
 
@@ -67,6 +68,21 @@ function readExtras(b) {
     x.co_investors = !keys.length ? [] : keys.length === 1 && keys[0] === '' ? m[''] : m;
   } else if ('coInvestors' in b) x.co_investors = codesOf(b.coInvestors);
   return x;
+}
+
+/* The same field rules as the admin page (assets/validate.js). `was` is the investor as saved: a value that was not
+   changed is never refused, so investors who came from the Excel import can always be edited. */
+function fieldProblem(b, was = {}) {
+  const V = globalThis.SIWCheck, changed = (k, old) => k in b && V.tidy(b[k]) && V.tidy(b[k]) !== V.tidy(old);
+  const digits = v => String(v ?? '').replace(/\D/g, '');
+  return (changed('name', was.name) && V.party(b.name))
+    || (changed('mobile', was.mobile) && normalizeMobile(b.mobile) !== was.mobile && V.mobileAny(b.mobile))
+    || (changed('email', was.email) && V.email(b.email))
+    || (changed('aadhaar', was.aadhaar) && digits(b.aadhaar) !== digits(was.aadhaar) && V.aadhaar(b.aadhaar))
+    || (changed('pan', was.pan) && V.pan(b.pan))
+    || (changed('surveyNumber', was.survey_number) && !/\d/.test(b.surveyNumber) && 'Enter the survey number, for example 45/2.')
+    || (changed('totalArea', was.total_area) && !/\d/.test(b.totalArea) && 'Enter the total area in numbers, for example 5400.')
+    || '';
 }
 
 function readUser(b, res, requireSurvey = false, allowNoMobile = false) {
@@ -285,6 +301,7 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'POST' && !id) {
     const b = jsonBody(req, res); if (!b) return;
     const u = readUser(b, res, true); if (!u) return;
+    const wrong = fieldProblem(b); if (wrong) return send(res, 400, { error: wrong });
     const pw = passwordFields(b, res); if (!pw) return;
     let row;
     try { [row] = await db('POST', T_USERS, { ...u, ...pw, env: DATA_ENV }, { Prefer: 'return=representation' }); }
@@ -296,7 +313,7 @@ export default withErrors(async function handler(req, res) {
   }
 
   if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });
-  const [existing] = await db('GET', `${T_USERS}?select=id,deleted_at,mobile&id=eq.${id}&env=eq.${DATA_ENV}`);
+  const [existing] = await db('GET', `${T_USERS}?select=id,deleted_at,name,mobile,email,survey_number,aadhaar,pan,total_area&id=eq.${id}&env=eq.${DATA_ENV}`);
   if (!existing) return send(res, 404, { error: 'Investor not found' });
 
   // investors in "Recently deleted" can only be restored or permanently deleted
@@ -338,6 +355,7 @@ export default withErrors(async function handler(req, res) {
       b.mobile = '';
     }
     const u = readUser(b, res, false, !existing.mobile || !!link); if (!u) return;
+    const wrong = fieldProblem(b, existing); if (wrong) return send(res, 400, { error: wrong });
     if (linking) u.login_with = link;
     if (typeof b.active === 'boolean') u.active = b.active;
     try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { ...u, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }

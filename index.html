@@ -164,9 +164,12 @@
   .btn:hover .ar{transform:translateX(5px)}
   .btn-solid{background:var(--accent);color:#fff}
   .btn-solid:hover{background:#795c36}
-  .btn-line{border-color:var(--line-strong);color:var(--ink);background:transparent}
-  .btn-line:hover{border-color:var(--accent);color:var(--accent)}
-  .on-dark .btn-line{border-color:rgba(239,233,219,.35);color:var(--ink-dark)}
+  .btn{border-radius:6px;cursor:pointer}
+  .btn-solid{box-shadow:0 10px 20px -12px rgba(110,78,40,.9)}
+  .btn-line{border-color:#a98a5c;color:#4d3719;background:linear-gradient(180deg,#fff,#f4ecdd);box-shadow:0 2px 6px rgba(40,28,14,.12)}
+  .btn-line:hover{border-color:#795c36;background:var(--accent);color:#fff}
+  .btn:disabled{opacity:.6;cursor:progress}
+  .on-dark .btn-line{border-color:rgba(239,233,219,.6);color:var(--ink-dark);background:rgba(239,233,219,.1);box-shadow:none}
   .hero .btn-line{border-color:rgba(253,250,242,.8);color:#fdfaf2;background:rgba(16,13,9,.22)}
   .on-dark .btn-line:hover{border-color:var(--accent-soft);color:var(--accent-soft)}
 
@@ -967,8 +970,8 @@
   .up-txt p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:18px}
   .up-txt .btn{margin-top:auto;width:100%;justify-content:center}
   .up-foot{text-align:center;padding:16px 20px 26px}
-  .up-foot a{font-size:.84rem;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:2px}
-  .up-foot a:hover{color:var(--accent);border-color:var(--accent)}
+  .up-foot a{display:inline-block;padding:10px 20px;border:1px solid #a98a5c;border-radius:6px;background:linear-gradient(180deg,#fff,#f4ecdd);color:#4d3719;font-size:.86rem;font-weight:500;box-shadow:0 2px 6px rgba(40,28,14,.12);transition:.3s}
+  .up-foot a:hover{background:var(--accent);border-color:#795c36;color:#fff}
   .up-modal{position:relative}
   .up-timer{position:absolute;left:0;right:0;top:0;height:6px;z-index:6;background:rgba(27,23,18,.18)}
   .up-timer span{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#d9b97f,#8a5a2e)}
@@ -1307,10 +1310,10 @@
             <li><b>3</b><span>You receive details and documentation for opportunities that fit, before any decision.</span></li>
           </ol>
           <form class="fields" data-form="investor">
-            <div class="field"><label for="inv-name">Name *</label><input id="inv-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
+            <div class="field"><label for="inv-name">Name *</label><input id="inv-name" type="text" maxlength="100" required autocomplete="name" placeholder="Your full name"></div>
             <div class="field"><label for="inv-mobile">Mobile *</label><input id="inv-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
-            <div class="field"><label for="inv-email">Email *</label><input id="inv-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
-            <div class="field"><label for="inv-city">City</label><input id="inv-city" type="text" autocomplete="address-level2" placeholder="City of residence"></div>
+            <div class="field"><label for="inv-email">Email *</label><input id="inv-email" type="email" maxlength="200" required autocomplete="email" placeholder="you@email.com"></div>
+            <div class="field"><label for="inv-city">City</label><input id="inv-city" type="text" maxlength="100" autocomplete="address-level2" placeholder="City of residence"></div>
             <div class="field"><label for="inv-interest">Interest</label>
               <select id="inv-interest"><option>Apartment</option><option>Villa</option><option>Villa Plots</option><option>Farm Land</option><option>Commercial Space</option></select>
             </div>
@@ -1329,7 +1332,7 @@
             <div class="field"><label for="inv-ref">Referred By</label>
               <select id="inv-ref" class="placeholder"><option value="" selected>Select</option><option>Friend</option><option>Existing Investor</option><option>Others</option></select>
             </div>
-            <div class="field ref-name" hidden><label for="inv-ref-name">Friend's Name *</label><input id="inv-ref-name" type="text" autocomplete="off" placeholder="Friend's full name"></div>
+            <div class="field ref-name" hidden><label for="inv-ref-name">Friend's Name *</label><input id="inv-ref-name" type="text" maxlength="100" autocomplete="off" placeholder="Friend's full name"></div>
             <div class="field ref-name" hidden><label for="inv-ref-mobile">Friend's Mobile *</label><input id="inv-ref-mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" autocomplete="off" placeholder="10-digit mobile number"></div>
             <div class="field full ref-src" hidden><label for="inv-ref-source">Where did you hear about us? *</label>
               <select id="inv-ref-source" class="placeholder"><option value="" selected>Select</option>
@@ -1337,8 +1340,8 @@
                 <optgroup label="Other sources"><option>Google Search</option><option>Newspaper / Magazine</option><option>Hoarding / Banner</option><option>Property Expo / Event</option><option>Something else</option></optgroup>
               </select>
             </div>
-            <div class="field full ref-src-more" hidden><label for="inv-ref-source-other">Please specify *</label><input id="inv-ref-source-other" type="text" autocomplete="off" placeholder="Where did you hear about us?"></div>
-            <div class="field full"><label for="inv-msg">Message</label><textarea id="inv-msg" placeholder="Tell us a little about what you're looking for…"></textarea></div>
+            <div class="field full ref-src-more" hidden><label for="inv-ref-source-other">Please specify *</label><input id="inv-ref-source-other" type="text" maxlength="200" autocomplete="off" placeholder="Where did you hear about us?"></div>
+            <div class="field full"><label for="inv-msg">Message</label><textarea id="inv-msg" maxlength="2000" placeholder="Tell us a little about what you're looking for…"></textarea></div>
             <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
             <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish regarding opportunities and updates.</span></label>
             <button type="submit" class="btn btn-solid" style="grid-column:1/-1;margin-top:14px">Register Interest <span class="ar">→</span></button>
@@ -1370,10 +1373,10 @@
             <li><b>5</b><span>A structured partnership or transaction, if both sides agree.</span></li>
           </ol>
           <form class="fields" data-form="landowner">
-            <div class="field"><label for="lo-name">Name *</label><input id="lo-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
-            <div class="field"><label for="lo-mobile">Mobile *</label><input id="lo-mobile" type="tel" required autocomplete="tel" placeholder="+91"></div>
-            <div class="field"><label for="lo-loc">Land Location *</label><input id="lo-loc" type="text" required placeholder="e.g. Sarjapur, Gunjur…"></div>
-            <div class="field"><label for="lo-size">Land Size</label><input id="lo-size" type="text" placeholder="e.g. 2 acres / 40 guntas"></div>
+            <div class="field"><label for="lo-name">Name *</label><input id="lo-name" type="text" maxlength="100" required autocomplete="name" placeholder="Your full name"></div>
+            <div class="field"><label for="lo-mobile">Mobile *</label><input id="lo-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+            <div class="field"><label for="lo-loc">Land Location *</label><input id="lo-loc" type="text" maxlength="200" required placeholder="e.g. Sarjapur, Gunjur…"></div>
+            <div class="field"><label for="lo-size">Land Size</label><input id="lo-size" type="text" maxlength="100" placeholder="e.g. 2 acres / 40 guntas"></div>
             <div class="field"><label for="lo-own">Ownership Status</label>
               <select id="lo-own"><option>Sole owner</option><option>Joint / family ownership</option><option>Agreement holder</option><option>Representing owner</option><option>Developer</option><option>Other</option></select>
             </div>
@@ -1391,7 +1394,7 @@
                 <input type="hidden" id="lo-type">
               </div>
             </div>
-            <div class="field full"><label for="lo-msg">Details</label><textarea id="lo-msg" placeholder="Share any details about the land, documents available, access roads…"></textarea></div>
+            <div class="field full"><label for="lo-msg">Details</label><textarea id="lo-msg" maxlength="2000" placeholder="Share any details about the land, documents available, access roads…"></textarea></div>
             <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
             <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish regarding this enquiry.</span></label>
             <button type="submit" class="btn btn-line" style="grid-column:1/-1;margin-top:14px">Talk to Our Land Team <span class="ar">→</span></button>
@@ -1623,7 +1626,7 @@
         <p class="lead">Leave your name and number, and our team will call you with the details of <span class="im-name">Ajna</span>.</p>
       </div>
       <form class="fields" id="interestForm" novalidate>
-        <div class="field"><label for="im-name">Name *</label><input id="im-name" type="text" required autocomplete="name" placeholder="Your full name"></div>
+        <div class="field"><label for="im-name">Name *</label><input id="im-name" type="text" maxlength="100" required autocomplete="name" placeholder="Your full name"></div>
         <div class="field"><label for="im-mobile">Phone number *</label><input id="im-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
         <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
         <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish about <span class="im-name">Ajna</span>.</span></label>
@@ -1652,6 +1655,7 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/assets/validate.js"></script>
 <script>
 /* ---------- header scroll + scroll progress + hero parallax + scroll-spy ---------- */
 const header = document.getElementById('header');
@@ -2021,13 +2025,12 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
   });
   source.addEventListener('change', () => { source.classList.toggle('placeholder', !source.value); show(sourceOther, source.value === 'Something else'); });
   // mobile numbers (investor's and referrer's): digits only, exactly 10
-  [rMobile, $('inv-mobile')].forEach(m => {
+  [rMobile, $('inv-mobile'), $('lo-mobile')].forEach(m => {
     m.addEventListener('input', () => {
       let d = m.value.replace(/\D/g, '');
       if (d.length > 10) d = d.replace(/^(91|0)/, '');   // pasted with +91 / 0 in front
-      m.value = d.slice(0, 10); m.setCustomValidity('');
+      m.value = d.slice(0, 10);
     });
-    m.addEventListener('invalid', () => m.setCustomValidity(m.value ? 'Enter a 10-digit mobile number (numbers only).' : 'Enter the mobile number.'));
   });
 })();
 
@@ -2036,8 +2039,26 @@ const FORM_FIELDS = {
                referredBy:'inv-ref', referrerName:'inv-ref-name', referrerMobile:'inv-ref-mobile', message:'inv-msg' },
   landowner: { name:'lo-name', mobile:'lo-mobile', location:'lo-loc', size:'lo-size', ownership:'lo-own', discussion:'lo-type', message:'lo-msg' }
 };
+/* what each box must contain; the message shows under the box (rules: /assets/validate.js, the server uses the same) */
+const FV = window.SIWCheck;
+const friend = () => document.getElementById('inv-ref').value === 'Friend' ? "friend's" : "investor's";
+const FORM_RULES = {
+  investor: {
+    'inv-name': v => FV.name(v, 'your name'), 'inv-mobile': FV.mobile, 'inv-email': FV.email, 'inv-city': FV.optional(v => FV.place(v, 'city', false)),
+    'inv-ref-name': v => FV.name(v, friend() + ' name'),
+    'inv-ref-mobile': v => FV.mobile(v) || (v === document.getElementById('inv-mobile').value ? 'This is your own number. Enter the mobile number of the person who referred you.' : ''),
+    'inv-ref-source': v => v ? '' : 'Choose where you heard about us.', 'inv-ref-source-other': v => FV.words(v) && 'Tell us where you heard about us.',
+    'inv-msg': FV.optional(v => FV.words(v, 'message', 3))
+  },
+  landowner: {
+    'lo-name': v => FV.name(v, 'your name'), 'lo-mobile': FV.mobile, 'lo-loc': v => FV.place(v, 'land location'), 'lo-size': FV.optional(FV.size),
+    'lo-msg': FV.optional(v => FV.words(v, 'message', 3))
+  }
+};
 document.querySelectorAll('form[data-form]').forEach(form => {
-  const type = form.dataset.form;
+  const type = form.dataset.form, fields = FV.form(FORM_RULES[type]), consent = form.querySelector('.consent input');
+  form.noValidate = true;
+  consent.addEventListener('change', () => { if (consent.checked) err.hidden = true; });
   const err = document.createElement('p');
   err.className = 'form-err'; err.setAttribute('role', 'alert'); err.hidden = true;
   form.appendChild(err);
@@ -2045,6 +2066,9 @@ document.querySelectorAll('form[data-form]').forEach(form => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = form.querySelector('button[type=submit]');
+    err.hidden = true;
+    if (fields.check()) return;
+    if (!consent.checked) { err.textContent = 'Please tick the box above to let us contact you.'; err.hidden = false; return consent.focus(); }
     const payload = { type, consent: form.querySelector('.consent input').checked, website: form.querySelector('.hp input')?.value || '', page: location.href };
     Object.entries(FORM_FIELDS[type]).forEach(([k, id]) => { payload[k] = document.getElementById(id)?.value || ''; });
     if (type === 'investor') {
@@ -2056,6 +2080,7 @@ document.querySelectorAll('form[data-form]').forEach(form => {
     try {
       const r = await fetch('/api/submit', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
       const data = await r.json().catch(() => ({}));
+      if (!r.ok && FORM_FIELDS[type][data.field]) { btn.disabled = false; return fields.show(FORM_FIELDS[type][data.field], data.error); }
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
     } catch (ex) {
       btn.disabled = false;
@@ -2139,11 +2164,12 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
   let project = 'Ajna – Chikkaballapur';
   const form = document.getElementById('interestForm'), err = form.querySelector('.form-err');
   const name = document.getElementById('im-name'), mobile = document.getElementById('im-mobile'), consent = form.querySelector('.consent input');
+  const fields = FV.form({ 'im-name': v => FV.name(v, 'your name'), 'im-mobile': FV.mobile });
   btns.forEach(btn => btn.addEventListener('click', () => {
     project = btn.dataset.imProject;
     document.getElementById('imKicker').textContent = btn.dataset.imKicker;
     modal.querySelectorAll('.im-name').forEach(el => { el.textContent = btn.dataset.imName; });
-    modal.classList.remove('done'); err.hidden = true;
+    modal.classList.remove('done'); err.hidden = true; fields.clear();
     openModal(modal);
     setTimeout(() => name.focus(), 60);
   }));
@@ -2155,8 +2181,8 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const fail = msg => { err.textContent = msg; err.hidden = false; };
-    if (!name.value.trim()) { name.focus(); return fail('Please enter your name.'); }
-    if (!/^\d{10}$/.test(mobile.value)) { mobile.focus(); return fail('Please enter a 10-digit mobile number.'); }
+    err.hidden = true;
+    if (fields.check()) return;
     if (!consent.checked) return fail('Please tick the consent box.');
     err.hidden = true;
     const send = form.querySelector('button[type=submit]'); send.disabled = true;

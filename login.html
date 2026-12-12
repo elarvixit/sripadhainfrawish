@@ -162,8 +162,12 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .btn.m-busy{pointer-events:none}
 .m-dots i{font-style:normal;animation:m-dot 1.2s infinite;opacity:.2}.m-dots i:nth-child(2){animation-delay:.2s}.m-dots i:nth-child(3){animation-delay:.4s}
 @keyframes m-dot{40%{opacity:1}}
-.foot a,.row a,.newinv a,.head a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s var(--m-ease),color .25s}
-.foot a:hover,.row a:hover,.newinv a:hover,.head a:hover{background-size:100% 1px}
+.foot a,.head a:not(.back-btn){background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s var(--m-ease),color .25s}
+.foot a:hover,.head a:not(.back-btn):hover{background-size:100% 1px}
+.row a,.newinv a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;background:linear-gradient(180deg,#fff,#f3eadb);border:1px solid #b89668;color:#5b4120;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14);transition:background .25s,color .25s}
+.row a:hover,.newinv a:hover{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 6px 12px -6px rgba(110,78,40,.6)}
+.row{gap:12px;flex-wrap:wrap}.row a[hidden]{display:none}
+@media(max-width:420px){.newinv a{width:100%}}
 .m-enter{animation:m-enter .55s var(--m-ease) both}
 @keyframes m-enter{from{opacity:0;transform:translateY(8px)}}
 .m-note{display:flex;gap:12px;align-items:flex-start;background:#FBF4E6;border:1px solid #EAD9B5;color:#6B5631;font-size:13px;line-height:1.55;border-radius:3px;padding:0 14px;max-height:0;opacity:0;overflow:hidden;transition:max-height .5s var(--m-ease),opacity .4s,padding .5s,margin .5s}
@@ -273,6 +277,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
   </div>
 </div>
 
+<script src="/assets/validate.js"></script>
 <script>
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -384,7 +389,7 @@ $('#signin').addEventListener('submit', async e => {
   if (role === 'user') {                                 // a typed +91, 0 or 00 in front is dropped, as the server does
     id = id.replace(/\D/g, '').replace(/^00/, '');
     if (id.length === 12 && id.startsWith('91')) id = id.slice(2); else if (id.length === 11 && id.startsWith('0')) id = id.slice(1);
-    if (id.length < 6 || id.length > 15) return showErr($('#idField'), id ? 'Enter your full mobile number (10 digits in India).' : 'Enter your mobile number.');
+    if (id.length < 6 || id.length > 15 || /^(\d)\1+$/.test(id)) return showErr($('#idField'), id ? 'Enter your full mobile number (10 digits in India).' : 'Enter your mobile number.');
   }
   if (role === 'admin' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id)) return showErr($('#idField'), id ? "That email address doesn't look right." : 'Enter your email address.');
   if (!password) return showErr($('#pwField'), 'Enter your password.');
@@ -467,21 +472,14 @@ $('#fb-kcount').addEventListener('input', kidRows);
 $('#family').addEventListener('submit', async e => {
   e.preventDefault(); if (go3.classList.contains('m-busy')) return;
   note($('#note3'), '');
-  const dob = $('#fb-dob').value, need = (id, msg) => { if (!$('#' + id).value.trim()) { showErr($('#' + id).closest('.fld'), msg); return true; } };
-  if (!dob) return showErr($('#fb-dob').closest('.fld'), 'Enter your date of birth.');
-  const body = { dob, married: $('#fb-married').checked, spouse: null, children: [] };
-  if (body.married) {
-    if (need('fb-sname', "Enter your spouse's name.") || need('fb-sdob', "Enter your spouse's date of birth.")) return;
-    body.spouse = { name: $('#fb-sname').value.trim(), dob: $('#fb-sdob').value };
-  }
-  if ($('#fb-kids').checked) {
-    const n = parseInt($('#fb-kcount').value, 10) || 0;
-    if (n < 1) return showErr($('#fb-kcount').closest('.fld'), 'Enter how many children you have.');
-    for (let i = 0; i < n; i++) {
-      if (need('fb-kn' + i, `Enter the name of child ${i + 1}.`) || need('fb-kd' + i, `Enter the date of birth of child ${i + 1}.`)) return;
-      body.children.push({ name: $('#fb-kn' + i).value.trim(), dob: $('#fb-kd' + i).value });
-    }
-  }
+  const body = { dob: $('#fb-dob').value, married: $('#fb-married').checked, spouse: null, children: [] };
+  if (body.married) body.spouse = { name: $('#fb-sname').value.trim(), dob: $('#fb-sdob').value };
+  const n = $('#fb-kids').checked ? parseInt($('#fb-kcount').value, 10) || 0 : 0;
+  for (let i = 0; i < Math.min(n, 15); i++) body.children.push({ name: $('#fb-kn' + i).value.trim(), dob: $('#fb-kd' + i).value });
+  // the same rules as the server (assets/validate.js): the message shows under the box that is wrong
+  const at = { dob: 'fb-dob', sname: 'fb-sname', sdob: 'fb-sdob' }, wrong = SIWCheck.family(body);
+  if ($('#fb-kids').checked && (n < 1 || n > 15) && (!wrong || /^k/.test(wrong.field))) return showErr($('#fb-kcount').closest('.fld'), n < 1 ? 'Enter how many children you have.' : 'Up to 15 children can be added.');
+  if (wrong) return showErr($('#' + (at[wrong.field] || wrong.field.replace('kname', 'fb-kn').replace('kdob', 'fb-kd'))).closest('.fld'), wrong.msg);
   busy(go3, true, 'Saving');
   const r = await api('/api/user/family', body);
   if (r.status === 401) { busy(go3, false); $('#family').hidden = true; $('#signin').hidden = false; return note($('#note'), 'Please sign in again.'); }

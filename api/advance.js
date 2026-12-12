@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, sleep, withErrors } from './_lib/common.js';
 import { db, T_ADVANCE, DATA_ENV, uploadObject } from './_lib/db.js';
 import { notifyAdmins } from './_lib/push.js';
+import '../assets/validate.js';            // the same field rules the page uses
 
 const GOOGLE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdlzVioNvdtBNE8b5YQDp6_P3VKyrBgJVdlP4AAmJDGgEpisA/formResponse';
 /* Google Form question ids (read from the form, Dec 2026). If a question in the Google Form is
@@ -42,6 +43,7 @@ function readScreenshot(f) {
 const INVESTOR_TYPES = ['Existing Investor', 'New Investor'];
 const SIZES = ['6860', '10000', '13720'];
 
+const V = globalThis.SIWCheck;
 function validate(b) {
   const r = {
     full_name: clean(b.fullName, 200).toUpperCase(),
@@ -50,7 +52,7 @@ function validate(b) {
     aadhaar: clean(b.aadhaar, 20).replace(/\D/g, ''),
     pan: clean(b.pan, 20).toUpperCase().replace(/\s/g, ''),
     address: clean(b.address, 600),
-    mobile: clean(b.mobile, 20).replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''),
+    mobile: V.indian(clean(b.mobile, 20)),
     investor_type: clean(b.investorType, 40),
     referred_by: clean(b.referredBy, 200),
     unit_size: clean(b.unitSize, 10),
@@ -60,18 +62,16 @@ function validate(b) {
     amount: clean(b.amount, 60),
     remarks: clean(b.remarks, 1000) || null
   };
-  const need = [['full_name', 'your name'], ['relation', 'S/o, W/o or D/o'], ['address', 'your address'], ['referred_by', 'who referred you'],
-                ['bank_account', 'the bank and account holder name'], ['txn_ref', 'the transaction reference number'], ['amount', 'the amount transferred']];
-  for (const [k, label] of need) if (!r[k]) return { error: `Please enter ${label}.` };
-  if (!(r.age >= 18 && r.age <= 120)) return { error: 'Please enter a valid age (18 or above).' };
-  if (!/^[0-9]{12}$/.test(r.aadhaar)) return { error: 'Please enter the 12-digit Aadhaar number.' };
-  if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(r.pan)) return { error: 'Please enter a valid PAN (e.g. ABCDE1234F).' };
-  if (!/^[0-9]{10}$/.test(r.mobile)) return { error: 'Please enter a 10-digit mobile number.' };
+  // the same rules as the page (assets/validate.js)
+  const wrong = [['fullName', V.name(r.full_name, 'your name')], ['relation', V.relation(r.relation)], ['age', V.age(b.age)], ['aadhaar', V.aadhaar(r.aadhaar)], ['pan', V.pan(r.pan)],
+                 ['address', V.address(r.address)], ['mobile', V.mobile(b.mobile)], ['referredBy', V.place(r.referred_by, 'name of the person who referred you')],
+                 ['bankAccount', V.words(r.bank_account, 'bank name and account holder name', 4)], ['txnRef', V.reference(r.txn_ref)], ['amount', V.amount(r.amount)],
+                 ['remarks', V.optional(v => V.words(v, 'remarks', 1))(r.remarks)]].find(x => x[1]);
+  if (wrong) return { error: wrong[1], field: wrong[0] };
   if (!INVESTOR_TYPES.includes(r.investor_type)) return { error: 'Please choose the investor type.' };
   if (!SIZES.includes(r.unit_size)) return { error: 'Please choose the size.' };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.transfer_date) || isNaN(Date.parse(r.transfer_date))) return { error: 'Please enter the date of transfer.' };
-  if (Date.parse(r.transfer_date) > Date.now() + 864e5) return { error: 'The date of transfer cannot be in the future.' };
-  if (!/\d/.test(r.amount)) return { error: 'Please enter the amount transferred.' };
+  const badDate = V.past(r.transfer_date, 'date of transfer', '2015-01-01');
+  if (badDate) return { error: badDate, field: 'transferDate' };
   return { row: r };
 }
 
@@ -108,7 +108,7 @@ export default withErrors(async function handler(req, res) {
   if (b.consent !== true) return send(res, 400, { error: 'Please confirm the declaration to continue.' });
 
   const v = validate(b);
-  if (v.error) return send(res, 400, { error: v.error });
+  if (v.error) return send(res, 400, { error: v.error, field: v.field });
   const r = v.row;
   const shot = readScreenshot(b.screenshot);
   if (shot.error) return send(res, 400, { error: shot.error });

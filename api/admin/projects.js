@@ -73,7 +73,7 @@ function readProject(b, res) {
     status: STATUSES.includes(b.status) ? b.status : 'upcoming',
     description: clean(b.description, 2000) || null
   };
-  if (!p.name) { send(res, 400, { error: 'Project name is required.' }); return null; }
+  if (!/\p{L}/u.test(p.name || '')) { send(res, 400, { error: 'Enter the project name in words.' }); return null; }
   return p;
 }
 

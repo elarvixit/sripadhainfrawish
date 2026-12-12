@@ -1325,6 +1325,16 @@
   .mini.solid:hover:not(:disabled){color:#fff;filter:brightness(1.08);background:linear-gradient(180deg,#9b7446,#7d5a30)}
   input[type=file]::file-selector-button{margin-right:12px;border:1px solid #6f4f29;border-radius:8px;padding:9px 16px;background:linear-gradient(180deg,#9b7446,#7d5a30);color:#fff;font-family:inherit;font-weight:600;font-size:.64rem;line-height:1;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 12px -8px rgba(110,78,40,.9);transition:filter .2s}
   input[type=file]::file-selector-button:hover{filter:brightness(1.1)}
+  .linkbtn,.db-link,.fu-note .fu-add,.crumb-back,.p-header .hright #backLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 15px;border-radius:9px;font-family:inherit;font-size:.74rem;font-weight:500;letter-spacing:.05em;line-height:1.2;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;background:linear-gradient(180deg,#fff,#f3eadb);border:1px solid #b89668;color:#5b4120;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14)}
+  .linkbtn:hover,body.auth .linkbtn:hover,.db-link:hover,.fu-note .fu-add:hover,.crumb-back:hover,.p-header .hright #backLink:hover{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 6px 12px -6px rgba(110,78,40,.6)}
+  body.auth .linkbtn,body.auth .auth-card .linkbtn{color:#5b4120}
+  body.auth .linkbtn:hover,body.auth .auth-card .linkbtn:hover{color:#fff}
+  #list .fu-note .fu-add{min-height:32px;padding:5px 11px;font-size:.76rem;color:#5b4120}
+  #list .fu-note .fu-add:hover{color:#fff}
+  .db-link{flex:none;min-height:34px;padding:6px 13px}
+  .del{background:linear-gradient(180deg,#fff,#fbefec);border-color:rgba(176,58,38,.4);color:#a33a26;border-radius:8px}
+  .bin-btn,.gen-btn,.grp-chip{box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,28,14,.1);border-color:rgba(27,23,18,.22)}
+  .tabs button:not(.on){color:#5b4120}
 </style>
 </head>
 <body class="auth">
@@ -2221,6 +2231,7 @@
 
 <footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
 
+<script src="/assets/validate.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -3608,7 +3619,7 @@ $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
   modalClear();
-  if (!body.name.trim()) { $('pj-name').focus(); return flash('Enter a project name.', 'err'); }
+  if (SIWCheck.words(body.name)) { $('pj-name').focus(); return flash('Enter a project name in words.', 'err'); }
   const wasEditing = !!editingProject;
   $('projSave').disabled = true;
   if (pjPhoto.blob) {
@@ -4052,6 +4063,7 @@ $('shForm').addEventListener('submit', async e => {
   modalClear();
   if (!people.length) return flash('Choose a survey number first.', 'err');
   if (!title || !f) return flash('Add a title and choose a file.', 'err');
+  if (SIWCheck.words(title)) { $('sh-title').focus(); return flash('Write the title in words, for example Sale agreement.', 'err'); }
   const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return flash('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
   if (f.size > 50 * 1024 * 1024) return flash('Files must be smaller than 50 MB.', 'err');
@@ -4384,6 +4396,11 @@ $('invDlMenu').addEventListener('click', async e => {
   catch (err) { flash(err.message || 'Could not create the file.', 'err'); }
   finally { b.disabled = false; }
 });
+/* add an investor: each message shows under its box (rules: /assets/validate.js, the server uses the same) */
+const hasNumber = (v, msg) => /\d/.test(v) ? '' : msg;
+const ivFields = SIWCheck.form({ 'iv-name': SIWCheck.party, 'iv-mobile': SIWCheck.mobileAny, 'iv-email': SIWCheck.optional(SIWCheck.email),
+  'iv-survey': v => hasNumber(v, 'Enter the survey number(s), for example 45/2.') });
+$('invForm').noValidate = true;
 $('invForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('iv-name').value, mobile: $('iv-mobile').value, email: $('iv-email').value, notes: $('iv-notes').value, surveyNumber: $('iv-survey').value,
@@ -4391,9 +4408,7 @@ $('invForm').addEventListener('submit', async e => {
   // messages show inside the pop-up, where the person is looking
   const ivErr = msg => { note($('ivNotice'), msg, 'err'); document.querySelector('#invAddPage .add-modal-body').scrollTo({ top: 0, behavior: 'smooth' }); };
   note($('ivNotice'), '');
-  if (!body.name.trim()) { $('iv-name').focus(); return ivErr('Enter the investor’s full name.'); }
-  if (!body.mobile.trim()) { $('iv-mobile').focus(); return ivErr('Enter the investor’s mobile number.'); }
-  if (!body.surveyNumber.trim()) { $('iv-survey').focus(); return ivErr('Enter the survey number(s) for this investor.'); }
+  if (ivFields.check()) return;
   if (!pwOk(body.password)) return ivErr('Set a password of at least 8 characters with letters and numbers (or click Generate new).');
   $('ivCreate').disabled = true;
   const r = await api('/api/admin/users', { method:'POST', body: JSON.stringify(body) });
@@ -4428,7 +4443,7 @@ function updateLoginId(){
   $('ivLoginId').classList.toggle('ph', !d);
 }
 function clearInvForm(){
-  $('invForm').reset(); $('iv-must').checked = true;
+  $('invForm').reset(); ivFields.clear(); $('iv-must').checked = true;
   $('iv-pass').type = 'text'; $('iv-pass').value = makePassword();
   projectChecks($('iv-projects'));
   updatePwUi(); updateLoginId();
@@ -4643,6 +4658,7 @@ function openDrawer(id){
   $('dwTitle').textContent = u.name;
   $('dwMeta').textContent = `${u.investorId ? u.investorId + ' · ' : ''}${u.mobile ? 'Mobile ' + u.mobile : u.loginWith ? 'Signs in with ' + (investors.find(x => x.id === u.loginWith)?.name || 'another investor') + '’s login' : 'No mobile number: cannot sign in yet'} · ${u.loginWith ? 'shown in that investor’s portal' : u.canLogin === false ? 'no login yet' : u.mustChangePassword ? 'must change password at next sign-in' : 'own password set ' + fmtDate(u.passwordSetAt)} · created ${fmtDate(u.createdAt)}`;
   $('dw-pass').value = ''; $('dw-must').checked = true;
+  dwFields.clear();
   $('dw-name').value = u.name; $('dw-mobile').value = u.mobile; $('dw-email').value = u.email || ''; $('dw-notes').value = u.notes || ''; $('dw-survey').value = u.surveyNumber || '';
   dwFamFill(u);
   $('dw-code').value = u.investorId || ''; $('dw-area').value = u.totalArea || ''; $('dw-aadhaar').value = u.aadhaar || ''; $('dw-pan').value = u.pan || '';
@@ -4669,12 +4685,20 @@ function openDrawer(id){
 function dwShareSync(){ const on = !$('dwShareWrap').hidden && !!$('dw-loginwith').value; if (on) $('dw-mobile').value = ''; $('dw-mobile').placeholder = on ? 'Type their own number to give them a separate login' : ''; }
 $('dw-loginwith').addEventListener('change', () => { dwShareSync(); dwCheck(); });
 $('dw-mobile').addEventListener('input', () => { if (!$('dwShareWrap').hidden && $('dw-loginwith').value && $('dw-mobile').value.replace(/\D/g, '')) { $('dw-loginwith').value = ''; $('dw-mobile').placeholder = ''; } });
+/* Manage: only a value that was changed is checked, so details that came from the Excel import never block saving */
+const dwWas = (key, rule) => v => SIWCheck.tidy(v) === SIWCheck.tidy(current?.[key]) ? '' : rule(v);
+const dwFields = SIWCheck.form({ 'dw-name': v => SIWCheck.tidy(v) ? dwWas('name', SIWCheck.party)(v) : 'Enter the investor’s full name.',
+  'dw-mobile': dwWas('mobile', SIWCheck.optional(SIWCheck.mobileAny)), 'dw-email': dwWas('email', SIWCheck.optional(SIWCheck.email)),
+  'dw-survey': v => SIWCheck.tidy(v) ? dwWas('surveyNumber', x => hasNumber(x, 'Enter the survey number, for example 45/2.'))(v) : 'Enter the survey number(s) for this investor.',
+  'dw-area': dwWas('totalArea', SIWCheck.optional(v => hasNumber(v, 'Enter the total area in numbers, for example 5400.'))),
+  'dw-aadhaar': dwWas('aadhaar', SIWCheck.optional(SIWCheck.aadhaar)), 'dw-pan': dwWas('pan', SIWCheck.optional(SIWCheck.pan)) });
+$('dwForm').noValidate = true;
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
     investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody() };
   if (!$('dwShareWrap').hidden) body.loginWith = $('dw-loginwith').value || null;
-  if (!body.surveyNumber.trim()) { $('dw-survey').focus(); return dwNote('Enter the survey number(s) for this investor.', 'err'); }
+  if (dwFields.check()) return;
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
   if (!r.ok) { $('drawer').scrollTop = 0; return dwNote(r.data.error || 'Could not save.', 'err'); }
@@ -5116,6 +5140,7 @@ $('upForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const f = $('up-file').files[0], title = $('up-title').value.trim();
   if (!title || !f) return dwNote('Add a title and choose a file.', 'err');
+  if (SIWCheck.words(title)) { $('up-title').focus(); return dwNote('Write the title in words, for example Sale agreement.', 'err'); }
   const contentType = f.type || TYPE_BY_EXT[(f.name.split('.').pop() || '').toLowerCase()] || '';
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return dwNote('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
   if (f.size > 50 * 1024 * 1024) return dwNote('Files must be smaller than 50 MB.', 'err');

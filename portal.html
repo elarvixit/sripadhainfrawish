@@ -285,6 +285,32 @@
   .vw-page::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--wm);background-repeat:no-repeat;background-position:center;background-size:min(100%,100vh) auto;opacity:.26}
   .vw-msg{color:#cfc4ad;font-size:.9rem;padding:60px 0;text-align:center;line-height:1.6}
   @media print{body *{visibility:hidden!important}body::after{content:"Printing is not available for these documents.";visibility:visible;display:block;padding:40px;font-size:18px}}
+
+  /* ===== every button looks like a button ===== */
+  .btn{border-radius:9px;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn-solid{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 16px -10px rgba(110,78,40,.9)}
+  .btn-solid:hover:not(:disabled){filter:brightness(1.08)}
+  .btn-line{background:linear-gradient(180deg,#fff,#f3eadb);border:1px solid #b89668;color:#5b4120;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14)}
+  .btn-line:hover:not(:disabled){background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 6px 12px -6px rgba(110,78,40,.6)}
+  .btn:disabled{opacity:.6;cursor:progress}
+  .btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .doc .acts{align-items:center;flex-wrap:wrap}
+  .doc .acts .btn{gap:8px;min-height:42px;padding:10px 16px;font-size:.78rem;letter-spacing:.04em;text-transform:none}
+  .hlink,.proj .more,button.doc-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 15px;border-radius:9px;font-family:inherit;font-size:.74rem;font-weight:500;letter-spacing:.05em;line-height:1.2;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;background:linear-gradient(180deg,#fff,#f3eadb);border:1px solid #b89668;color:#5b4120;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14)}
+  .hlink:hover,.proj .more:hover,button.doc-link:hover{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6f4f29;color:#fff;box-shadow:0 6px 12px -6px rgba(110,78,40,.6)}
+  .proj .more{margin-top:12px}
+  .proj-foot .line{flex-wrap:wrap}
+  .map-link{border-color:#b89668;background:linear-gradient(180deg,#fff,#f3eadb);border-radius:9px;min-height:40px;font-weight:500;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14)}
+  .gm-row:not(.viewer-t .gm-row) .gm-link{border-color:#b7bdc7;border-radius:9px;min-height:38px;font-weight:500;background:linear-gradient(180deg,#fff,#eef2f8);box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(20,28,44,.12)}
+  .nb-tabs button,.nb-cats button,.co-tabs button,.filters button{border-color:#b89668;background:linear-gradient(180deg,#fff,#f7f0e3);color:#5b4120;box-shadow:0 1px 3px rgba(40,28,14,.12);cursor:pointer}
+  .nb-tabs button.on,.co-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
+  .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .view-only{border:0;background:#efe9dc;color:#5d5344;font-size:.74rem;letter-spacing:.02em;text-transform:none;padding:9px 14px}   /* a note, not a button */
+  @media(max-width:640px){.p-header .hright{gap:8px}.p-header .hlink,.p-header #signout{min-height:38px;padding:8px 11px;font-size:.7rem;letter-spacing:.03em;text-transform:none}}
+  .p-header .logo{flex:none}
+  @media(max-width:640px){.p-header .back-link{width:38px;height:38px;padding:0;justify-content:center;font-size:0;gap:0}}
+  @media(max-width:560px){.doc .acts .btn{min-height:46px}.doc .acts .dl-note{flex:1 0 100%}}
 </style>
 </head>
 <body>
@@ -460,6 +486,7 @@
 
 <footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Designed &amp; developed by <a href="https://elarvix.com" target="_blank" rel="noopener">Elarvix</a></p><p>Strategic land · Bengaluru</p></div></footer>
 
+<script src="/assets/validate.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -544,7 +571,7 @@ async function load(){
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
       ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p, 'view on')}</div>` : ''}
       <div class="proj-foot"><div class="line">${n
-        ? `<button type="button" class="doc-link" data-docs="${esc(p.name)}">${DOC_IC}${plural(n, 'document')}</button><button type="button" class="doc-link" data-docs="${esc(p.name)}"><span class="go">View →</span></button>`
+        ? `<span class="doc-link">${DOC_IC}${plural(n, 'document')}</span><button type="button" class="doc-link" data-docs="${esc(p.name)}">View documents →</button>`
         : `<span class="doc-link">${DOC_IC}No documents yet</span>`}</div></div>
     </div>
   </article>`; }).join('') : '<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>No projects are linked to your account yet.</div>';
@@ -584,6 +611,8 @@ function renderFilters(){
   $('filters').innerHTML = projNames.length > 1 || (projNames.length && docs.some(d => !d.project))
     ? ['all', ...projNames].map(n => `<button type="button" data-f="${esc(n)}" class="${n === filter ? 'on' : ''}">${n === 'all' ? 'All' : esc(n)}</button>`).join('') : '';
 }
+const EYE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>';
+const DOWN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
 function renderDocs(){
   const rows = docs.filter(d => filter === 'all' || d.project === filter);
   $('docsN').hidden = !docs.length; $('docsN').textContent = plural(rows.length, 'document');
@@ -591,10 +620,10 @@ function renderDocs(){
   $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
     <div class="info"><b>${esc(d.title)}</b><small>${d.owner ? esc(d.owner) + ' · ' : ''}${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
-    <div class="acts">${d.download === 'rejected' ? '<span class="dl-note">Download not approved</span>' : ''}${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">View</button>` : '<span class="view-only">Available at our office</span>'}${
-      d.download === 'approved' ? `<button type="button" class="btn btn-line btn-sm" data-dl="${esc(d.id)}">Download</button>`
+    <div class="acts">${d.download === 'rejected' ? '<span class="dl-note">Download not approved</span>' : ''}${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">${EYE_IC}View</button>` : '<span class="view-only">Available at our office</span>'}${
+      d.download === 'approved' ? `<button type="button" class="btn btn-line btn-sm" data-dl="${esc(d.id)}">${DOWN_IC}Download</button>`
       : d.download === 'pending' ? '<span class="view-only" title="Our team will approve it soon">Download requested</span>'
-      : d.download ? `<button type="button" class="btn btn-line btn-sm" data-ask="${esc(d.id)}">${d.download === 'rejected' ? 'Ask again' : 'Request download'}</button>` : ''}</div>
+      : d.download ? `<button type="button" class="btn btn-line btn-sm" data-ask="${esc(d.id)}">${DOWN_IC}${d.download === 'rejected' ? 'Ask again' : 'Request download'}</button>` : ''}</div>
   </div>`).join('') : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
@@ -702,7 +731,7 @@ $('docs').addEventListener('click', async e => {
   if (r.status === 401) return location.replace('/login');
   b.disabled = false;
   if (!r.ok) { if (r.status === 403) { d.download = 'none'; renderDocs(); } return alert(r.data.error || 'Could not download the document. Please try again.'); }
-  const label = b.textContent; b.disabled = true; b.textContent = 'Preparing…';
+  const label = b.innerHTML; b.disabled = true; b.textContent = 'Preparing…';
   try {
     const res = await fetch(r.data.url, { cache: 'no-store' });
     if (!res.ok) throw new Error('Could not download the document. Please try again.');
@@ -710,10 +739,10 @@ $('docs').addEventListener('click', async e => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = out.name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   } catch (err) { alert(err.message || 'Could not download the document. Please try again.'); }
-  finally { b.disabled = false; b.textContent = label; }
+  finally { b.disabled = false; b.innerHTML = label; }
 });
 
-/* the downloaded copy carries the same watermark: the investor's name and the date, once on every page */
+/* the downloaded copy carries the investor's name and the date, small (size 14), in the top right corner of every page */
 const PDFLIB = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 let pdfLibReady = null;
 function loadPdfLib(){
@@ -733,15 +762,16 @@ async function stampFile(buf, type, name){
     const safe = (f, t) => [...t].map(ch => { try { f.encodeText(ch); return ch; } catch { return ''; } }).join('').trim() || 'Sripadha Infrawish';
     const n = safe(bold, who), dt = safe(reg, when);
     for (const page of pdf.getPages()) {
-      const { width, height } = page.getSize(), ang = 35, rad = ang * Math.PI / 180;
-      const size = Math.min(width, height) / Math.max(10, n.length * .62) , small = size * .6;
-      const put = (t, f, sz, dy) => {
-        const w = f.widthOfTextAtSize(t, sz);
-        // centre the text on the page, turned 35°, moved down by dy along the text's own up direction
-        const cx = width / 2 + Math.sin(rad) * dy, cy = height / 2 - Math.cos(rad) * dy;
-        page.drawText(t, { x: cx - Math.cos(rad) * w / 2, y: cy - Math.sin(rad) * w / 2, size: sz, font: f, color: rgb(.42, .29, .13), opacity: .2, rotate: degrees(ang) });
+      // the corner the reader sees: scanned pages are often stored turned, or with a crop inside the paper
+      const b = page.getCropBox(), turn = ((page.getRotation().angle % 360) + 360) % 360, rad = turn * Math.PI / 180;
+      const wide = turn % 180 ? b.height : b.width, high = turn % 180 ? b.width : b.height;       // page size as it is read
+      const ox = b.x + (turn === 90 || turn === 180 ? b.width : 0), oy = b.y + (turn === 180 || turn === 270 ? b.height : 0);   // its bottom left corner
+      const gap = Math.min(24, wide * .04), fit = (wide - 2 * gap) / Math.max(bold.widthOfTextAtSize(n, 14), 1), size = Math.min(14, 14 * fit);
+      const put = (t, f, sz, down) => {
+        const x = wide - gap - f.widthOfTextAtSize(t, sz), y = high - gap - down;
+        page.drawText(t, { x: ox + x * Math.cos(rad) - y * Math.sin(rad), y: oy + x * Math.sin(rad) + y * Math.cos(rad), size: sz, font: f, color: rgb(.36, .24, .1), opacity: .75, rotate: degrees(turn) });
       };
-      put(n, bold, size, 0); put(dt, reg, small, size * 1.1);
+      put(n, bold, size, size * .8); put(dt, reg, size * .75, size * 1.9);
     }
     return { blob: new Blob([await pdf.save()], { type }), name };
   }
@@ -749,12 +779,15 @@ async function stampFile(buf, type, name){
     const img = await createImageBitmap(new Blob([buf], { type }));
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const size = Math.min(img.width, img.height) / Math.max(10, who.length * .62);
-    g.save(); g.translate(img.width / 2, img.height / 2); g.rotate(-35 * Math.PI / 180);
-    g.globalAlpha = .2; g.fillStyle = '#6b4a22'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `700 ${size}px Arial, Helvetica, sans-serif`; g.fillText(who, 0, 0);
-    g.font = `400 ${size * .6}px Arial, Helvetica, sans-serif`; g.fillText(when, 0, size * 1.1);
-    g.restore();
+    // the same size on a photo: as 14 looks on an A4 page (595 points wide)
+    const pt = Math.min(img.width, img.height) / 595, gap = 24 * pt;
+    let size = 14 * pt;
+    g.font = `700 ${size}px Arial, Helvetica, sans-serif`;
+    size = Math.min(size, size * (img.width - 2 * gap) / g.measureText(who).width);
+    g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = '#5c3d1a'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineJoin = 'round';
+    const put = (t, y, sz) => { g.lineWidth = sz * .28; g.strokeText(t, img.width - gap, y); g.fillText(t, img.width - gap, y); };   // white edge: readable on a dark photo too
+    g.font = `700 ${size}px Arial, Helvetica, sans-serif`; put(who, gap, size);
+    g.font = `400 ${size * .75}px Arial, Helvetica, sans-serif`; put(when, gap + size * 1.25, size * .75);
     const outType = type === 'image/png' ? 'image/png' : 'image/jpeg';
     const blob = await new Promise(ok => c.toBlob(ok, outType, .92));
     return { blob, name: outType === 'image/jpeg' ? name.replace(/\.(png|webp)$/i, '.jpg') : name };
@@ -1064,7 +1097,7 @@ function famKidRows(keep){
 }
 $('famEdit').addEventListener('click', () => {
   const f = famData || {};
-  say($('famNotice'), '');
+  say($('famNotice'), ''); clearMarks('famForm');
   ['fm-dob', 'fm-sdob'].forEach(id => { $(id).max = famToday; $(id).min = '1900-01-01'; });
   $('fm-dob').value = f.dob || '';
   $('fm-married').checked = !!f.married; $('famSpouse').hidden = !f.married;
@@ -1078,25 +1111,21 @@ $('famCancel').addEventListener('click', () => $('famModal').hidden = true);
 $('fm-married').addEventListener('change', e => { $('famSpouse').hidden = !e.target.checked; });
 $('fm-kids').addEventListener('change', e => { $('famKids').hidden = !e.target.checked; if (e.target.checked && !$('fm-kcount').value) { $('fm-kcount').value = 1; famKidRows(); } });
 $('fm-kcount').addEventListener('input', () => famKidRows());
+/* a message under one box; it goes away as soon as the box is typed in again */
+const marks = SIWCheck.form({});
+const clearMarks = id => $(id).querySelectorAll('.fv-bad input').forEach(i => marks.show(i.id, ''));
+['famForm', 'pwForm'].forEach(id => $(id).addEventListener('input', e => { if (e.target.closest('.fv-bad')) marks.show(e.target.id, ''); }));
 $('famForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const bad = (id, msg) => { say($('famNotice'), msg, 'err'); $(id).focus(); $('famForm').scrollTo({ top: 0, behavior: 'smooth' }); };
+  say($('famNotice'), ''); clearMarks('famForm');
   const body = { dob: $('fm-dob').value, married: $('fm-married').checked, spouse: null, children: [] };
-  if (!body.dob) return bad('fm-dob', 'Enter your date of birth.');
-  if (body.married) {
-    if ($('fm-sname').value.trim().length < 2) return bad('fm-sname', "Enter your spouse's name.");
-    if (!$('fm-sdob').value) return bad('fm-sdob', "Enter your spouse's date of birth.");
-    body.spouse = { name: $('fm-sname').value.trim(), dob: $('fm-sdob').value };
-  }
-  if ($('fm-kids').checked) {
-    const n = parseInt($('fm-kcount').value, 10) || 0;
-    if (n < 1) return bad('fm-kcount', 'Enter how many children you have.');
-    for (let i = 0; i < n; i++) {
-      if ($('fm-kn' + i).value.trim().length < 2) return bad('fm-kn' + i, 'Enter the name of child ' + (i + 1) + '.');
-      if (!$('fm-kd' + i).value) return bad('fm-kd' + i, 'Enter the date of birth of child ' + (i + 1) + '.');
-      body.children.push({ name: $('fm-kn' + i).value.trim(), dob: $('fm-kd' + i).value });
-    }
-  }
+  if (body.married) body.spouse = { name: $('fm-sname').value.trim(), dob: $('fm-sdob').value };
+  const n = $('fm-kids').checked ? parseInt($('fm-kcount').value, 10) || 0 : 0;
+  for (let i = 0; i < Math.min(n, 15); i++) body.children.push({ name: $('fm-kn' + i).value.trim(), dob: $('fm-kd' + i).value });
+  // the same rules as the server (assets/validate.js): the message shows under the box that is wrong
+  const at = { dob: 'fm-dob', sname: 'fm-sname', sdob: 'fm-sdob' }, wrong = SIWCheck.family(body);
+  if ($('fm-kids').checked && (n < 1 || n > 15) && (!wrong || /^k/.test(wrong.field))) return marks.show('fm-kcount', n < 1 ? 'Enter how many children you have.' : 'Up to 15 children can be added.');
+  if (wrong) return marks.show(at[wrong.field] || wrong.field.replace('kname', 'fm-kn').replace('kdob', 'fm-kd'), wrong.msg);
   const btn = $('famSave'); btn.disabled = true; btn.textContent = 'Saving…';
   const r = await api('/api/user/family', body);
   btn.disabled = false; btn.textContent = 'Save details';
@@ -1105,13 +1134,16 @@ $('famForm').addEventListener('submit', async e => {
   famData = body; renderFamily(); $('famModal').hidden = true;
 });
 
-$('pwBtn').addEventListener('click', () => { $('pwForm').reset(); say($('pwNotice'), ''); $('pwModal').hidden = false; $('pw-cur').focus(); });
+$('pwBtn').addEventListener('click', () => { $('pwForm').reset(); clearMarks('pwForm'); say($('pwNotice'), ''); $('pwModal').hidden = false; $('pw-cur').focus(); });
 $('pwCancel').addEventListener('click', () => $('pwModal').hidden = true);
 $('pwForm').addEventListener('submit', async e => {
   e.preventDefault();
   const current = $('pw-cur').value, next = $('pw-new').value;
-  if (next !== $('pw-new2').value) return say($('pwNotice'), 'The new passwords do not match.', 'err');
-  if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return say($('pwNotice'), 'Use at least 8 characters, with letters and numbers.', 'err');
+  say($('pwNotice'), ''); clearMarks('pwForm');
+  if (!current) return marks.show('pw-cur', 'Enter your current password.');
+  if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return marks.show('pw-new', 'Use at least 8 characters, with letters and numbers.');
+  if (next === current) return marks.show('pw-new', 'The new password must be different from the current one.');
+  if (next !== $('pw-new2').value) return marks.show('pw-new2', 'The new passwords do not match.');
   const r = await api('/api/user/password', { current, next });
   if (!r.ok) return say($('pwNotice'), r.data.error || 'Could not change the password.', 'err');
   $('pwModal').hidden = true; say($('notice'), 'Password changed.', 'ok');

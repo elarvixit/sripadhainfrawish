@@ -5,31 +5,18 @@
 import { send, onlyMethods, jsonBody, withErrors } from '../_lib/common.js';
 import { db, T_USERS, DATA_ENV } from '../_lib/db.js';
 import { requireUser } from '../_lib/investor.js';
+import '../../assets/validate.js';
 
 const noColumn = e => e && /family|column|PGRST204|schema cache/i.test(e.message || '');
 const text = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-function date(v, label){
-  const s = String(v || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error(`Enter ${label}.`);
-  const d = new Date(s + 'T00:00:00Z');
-  if (isNaN(d) || d.toISOString().slice(0, 10) !== s) throw new Error(`Enter a correct date for ${label}.`);
-  if (s < '1900-01-01' || d > new Date()) throw new Error(`Check ${label}: it cannot be in the future.`);
-  return s;
-}
 function readFamily(b){
-  const f = { dob: date(b.dob, 'your date of birth'), married: !!b.married, spouse: null, children: [] };
-  if (f.married) {
-    const name = text(b.spouse?.name, 100);
-    if (name.length < 2) throw new Error("Enter your spouse's name.");
-    f.spouse = { name, dob: date(b.spouse?.dob, "your spouse's date of birth") };
-  }
+  const f = { dob: text(b.dob, 10), married: !!b.married, spouse: null, children: [] };
+  if (f.married) f.spouse = { name: text(b.spouse?.name, 100), dob: text(b.spouse?.dob, 10) };
   const kids = Array.isArray(b.children) ? b.children : [];
   if (kids.length > 15) throw new Error('Up to 15 children can be added.');
-  kids.forEach((k, i) => {
-    const name = text(k?.name, 100);
-    if (name.length < 2) throw new Error(`Enter the name of child ${i + 1}.`);
-    f.children.push({ name, dob: date(k?.dob, `the date of birth of child ${i + 1}`) });
-  });
+  kids.forEach(k => f.children.push({ name: text(k?.name, 100), dob: text(k?.dob, 10) }));
+  const wrong = globalThis.SIWCheck.family(f);      // the same rules as the page (assets/validate.js)
+  if (wrong) throw new Error(wrong.msg);
   return f;
 }
 

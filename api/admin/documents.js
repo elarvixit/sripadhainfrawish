@@ -110,7 +110,7 @@ export default withErrors(async function handler(req, res) {
   const b = jsonBody(req, res); if (!b) return;
   const userId = clean(b.userId, 60), projectId = clean(b.projectId, 60) || null;
   const title = clean(b.title, 200), contentType = clean(b.contentType, 120), size = Number(b.size) || 0;
-  if (!title) return send(res, 400, { error: 'Give the document a title.' });
+  if (!/\p{L}/u.test(title)) return send(res, 400, { error: 'Give the document a title in words.' });
   if (!ALLOWED_TYPES[contentType]) return send(res, 400, { error: 'Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.' });
   if (size <= 0 || size > MAX_BYTES) return send(res, 400, { error: 'Files must be smaller than 50 MB.' });
 

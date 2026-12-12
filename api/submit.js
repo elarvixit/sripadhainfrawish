@@ -2,6 +2,16 @@
 import { send, onlyMethods, jsonBody, clean, sleep, withErrors } from './_lib/common.js';
 import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
 import { notifyAdmins } from './_lib/push.js';
+import { resolveMx } from 'node:dns/promises';
+import '../assets/validate.js';            // the same field rules the page uses
+
+const V = globalThis.SIWCheck;
+/* Does the part after the @ exist at all? Only a clear "no such domain" answer refuses it; a slow or failed lookup lets the form through. */
+async function noSuchDomain(email) {
+  try {
+    return await Promise.race([resolveMx(email.split('@').pop()).then(() => false, e => e?.code === 'ENOTFOUND'), sleep(2500).then(() => false)]);
+  } catch { return false; }
+}
 
 const FIELDS = {
   // investor `location` = preferred location; landowner `location` = where their land is (same column)
@@ -30,11 +40,14 @@ export default withErrors(async function handler(req, res) {
   for (const f of [...spec.required, ...spec.optional]) row[f] = clean(b[f], f === 'message' ? 2000 : 200) || null;
   const missing = spec.required.filter(f => !row[f]);
   if (missing.length) return send(res, 400, { error: 'Please fill in: ' + missing.join(', ') });
-  if (row.mobile.replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please enter a valid mobile number' });
-  if (type === 'investor' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return send(res, 400, { error: 'Please enter a valid email' });
+  // the page shows `error` under the box named in `field`
+  const checks = { name: V.name(row.name, 'your name'), mobile: V.mobile(row.mobile), message: V.optional(v => V.words(v, 'message', 3))(row.message) };
+  if (type === 'investor') Object.assign(checks, { email: V.email(row.email), city: V.optional(v => V.place(v, 'city', false))(row.city) });
+  if (type === 'landowner') Object.assign(checks, { location: V.place(row.location, 'land location'), size: V.optional(V.size)(row.size) });
+  const wrong = Object.keys(checks).find(k => checks[k]);
+  if (wrong) return send(res, 400, { error: checks[wrong], field: wrong });
+  row.name = V.tidy(row.name); row.mobile = V.indian(row.mobile);
   if (type === 'interested') {
-    row.mobile = row.mobile.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-    if (!/^[0-9]{10}$/.test(row.mobile)) return send(res, 400, { error: 'Please enter a 10-digit mobile number' });
     row.location = INTERESTED_PROJECTS[row.location] ? row.location : 'Ajna – Chikkaballapur';
     row.interest = INTERESTED_PROJECTS[row.location];
   }
@@ -47,14 +60,18 @@ export default withErrors(async function handler(req, res) {
     row.referred_by = by;
     if (by === 'Others') {
       row.heard_from = clean(b.heardFrom, 200);
-      if (!row.heard_from) return send(res, 400, { error: 'Please tell us where you heard about us.' });
+      if (!row.heard_from || V.words(row.heard_from)) return send(res, 400, { error: 'Please tell us where you heard about us.', field: 'heardFrom' });
     } else {
-      row.referrer_name = clean(b.referrerName, 200);
-      row.referrer_mobile = clean(b.referrerMobile, 20).replace(/\D/g, '');
-      if (!row.referrer_name) return send(res, 400, { error: `Please enter the ${by === 'Friend' ? "friend's" : "investor's"} name.` });
-      if (!/^[0-9]{10}$/.test(row.referrer_mobile)) return send(res, 400, { error: `Please enter the ${by === 'Friend' ? "friend's" : "investor's"} 10-digit mobile number.` });
+      row.referrer_name = V.tidy(clean(b.referrerName, 200));
+      row.referrer_mobile = V.indian(clean(b.referrerMobile, 20));
+      const badName = V.name(row.referrer_name, (by === 'Friend' ? "friend's" : "investor's") + ' name'), badMobile = V.mobile(b.referrerMobile);
+      if (badName) return send(res, 400, { error: badName, field: 'referrerName' });
+      if (badMobile) return send(res, 400, { error: badMobile, field: 'referrerMobile' });
+      if (row.referrer_mobile === row.mobile) return send(res, 400, { error: 'This is your own number. Enter the mobile number of the person who referred you.', field: 'referrerMobile' });
     }
   }
+
+  if (type === 'investor' && await noSuchDomain(row.email)) return send(res, 400, { error: 'This email address does not exist. Please check the part after the @.', field: 'email' });
 
   row.consent = true;
   row.page = clean(b.page, 300) || null;
