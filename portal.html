@@ -348,7 +348,7 @@
           <div class="stat"><span>Documents</span><b id="stDocs">0</b></div>
           <div class="stat wide" id="svyCard" hidden><span>Survey number(s)</span><b class="txt" id="svyNo"></b></div>
         </div>
-        <nav class="q-nav" aria-label="Go to"><a href="#projTop">Projects</a><a href="#paySec" id="qPay" hidden>Payments</a><a href="#docsTop">Documents</a><a href="#supSec" id="qSup" hidden>Raise a query</a><a href="#upcTop">Upcoming projects</a></nav>
+        <nav class="q-nav" aria-label="Go to"><a href="#projTop">Projects</a><a href="#paySec" id="qPay" hidden>Payments</a><a href="#docsTop">Documents</a><a href="#supSec" id="qSup" hidden>Raise a query</a><a href="#newsSec" id="qNews" hidden>News</a><a href="#upcTop">Upcoming projects</a></nav>
       </section>
       <div class="notice" id="notice" hidden role="status" style="margin-top:20px"></div>
 
@@ -424,6 +424,14 @@
         </div>
       </div>
 
+      <!-- general news from the office: not about the investor's own projects -->
+      <div id="newsSec" hidden>
+        <div class="section-h"><h2>News and <em>market updates.</em></h2><span class="n" id="newsN"></span></div>
+        <p class="co-note">General news shared by our team for your information. Projects mentioned here belong to other companies, not to Sripadha Infrawish.</p>
+        <div class="nws" id="nws"></div>
+        <button type="button" class="btn btn-line btn-sm nws-more" id="nwsMore" hidden></button>
+      </div>
+
       <!-- the same two upcoming projects as the pop-up on the home page -->
       <div class="section-h" id="upcTop"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
       <div class="upc">
@@ -466,6 +474,7 @@
   </div></div>
   <div class="rm-body" id="rmBody"></div>
 </section>
+<div class="nv" id="nv" role="dialog" aria-modal="true" aria-labelledby="nvT" hidden><article><button type="button" class="nv-x" id="nvClose" aria-label="Close">×</button><div id="nvBody"></div></article></div>
 <div class="big" id="big" role="dialog" aria-modal="true" aria-label="Site photo" hidden><img id="bigImg" alt="Site photo"><button type="button" class="bx-x" id="bigClose" aria-label="Close">×</button><button type="button" class="bx-p" id="bigPrev" aria-label="Previous photo">‹</button><button type="button" class="bx-n" id="bigNext" aria-label="Next photo">›</button></div>
 
 <!-- view-only document viewer: renders PDFs/images onto canvases, no download or print -->

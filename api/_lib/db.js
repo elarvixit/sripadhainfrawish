@@ -15,6 +15,7 @@ export const T_PUSH = 'sripadhainfrawish_push_devices';
 export const T_PAYMENTS = 'sripadhainfrawish_payments';
 export const T_REQUESTS = 'sripadhainfrawish_download_requests';
 export const T_UPDATES = 'sripadhainfrawish_project_updates';
+export const T_NEWS = 'sripadhainfrawish_news';
 export const T_TICKETS = 'sripadhainfrawish_support_tickets';
 export const BUCKET = 'sripadhainfrawish-documents';
 

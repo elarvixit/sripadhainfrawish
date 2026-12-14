@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const PHONE = '+917032738985', PHONE_T = '+91 70327 38985', WA = '917032738985';
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC = { update: svg('<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'), milestone: svg('<path d="M5 13l4.500 4.500L19 7"/>'), delay: svg('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'),
-  document: svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'), payment: svg('<path d="M8 6h8M8 10h8M9 6c5 0 5 8 0 8H8l6 5"/>'), query: svg('<path d="M4 5h16v11H9l-5 4z"/>') };
+  document: svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'), payment: svg('<path d="M8 6h8M8 10h8M9 6c5 0 5 8 0 8H8l6 5"/>'), news: svg('<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/>'), query: svg('<path d="M4 5h16v11H9l-5 4z"/>') };
 const KINDS = { update: 'Progress update', milestone: 'Milestone completed', delay: 'Delay' };
 const STAGE = { done: 'Completed', current: 'In progress', pending: 'Not started' };
 const STATUS = { upcoming: 'Upcoming', ongoing: 'Ongoing', completed: 'Completed' };
@@ -177,6 +177,27 @@ function latestUpdates(){
   $('lu').innerHTML = list.map(u => `<button type="button" class="lu-c ${esc(u.kind)}" data-room="${esc(u.p.id)}" data-t="updates">${u.photos[0] ? `<img src="${esc(u.photos[0])}" alt="" loading="lazy">` : ''}<span><small>${KINDS[u.kind] || 'Update'} · ${esc(dt(u.date))}</small><b>${esc(u.title)}</b><small>${esc(u.p.name)}</small>${!u.photos[0] && u.body ? `<span class="lu-b">${esc(u.body)}</span>` : ''}</span></button>`).join('');
 }
 
+/* ---------- general news: cards, and one item opened in full ---------- */
+let allNews = false;
+const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+function newsCards(){
+  const list = me.news || []; $('newsSec').hidden = !list.length; $('qNews').hidden = !list.length; if (!list.length) return;
+  $('newsN').textContent = list.length + (list.length === 1 ? ' item' : ' items');
+  $('nws').innerHTML = (allNews ? list : list.slice(0, 3)).map(n => `<button type="button" class="nwc${n.photos[0] ? '' : ' txt'}" data-news="${esc(n.id)}">${n.photos[0] ? `<img src="${esc(n.photos[0])}" alt="" loading="lazy">` : ''}<span class="nwc-in"><span class="nwc-t">${esc(n.topic)}</span><b>${esc(n.title)}</b>${n.body ? `<span class="nwc-b">${esc(n.body)}</span>` : ''}<small>${esc([dt(n.date), n.source || siteOf(n.link)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  $('nwsMore').hidden = list.length <= 3; $('nwsMore').textContent = allNews ? 'Show less' : `Show all ${list.length} news items`;
+}
+let nvFrom = null;
+function openNews(id){
+  const n = (me.news || []).find(x => x.id === id); if (!n) return;
+  nvFrom = document.activeElement;
+  const link = /^https?:\/\//i.test(n.link) ? `<a class="btn btn-solid btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Read on ${esc(siteOf(n.link))}</a>` : '';
+  $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button>` : ''}<div class="nv-in"><span class="nwc-t">${esc(n.topic)}</span><h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
+    ${n.body ? `<p class="nv-b">${esc(n.body)}</p>` : ''}${n.photos.length > 1 ? `<div class="up-ph">${n.photos.slice(1).map((x, i) => `<button type="button" data-nbig="${esc(n.id)}" data-i="${i + 1}" aria-label="Open picture ${i + 2}"><img src="${esc(x)}" alt="Picture ${i + 2}: ${esc(n.title)}" loading="lazy"></button>`).join('')}</div>` : ''}
+    ${link ? `<div class="nv-go">${link}</div>` : ''}<p class="nv-n">General news for your information, not about a Sripadha Infrawish project.</p></div>`;
+  $('nv').hidden = false; $('nv').scrollTop = 0; document.body.style.overflow = 'hidden'; $('nvClose').focus({ preventScroll: true });
+}
+function closeNews(){ $('nv').hidden = true; document.body.style.overflow = room ? 'hidden' : ''; nvFrom?.focus?.({ preventScroll: true }); }
+
 /* ---------- notifications ---------- */
 const isNew = n => Date.parse(n.at) > (me.noticesSeenAt ? Date.parse(me.noticesSeenAt) : Date.now() - 30 * 864e5);
 function bell(){
@@ -197,6 +218,7 @@ async function toggleBell(){
 }
 function goNotice(n){
   $('ntPanel').hidden = true;
+  if (n.newsId) return openNews(n.newsId);
   if (n.type === 'query') { hide(); const el = document.querySelector(`[data-ticket="${n.ticketId}"]`); if (el) el.open = true; return (el || $('supSec')).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   if (n.documentId) { const d = me.documents.find(x => x.id === n.documentId); if (d?.projectId && me.projects.some(p => p.id === d.projectId)) return open(d.projectId, 'documents'); return $('docsTop').scrollIntoView({ behavior: 'smooth' }); }
   if (n.projectId) return open(n.projectId, n.type === 'payment' ? 'payments' : 'updates');
@@ -243,7 +265,9 @@ function showBig(i){ big.i = (i + big.list.length) % big.list.length; $('bigImg'
 
 function use(tools){ T = tools; me = tools.me; me.projects.forEach(p => { p.updates ||= []; }); }   // first, before the page draws the project cards
 function start(){
-  latestUpdates(); bell(); support();
+  latestUpdates(); newsCards(); bell(); support();
+  $('nwsMore').onclick = () => { allNews = !allNews; newsCards(); if (!allNews) $('newsSec').scrollIntoView(); };
+  $('nvClose').onclick = closeNews; $('nv').onclick = e => { if (e.target === $('nv')) closeNews(); };
   $('su-proj').innerHTML = '<option value="">General</option>' + me.projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('bell').onclick = toggleBell; $('ntClose').onclick = () => { $('ntPanel').hidden = true; };
   $('ntList').onclick = e => { const b = e.target.closest('[data-n]'); if (b) goNotice(me.notices[+b.dataset.n]); };
@@ -254,6 +278,8 @@ function start(){
   document.addEventListener('click', e => {
     const at = s => e.target.closest(s); let b;
     if ((b = at('[data-room]'))) return open(b.dataset.room, b.dataset.t);
+    if ((b = at('[data-news]'))) return openNews(b.dataset.news);
+    if ((b = at('[data-nbig]'))) { big.list = me.news.find(n => n.id === b.dataset.nbig).photos; return showBig(+b.dataset.i); }
     if ((b = at('[data-stmt]'))) return statement(b.dataset.stmt, b);
     if ((b = at('[data-rmap]'))) return T.openMap(b.dataset.rmap);
     if ((b = at('[data-reply]'))) return reply(b);
@@ -266,6 +292,7 @@ function start(){
     if (e.key === 'ArrowRight' && !$('big').hidden) showBig(big.i + 1);
     if (e.key !== 'Escape') return;
     if (!$('big').hidden) $('big').hidden = true;
+    else if (!$('nv').hidden) closeNews();
     else if (!$('ntPanel').hidden) $('ntPanel').hidden = true;
     else if (!$('room').hidden && $('viewer').hidden && $('mapViewer').hidden) close();
   }, true);   // before the document and map windows close themselves, so one Esc closes one window

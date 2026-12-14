@@ -1368,6 +1368,15 @@
   .tk-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tk-who{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
   .st.tk-open{background:#fbe9e2;color:#9a3b1f}.st.tk-in_progress{background:#faf0d8;color:#7a5a14}.st.tk-resolved{background:#e6f0e1;color:#3f6a2f}
   .tk-msgs{display:grid;gap:8px;margin-bottom:12px}.tk-m{background:#f7f2e7;border-radius:10px;padding:10px 14px;max-width:680px}.tk-m.team{background:#eaf0e4;margin-left:auto;width:fit-content}.tk-m small{font-size:.74rem;color:var(--muted)}
+  .nw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid rgba(27,23,18,.12);border-radius:12px;padding:16px;background:#fff}
+  .nw > img,.nw-no{width:150px;height:112px;border-radius:9px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#f3ead9;color:#a98a5c}.nw-no svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
+  .nw h3{font-family:var(--sans);font-size:1.04rem;font-weight:500;overflow-wrap:anywhere}.nw p{font-size:.9rem;color:var(--ink-2);margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+  .nw .acts{display:flex;gap:8px;margin-top:12px}
+  .nw-q{border:1px solid rgba(27,23,18,.2);border-radius:9px;padding:10px 14px;font:inherit;font-size:.9rem;background:#fff;min-width:0;width:260px;max-width:100%}
+  .nw-prev-h{font-size:.84rem;font-weight:500;color:#6f522c;margin-bottom:10px}
+  .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
+  .nw-prev small{font-size:.8rem;color:var(--muted)}.nw-prev b{font-weight:500;font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere}.nw-prev p{font-size:.88rem;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-height:190px;overflow:hidden}.nw-go{color:#7d5a30;font-weight:500;font-size:.88rem}
+  @media(max-width:560px){.nw{grid-template-columns:1fr}.nw > img{width:100%;height:170px}.nw-no{display:none}.nw-q{width:100%}}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
   .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
 </style>
@@ -1457,6 +1466,7 @@
       <div class="side-k">Projects</div>
       <button type="button" data-sec="projects"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>All projects<span class="cnt" id="cntProj"></span></button>
       <button type="button" data-sec="updates"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Project updates</button>
+      <button type="button" data-sec="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg>News</button>
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
@@ -2200,6 +2210,49 @@
       <div class="panel">
         <div class="panel-bar"><p class="meta" id="updCount" style="margin-right:auto"></p><label class="fsel"><span>Project</span><select id="updFilter"><option value="">All projects</option></select></label></div>
         <div id="updList" class="upd-list"><div class="loading">Loading…</div></div>
+      </div>
+    </section>
+
+    <section id="secNews" hidden>
+      <div class="add-page is-modal" id="nwPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="nwTitleH">
+        <div class="add-modal-head">
+          <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg></span>
+          <div class="md-tt"><h2 id="nwTitleH">Add news</h2><p>For news that is not about our own projects. Every investor sees it, with a notification in the portal.</p></div>
+          <button type="button" class="md-x" id="nwClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" data-md-notice hidden role="alert"></div>
+        <div class="add-grid">
+        <form class="add-form" id="nwForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">1</span><div><h3>The news</h3><p>A title, and any of these: text, pictures or a link.</p></div></header>
+            <div class="fields">
+              <div class="field full"><label for="nw-title">Title *</label><input id="nw-title" maxlength="200" placeholder="e.g. New township announced near Chikkaballapur"></div>
+              <div class="field"><label for="nw-topic">Type</label><select id="nw-topic"><option>New project</option><option>Roads and transport</option><option>Property market</option><option>Government</option><option>General</option></select></div>
+              <div class="field"><label for="nw-date">Date *</label><input id="nw-date" type="date"></div>
+              <div class="field full"><label for="nw-body">Text</label><textarea id="nw-body" rows="6" maxlength="4000" placeholder="Write the news in a few lines."></textarea></div>
+            </div>
+          </section>
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">2</span><div><h3>Pictures and link</h3><p>Use pictures you took or have permission to use.</p></div></header>
+            <div class="fields">
+              <div class="field full"><label>Pictures (up to 6)</label><input type="file" id="nw-photos" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="upp-row" id="nwPhotos"></div><button type="button" class="mini solid" id="nwPick" style="align-self:flex-start">Choose pictures</button></div>
+              <div class="field"><label for="nw-link">Link</label><input id="nw-link" inputmode="url" maxlength="500" placeholder="Paste the web address"></div>
+              <div class="field"><label for="nw-source">Source</label><input id="nw-source" maxlength="100" placeholder="e.g. name of the newspaper"></div>
+            </div>
+          </section>
+          <div class="add-actions"><button class="btn btn-solid" type="submit" id="nwSave">Post news</button><button class="btn btn-line btn-sm" type="button" id="nwCancel">Cancel</button></div>
+        </form>
+        <aside class="add-side"><div class="nw-prev-h">What investors see</div><div class="nw-prev" id="nwPrev"></div></aside>
+        </div>
+        </div>
+        </div>
+      </div>
+      <div class="notice err" id="nwNotice" hidden role="alert"></div>
+      <div class="panel">
+        <div class="panel-bar"><p class="meta" id="nwCount" style="margin-right:auto"></p><input type="search" id="nwQ" class="nw-q" placeholder="Search news" aria-label="Search news"></div>
+        <div id="nwList" class="upd-list"><div class="loading">Loading…</div></div>
       </div>
     </section>
 
@@ -2980,6 +3033,7 @@ const SECTIONS = {
   'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() },
   'payments':     { el: $('secPayments'),    kicker: 'Investors', title: 'Investor <em>payments.</em>', sub: 'Record each payment against a survey number and investor. Investors see their own payments in their portal.', action: ['+ Add payment', 'new-payment'], load: () => loadPayments() },
   'updates':      { el: $('secUpdates'),     kicker: 'Projects',  title: 'Project <em>updates.</em>', sub: 'Tell the investors of a project what is happening: progress, milestones, delays, site photos and videos.', action: ['+ Add update', 'new-update'], load: () => loadUpdates() },
+  'news':         { el: $('secNews'),        kicker: 'Projects',  title: 'News for <em>investors.</em>', sub: 'Share news that is not about our own projects: new projects of other companies, roads, metro, the property market. Every investor sees it.', action: ['+ Add news', 'new-news'], load: () => loadNews() },
   'support':      { el: $('secSupport'),     kicker: 'Investors', title: 'Investor <em>queries.</em>', sub: 'Questions investors raise in their portal. Reply here; they see your answer and its status in their portal.', load: () => loadSupport() },
   'requests':     { el: $('secRequests'),    kicker: 'Investors', title: 'Download <em>requests.</em>', sub: 'Investors can view their documents. To download one they ask here, and it downloads only after you approve.', load: () => loadRequests() }
 };
@@ -3433,7 +3487,7 @@ function openSection(name){
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
   closeProjectForm();
-  closeDetails(); closeUpdate();
+  closeDetails(); closeUpdate(); closeNews();
   closeMapPage();
   closeInvestorForm();
   closeImportPage();
@@ -3459,6 +3513,7 @@ $('headAction').addEventListener('click', () => {
   else if (go === 'new-share') openShare();
   else if (go === 'new-payment') openPayForm();
   else if (go === 'new-update') openUpdate();
+  else if (go === 'new-news') openNews();
   else openSection(go);
 });
 
@@ -5484,8 +5539,10 @@ function renderUpdates(){
     </article>`).join('') : '<div class="empty">No updates yet.<br>Click <b>+ Add update</b> at the top right to tell the investors of a project what is happening on site.</div>';
 }
 $('updFilter').addEventListener('change', renderUpdates);
-function upPhotoShow(){
-  $('updPhotos').innerHTML = upPhotos.map((p, i) => `<span class="upp"><img src="${esc(p.url || '')}" alt="Photo ${i + 1}"><button type="button" data-uphoto="${i}" aria-label="Remove photo ${i + 1}">×</button></span>`).join('');
+function upPhotoShow(){ photoRow($('updPhotos'), upPhotos); }
+/* photos of an update or of news: show them, add to them, upload the new ones */
+function photoRow(el, list){
+  el.innerHTML = list.map((p, i) => `<span class="upp"><img src="${esc(p.url || '')}" alt="Photo ${i + 1}"><button type="button" data-uphoto="${i}" aria-label="Remove photo ${i + 1}">×</button></span>`).join('');
 }
 function openUpdate(x){
   upEdit = x || null; upPhotos = x ? x.photos.map(p => ({ ...p })) : [];
@@ -5502,14 +5559,27 @@ function closeUpdate(){ if ($('updPage').hidden) return; $('updPage').hidden = t
 $('updClose').addEventListener('click', closeUpdate); $('updCancel').addEventListener('click', closeUpdate);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('updPage').hidden) closeUpdate(); });
 $('updPick').addEventListener('click', () => $('un-photos').click());
-$('un-photos').addEventListener('change', async () => {
-  for (const f of [...$('un-photos').files]) {
-    if (upPhotos.length >= 12) { flash('At most 12 photos in one update.', 'err'); break; }
+async function pickPhotos(input, list, max){
+  for (const f of [...input.files]) {
+    if (list.length >= max) { flash(`At most ${max} photos.`, 'err'); break; }
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { flash('Choose JPG, PNG or WEBP photos.', 'err'); continue; }
-    try { const blob = await shrinkPhoto(f); upPhotos.push({ blob, url: URL.createObjectURL(blob) }); } catch { flash('One photo could not be read.', 'err'); }
+    try { const blob = await shrinkPhoto(f); list.push({ blob, url: URL.createObjectURL(blob) }); } catch { flash('One photo could not be read.', 'err'); }
   }
-  $('un-photos').value = ''; upPhotoShow();
-});
+  input.value = '';
+}
+async function sendPhotos(endpoint, list, btn){                    // false = the sign-in ran out
+  for (const [i, p] of list.entries()) {
+    if (p.path) continue;
+    btn.textContent = `Uploading photo ${i + 1} of ${list.length}…`;
+    const s = await api(endpoint, { method: 'POST', body: JSON.stringify({ step: 'image', contentType: p.blob.type, size: p.blob.size }) });
+    if (!guard(s)) return false; if (!s.ok) throw new Error(s.data.error || 'Could not upload the photo.');
+    const put = await putFile(s.data.uploadUrl, p.blob, p.blob.type, () => {});
+    if (!put.ok) throw new Error('A photo could not be uploaded. Please try again.');
+    p.path = s.data.path;
+  }
+  return true;
+}
+$('un-photos').addEventListener('change', async () => { await pickPhotos($('un-photos'), upPhotos, 12); upPhotoShow(); });
 $('updPhotos').addEventListener('click', e => { const b = e.target.closest('[data-uphoto]'); if (!b) return; upPhotos.splice(+b.dataset.uphoto, 1); upPhotoShow(); });
 $('updForm').addEventListener('submit', async e => {
   e.preventDefault(); modalClear();
@@ -5519,15 +5589,7 @@ $('updForm').addEventListener('submit', async e => {
   if (!body.happenedOn) return flash('Choose the date of the update.', 'err');
   const btn = $('updSave'), was = btn.textContent; btn.disabled = true;
   try {
-    for (const [i, p] of upPhotos.entries()) {
-      if (p.path) continue;
-      btn.textContent = `Uploading photo ${i + 1} of ${upPhotos.length}…`;
-      const s = await api('/api/admin/updates', { method: 'POST', body: JSON.stringify({ step: 'image', contentType: p.blob.type, size: p.blob.size }) });
-      if (!guard(s)) return; if (!s.ok) throw new Error(s.data.error || 'Could not upload the photo.');
-      const put = await putFile(s.data.uploadUrl, p.blob, p.blob.type, () => {});
-      if (!put.ok) throw new Error('A photo could not be uploaded. Please try again.');
-      p.path = s.data.path;
-    }
+    if (!(await sendPhotos('/api/admin/updates', upPhotos, btn))) return;
     btn.textContent = 'Saving…'; body.photos = upPhotos.map(p => p.path);
     const r = await api('/api/admin/updates' + (upEdit ? '?id=' + encodeURIComponent(upEdit.id) : ''), { method: upEdit ? 'PATCH' : 'POST', body: JSON.stringify(body) });
     if (!guard(r)) return; if (!r.ok) throw new Error(r.data.error || 'Could not save the update.');
@@ -5606,6 +5668,82 @@ $('dwDocs').addEventListener('change', async e => {
   const r = await api('/api/admin/documents?id=' + encodeURIComponent(s.dataset.dtype), { method: 'PATCH', body: JSON.stringify({ docType: s.value }) });
   if (!guard(r)) return;
   dwNote(r.ok ? 'Document type saved.' : r.data.error || 'Could not save.', r.ok ? 'ok' : 'err');
+});
+
+/* =====================================================================
+   News: other companies' projects, roads, the market. Every investor sees it.
+   ===================================================================== */
+const SETUP_021 = 'News is not set up in the database yet. Run supabase/migrations/021_sripadhainfrawish_news.sql in the Supabase SQL Editor. Until then it cannot be saved.';
+const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+let nwItems = [], nwEdit = null, nwPhotos = [];
+async function loadNews(){
+  $('nwList').innerHTML = '<div class="loading">Loading…</div>'; note($('nwNotice'), '');
+  const r = await api('/api/admin/news');
+  if (!guard(r)) return;
+  if (!r.ok) { $('nwList').innerHTML = ''; return note($('nwNotice'), r.data.error || 'Could not load the news.', 'err'); }
+  if (r.data.setupNeeded) note($('nwNotice'), SETUP_021, 'err');
+  nwItems = r.data.items || []; renderNews();
+}
+function renderNews(){
+  const q = $('nwQ').value.trim().toLowerCase(), rows = nwItems.filter(x => !q || [x.title, x.body, x.source, x.topic].join(' ').toLowerCase().includes(q));
+  $('nwCount').textContent = nwItems.length ? `${rows.length} news item${rows.length === 1 ? '' : 's'}` : '';
+  $('nwList').innerHTML = rows.length ? rows.map(x => `<article class="nw">
+      ${x.photos[0]?.url ? `<img src="${esc(x.photos[0].url)}" alt="" loading="lazy">` : '<span class="nw-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg></span>'}
+      <div><div class="upd-h"><span class="upd-k">${esc(x.topic)}</span><span class="sub2">${esc([payDay(x.happenedOn), x.source].filter(Boolean).join(' · '))}</span></div>
+      <h3>${esc(x.title)}</h3>${x.body ? `<p>${esc(x.body)}</p>` : ''}
+      <span class="sub2">${[x.photos.length ? `${x.photos.length} picture${x.photos.length === 1 ? '' : 's'}` : '', x.linkUrl ? `<a class="lnk" href="${esc(x.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(siteOf(x.linkUrl))} ↗</a>` : ''].filter(Boolean).join(' · ')}</span>
+      <div class="acts"><button type="button" class="mini" data-nwedit="${esc(x.id)}">Edit</button><button type="button" class="mini danger" data-nwdel="${esc(x.id)}">Delete</button></div></div>
+    </article>`).join('') : nwItems.length ? '<div class="empty">No news matches your search.</div>' : '<div class="empty">No news yet.<br>Click <b>+ Add news</b> at the top right to share news about other projects, roads or the property market.</div>';
+}
+$('nwQ').addEventListener('input', renderNews);
+/* what the investor will see, while typing */
+function nwPreview(){
+  const link = $('nw-link').value.trim(), site = link ? siteOf(/^https?:/i.test(link) ? link : 'https://' + link) : '', d = $('nw-date').value;
+  $('nwPrev').innerHTML = `${nwPhotos[0] ? `<img src="${esc(nwPhotos[0].url)}" alt="">` : ''}<div><small>${esc([$('nw-topic').value, d && payDay(d)].filter(Boolean).join(' · '))}</small><b>${esc($('nw-title').value.trim() || 'Title of the news')}</b>${$('nw-body').value.trim() ? `<p>${esc($('nw-body').value.trim())}</p>` : ''}${$('nw-source').value.trim() ? `<small>Source: ${esc($('nw-source').value.trim())}</small>` : ''}${site ? `<span class="nw-go">Read on ${esc(site)} ↗</span>` : ''}</div>`;
+}
+$('nwForm').addEventListener('input', nwPreview); $('nwForm').addEventListener('change', nwPreview);
+function nwPhotoShow(){ photoRow($('nwPhotos'), nwPhotos); nwPreview(); }
+function openNews(x){
+  nwEdit = x || null; nwPhotos = x ? x.photos.map(p => ({ ...p })) : [];
+  $('nwForm').reset();
+  $('nwTitleH').textContent = x ? 'Edit news' : 'Add news'; $('nwSave').textContent = x ? 'Save changes' : 'Post news';
+  $('nw-topic').value = x ? x.topic : 'New project'; $('nw-title').value = x ? x.title : ''; $('nw-body').value = x ? x.body : ''; $('nw-link').value = x ? x.linkUrl : ''; $('nw-source').value = x ? x.source : '';
+  $('nw-date').value = x ? x.happenedOn : new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+  nwPhotoShow(); $('nwPage').hidden = false; modalState($('nwPage'), true);
+}
+function closeNews(){ if ($('nwPage').hidden) return; $('nwPage').hidden = true; modalState($('nwPage'), false); nwPhotos.forEach(p => p.blob && URL.revokeObjectURL(p.url)); nwPhotos = []; }
+function tryCloseNews(){ if (!nwEdit && ($('nw-title').value.trim() || $('nw-body').value.trim() || nwPhotos.length) && !confirm('Close without posting this news?')) return; closeNews(); }
+$('nwClose').addEventListener('click', tryCloseNews); $('nwCancel').addEventListener('click', tryCloseNews);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nwPage').hidden) tryCloseNews(); });
+$('nwPick').addEventListener('click', () => $('nw-photos').click());
+$('nw-photos').addEventListener('change', async () => { await pickPhotos($('nw-photos'), nwPhotos, 6); nwPhotoShow(); });
+$('nwPhotos').addEventListener('click', e => { const b = e.target.closest('[data-uphoto]'); if (!b) return; nwPhotos.splice(+b.dataset.uphoto, 1); nwPhotoShow(); });
+$('nwForm').addEventListener('submit', async e => {
+  e.preventDefault(); modalClear();
+  const body = { topic: $('nw-topic').value, title: $('nw-title').value, body: $('nw-body').value, linkUrl: $('nw-link').value.trim(), source: $('nw-source').value, happenedOn: $('nw-date').value };
+  if (SIWCheck.words(body.title)) { $('nw-title').focus(); return flash('Write the title in words, for example New metro line announced.', 'err'); }
+  if (!body.body.trim() && !body.linkUrl && !nwPhotos.length) return flash('Add some text, a picture or a link.', 'err');
+  if (!body.happenedOn) return flash('Choose the date of the news.', 'err');
+  const btn = $('nwSave'), was = btn.textContent; btn.disabled = true;
+  try {
+    if (!(await sendPhotos('/api/admin/news', nwPhotos, btn))) return;
+    btn.textContent = 'Saving…'; body.photos = nwPhotos.map(p => p.path);
+    const r = await api('/api/admin/news' + (nwEdit ? '?id=' + encodeURIComponent(nwEdit.id) : ''), { method: nwEdit ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    if (!guard(r)) return; if (!r.ok) throw new Error(r.data.error || 'Could not save the news.');
+    const edited = !!nwEdit; closeNews(); await loadNews();
+    flash(edited ? 'News saved.' : 'News posted. Every investor sees it in their portal now.');
+  } catch (err) { flash(err.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = was; }
+});
+$('nwList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-nwedit]'), del = e.target.closest('[data-nwdel]');
+  if (ed) return openNews(nwItems.find(x => x.id === ed.dataset.nwedit));
+  if (!del) return;
+  const x = nwItems.find(y => y.id === del.dataset.nwdel);
+  if (!x || !confirm(`Delete the news "${x.title}"? Investors will no longer see it. This cannot be undone.`)) return;
+  const r = await api('/api/admin/news?id=' + encodeURIComponent(x.id), { method: 'DELETE' });
+  if (!guard(r)) return; if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
+  nwItems = nwItems.filter(y => y !== x); renderNews();
 });
 
 boot();

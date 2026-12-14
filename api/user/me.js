@@ -1,6 +1,6 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
 import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
-import { db, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
+import { db, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
 /* Investors only view documents in the portal's viewer; that works for PDFs and images. */
@@ -114,10 +114,19 @@ export default withErrors(async function handler(req, res) {
       id: t.id, topic: t.topic, projectId: t.project_id, subject: t.subject, status: t.status, messages: t.messages || [], createdAt: t.created_at, updatedAt: t.updated_at }));
   } catch (e) { console.error('me: queries', e.message); }
 
+  // general news for every investor, not about their own projects (migration 021; until it is run there is none to show)
+  let general = [];
+  try {
+    const rows = await db('GET', `${T_NEWS}?select=*&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=40`);
+    const url = await signedUrls(rows.flatMap(r => r.photos || []));
+    general = rows.map(r => ({ id: r.id, topic: r.topic, title: r.title, body: r.body || '', source: r.source || '', link: r.link_url || '', date: r.happened_on, createdAt: r.created_at, photos: (r.photos || []).map(p => url[p]).filter(Boolean) }));
+  } catch (e) { console.error('me: news', e.message); }
+
   // notifications: worked out from what the office added; nothing extra is stored
   const note = (type, at, title, text, o = {}) => ({ type, at, title, text, ...o }), docTitle = Object.fromEntries(docs.map(d => [d.id, d.title]));
   const notices = [
     ...projects.flatMap(p => p.updates.map(x => note(x.kind, x.createdAt, x.title, p.name, { projectId: p.id }))),
+    ...general.slice(0, 10).map(x => note('news', x.createdAt, x.title, 'News · ' + x.topic, { newsId: x.id })),
     ...docs.map(d => note('document', d.uploaded_at, 'New document: ' + d.title, d[T_PROJECTS]?.name || 'General', { documentId: d.id })),
     ...payments.map(p => note('payment', p.createdAt, 'Payment details added', [p.project, 'Survey no. ' + p.surveyNumber].filter(Boolean).join(' · '), { projectId: p.projectId })),
     ...(tickets || []).flatMap(t => t.messages.filter(m => m.by === 'team').slice(-1).map(m => note('query', m.at, 'Our team replied to your query', t.subject, { ticketId: t.id }))),
@@ -130,6 +139,7 @@ export default withErrors(async function handler(req, res) {
     payments,
     projects,
     tickets,
+    news: general,
     notices,
     documents: docs.map(d => ({
       id: d.id, title: d.title, type: d.content_type, size: d.size_bytes, uploadedAt: d.uploaded_at,
