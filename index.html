@@ -826,7 +826,12 @@
   .ms-btn.placeholder{color:#8f8676}
   .ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:var(--accent)}
   .ms-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 40px -18px rgba(40,30,15,.35);padding:6px}
-  .ms-list[hidden]{display:none}
+  .ms-list[hidden],.ms-g[hidden]{display:none}
+  .ms-list{max-height:340px;overflow:auto}
+  .ms-g b{display:block;font-size:.74rem;font-weight:600;letter-spacing:.04em;color:#6b4f2c;padding:10px 10px 2px}
+  .ms-g+.ms-g{border-top:1px solid var(--line);margin-top:4px}
+  .field .ms-list .ms-any{border-top:1px solid var(--line);margin-top:4px;font-weight:500}
+  .ms-any small{font-size:.8rem;color:var(--muted);font-weight:300}
   .field .ms-list label{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:3px;cursor:pointer;font-size:.9rem;letter-spacing:normal;text-transform:none;font-weight:300;color:var(--ink)}
   .field .ms-list label:hover{background:#f6f1e7}
   .field .ms-list input{width:16px;height:16px;padding:0;margin:0;flex:none;accent-color:var(--accent)}
@@ -961,6 +966,7 @@
   .up-pic{position:relative;width:54%;flex:none;min-height:320px;background:#efe6d4;overflow:hidden}
   .up-pic img{position:absolute;inset:0}
   .up-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .up-pic img{object-position:50% 0}   /* the villa picture has the logo and "Coming soon" at the top */
   .up-pic.ajna img{object-position:50% 80%}
   .up-tag{position:absolute;left:12px;top:12px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(27,23,18,.62);backdrop-filter:blur(4px);padding:6px 10px;border-radius:999px}
   .up-txt{padding:26px 26px 24px;display:flex;flex-direction:column;justify-content:center;flex:1}
@@ -1003,11 +1009,11 @@
   /* ============ FLOATING ============ */
   .float-contact{
     position:fixed;right:22px;bottom:22px;z-index:90;width:54px;height:54px;border-radius:50%;
-    background:var(--accent);display:flex;align-items:center;justify-content:center;
+    background:#25d366;display:flex;align-items:center;justify-content:center;
     box-shadow:0 12px 30px rgba(27,23,18,.3);transition:.35s var(--ease);
   }
-  .float-contact:hover{transform:translateY(-3px);background:#795c36}
-  .float-contact svg{width:24px;height:24px;stroke:#fff}
+  .float-contact:hover{transform:translateY(-3px);background:#1ebe5b}
+  .float-contact svg{width:30px;height:30px;fill:#fff}
   .sticky-cta{
     display:none;position:fixed;left:0;right:0;bottom:0;z-index:85;
     background:rgba(242,238,227,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);
@@ -1314,16 +1320,32 @@
             <div class="field"><label for="inv-mobile">Mobile *</label><input id="inv-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
             <div class="field"><label for="inv-email">Email *</label><input id="inv-email" type="email" maxlength="200" required autocomplete="email" placeholder="you@email.com"></div>
             <div class="field"><label for="inv-city">City</label><input id="inv-city" type="text" maxlength="100" autocomplete="address-level2" placeholder="City of residence"></div>
-            <div class="field"><label for="inv-interest">Interest</label>
-              <select id="inv-interest"><option>Apartment</option><option>Villa</option><option>Villa Plots</option><option>Farm Land</option><option>Commercial Space</option></select>
+            <div class="field"><label id="inv-interest-lbl">Interest</label>
+              <div class="ms" id="inv-interest-ms">
+                <button type="button" class="ms-btn placeholder" aria-haspopup="true" aria-expanded="false" aria-labelledby="inv-interest-lbl inv-interest-val"><span id="inv-interest-val">Select one or more</span></button>
+                <div class="ms-list" role="group" aria-labelledby="inv-interest-lbl" hidden>
+                  <div class="ms-hint">Choose all that apply</div>
+                  <label><input type="checkbox" value="Apartment">Apartment</label>
+                  <label><input type="checkbox" value="Villa">Villa</label>
+                  <label><input type="checkbox" value="Villa Plots">Villa Plots</label>
+                  <label><input type="checkbox" value="Farm Land">Farm Land</label>
+                  <label class="ms-any"><input type="checkbox" value="Any" data-any>Any <small>(all projects)</small></label>
+                </div>
+                <input type="hidden" id="inv-interest">
+              </div>
             </div>
-            <div class="field"><label for="inv-location">Preferred Location</label>
-              <select id="inv-location" class="placeholder"><option value="" selected>Select</option>
-                <optgroup label="Apartments"><option>Whitefield – Soukya Road</option><option>Siddapura – Whitefield</option><option>Gunjur – 150 Feet Road</option><option>Sarjapur</option><option>Kodathi</option><option>Kommasandra</option></optgroup>
-                <optgroup label="Villas"><option>Gattahalli</option><option>Hoskote</option></optgroup>
-                <optgroup label="Farmland"><option>Ajna – Chikkaballapur</option></optgroup>
-                <optgroup label="Other"><option>Open to suggestions</option></optgroup>
-              </select>
+            <div class="field"><label id="inv-location-lbl">Preferred Location</label>
+              <div class="ms" id="inv-location-ms">
+                <button type="button" class="ms-btn placeholder" aria-haspopup="true" aria-expanded="false" aria-labelledby="inv-location-lbl inv-location-val"><span id="inv-location-val">Select one or more</span></button>
+                <div class="ms-list" role="group" aria-labelledby="inv-location-lbl" hidden>
+                  <div class="ms-hint">Choose all that apply</div>
+                  <div class="ms-g" data-g="Apartments"><b>Apartments</b><label><input type="checkbox" value="Whitefield">Whitefield</label><label><input type="checkbox" value="Sarjapur">Sarjapur</label><label><input type="checkbox" value="Devanahalli">Devanahalli</label><label><input type="checkbox" value="Hoskote">Hoskote</label></div>
+                  <div class="ms-g" data-g="Villas"><b>Villas</b><label><input type="checkbox" value="Hoskote">Hoskote</label><label><input type="checkbox" value="Sarjapur">Sarjapur</label><label><input type="checkbox" value="Devanahalli">Devanahalli</label><label><input type="checkbox" value="Whitefield">Whitefield</label></div>
+                  <div class="ms-g" data-g="Farmland"><b>Farmland</b><label><input type="checkbox" value="Chikkaballapur">Chikkaballapur</label></div>
+                  <div class="ms-g" data-g=""><b>Other</b><label><input type="checkbox" value="Open to suggestions">Open to suggestions</label></div>
+                </div>
+                <input type="hidden" id="inv-location">
+              </div>
             </div>
             <div class="field"><label for="inv-range">Preferred Range</label>
               <select id="inv-range"><option>Up to ₹25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 Cr +</option><option>Prefer to discuss</option></select>
@@ -1544,7 +1566,7 @@
 
 <!-- floating -->
 <a class="float-contact" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
-  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z"/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
 </a>
 <div class="sticky-cta">
   <a href="#invest" class="btn btn-solid">Become an Investor</a>
@@ -1951,10 +1973,7 @@ document.querySelectorAll('.faq-item').forEach(item => {
 })();
 document.querySelectorAll('a[data-interest]').forEach(a => {
   a.addEventListener('click', e => {
-    const sel = document.getElementById('inv-interest');
-    if (sel) sel.value = a.dataset.interest;
-    const loc = document.getElementById('inv-location');
-    if (loc && a.dataset.interest === 'Farm Land' && !loc.value) { loc.value = 'Ajna – Chikkaballapur'; loc.classList.remove('placeholder'); }
+    chooseInterest(a.dataset.interest);
     const name = document.getElementById('inv-name');
     if (!name) return;
     e.preventDefault();
@@ -1976,33 +1995,53 @@ document.querySelectorAll('a[data-interest]').forEach(a => {
   });
 });
 
-/* ---------- Preferred Location: grey "Select" until chosen ---------- */
-(() => {
-  const loc = document.getElementById('inv-location');
-  if (loc) loc.addEventListener('change', () => loc.classList.toggle('placeholder', !loc.value));
-})();
-
-/* ---------- Discussion Type: pick one or more ---------- */
-(() => {
-  const ms = document.getElementById('lo-type-ms');
-  if (!ms) return;
-  const btn = ms.querySelector('.ms-btn'), list = ms.querySelector('.ms-list'), out = document.getElementById('lo-type'), txt = document.getElementById('lo-type-val');
-  const boxes = [...list.querySelectorAll('input[type=checkbox]')];
-  const sync = () => {
-    const picked = boxes.filter(b => b.checked).map(b => b.value);
-    out.value = picked.join(', ');
-    txt.textContent = picked.length ? picked.join(', ') : 'Select one or more';
+/* ---------- boxes where you pick one or more (Interest, Preferred Location, Discussion Type) ---------- */
+function multiPick(id, text){
+  const ms = document.getElementById(id + '-ms'); if (!ms) return null;
+  const btn = ms.querySelector('.ms-btn'), list = ms.querySelector('.ms-list'), out = document.getElementById(id), txt = document.getElementById(id + '-val');
+  const boxes = [...list.querySelectorAll('input[type=checkbox]')], any = boxes.find(b => 'any' in b.dataset), own = boxes.filter(b => b !== any);
+  const it = { boxes: own, onchange: null };
+  it.sync = () => {
+    const picked = own.filter(b => b.checked);
+    if (any) any.checked = own.every(b => b.checked);
+    out.value = !picked.length ? '' : any && any.checked ? 'Any (' + own.map(b => b.value).join(', ') + ')' : text ? text(picked) : picked.map(b => b.value).join(', ');
+    txt.textContent = !picked.length ? 'Select one or more' : any && any.checked ? 'Any (all projects)' : out.value;
+    btn.title = out.value;
     btn.classList.toggle('placeholder', !picked.length);
+    if (it.onchange) it.onchange(picked.map(b => b.value));
   };
   const open = on => { list.hidden = !on; ms.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
   btn.addEventListener('click', () => open(list.hidden));
-  boxes.forEach(b => b.addEventListener('change', sync));
+  boxes.forEach(b => b.addEventListener('change', () => { if (b === any) own.forEach(x => { x.checked = any.checked; }); it.sync(); }));
   document.addEventListener('click', e => { if (!ms.contains(e.target)) open(false); });
   ms.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { open(false); btn.focus(); } });
   // close when keyboard focus moves to another field (a mouse click on an option has no relatedTarget, so it stays open)
   ms.addEventListener('focusout', e => { if (e.relatedTarget && !ms.contains(e.relatedTarget)) open(false); });
-  sync();
-})();
+  it.sync();
+  return it;
+}
+multiPick('lo-type');
+/* the locations follow the chosen interest; "Any" (or nothing chosen yet) shows all of them */
+const groupOf = b => b.closest('.ms-g').dataset.g;
+const pickLocation = multiPick('inv-location', picked => {
+  const groups = [...new Set(picked.map(groupOf))];
+  return groups.map(g => { const v = picked.filter(b => groupOf(b) === g).map(b => b.value).join(', '); return g && groups.length > 1 ? g + ': ' + v : v; }).join('; ');
+});
+const pickInterest = multiPick('inv-interest');
+const LOCATIONS_FOR = { 'Apartment': 'Apartments', 'Villa': 'Villas', 'Villa Plots': 'Villas', 'Farm Land': 'Farmland' };
+pickInterest.onchange = picked => {
+  const want = picked.map(v => LOCATIONS_FOR[v]);
+  document.querySelectorAll('#inv-location-ms .ms-g[data-g]').forEach(g => {
+    g.hidden = !!(g.dataset.g && want.length && !want.includes(g.dataset.g));
+    if (g.hidden) g.querySelectorAll('input').forEach(b => { b.checked = false; });
+  });
+  pickLocation.sync();
+};
+/* a project button ("Register for Brochure") chooses the interest and, when nothing is chosen yet, its location */
+function chooseInterest(v){
+  pickInterest.boxes.forEach(b => { b.checked = b.value === v; }); pickInterest.sync();
+  if (v === 'Farm Land' && !pickLocation.boxes.some(b => b.checked)) { pickLocation.boxes.find(b => b.value === 'Chikkaballapur').checked = true; pickLocation.sync(); }
+}
 
 /* ---------- forms: saved through /api/submit, read on /admin ---------- */
 /* "Referred By": Friend / Existing Investor -> their name + 10-digit mobile; Other -> where they heard about us */

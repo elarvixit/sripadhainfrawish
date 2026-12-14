@@ -31,10 +31,18 @@ const nowText = s => s.now.length ? s.now.map(x => x.name).join(', ') : s.list.l
 
 /* the small progress block on each project card */
 function card(p){
-  const s = stages(p); if (!s.list.length) return '';
+  const s = stages(p), own = landShort(p); if (!s.list.length) return own;
   const g = p.progress;
   return `<div class="pg"><div class="pg-t"><b>${s.done} of ${s.list.length} stages completed</b><span>${s.pct}%</span></div><div class="pg-bar"><i style="width:${s.pct}%"></i></div>
-    <div class="pg-l"><span>Current stage: <b>${esc(nowText(s))}</b></span>${g.nextTitle ? `<span>Next milestone: <b>${esc(g.nextTitle)}</b>${g.nextDate ? ' · ' + esc(dt(g.nextDate)) : ''}</span>` : ''}${g.completion ? `<span>Expected completion: <b>${esc(dt(g.completion))}</b></span>` : ''}</div></div>`;
+    <div class="pg-l"><span>Current stage: <b>${esc(nowText(s))}</b></span>${g.nextTitle ? `<span>Next milestone: <b>${esc(g.nextTitle)}</b>${g.nextDate ? ' · ' + esc(dt(g.nextDate)) : ''}</span>` : ''}${g.completion ? `<span>Expected completion: <b>${esc(dt(g.completion))}</b></span>` : ''}</div></div>` + own;
+}
+const landShort = p => (p.land || []).map(l => `<div class="pg lds">${l.owner ? `<b>${esc(l.owner)}</b>` : ''}${[['Land registration', l.regDate ? dt(l.regDate) : ''], ['JDA', l.jda === 'yes' ? 'Yes, ' + dt(l.jdaDate) : l.jda === 'no' ? 'No' : ''], ['Sharing agreement', l.sharing === 'yes' ? 'Yes, ' + dt(l.sharingDate) : l.sharing === 'no' ? 'No' : '']].filter(x => x[1]).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join('')}</div>`).join('');
+
+/* land registration date, JDA and sharing agreement of this investor in this project */
+function land(p){
+  const list = p.land || []; if (!list.length) return '';
+  const yn = (l, k) => l[k] === 'yes' ? 'Yes' + (l[k + 'Date'] ? `<i>Date: ${esc(dt(l[k + 'Date']))}</i>` : '') : l[k] === 'no' ? 'No' : 'To be updated';
+  return '<div class="rm-h"><h3>Land registration and agreements</h3></div>' + list.map(l => `${l.owner ? `<p class="ld-o">${esc(l.owner)}</p>` : ''}<div class="kf ld"><div><small>Land registration date</small><b>${l.regDate ? esc(dt(l.regDate)) : 'To be updated'}</b></div><div><small>JDA (joint development agreement)</small><b>${yn(l, 'jda')}</b></div><div><small>Sharing agreement</small><b>${yn(l, 'sharing')}</b></div></div>`).join('');
 }
 
 /* ---------- the project window ---------- */
@@ -61,12 +69,13 @@ const none = t => `<div class="empty">${t}</div>`;
 const VIEW = {
   progress(p){
     const s = stages(p), g = p.progress || {}, late = s.list.filter(x => x.delay);
-    if (!s.list.length) return `<div class="rm-h"><h3>Project status</h3>${at(p.progressUpdatedAt)}</div>` + none('Our team is preparing the stages and timeline of this project. They will appear here.') + askBtn(p);
+    if (!s.list.length) return `<div class="rm-h"><h3>Project status</h3>${at(p.progressUpdatedAt)}</div>` + none('Our team is preparing the stages and timeline of this project. They will appear here.') + land(p) + askBtn(p);
     const left = s.list.length - s.done;
     return `<div class="kf"><div class="ring" style="--p:${s.pct}"><span>${s.pct}%</span><div><small>Completed</small><b>${s.done} of ${s.list.length} stages</b><i>${left} pending</i></div></div>
         <div><small>Current stage</small><b>${esc(nowText(s))}</b>${s.now[0]?.end ? `<i>Tentative finish ${esc(dt(s.now[0].end))}</i>` : ''}</div>
         <div><small>Next milestone</small><b>${esc(g.nextTitle || s.next?.name || (left ? 'To be updated' : 'None'))}</b>${g.nextDate ? `<i>Expected ${esc(dt(g.nextDate))}</i>` : ''}</div>
         <div><small>Expected project completion</small><b>${g.completion ? esc(dt(g.completion)) : 'To be updated'}</b>${late.length ? `<i>${late.length} stage${late.length === 1 ? ' has a delay' : 's have delays'}</i>` : ''}</div></div>
+      ${land(p)}
       <div class="rm-h"><h3>Timeline, start to finish</h3>${at(p.progressUpdatedAt)}</div>
       <ol class="tl">${s.list.map((x, i) => {
         const when = x.status === 'done' ? (x.doneOn ? 'Completed on ' + dt(x.doneOn) : '') : x.start && x.end ? `Tentative: ${dt(x.start)} to ${dt(x.end)}` : x.end ? 'Tentative finish: ' + dt(x.end) : x.start ? 'Tentative start: ' + dt(x.start) : 'Dates to be updated';

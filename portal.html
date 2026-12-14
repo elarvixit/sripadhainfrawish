@@ -84,8 +84,8 @@
   /* upcoming projects (the same two as the home page pop-up) */
   .upc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:44px}
   .upc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-  .upc-pic{position:relative;aspect-ratio:16/9;background:#efe6d4;overflow:hidden}
-  .upc-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .upc-pic{position:relative;aspect-ratio:3/2;background:#efe6d4;overflow:hidden}
+  .upc-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}   /* the villa picture has the logo and "Coming soon" at the top */
   .upc-pic.ajna img{object-position:50% 80%}
   .upc-pic span{position:absolute;left:12px;top:12px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#fff;background:rgba(27,23,18,.62);padding:6px 10px;border-radius:999px}
   .upc-in{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
@@ -99,10 +99,10 @@
   .nb-tabs:empty{display:none}
   .nb-tabs button,.nb-cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .nb-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
-  .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
+  .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
   /* the map's own layers stay inside it: under the header, the pop-ups and the document viewer */
-  .nb-map{height:480px;background:#eef0ea;position:relative;z-index:0;isolation:isolate}
-  .nb-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:480px;overflow:auto}
+  .nb-map{height:560px;background:#eef0ea;position:relative;z-index:0;isolation:isolate}
+  .nb-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:560px;overflow:auto}
   .nb-cats{display:flex;flex-wrap:wrap;gap:6px}
   .nb-cats button{padding:5px 10px;font-size:.72rem}
   .nb-cats button.off{opacity:.45;text-decoration:line-through}
@@ -111,30 +111,30 @@
   .nb-list li:hover,.nb-list li.on{border-color:#b8925a;background:#fbf6ec;transform:translateX(2px)}
   .nb-list .ic{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:color-mix(in srgb,var(--c,#8a5a2e) 12%,#fff);border:1px solid var(--c,#8a5a2e)}
   .nb-list .tx{flex:1;min-width:0}
-  .nb-list .tx b{display:block;font-weight:500;font-size:.84rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nb-list .tx small{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .nb-list .tx b{display:block;font-weight:500;font-size:.86rem;line-height:1.3;overflow-wrap:anywhere}
+  .nb-list .tx small{font-size:.76rem;color:#5d5344}
+  .nb-list li:focus-visible{outline:2px solid #8a5a2e;outline-offset:1px}
   .nb-list .km{flex:none;font-size:.8rem;font-weight:600;color:#5b4128;font-variant-numeric:tabular-nums}
-  .nb-replay{margin-top:auto;align-self:flex-start}
   .nb-note{margin:10px 0 0;font-size:.74rem;color:var(--muted)}
   .nb-pin{width:44px;height:44px}
   .nb-pin span{position:absolute;inset:8px;border-radius:50%;background:linear-gradient(145deg,#b8925a,#7d5a30);border:3px solid #fff;box-shadow:0 6px 16px rgba(60,40,20,.5)}
   .nb-pin::before,.nb-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #b8925a;animation:nbPulse 2.2s ease-out infinite}
   .nb-pin::after{animation-delay:1.1s}
   @keyframes nbPulse{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6);opacity:0}}
-  .nb-place{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid var(--c);font-size:15px;box-shadow:0 4px 12px rgba(40,28,14,.3);transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-  .nb-place.show{transform:scale(1)}
-  .nb-place.on{box-shadow:0 0 0 5px rgba(184,146,90,.35),0 4px 12px rgba(40,28,14,.3)}
-  .nb-arc{fill:none;stroke-linecap:round}
-  .nb-arc.flow{animation:nbFlow 1.1s linear infinite}
-  @keyframes nbFlow{to{stroke-dashoffset:-20}}
-  .nb-arrow{width:16px;height:16px;opacity:0;transition:opacity .3s}
-  .nb-arrow.show{opacity:1}
-  .nb-arrow svg{width:16px;height:16px;display:block}
-  .nb-km{background:#1b1712;color:#f4eede;border:0;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;box-shadow:none;opacity:0;transition:opacity .4s}
-  .nb-km.show{opacity:.92}
+  .leaflet-marker-icon.nb-place{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid var(--c);font-size:15px;box-shadow:0 4px 12px rgba(40,28,14,.3);cursor:pointer}
+  .leaflet-marker-icon.nb-place.on{border-width:3px;box-shadow:0 0 0 6px rgba(184,146,90,.45),0 4px 12px rgba(40,28,14,.3)}
+  /* one large line from the project to the chosen place */
+  .nb-line{fill:none;stroke-linecap:round}
+  .leaflet-tooltip.nb-km{background:#1b1712;color:#fff;border:0;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.3)}
   .nb-km::before{display:none}
+  .nb-info{border:1px solid #d9c6a4;border-radius:12px;background:#fbf6ec;padding:14px}
+  .nb-info small{display:block;font-size:.76rem;color:#5d4a30}
+  .nb-info h4{font-family:var(--sans,inherit);font-size:1rem;font-weight:600;line-height:1.3;margin:2px 0 8px;overflow-wrap:anywhere}
+  .nb-info p{font-size:.84rem;line-height:1.5;color:#2d261c;margin:0 0 4px;overflow-wrap:anywhere}
+  .nb-info p a{color:#6b4a22;text-decoration:underline}
+  .nb-info .btn{margin-top:8px}
   .nb-tip{font-size:12px;font-weight:500}
-  @media(max-width:860px){.nb-wrap{grid-template-columns:1fr}.nb-map{height:360px}.nb-side{border-left:0;border-top:1px solid var(--line);max-height:none}.nb-replay{display:none}}
+  @media(max-width:860px){.nb-wrap{grid-template-columns:1fr}.nb-map{height:360px}.nb-side{border-left:0;border-top:1px solid var(--line);max-height:none}}
   .co-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
   .co-tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .co-tabs button b{font-weight:600;margin-left:6px;color:#8a5a2e}
@@ -361,19 +361,19 @@
       <div class="section-h" id="projTop"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
 
-      <!-- around the project: hospitals, schools, metro, railway, airport and malls nearby, with animated arcs -->
+      <!-- around the project: hospitals, schools, bus stops, metro, railway, airport and malls nearby; a click shows the details and one line to the place -->
       <div id="nbSec" hidden>
         <div class="section-h"><h2>Around your <em>project.</em></h2><span class="n" id="nbN"></span></div>
         <div class="nb-tabs" id="nbTabs" role="tablist" aria-label="Choose a project"></div>
         <div class="nb-wrap">
           <div class="nb-map" id="nbMap" aria-label="Map of places near the project"></div>
           <div class="nb-side">
+            <div class="nb-info" id="nbInfo" aria-live="polite"></div>
             <div class="nb-cats" id="nbCats"></div>
             <ol class="nb-list" id="nbList"></ol>
-            <button type="button" class="btn btn-line btn-sm nb-replay" id="nbReplay">Replay animation</button>
           </div>
         </div>
-        <p class="nb-note">Distances are approximate, measured in a straight line from the project. Places and other builders' projects from OpenStreetMap.</p>
+        <p class="nb-note">Click a place on the map or in the list to see its details. Distances are approximate, measured in a straight line from the project. Places and other builders' projects from OpenStreetMap.</p>
       </div>
 
       <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
@@ -969,46 +969,63 @@ function mvFitScale(){
 const NB_TYPES = {
   apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' },
   hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
-  metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping', i: '🛍️', c: '#d4730f' }
+  bus: { n: 'Bus stop', i: '🚌', c: '#ad1457' }, metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping mall', i: '🛍️', c: '#d4730f' }
 };
-let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbOff = new Set(), nbItems = [], nbSeen = false, nbTimers = [];
+let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbOff = new Set(), nbItems = [], nbSeen = false, nbLine = null, nbFit = () => {};
 const nbKey = name => String(name || '').toLowerCase().split(/[\s–-]+/)[0];
 async function nearby(projects){
-  try { nbData = nbData || await (await fetch('/assets/nearby.json', { cache: 'force-cache' })).json(); } catch { return; }
+  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); } catch { return; }
   const list = projects.filter(p => nbData[nbKey(p.name)]);
   if (!list.length) return;
   nbProj = list[0];
   $('nbTabs').innerHTML = list.length > 1 ? list.map((p, i) => `<button type="button" role="tab" data-nb="${esc(p.id)}"${i ? '' : ' class="on" aria-selected="true"'}>${esc(p.name)}</button>`).join('') : '';
-  $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(true); };
+  $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(); };
   $('nbSec').hidden = false;
-  $('nbReplay').onclick = () => nbDraw(true);
-  // the map is built (and the arcs animate) when the section comes into view
-  const go = () => { if (nbSeen) return; nbSeen = true; nbDraw(true); };
+  // the map is built when the section comes into view
+  const go = () => { if (nbSeen) return; nbSeen = true; nbDraw(); };
   if ('IntersectionObserver' in window) new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { threshold: .25 }).observe($('nbMap'));
   else go();
 }
-function nbCurve(a, b, bend){
-  // a gentle arc between two points (a quadratic curve bent to one side)
-  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
-  const cx = mx - dy * bend, cy = my + dx * bend, pts = [];
-  for (let t = 0; t <= 1.0001; t += 1 / 48) pts.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * cx + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * cy + t * t * b[1]]);
-  return pts;
+/* a place's details: only what OpenStreetMap has for it */
+function nbDetails(it){
+  const { x } = it, T = NB_TYPES[x.t], d = x.d || {}, tel = String(d.phone || '').split(/[;,]/)[0].replace(/[^\d+]/g, ''), web = /^https?:\/\//i.test(d.web || '') ? d.web : '';
+  const from = nbData[nbKey(nbProj.name)].c, line = (k, v) => v ? `<p><b>${k}:</b> ${v}</p>` : '';
+  return `<small>${T.i} ${T.n}</small><h4>${esc(x.n)}</h4><p><b>${x.k} km</b> from ${esc(nbProj.name)}</p>${line('Address', esc(d.addr || ''))}${line('Phone', tel ? `<a href="tel:${esc(tel)}">${esc(String(d.phone).split(/[;,]/)[0].trim())}</a>` : '')}${line('Timings', esc(d.hours || ''))}${line('Run by', esc(d.op || ''))}${line('Website', web ? `<a href="${esc(web)}" target="_blank" rel="noopener">Open website</a>` : '')}
+    <a class="btn btn-solid btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.join(',')}&destination=${x.a.join(',')}">Directions in Google Maps</a>`;
 }
-async function nbDraw(animate){
+/* the distance is written on the line only where the line is long enough to carry it */
+function nbLabel(a, b){
+  const fit = () => { const p = nbMap.latLngToLayerPoint(a), q = nbMap.latLngToLayerPoint(b); document.querySelectorAll('#nbMap .nb-km').forEach(el => { el.style.visibility = p.distanceTo(q) > 130 ? '' : 'hidden'; }); };
+  nbMap.off('zoomend moveend', nbFit); nbFit = fit; nbMap.on('zoomend moveend', nbFit); fit();
+}
+/* choose one place: its details, and one large line from the project to it */
+function nbPick(i, move){
+  const it = nbItems[i], from = nbData[nbKey(nbProj.name)].c; if (!it) return;
+  const { x } = it, c = NB_TYPES[x.t].c;
+  nbLine.clearLayers();
+  L.polyline([from, x.a], { color: '#fff', weight: 13, opacity: .95, className: 'nb-line', interactive: false }).addTo(nbLine);
+  L.polyline([from, x.a], { color: c, weight: 7, opacity: 1, className: 'nb-line', interactive: false }).addTo(nbLine);
+  L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng([(from[0] + x.a[0]) / 2, (from[1] + x.a[1]) / 2]).setContent(x.k + ' km').addTo(nbLine);
+  nbLabel(from, x.a);
+  nbItems.forEach(o => o.pin.getElement()?.classList.toggle('on', o === it));
+  $('nbList').querySelectorAll('li').forEach(l => { const on = +l.dataset.i === i; l.classList.toggle('on', on); l.setAttribute('aria-pressed', on); });
+  $('nbInfo').innerHTML = nbDetails(it);
+  if (move) { nbMap.flyToBounds(L.latLngBounds([from, x.a]), { padding: [60, 60], maxZoom: 16, duration: .8 }); $('nbInfo').parentElement.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+async function nbDraw(){
   try { await loadLeaflet(); } catch { $('nbMap').innerHTML = '<p style="padding:24px;color:var(--muted)">The map could not be loaded. Check your connection.</p>'; return; }
   const d = nbData[nbKey(nbProj.name)];
-  nbTimers.forEach(clearTimeout); nbTimers = [];
   if (!nbMap) {
     nbMap = L.map('nbMap', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nbMap);
-    nbLayer = L.layerGroup().addTo(nbMap);
+    nbLine = L.layerGroup().addTo(nbMap); nbLayer = L.layerGroup().addTo(nbMap);
     if (window.ResizeObserver) new ResizeObserver(() => nbMap.invalidateSize()).observe($('nbMap'));
   }
-  nbLayer.clearLayers();
+  nbLayer.clearLayers(); nbLine.clearLayers();
   const types = [...new Set(d.p.map(x => x.t))];
   $('nbN').textContent = d.p.length + ' places nearby';
   $('nbCats').innerHTML = types.map(t => `<button type="button" data-nbt="${t}" class="${nbOff.has(t) ? 'off' : ''}">${NB_TYPES[t].i} ${NB_TYPES[t].n}</button>`).join('');
-  $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOff.has(b.dataset.nbt) ? nbOff.delete(b.dataset.nbt) : nbOff.add(b.dataset.nbt); nbDraw(false); };
+  $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOff.has(b.dataset.nbt) ? nbOff.delete(b.dataset.nbt) : nbOff.add(b.dataset.nbt); nbDraw(); };
   const places = d.p.filter(x => !nbOff.has(x.t)).sort((a, b) => a.k - b.k);
   // the project, with a pulsing ring
   L.marker(d.c, { icon: L.divIcon({ className: 'nb-pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000, keyboard: false })
@@ -1017,37 +1034,17 @@ async function nbDraw(animate){
   const near = places.filter(x => x.k <= 15);
   nbMap.fitBounds(L.latLngBounds([d.c, ...(near.length ? near : places).map(x => x.a)]), { padding: [46, 46], maxZoom: 15, animate: false });
   nbItems = places.map((x, i) => {
-    const T = NB_TYPES[x.t], pts = nbCurve(d.c, x.a, i % 2 ? .22 : -.22), delay = animate ? 250 + i * 260 : 0;
-    const arc = L.polyline(pts, { color: T.c, weight: 3, opacity: .9, className: 'nb-arc', interactive: false }).addTo(nbLayer);
-    const end = nbMap.latLngToLayerPoint(pts[pts.length - 1]), prev = nbMap.latLngToLayerPoint(pts[pts.length - 4]);
-    const ang = Math.atan2(end.y - prev.y, end.x - prev.x) * 180 / Math.PI;
-    const tip = pts[pts.length - 6];
-    const arrow = L.marker(tip, { icon: L.divIcon({ className: 'nb-arrow', html: `<svg viewBox="0 0 16 16" style="transform:rotate(${ang}deg)"><path d="M2 2 14 8 2 14 5 8z" fill="${T.c}"/></svg>`, iconSize: [16, 16], iconAnchor: [8, 8] }), interactive: false, keyboard: false }).addTo(nbLayer);
-    const pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [32, 32], iconAnchor: [16, 16] }), title: x.n, riseOnHover: true }).addTo(nbLayer);
-    pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${x.k} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
-    const km = L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng(pts[Math.floor(pts.length / 2)]).setContent(x.k + ' km');
-    if (x.k <= 15 && (i < 5 || x.t === 'metro' || x.t === 'rail')) km.addTo(nbLayer);   // labels on the closest few only, so they do not crowd
+    const T = NB_TYPES[x.t], pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [34, 34], iconAnchor: [17, 17] }), title: x.n, alt: x.n, riseOnHover: true }).addTo(nbLayer);
     pin.getElement()?.style.setProperty('--c', T.c);
-    const path = arc.getElement();
-    const len = path.getTotalLength ? path.getTotalLength() : 600;
-    const showAll = () => { path.style.transition = 'none'; path.style.strokeDasharray = '8 12'; path.style.strokeDashoffset = '0'; path.classList.add('flow'); arrow.getElement()?.classList.add('show'); pin.getElement()?.classList.add('show'); km.getElement()?.classList.add('show'); };
-    if (!animate) showAll();
-    else {
-      path.style.strokeDasharray = len + ' ' + len; path.style.strokeDashoffset = len;
-      nbTimers.push(setTimeout(() => { path.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.6,.05,.3,1)'; path.style.strokeDashoffset = '0'; }, delay));
-      nbTimers.push(setTimeout(showAll, delay + 1150));
-    }
+    pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${x.k} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
+    pin.on('click', () => nbPick(i, true));
     return { x, pin };
   });
-  $('nbList').innerHTML = places.map((x, i) => { const T = NB_TYPES[x.t]; return `<li data-i="${i}"><span class="ic" style="--c:${T.c}">${T.i}</span><span class="tx"><b>${esc(x.n)}</b><small>${T.n}</small></span><span class="km">${x.k} km</span></li>`; }).join('');
-  $('nbList').onclick = e => {
-    const li = e.target.closest('[data-i]'); if (!li) return;
-    const it = nbItems[+li.dataset.i];
-    $('nbList').querySelectorAll('li').forEach(l => l.classList.toggle('on', l === li));
-    nbItems.forEach(o => o.pin.getElement()?.classList.toggle('on', o === it));
-    nbMap.flyToBounds(L.latLngBounds([d.c, it.x.a]), { padding: [60, 60], maxZoom: 15, duration: .8 });
-    it.pin.openTooltip();
-  };
+  $('nbList').innerHTML = places.map((x, i) => { const T = NB_TYPES[x.t]; return `<li data-i="${i}" tabindex="0" role="button"><span class="ic" style="--c:${T.c}">${T.i}</span><span class="tx"><b>${esc(x.n)}</b><small>${T.n}</small></span><span class="km">${x.k} km</span></li>`; }).join('');
+  $('nbList').onclick = e => { const li = e.target.closest('[data-i]'); if (!li) return; nbPick(+li.dataset.i, true); if (innerWidth <= 860) $('nbMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('nbList').onkeydown = e => { const li = e.target.closest('[data-i]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nbPick(+li.dataset.i, true); } };
+  $('nbInfo').hidden = !places.length;
+  if (places.length) nbPick(0, false);
 }
 
 /* Leaflet (the satellite map), loaded only when someone opens it */

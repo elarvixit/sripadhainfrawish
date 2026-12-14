@@ -496,7 +496,7 @@
   .dtable .chip.ref-chip{background:#eef3fb;border-color:rgba(45,79,138,.3);color:#1f3b6c}
   .dtable .chip.ref-chip i{color:#4a6390}
   #invList, #list{overflow-x:auto}
-  @media(min-width:861px){#invList .dtable, #list .dtable{min-width:980px}}
+  @media(min-width:861px){#invList .dtable{min-width:1230px}#list .dtable{min-width:980px}}
 
   /* ===== Add investor page ===== */
   .crumbs{display:flex;align-items:center;gap:10px;margin:-6px 0 22px;font-size:.84rem;color:var(--muted)}
@@ -551,6 +551,42 @@
   .seg button small{font-size:.76rem;color:var(--muted)}
   .seg button:hover{border-color:var(--accent-line)}
   .seg button.on{border-color:var(--accent);background:#fcf7ee;box-shadow:0 0 0 3px var(--accent-faint)}
+  /* detailed project status (8 steps) and land dates, in the project window and in Manage */
+  .ds-h{margin:26px 0 4px;font-size:1rem;font-weight:600;color:var(--ink)}
+  .ds-p{font-size:.82rem;color:var(--ink-2);margin:0 0 12px;line-height:1.5}
+  .ds-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(27,23,18,.09)}
+  .ds-row>i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:600;background:#f1ead9;color:#5d4526}
+  .ds-row[data-v=done]>i{background:#4c7a3c;color:#fff}.ds-row[data-v=current]>i{background:#8a6a3f;color:#fff}
+  .ds-row>b{flex:1;min-width:0;font-weight:500;font-size:.92rem;color:var(--ink)}
+  .yn{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .yn button{border:1px solid rgba(27,23,18,.2);background:#fff;border-radius:8px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:400;color:var(--ink);cursor:pointer;text-align:left}
+  .yn button:hover{border-color:var(--accent)}
+  .yn button.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
+  .yn button.on[data-dv=done],.yn button.on[data-yn=yes]{background:#4c7a3c;border-color:#4c7a3c}
+  .yn button.on[data-dv=pending],.yn button.on[data-yn=no]{background:#6b6252;border-color:#6b6252}
+  .ld-row{display:grid;grid-template-columns:minmax(130px,.9fr) minmax(0,1.5fr) minmax(150px,1fr);gap:10px 14px;align-items:center;padding:12px 0;border-top:1px solid rgba(27,23,18,.09)}
+  .ld-row>b{font-weight:500;font-size:.9rem;color:var(--ink)}
+  .ld-row small{display:block;font-size:.76rem;color:var(--ink-2);line-height:1.4}
+  .ld-row [hidden]{display:none}
+  .ld-row input{width:100%;min-height:42px;box-sizing:border-box;border:1px solid rgba(27,23,18,.2);border-radius:8px;background:#fff;padding:8px 38px 8px 12px;font:inherit;font-size:.92rem;color:var(--ink)}
+  .ld-row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-faint)}
+  .ld-card{border:1px solid rgba(27,23,18,.13);border-radius:12px;background:#fff;padding:12px 16px 4px;margin-bottom:12px}
+  .ld-card h4{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink)}
+  .ld-card .ld-row{grid-template-columns:1fr;gap:7px}
+  @media(max-width:640px){.ds-row{flex-wrap:wrap}.ds-row>b{flex:1 1 70%}.ds-row .yn{width:100%}.ds-row .yn button{flex:1;text-align:center;padding:9px 6px}.ld-row{grid-template-columns:1fr;gap:7px}}
+  /* investors of each project, under the four boxes; a click filters the list */
+  .bp{margin:-10px 0 26px}
+  .bp h3{font-size:.95rem;font-weight:600;margin:0 0 10px;color:var(--ink)}
+  .bp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .bp-g button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;background:#fff;border:1px solid rgba(27,23,18,.13);border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  .bp-g button:hover{border-color:var(--accent)}
+  .bp-g button.on{border-color:var(--accent);background:#fcf7ee;box-shadow:0 0 0 3px var(--accent-faint)}
+  .bp-g span{font-size:.86rem;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+  .bp-g b{font-family:var(--sans,inherit);font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums;color:#5d4526}
+  @media(max-width:560px){.bp-g{grid-template-columns:1fr 1fr;gap:8px}.bp-g button{padding:10px 12px}}
+  .ldc{white-space:nowrap;font-variant-numeric:tabular-nums}.ldc+.ldc{margin-top:7px}
+  .ldc small{display:block;font-size:.7rem;color:var(--ink-2);white-space:normal;line-height:1.25}
+  .ldc .yes{color:#3f6a31;font-weight:600}.ldc .nil{color:var(--muted)}
   .seg .dot{width:10px;height:10px;border-radius:50%;margin-bottom:4px}
   .seg .dot.up{background:#c2943f}.seg .dot.on{background:#4c7a3c}.seg .dot.done{background:#1f3b6c}
   .add-sec textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:3px;padding:13px 15px;font-family:inherit;font-size:.92rem;font-weight:300;color:var(--ink);resize:vertical;min-height:120px}
@@ -1165,6 +1201,8 @@
   /* ===== All investors: compact rows, Manage and delete side by side ===== */
   #invList .dtable td{padding-top:10px;padding-bottom:10px}
   #invList .dtable th{padding-top:12px;padding-bottom:12px}
+  @media(min-width:861px){#invList .dtable th,#invList .dtable td{padding-left:10px;padding-right:10px}#invList .dtable th:first-child,#invList .dtable td:first-child{padding-left:16px}
+    #invList .dtable th{letter-spacing:.04em;font-size:.7rem;white-space:normal;line-height:1.25;vertical-align:bottom}#invList .chip{white-space:normal;border-radius:8px;line-height:1.3}#invList td[data-l="Projects"]{min-width:140px}}
   #invList .av{width:34px;height:34px;font-size:.7rem}
   #invList .inv-cell{gap:11px}
   #invList .inv-cell .nm{font-family:inherit;font-size:.9rem;font-weight:600;letter-spacing:.01em;line-height:1.25;color:#1b1712}
@@ -1564,6 +1602,13 @@
                 <button type="button" role="radio" data-st="ongoing"><i class="dot on"></i><b>Ongoing</b><small>Work in progress</small></button>
                 <button type="button" role="radio" data-st="completed"><i class="dot done"></i><b>Completed</b><small>Handed over</small></button>
               </div>
+              <h4 class="ds-h">Detailed project status</h4>
+              <p class="ds-p">Choose where each step stands. Investors of this project see these steps in their timeline.</p>
+              <div id="pjSteps"></div>
+              <label class="consent-row sg-ann" id="pjAnnWrap"><input type="checkbox" id="pjAnn" checked> Tell the investors when a step starts or is completed</label>
+              <h4 class="ds-h">Land registration, JDA and sharing agreement</h4>
+              <p class="ds-p">These hold for every investor of the project. If one investor has a different date, change it in All investors, Manage.</p>
+              <div id="pjLand"></div>
             </section>
 
             <section class="add-sec">
@@ -1883,6 +1928,8 @@
         <div class="stat s-amber"><i class="st-ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><div><b id="isPending">0</b><span>Awaiting first sign-in</span></div></div>
         <div class="stat s-blue"><i class="st-ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></i><div><b id="isDocs">0</b><span>Documents shared</span></div></div>
       </div>
+
+      <div class="bp" id="invByProject" hidden><h3>Investors in each project</h3><div class="bp-g" id="invByProjectG"></div></div>
 
       <div class="panel" id="invPanel">
         <div class="panel-bar">
@@ -2335,6 +2382,8 @@
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
       <div class="field full"><label>Total investment agreed, for each project</label><div class="fields" id="dwInvest"></div>
         <small class="co-hint">The investor sees this with the amount paid and the amount pending. GST is shown on its own and is never added. Leave empty if it is not decided yet.</small></div>
+      <div class="field full"><label>Land registration, JDA and sharing agreement, for each project</label><div id="dwLand"></div>
+        <small class="co-hint">Normally the dates of the project are used. Change them here only when they are different for this investor.</small></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
     </div>
     <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Save Changes</button></div>
@@ -3718,6 +3767,51 @@ function renderProjects(){
   </article>`).join('');
 }
 /* + Add project / Edit open the project pop-up over the project list */
+const STEPS = ['Land acquisition', 'Change of land use', 'Development plan', 'NOCs', 'Building plan approval', 'RERA', 'Under construction', 'Ready to occupy'];
+const dmy = iso => /^\d{4}-\d\d-\d\d/.test(iso || '') ? iso.slice(0, 10).split('-').reverse().join('/') : '';
+function stepRows(p){
+  const st = p?.progress?.stages || [];
+  $('pjSteps').innerHTML = STEPS.map((n, i) => { const v = st.find(s => s.name.toLowerCase() === n.toLowerCase())?.status || 'pending';
+    return `<div class="ds-row" data-step="${esc(n)}" data-v="${v}"><i>${i + 1}</i><b>${esc(n)}</b><span class="yn" role="radiogroup" aria-label="${esc(n)}">${[['pending', 'Not started'], ['current', 'In progress'], ['done', 'Completed']].map(([k, l]) => `<button type="button" role="radio" data-dv="${k}" aria-checked="${k === v}" class="${k === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>`; }).join('');
+}
+$('pjSteps').addEventListener('click', e => {
+  const b = e.target.closest('[data-dv]'); if (!b) return;
+  const row = b.closest('.ds-row'); row.dataset.v = b.dataset.dv;
+  row.querySelectorAll('[data-dv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+});
+const stepBody = () => Object.fromEntries([...$('pjSteps').children].map(r => [r.dataset.step, r.dataset.v]));
+
+/* land registration date, JDA and sharing agreement. base = the project's values (Manage: an investor can differ from them) */
+const LAND_YN = [['jda', 'JDA', 'JDA date'], ['sharing', 'Sharing agreement', 'Sharing agreement date']];
+const ynText = (l, k) => l?.[k] === 'yes' ? 'Yes' + (l[k + 'Date'] ? ', ' + dmy(l[k + 'Date']) : '') : l?.[k] === 'no' ? 'No' : 'not filled in';
+function landFill(box, v, base){
+  v = v || {};
+  box.innerHTML = `<div class="ld-row"><b>Land registration date</b><span><input type="date" data-ld="regDate" aria-label="Land registration date"></span>${base ? `<small>Project: ${esc(dmy(base.regDate) || 'not filled in')}. Leave empty to use it.</small>` : '<small></small>'}</div>` +
+    LAND_YN.map(([k, l, d]) => `<div class="ld-row" data-k="${k}"><b>${l}</b><span class="yn" role="radiogroup" aria-label="${l}">${base ? `<button type="button" role="radio" data-yn="">Same as project (${esc(ynText(base, k))})</button>` : ''}<button type="button" role="radio" data-yn="yes">Yes</button><button type="button" role="radio" data-yn="no">No</button></span><span data-when><small>${d}</small><input type="date" data-ld="${k}Date" aria-label="${d}"></span></div>`).join('');
+  SIWCheck.dates(box);
+  box.querySelectorAll('[data-ld]').forEach(i => { i.value = v[i.dataset.ld] || ''; });
+  box.querySelectorAll('[data-k]').forEach(r => ynSet(r, v[r.dataset.k] || ''));
+}
+function ynSet(row, v){
+  row.dataset.v = v;
+  row.querySelectorAll('[data-yn]').forEach(b => { const on = b.dataset.yn === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  row.querySelector('[data-when]').hidden = v !== 'yes';
+}
+/* a click on Yes or No; where there is no "Same as project", a second click clears the answer */
+function ynClick(e){
+  const b = e.target.closest('[data-yn]'); if (!b) return null;
+  const row = b.closest('[data-k]'), again = row.dataset.v === b.dataset.yn;
+  ynSet(row, again && !row.querySelector('[data-yn=""]') ? '' : b.dataset.yn); return row;
+}
+function landRead(box){
+  const q = k => box.querySelector(`[data-ld="${k}"]`).value || '', v = {};
+  if (q('regDate')) v.regDate = q('regDate');
+  LAND_YN.forEach(([k]) => { const s = box.querySelector(`[data-k="${k}"]`).dataset.v; if (!s) return; v[k] = s; if (s === 'yes') v[k + 'Date'] = q(k + 'Date'); });
+  return v;
+}
+const landBad = v => { const x = LAND_YN.find(([k]) => v[k] === 'yes' && !v[k + 'Date']); return x ? 'Enter the ' + x[2].replace('Sharing', 'sharing') + ', or choose No.' : ''; };
+const landOf = (p, o) => { p = p || {}; o = o || {}; const l = { regDate: o.regDate || p.regDate || '' }; LAND_YN.forEach(([k]) => { const s = o[k] ? o : p; l[k] = s[k] || ''; l[k + 'Date'] = s[k + 'Date'] || ''; }); return l; };
+$('pjLand').addEventListener('click', ynClick);
 let projPageOpen = false;
 function setProjectView(open, p){
   projPageOpen = open;
@@ -3809,6 +3903,7 @@ function openProjectForm(p){
   $('projSave').textContent = p ? 'Save Changes' : 'Add Project';
   $('ppInv').textContent = p ? `${p.investors} investor${p.investors === 1 ? '' : 's'}` : '0 investors';
   setStatus(p ? p.status : 'upcoming');
+  stepRows(p); landFill($('pjLand'), p?.land); $('pjAnnWrap').hidden = !p; $('pjAnn').checked = true;
   note($('secNotice'), '');
   setProjectView(true, p);
   if (!history.state || history.state.adminView !== 'project') history.pushState({ adminView: 'project' }, '', p ? '#edit-project' : '#add-project');
@@ -3833,9 +3928,10 @@ $('projBack').addEventListener('click', backToProjects);
 window.addEventListener('popstate', () => { if (projPageOpen) backToProjects(); });
 $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value };
+  const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value, track: stepBody(), announce: $('pjAnn').checked, land: landRead($('pjLand')) };
   modalClear();
   if (SIWCheck.words(body.name)) { $('pj-name').focus(); return flash('Enter a project name in words.', 'err'); }
+  if (landBad(body.land)) return flash(landBad(body.land), 'err');
   const wasEditing = !!editingProject;
   $('projSave').disabled = true;
   if (pjPhoto.blob) {
@@ -3849,6 +3945,7 @@ $('projForm').addEventListener('submit', async e => {
   if (!guard(r)) return;
   if (!r.ok) return flash(r.data.error || 'Could not save the project.', 'err');
   await backToProjects();
+  if (r.data.warning) return flash(`"${body.name.trim()}" is saved, but not everything: ${r.data.warning}`, 'err');
   flash(wasEditing ? `"${body.name.trim()}" updated.` : `"${body.name.trim()}" added. Tag investors to it from All investors → Manage.`);
 });
 $('projList').addEventListener('click', async e => {
@@ -4423,6 +4520,27 @@ function renderGoneInvestors(){
     </tr>`).join('') + '</tbody></table>'
     : '<div class="empty">Nothing here. Deleted investors will appear in this list so you can restore them.</div>';
 }
+/* how many investors each project has, under the four boxes */
+function renderByProject(fp){
+  const many = investors.filter(u => u.projectIds.length > 1).length, none = investors.filter(u => !u.projectIds.length).length;
+  const list = projects.map(p => [p.id, p.name, investors.filter(u => u.projectIds.includes(p.id)).length]).sort((a, b) => b[2] - a[2]);
+  if (many) list.push(['__many', 'In 2 or more projects', many]);
+  if (none) list.push(['__none', 'No project yet', none]);
+  $('invByProject').hidden = invBin || !projects.length;
+  $('invByProjectG').innerHTML = list.map(([id, n, c]) => `<button type="button" data-byp="${esc(id)}" class="${fp === id ? 'on' : ''}" aria-pressed="${fp === id}" title="${fp === id ? 'Show all investors again' : 'Show only these investors'}"><span>${esc(n)}</span><b>${c}</b></button>`).join('');
+}
+$('invByProjectG').addEventListener('click', e => {
+  const b = e.target.closest('[data-byp]'); if (!b) return;
+  const s = $('invFProject'); s.value = s.value === b.dataset.byp ? '' : b.dataset.byp; s.dispatchEvent(new Event('change', { bubbles: true }));
+});
+/* the land columns: one line for each project of the investor, with the project's name when there are several */
+const landList = u => u.projectIds.map(id => ({ name: projectName(id), ...landOf(projects.find(p => p.id === id)?.land, u.lands?.[id]) }));
+function landCell(u, key){
+  const list = landList(u); if (!list.length) return '<span class="sub2">—</span>';
+  return list.map(l => `<div class="ldc">${list.length > 1 ? `<small>${esc(l.name)}</small>` : ''}${key === 'regDate' ? (l.regDate ? esc(dmy(l.regDate)) : '<span class="nil">—</span>') : l[key] === 'yes' ? `<span class="yes">Yes</span><br>${esc(dmy(l[key + 'Date']))}` : l[key] === 'no' ? 'No' : '<span class="nil">—</span>'}</div>`).join('');
+}
+const landText = (u, get) => { const list = landList(u).map(l => [l.name, get(l)]).filter(x => x[1]); return list.map(([n, v]) => u.projectIds.length > 1 ? n + ': ' + v : v).join('\n'); };
+const ynWord = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '';
 function renderInvestors(){
   const q = $('invQ').value.trim(), fp = $('invFProject').value, fs = $('invFSurvey').value;
   const rows = filteredInvestors();
@@ -4437,6 +4555,7 @@ function renderInvestors(){
   $('isActive').textContent = investors.filter(u => u.active).length;
   $('isPending').textContent = investors.filter(u => u.active && u.mustChangePassword).length;
   $('isDocs').textContent = investors.reduce((n, u) => n + (u.documents || 0), 0);
+  renderByProject(fp);
   if (invBin) return renderGoneInvestors();
   if (!rows.length) {
     $('invList').innerHTML = investors.length ? '<div class="empty">No investors match these filters.</div>'
@@ -4449,7 +4568,7 @@ function renderInvestors(){
   invPage = Math.min(Math.max(1, invPage), pages);
   const from = invPer ? (invPage - 1) * invPer : 0, shown = invPer ? rows.slice(from, from + invPer) : rows;
   $('invList').innerHTML = `<div class="tbl-scroll"><table class="dtable"><thead><tr>
-      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Documents</th><th>Status</th><th>Last sign-in</th><th></th>
+      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Land registration</th><th>JDA</th><th>Sharing agreement</th><th>Status</th><th>Documents</th><th>Last sign-in</th><th></th>
     </tr></thead><tbody>` + shown.map(u => {
     const owner = u.loginWith ? investors.find(x => x.id === u.loginWith) : null;                 // whose login this investor uses
     const family = investors.filter(x => x.loginWith === u.id);                                    // who else this login shows
@@ -4465,8 +4584,11 @@ function renderInvestors(){
       <td data-l="Mobile (login)">${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}</td>
       <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
       <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
-      <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
+      <td data-l="Land registration">${landCell(u, 'regDate')}</td>
+      <td data-l="JDA">${landCell(u, 'jda')}</td>
+      <td data-l="Sharing agreement">${landCell(u, 'sharing')}</td>
       <td data-l="Status">${status}</td>
+      <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
       <td data-l="Last sign-in" class="when-d">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : '<span class="sub2">Never</span>'}</td>
       <td class="ta-r"><div class="row-acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button><button type="button" class="btn-del" data-idel="${esc(u.id)}" title="Delete ${esc(u.name)}" aria-label="Delete ${esc(u.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></td>
     </tr>`;
@@ -4588,8 +4710,8 @@ const loadLib = src => libLoads[src] || (libLoads[src] = new Promise((ok, no) =>
   document.head.appendChild(el);
 }));
 function investorExport(){
-  const head = ['Investor ID', 'Investor', 'Mobile (login)', 'Email', 'Survey no.', 'Total area', 'Projects', 'Co-investors', 'Documents', 'Status', 'Last sign-in'];
-  const body = filteredInvestors().map(u => [u.investorId || '', u.name, u.mobile || '', u.email || '', u.surveyNumber || '', u.totalArea || '', u.projectIds.map(projectName).filter(Boolean).join(', '), (u.coInvestors || []).join(', '), u.documents || 0,
+  const head = ['Investor ID', 'Investor', 'Mobile (login)', 'Email', 'Survey no.', 'Total area', 'Projects', 'Land registration', 'JDA', 'Sharing agreement', 'Co-investors', 'Documents', 'Status', 'Last sign-in'];
+  const body = filteredInvestors().map(u => [u.investorId || '', u.name, u.mobile || '', u.email || '', u.surveyNumber || '', u.totalArea || '', u.projectIds.map(projectName).filter(Boolean).join(', '), landText(u, l => dmy(l.regDate)), ...LAND_YN.map(([k]) => landText(u, l => l[k] ? ynText(l, k) : '')), (u.coInvestors || []).join(', '), u.documents || 0,
     !u.active ? 'Inactive' : u.canLogin === false ? 'No login yet' : u.mustChangePassword ? 'Must change password' : 'Active', u.lastLoginAt ? fmtDate(u.lastLoginAt) : 'Never']);
   const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   return { head, body, name: 'sripadha-investors-' + stamp };
@@ -4608,6 +4730,11 @@ async function downloadInvestors(kind){
       ['Aadhaar', 16, u => String(u.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 ')],
       ['PAN', 13, u => u.pan],
       ['Projects', 30, u => u.projectIds.map(projectName).filter(Boolean).join(', ')],
+      ['Date of land registration', 24, u => landText(u, l => dmy(l.regDate))],
+      ['JDA (Yes / No)', 18, u => landText(u, l => ynWord(l.jda))],
+      ['JDA date', 22, u => landText(u, l => dmy(l.jdaDate))],
+      ['Sharing agreement (Yes / No)', 18, u => landText(u, l => ynWord(l.sharing))],
+      ['Sharing agreement date', 22, u => landText(u, l => dmy(l.sharingDate))],
       ['Survey no.', 16, u => u.surveyNumber],
       ['Total area', 12, u => u.totalArea],
       ['Co-investors', 28, u => (u.coInvestors || []).join(', ')],
@@ -4621,8 +4748,8 @@ async function downloadInvestors(kind){
     const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFontSize(16); doc.text('Sripadha Infrawish — Investors', 40, 44);
     doc.setFontSize(9); doc.setTextColor(110); doc.text(x.body.length + ' investor' + (x.body.length === 1 ? '' : 's') + ' · downloaded ' + fmtDate(new Date().toISOString()), 40, 60);
-    doc.autoTable({ head: [x.head], body: x.body.map(r => r.map(String)), startY: 74, margin: { left: 40, right: 40 },
-      styles: { fontSize: 9, cellPadding: 6, overflow: 'linebreak' }, headStyles: { fillColor: [138, 106, 63], textColor: 255 }, alternateRowStyles: { fillColor: [250, 246, 238] } });
+    doc.autoTable({ head: [x.head], body: x.body.map(r => r.map(String)), startY: 74, margin: { left: 24, right: 24 },
+      styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' }, headStyles: { fillColor: [138, 106, 63], textColor: 255 }, alternateRowStyles: { fillColor: [250, 246, 238] } });
     doc.save(x.name + '.pdf');
   }
 }
@@ -4836,9 +4963,9 @@ function dwFamFill(u){
       + (f.married && f.spouse ? row("Spouse", esc(f.spouse.name) + " · " + d(f.spouse.dob)) : row("Married", "No"))
       + (f.children && f.children.length ? f.children.map((c, i) => row("Child " + (i + 1), esc(c.name) + " · " + d(c.dob))).join("") : row("Children", "None"));
 }
-const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects', 'dwInvest'];
+const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects', 'dwInvest', 'dwLand'];
 let dwBase = {};
-const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : id === 'dwInvest' ? JSON.stringify(dwInvBody()) : String($(id).value).trim();
+const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : id === 'dwInvest' ? JSON.stringify(dwInvBody()) : id === 'dwLand' ? JSON.stringify(dwLandBody()) : String($(id).value).trim();
 
 /* co-investors are kept per project: dwCo holds the typed IDs for each project ('' = not tied to a project) */
 let dwCo = {};
@@ -4912,6 +5039,7 @@ function openDrawer(id){
   projectChecks($('dw-projects'), u.projectIds);
   dwCoFill(u);
   dwInv = Object.fromEntries(Object.entries(u.investments || {}).map(([k, v]) => [k, Number(v).toLocaleString('en-IN')])); dwInvRows();
+  dwLands = JSON.parse(JSON.stringify(u.lands || {})); dwLandRows();
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
   if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
   $('upForm').reset(); $('upStatus').textContent = '';
@@ -4939,9 +5067,11 @@ $('dwForm').noValidate = true;
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
-    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody(), investments: dwInvBody() };
+    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody(), investments: dwInvBody(), lands: dwLandBody() };
   if (!$('dwShareWrap').hidden) body.loginWith = $('dw-loginwith').value || null;
   if (dwFields.check()) return;
+  const badLand = Object.entries(body.lands).find(([, v]) => landBad(v));
+  if (badLand) { $('drawer').scrollTop = 0; return dwNote((projectName(badLand[0]) || 'Project') + ': ' + landBad(badLand[1]), 'err'); }
   const badInv = Object.entries(body.investments).find(([, v]) => SIWCheck.amount(v));
   if (badInv) { document.getElementById('dwi-' + badInv[0])?.focus(); $('drawer').scrollTop = 0; return dwNote('Total investment: enter the amount in numbers only, for example 2500000.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
@@ -5424,7 +5554,7 @@ $('upForm').addEventListener('submit', async e => {
 const SETUP_020 = 'This is not set up in the database yet. Run supabase/migrations/020_sripadhainfrawish_investor_portal.sql in the Supabase SQL Editor. Until then it cannot be saved.';
 const inIndia = iso => new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 /* a usual order of work to start from; the team changes, removes or adds stages for each project */
-const USUAL_STAGES = ['Land identification', 'Title and document check', 'Land acquisition', 'Registration', 'Approvals', 'Site development', 'Completion and handover'];
+const USUAL_STAGES = STEPS;
 let pdProj = null, pdBase = '';
 const PD_INFO = { 'pd-extent': 'landExtent', 'pd-surveys': 'surveyNumbers', 'pd-acq': 'acquisition', 'pd-appr': 'approvals', 'pd-legal': 'legal', 'pd-future': 'future' };
 const PD_CO = { 'pd-cname': 'name', 'pd-crole': 'role', 'pd-cphone': 'phone', 'pd-cemail': 'email' };
@@ -5484,7 +5614,7 @@ function tryCloseDetails(){ if (pdProj && pdNow() !== pdBase && !confirm('Close 
 $('pdClose').addEventListener('click', tryCloseDetails); $('pdCancel').addEventListener('click', tryCloseDetails);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('projDetPage').hidden) tryCloseDetails(); });
 $('pdAddStage').addEventListener('click', () => { pdStageRow(); pdNumber(); $('pdStages').lastElementChild.querySelector('.sg-name').focus(); });
-$('pdUsual').addEventListener('click', () => { USUAL_STAGES.forEach(name => pdStageRow({ name })); pdNumber(); });
+$('pdUsual').addEventListener('click', () => { const has = [...$('pdStages').querySelectorAll('.sg-name')].map(i => i.value.trim().toLowerCase()); USUAL_STAGES.filter(n => !has.includes(n.toLowerCase())).forEach(name => pdStageRow({ name })); pdNumber(); });
 $('pdStages').addEventListener('click', e => {
   const st = e.target.closest('[data-st]'), b = e.target.closest('[data-sg]'), el = e.target.closest('.sg'); if (!el) return;
   if (st) { pdStatus(el, st.dataset.st); return pdNumber(); }
@@ -5658,6 +5788,19 @@ function dwInvRows(){
 const dwInvBody = () => Object.fromEntries(checkedIds($('dw-projects')).map(id => [id, String(dwInv[id] ?? '').trim()]).filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)));
 $('dwInvest').addEventListener('input', e => { const i = e.target.closest('[data-inv]'); if (i) dwInv[i.dataset.inv] = i.value; });
 $('dw-projects').addEventListener('change', dwInvRows);
+
+/* ---------- land dates of one investor, for each tagged project (Manage window) ---------- */
+let dwLands = {};
+function dwLandRows(){
+  const ids = checkedIds($('dw-projects'));
+  $('dwLand').innerHTML = ids.length ? ids.map(id => `<div class="ld-card"><h4>${esc(projectName(id) || 'Project')}</h4><div data-land="${esc(id)}"></div></div>`).join('') : '<small class="co-hint">Tag a project first.</small>';
+  $('dwLand').querySelectorAll('[data-land]').forEach(b => landFill(b, dwLands[b.dataset.land], projects.find(p => p.id === b.dataset.land)?.land || {}));
+}
+const dwLandBody = () => Object.fromEntries([...$('dwLand').querySelectorAll('[data-land]')].map(b => [b.dataset.land, landRead(b)]).sort(([a], [b]) => a.localeCompare(b)));
+const dwLandKeep = () => { Object.assign(dwLands, dwLandBody()); dwCheck(); };
+$('dwLand').addEventListener('click', e => { if (ynClick(e)) dwLandKeep(); });
+['input', 'change'].forEach(t => $('dwLand').addEventListener(t, dwLandKeep));
+$('dw-projects').addEventListener('change', () => { dwLandRows(); dwCheck(); });
 
 /* ---------- document types ---------- */
 const docTypeOpts = v => '<option value="">Choose the type…</option>' + [...new Set([...SIWCheck.docTypes, v].filter(Boolean))].map(t => `<option${t === v ? ' selected' : ''}>${esc(t)}</option>`).join('');

@@ -2,6 +2,8 @@
    GET              — all projects with how many investors are tagged (+ a short-lived photo link)
    GET    ?deleted=1 — projects in "Recently deleted"
    POST             — { name, location, status, description, imagePath? } create
+                      also track { "<step>": "done"|"current"|"pending" } + announce (the detailed status) and
+                      land { regDate, jda, jdaDate, sharing, sharingDate }; same on PATCH ?id=
    POST             — { step:'image', contentType, size } → { uploadUrl, path }
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
    POST             — { step:'image', kind:'map', contentType, size } → upload link for a project map
@@ -21,7 +23,7 @@
 import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
 import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, T_UPDATES, DATA_ENV } from '../_lib/db.js';
-import { SETUP_020, missing, readInfo, readProgress, stageNews } from '../_lib/project-info.js';
+import { SETUP_020, missing, readInfo, readProgress, stageNews, mergeSteps, readLand, SETUP_022 } from '../_lib/project-info.js';
 
 const STATUSES = ['upcoming', 'ongoing', 'completed'];
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -90,6 +92,24 @@ function readProject(b, res) {
   return p;
 }
 
+/* detailed status and land dates, saved after the project itself. Returns a message when the database is not ready for them. */
+async function saveExtras(id, b, land) {
+  let warning = '';
+  if (b.track && typeof b.track === 'object') try {
+    const [old] = await db('GET', `${T_PROJECTS}?select=id,progress&id=eq.${id}&env=eq.${DATA_ENV}`), next = mergeSteps(old?.progress, b.track);
+    if (next) {
+      await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { progress: next, progress_updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+      if (b.announce) await postNews(id, stageNews(old?.progress, next));
+    }
+  } catch (e) { if (!missing(e)) throw e; if (Object.values(b.track).some(s => s !== 'pending')) warning = SETUP_020; }
+  if (land !== undefined) try { await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { land }, { Prefer: 'return=minimal' }); }
+  catch (e) { if (!missing(e)) throw e; if (land) warning = SETUP_022; }
+  return warning;
+}
+async function postNews(id, news) {
+  if (news.length) await db('POST', T_UPDATES, news.map(n => ({ ...n, env: DATA_ENV, project_id: id, photos: [], happened_on: new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10) })), { Prefer: 'return=minimal' });
+}
+
 /* undefined = leave the photo alone, null = remove it, string = a freshly uploaded photo. false = rejected. */
 async function readImage(b, res, key = 'imagePath', dir = IMAGE_DIR) {
   if (!(key in b)) return undefined;
@@ -113,9 +133,11 @@ export default withErrors(async function handler(req, res) {
     let extra = {}, ready = true;                                             // information and timeline (migration 020)
     try { extra = Object.fromEntries((await db('GET', `${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&env=eq.${DATA_ENV}`)).map(x => [x.id, x])); }
     catch (e) { if (!missing(e)) throw e; ready = false; }
+    let lands = {};                                                          // land dates (migration 022)
+    try { lands = Object.fromEntries((await db('GET', `${T_PROJECTS}?select=id,land&env=eq.${DATA_ENV}`)).map(x => [x.id, x.land])); } catch (e) { if (!missing(e)) throw e; }
     const [urls, maps] = await Promise.all([Promise.all(projects.map(p => photoUrl(p.image_path))), Promise.all(projects.map(p => photoUrl(p.map_path)))]);
     return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], mapUrl: maps[i], map_regions: p.map_regions || [],
-      info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null, progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null, investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })), detailsReady: ready });
+      info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null, progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null, land: lands[p.id] || null, investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })), detailsReady: ready });
   }
 
   if (req.method === 'POST') {
@@ -130,9 +152,10 @@ export default withErrors(async function handler(req, res) {
     }
 
     const p = readProject(b, res); if (!p) return;
+    const land = b.land ? readLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
     const image = await readImage(b, res); if (image === false) return;
     const [row] = await db('POST', T_PROJECTS, { ...p, ...(image ? { image_path: image } : {}), env: DATA_ENV }, { Prefer: 'return=representation' });
-    return send(res, 200, { item: row });
+    return send(res, 200, { item: row, warning: await saveExtras(row.id, b, land.value || undefined) });
   }
 
   const id = clean(req.query?.id, 60);
@@ -162,7 +185,7 @@ export default withErrors(async function handler(req, res) {
       if (!old) return send(res, 404, { error: 'Not found' });
       await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, patch, { Prefer: 'return=minimal' });
       const news = patch.progress && b.announce ? stageNews(old.progress, patch.progress) : [];
-      if (news.length) await db('POST', T_UPDATES, news.map(n => ({ ...n, env: DATA_ENV, project_id: id, photos: [], happened_on: new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10) })), { Prefer: 'return=minimal' });
+      await postNews(id, news);
       return send(res, 200, { ok: true, announced: news.length });
     } catch (e) { if (missing(e)) return send(res, 503, { error: SETUP_020, setupNeeded: true }); throw e; }
   }
@@ -175,12 +198,13 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
     const p = readProject(b, res); if (!p) return;
+    const land = b.land ? readLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
     const image = await readImage(b, res); if (image === false) return;
     const [old] = image === undefined ? [] : await db('GET', `${T_PROJECTS}?select=image_path&id=eq.${id}&env=eq.${DATA_ENV}`);
     const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`, { ...p, ...(image === undefined ? {} : { image_path: image }), updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
     if (!rows.length) return send(res, 404, { error: 'Not found' });
     if (old?.image_path && old.image_path !== image) await dropPhoto(old.image_path);
-    return send(res, 200, { item: rows[0] });
+    return send(res, 200, { item: rows[0], warning: await saveExtras(id, b, b.land ? land.value : undefined) });
   }
 
   if (!req.query?.forever) {

@@ -67,3 +67,37 @@ export function stageNews(before, after) {
   }
   return news;
 }
+
+/* ---------- detailed project status: the eight steps every project goes through ----------
+   They are kept as stages of the project's timeline, so the investor's portal shows them without anything extra. */
+export const STEPS = ['Land acquisition', 'Change of land use', 'Development plan', 'NOCs', 'Building plan approval', 'RERA', 'Under construction', 'Ready to occupy'];
+/* track = { "<step>": "done" | "current" | "pending" } → the new progress, or null when nothing has changed.
+   Dates and notes already written for a step are kept, and so are the team's own extra stages. */
+export function mergeSteps(progress, track) {
+  const old = progress || { stages: [], completion: null, nextTitle: '', nextDate: null }, had = old.stages || [];
+  const find = n => had.find(s => s.name.toLowerCase() === n.toLowerCase()), want = n => STAGE_STATUS.includes(track?.[n]) ? track[n] : find(n)?.status || 'pending';
+  if (!STEPS.some(n => find(n) ? find(n).status !== want(n) : want(n) !== 'pending')) return null;
+  const steps = STEPS.map(n => { const s = find(n) || { name: n, start: null, end: null, doneOn: null, done: [], pending: [], delay: '' }, status = want(n); return { ...s, status, doneOn: status === 'done' ? s.doneOn : null }; });
+  return { ...old, stages: [...steps, ...had.filter(s => !STEPS.some(n => n.toLowerCase() === s.name.toLowerCase()))] };
+}
+
+/* ---------- land registration date, JDA and sharing agreement (migration 022) ---------- */
+export const SETUP_022 = 'The land registration date, JDA and sharing agreement are not set up in the database yet. Run supabase/migrations/022_sripadhainfrawish_land_details.sql in the Supabase SQL Editor, then save again.';
+/* → { value } (null when everything is empty) or { error } */
+export function readLand(b, whose = '') {
+  const v = {}, at = whose ? whose + ': ' : '';
+  if (b?.regDate) { v.regDate = day(b.regDate); if (!v.regDate) return { error: at + 'enter the correct land registration date.' }; }
+  for (const [k, label] of [['jda', 'JDA'], ['sharing', 'sharing agreement']]) {
+    if (b?.[k] !== 'yes' && b?.[k] !== 'no') continue;
+    v[k] = b[k];
+    if (b[k] === 'no') continue;
+    v[k + 'Date'] = day(b[k + 'Date']);
+    if (!v[k + 'Date']) return { error: `${at}enter the date of the ${label}.` };
+  }
+  return { value: Object.keys(v).length ? v : null };
+}
+/* what holds for one investor: their own entry where there is one, else the project's */
+export const landOf = (project, own) => {
+  const p = project || {}, o = own || {}, yn = k => o[k] ? { [k]: o[k], [k + 'Date']: o[k + 'Date'] || null } : { [k]: p[k] || null, [k + 'Date']: p[k + 'Date'] || null };
+  return { regDate: o.regDate || p.regDate || null, ...yn('jda'), ...yn('sharing') };
+};

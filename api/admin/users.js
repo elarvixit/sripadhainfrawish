@@ -21,7 +21,7 @@
    must replace it with their own password at their first sign-in. */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret, surveyGroups } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
-import { SETUP_020, missing } from '../_lib/project-info.js';
+import { SETUP_020, SETUP_022, readLand, missing } from '../_lib/project-info.js';
 import '../../assets/validate.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -39,6 +39,11 @@ async function addFamily(rows, one){
     const m = Object.fromEntries(f.map(x => [x.id, x.investments]));
     rows.forEach(r => { r.investments = m[r.id] || null; });
   } catch { /* 020 not run yet */ }
+  try {                                                    // land dates that differ from the project's (migration 022)
+    const f = await db('GET', `${T_USER_PROJECTS}?select=user_id,project_id,land&${one ? 'user_id=eq.' + rows[0].id + '&' : ''}land=not.is.null`);
+    const m = {}; f.forEach(x => { (m[x.user_id] ||= {})[x.project_id] = x.land; });
+    rows.forEach(r => { r.lands = m[r.id] || null; });
+  } catch { /* 022 not run yet */ }
   return rows;
 }
 function shape(u) {
@@ -51,6 +56,7 @@ function shape(u) {
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
     documents: u[T_DOCUMENTS]?.[0]?.count || 0,
     investments: u.investments || {},                // { "<project id>": total investment agreed } (migration 020)
+    lands: u.lands || {},                            // { "<project id>": land dates of this investor, where they differ from the project's } (migration 022)
     family: u.family || null                         // filled in by the investor after their first sign-in (migration 018)
   };
 }
@@ -120,14 +126,16 @@ function readUser(b, res, requireSurvey = false, allowNoMobile = false) {
   return { ...u, ...readExtras(b) };
 }
 
-/* Replace an investor's project tags with exactly `projectIds` (only projects of this environment). */
+/* Make an investor's project tags exactly `projectIds` (only projects of this environment). Tags that stay are not touched: they carry the land dates. */
 async function setTags(userId, projectIds) {
   const wanted = [...new Set((Array.isArray(projectIds) ? projectIds : []).filter(isUuid))];
   // tags to projects sitting in "Recently deleted" are left alone, so restoring the project brings them back
   const hidden = (await db('GET', `${T_PROJECTS}?select=id&env=eq.${DATA_ENV}&deleted_at=not.is.null`)).map(p => p.id);
-  await db('DELETE', `${T_USER_PROJECTS}?user_id=eq.${userId}${hidden.length ? `&project_id=not.in.(${hidden.join(',')})` : ''}`, undefined, { Prefer: 'return=minimal' });
+  const keep = [...new Set([...hidden, ...wanted])];
+  await db('DELETE', `${T_USER_PROJECTS}?user_id=eq.${userId}${keep.length ? `&project_id=not.in.(${keep.join(',')})` : ''}`, undefined, { Prefer: 'return=minimal' });
   if (!wanted.length) return;
-  const valid = await db('GET', `${T_PROJECTS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&id=in.(${wanted.join(',')})`);
+  const has = new Set((await db('GET', `${T_USER_PROJECTS}?select=project_id&user_id=eq.${userId}`)).map(t => t.project_id));
+  const valid = (await db('GET', `${T_PROJECTS}?select=id&env=eq.${DATA_ENV}&deleted_at=is.null&id=in.(${wanted.join(',')})`)).filter(p => !has.has(p.id));
   if (valid.length) await db('POST', T_USER_PROJECTS, valid.map(p => ({ user_id: userId, project_id: p.id })), { Prefer: 'return=minimal' });
 }
 
@@ -380,6 +388,14 @@ export default withErrors(async function handler(req, res) {
       try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { investments: invest }, { Prefer: 'return=minimal' }); }
       catch (err) { if (!missing(err)) throw err; if (Object.keys(invest).length) return send(res, 409, { error: SETUP_020 }); }
     }
+    const lands = {};                                      // { "<project id>": land dates of this investor in that project, null = same as the project }
+    for (const [pid, v] of Object.entries(b.lands && typeof b.lands === 'object' ? b.lands : {}).slice(0, 50)) {
+      if (!isUuid(pid)) continue;
+      const l = readLand(v, 'Land details'); if (l.error) return send(res, 400, { error: l.error }); lands[pid] = l.value;
+    }
+    if (Object.values(lands).some(Boolean)) {
+      try { await db('GET', `${T_USER_PROJECTS}?select=land&user_id=eq.${id}&limit=1`); } catch (err) { if (missing(err)) return send(res, 409, { error: SETUP_022 }); throw err; }
+    }
     if (linking) u.login_with = link;
     if (typeof b.active === 'boolean') u.active = b.active;
     try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { ...u, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }
@@ -389,6 +405,8 @@ export default withErrors(async function handler(req, res) {
       throw err;
     }
     if (Array.isArray(b.projectIds)) await setTags(id, b.projectIds);
+    try { for (const [pid, land] of Object.entries(lands)) await db('PATCH', `${T_USER_PROJECTS}?user_id=eq.${id}&project_id=eq.${pid}`, { land }, { Prefer: 'return=minimal' }); }
+    catch (err) { if (!missing(err)) throw err; }          // 022 not run yet, and there was nothing to keep
     const [full] = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&id=eq.${id}`);
     await addFamily([full], true);
     return send(res, 200, { item: { ...shape(full), loginWith: (await loginLinks()).map[id] || null } });

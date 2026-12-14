@@ -1,6 +1,7 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
 import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
 import { db, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
+import { landOf } from '../_lib/project-info.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
 /* Investors only view documents in the portal's viewer; that works for PDFs and images. */
@@ -68,6 +69,16 @@ export default withErrors(async function handler(req, res) {
     rows.forEach(r => Object.entries(r.investments || {}).forEach(([k, v]) => { if (Number(v) > 0) invested[k] = (invested[k] || 0) + Number(v); }));   // a family on one login: added up
     profile.noticesSeenAt = rows.find(r => r.id === u.id)?.notices_seen_at || null;
   } catch (e) { console.error('me: investments', e.message); }
+  // land registration date, JDA and sharing agreement: this investor's own, else the project's (migration 022)
+  const lands = {};
+  if (live.length) try {
+    const [pl, ul] = await Promise.all([db('GET', `${T_PROJECTS}?select=id,land&id=in.(${liveIds})&env=eq.${DATA_ENV}`), db('GET', `${T_USER_PROJECTS}?select=user_id,project_id,land&user_id=in.(${ids})`)]);
+    pl.forEach(p => {
+      const each = ul.filter(x => x.project_id === p.id).map(x => ({ owner: nameOf[x.user_id] || null, ...landOf(p.land, x.land) })).filter(x => x.regDate || x.jda || x.sharing);
+      const same = new Set(each.map(({ owner, ...x }) => JSON.stringify(x))).size === 1;
+      lands[p.id] = same ? each.slice(0, 1).map(({ owner, ...x }) => x) : each;        // a family on one login: named only when they differ
+    });
+  } catch (e) { console.error('me: land details', e.message); }
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
     ...p, imageUrl: await link(image_path), mapUrl: await link(map_path),
     plots: map_path ? (map_regions || []).filter(r => !r.kind && mine.includes(norm(r.survey))) : [],
@@ -79,7 +90,7 @@ export default withErrors(async function handler(req, res) {
     roads: map_path ? (map_regions || []).filter(r => r.kind === 'road').map(r => r.geo) : [],
     info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null,
     progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null,
-    updates: news[p.id] || [], investment: invested[p.id] || null
+    updates: news[p.id] || [], land: lands[p.id] || [], investment: invested[p.id] || null
   })));
   /* the project of a payment: the one the office chose; else the investor's only project; else the one project
      whose map has that survey number marked. If none of these settles it, it stays empty: never a guess. */
