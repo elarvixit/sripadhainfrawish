@@ -1214,12 +1214,20 @@
   }
   /* laptops: full-size columns with a scroll bar; the name stays on the left and Manage on the right */
   @media(max-width:1750px) and (min-width:861px){
-    #invList .i-tbl{min-width:1440px}
-    #invList .i-tbl th:first-child,#invList .i-tbl td:first-child{position:sticky;left:0;z-index:1;width:230px;min-width:230px;max-width:230px;box-shadow:12px 0 14px -14px rgba(40,28,14,.45)}
+    #invList .i-tbl{min-width:1440px;border-collapse:separate;border-spacing:0}
+    #invList .i-tbl th:first-child,#invList .i-tbl td:first-child{position:sticky;left:-1px;z-index:2;width:230px;min-width:230px;max-width:230px}
     #invList .i-tbl tbody tr:nth-child(odd) td:first-child{background:#fff}
     #invList .i-tbl tbody tr:hover td:first-child{background:#f8f3e9}
     #invList .i-tbl thead th:first-child{z-index:5}
-    #invList .i-tbl td:last-child{box-shadow:-12px 0 14px -14px rgba(40,28,14,.45)}
+    /* a clear edge and a soft fade beside the fixed columns, only while something is hidden behind them */
+    #invList .i-tbl :is(th,td):is(:first-child,:last-child)::after{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none;opacity:0;transition:opacity .2s}
+    #invList .i-tbl :is(th,td):first-child::after{left:100%;border-left:1px solid #d9c8a8;background:linear-gradient(90deg,rgba(92,66,34,.2),rgba(92,66,34,.06) 40%,transparent)}
+    #invList .i-tbl :is(th,td):last-child::after{right:100%;border-right:1px solid #d9c8a8;background:linear-gradient(270deg,rgba(92,66,34,.2),rgba(92,66,34,.06) 40%,transparent)}
+    #invList .more-l .i-tbl :is(th,td):first-child::after,#invList .more-r .i-tbl :is(th,td):last-child::after{opacity:1}
+    #invList .i-tbl :is(th,td):last-child{box-shadow:none}
+    /* scrolling sideways stops at the start of a column, so no label is left half cut */
+    #invList .tbl-scroll{scroll-snap-type:x mandatory;scroll-padding-left:230px}
+    #invList .i-tbl thead th:not(:first-child):not(:last-child):not(.i-ph){scroll-snap-align:start}
   }
   @media(max-width:860px){
     .i-l{display:none!important}.i-tbl td.i-ph{display:block}
@@ -4630,7 +4638,27 @@ function renderInvestors(){
       <td class="ta-r"><div class="row-acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button><button type="button" class="btn-del" data-idel="${esc(u.id)}" title="Delete ${esc(u.name)}" aria-label="Delete ${esc(u.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></td>
     </tr>`;
   }).join('') + '</tbody></table></div>' + invPager(rows.length, from, shown.length, pages);
+  invFit();
 }
+/* marks which side has columns hidden behind the fixed ones */
+function invEdges(){
+  const b = $('invList').querySelector('.tbl-scroll'); if (!b) return;
+  b.classList.toggle('more-l', b.scrollLeft > 2);
+  b.classList.toggle('more-r', b.scrollLeft + b.clientWidth < b.scrollWidth - 2);
+}
+$('invList').addEventListener('scroll', invEdges, true);
+/* widens the list a little when needed, so the far right end also stops at the start of a column */
+function invFit(){
+  const b = $('invList').querySelector('.tbl-scroll'), t = b?.querySelector('table'); if (!t) return;
+  t.style.minWidth = '';
+  const cells = [...t.tHead.rows[0].cells].filter(c => c.offsetWidth), rest = t.offsetWidth - b.clientWidth;
+  if (innerWidth > 860 && cells.length > 2 && rest > 2){
+    const at = c => c.offsetLeft - cells[1].offsetLeft, col = cells.slice(1, -1).find(c => at(c) >= rest - 2);
+    for (let i = 0; col && i < 8; i++) t.style.minWidth = at(col) + b.clientWidth + 'px';
+  }
+  invEdges();
+}
+new ResizeObserver(invFit).observe($('invList'));
 let invPage = 1, invPer = Number(localStorage.getItem('invPer') ?? 25);
 if (![25, 50, 100, 0].includes(invPer)) invPer = 25;
 function invPager(total, from, count, pages){
