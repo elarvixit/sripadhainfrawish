@@ -13,22 +13,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/ajna-brochure/page-01.jpg">
 <style>
-:root{--gold2:#B8925A;--copper:#a8673b;--copper-d:#8a4f28;--green-d:#2f5229;--ink:#1B1712;--paper:#F4EEE2;--muted:#7A7064;--line:#E3D9C6}
+:root{--gold2:#B8925A;--copper:#96552b;--copper-d:#8a4f28;--green-d:#2f5229;--ink:#1B1712;--paper:#F4EEE2;--muted:#5c5344;--line:#E3D9C6}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:Jost,'Segoe UI',sans-serif;font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased;
+body{font-family:Jost,'Segoe UI',sans-serif;font-weight:400;color:var(--ink);-webkit-font-smoothing:antialiased;
   background:radial-gradient(ellipse 80% 40% at 50% 0%,#f3dfcb 0%,rgba(243,223,203,0) 70%),var(--paper);min-height:100vh}
 
 /* header */
 .top{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;padding:26px 24px}
 .top img{height:46px;width:auto;display:block}
 .back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;background:rgba(255,255,255,.6);
-  color:#6F522C;text-decoration:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
+  color:#6F522C;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
 .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .back:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
 
 /* intro */
 .intro{max-width:760px;margin:6px auto 0;padding:0 24px;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#b07a52}
+.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#8c5630}
 .eyebrow:before,.eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.6}
 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,62px);line-height:1.05;margin:16px 0 14px;color:#4a3324}
 h1 em{color:var(--copper)}
@@ -48,7 +48,7 @@ h1 em{color:var(--copper)}
 .page{position:relative;margin:0;border-radius:10px;overflow:hidden;background:#efe4d3;box-shadow:0 30px 60px -40px rgba(80,50,20,.55);aspect-ratio:16/9;cursor:zoom-in}
 .page img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
 .page img.ok{opacity:1}
-.page .num{position:absolute;right:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(27,23,18,.55);color:#fff;font-size:11px;letter-spacing:.14em;pointer-events:none}
+.page .num{position:absolute;right:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(27,23,18,.55);color:#fff;font-size:12px;letter-spacing:.14em;pointer-events:none}
 .page:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 
 /* closing call to action */
@@ -63,8 +63,8 @@ h1 em{color:var(--copper)}
 .bar.on{transform:none}
 .bar .btn{min-height:48px}
 
-footer{text-align:center;font-size:12.5px;color:#a19582;padding:40px 24px 110px}
-footer a{color:#8c7f6c}
+footer{text-align:center;font-size:12.5px;color:#6b604f;padding:40px 24px 110px}
+footer a{color:#6b5a3c}
 
 /* full-screen viewer */
 .lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(18,14,10,.92)}
@@ -78,11 +78,11 @@ footer a{color:#8c7f6c}
 .lb .count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:12px;letter-spacing:.2em}
 
 @media(max-width:720px){
-  .top{padding:18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:10px;letter-spacing:.16em}
+  .top{padding:18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:11.5px;letter-spacing:.16em}
   .intro{padding:0 18px}.intro p{font-size:15px}
   .ctas{flex-direction:column;align-items:stretch;padding:0 6px}
   .pages{padding:0 12px;gap:14px;margin-top:30px}.page{border-radius:6px}
-  .bar .btn{flex:1;padding:0 12px;font-size:11px;letter-spacing:.16em}
+  .bar .btn{flex:1;padding:0 12px;font-size:12px;letter-spacing:.16em}
   .bar .btn-line{flex:0 0 auto}
   .lb img{max-width:100vw;max-height:calc(100vh - 140px);border-radius:0}
   .lb .prev,.lb .next{top:auto;bottom:14px;transform:none}

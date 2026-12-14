@@ -14,7 +14,7 @@
 
 /* bell */
 .bell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid #b89668;background:linear-gradient(180deg,#fff,#f3eadb);color:#5b4120;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 2px 5px rgba(40,28,14,.14)}
-.bell:hover{background:linear-gradient(180deg,#9b7446,#7d5a30);color:#fff}
+.bell:hover{background:linear-gradient(180deg,#8a6437,#70502a);color:#fff}
 .bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .bell b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b3261e;color:#fff;font-size:.7rem;font-weight:500;line-height:20px;text-align:center}
 .bell b[hidden]{display:none}
@@ -28,7 +28,7 @@
 .nt-list button{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:13px 18px;font:inherit;cursor:pointer}
 .nt-list button:hover{background:#fbf6ec}
 .nt-list button.new{background:#fdf7ea}
-.nt-list button.new b::after{content:"New";margin-left:8px;font-size:.66rem;font-weight:500;background:#b3261e;color:#fff;border-radius:999px;padding:2px 7px;vertical-align:1px}
+.nt-list button.new b::after{content:"New";margin-left:8px;font-size:.7rem;font-weight:500;background:#b3261e;color:#fff;border-radius:999px;padding:2px 7px;vertical-align:1px}
 .nt-ic{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f3e7d1;color:#7d5a30}
 .nt-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nt-ic.milestone{background:#e3efdc;color:#3f6a2f}.nt-ic.delay{background:#fbe6df;color:#9a3b1f}.nt-ic.payment{background:#e6edf8;color:#1f3b6c}

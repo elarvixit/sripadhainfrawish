@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#8A6A3F;--gold2:#B8925A;--copper:#a8673b;--copper-d:#8a4f28;--green:#3f6b37;--green-d:#2f5229;--ink:#1B1712;--cream:#FDFAF2;--paper:#F4EEE2;--muted:#7A7064;--line:#E3D9C6;--err:#B0452F}
+:root{--gold:#775728;--gold2:#B8925A;--copper:#96552b;--copper-d:#8a4f28;--green:#3f6b37;--green-d:#2f5229;--ink:#1B1712;--cream:#FDFAF2;--paper:#F4EEE2;--muted:#5c5344;--line:#E3D9C6;--err:#B0452F}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:Jost,'Segoe UI',sans-serif;font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased;
+body{font-family:Jost,'Segoe UI',sans-serif;font-weight:400;color:var(--ink);-webkit-font-smoothing:antialiased;
   background:radial-gradient(ellipse 80% 50% at 50% 0%,#f3dfcb 0%,rgba(243,223,203,0) 70%),var(--paper);min-height:100vh}
 a{color:var(--copper-d)}
 .serif{font-family:'Cormorant Garamond',Georgia,serif}
@@ -23,13 +23,13 @@ a{color:var(--copper-d)}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:26px 24px}
 .top img{height:46px;width:auto;display:block}
 .back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px 0 16px;border:1px solid #CDBB98;border-radius:999px;background:rgba(255,255,255,.6);
-  color:#6F522C;text-decoration:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
+  color:#6F522C;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
 .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .back:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
 
 /* intro */
 .intro{max-width:760px;margin:10px auto 0;padding:0 24px;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#b07a52}
+.eyebrow{display:inline-flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.32em;font-weight:500;text-transform:uppercase;color:#8c5630}
 .eyebrow:before,.eyebrow:after{content:"";width:34px;height:1px;background:currentColor;opacity:.6}
 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,60px);line-height:1.05;margin:16px 0 14px;color:#4a3324}
 h1 em{color:var(--copper)}
@@ -40,7 +40,7 @@ h1 em{color:var(--copper)}
   box-shadow:0 40px 80px -50px rgba(110,60,25,.45);padding:44px 52px 40px}
 .sec{border:0;margin:0 0 34px;padding:0}
 .sec-h{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line);width:100%}
-.sec-h b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:20px;color:var(--gold2)}
+.sec-h b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:20px;color:var(--gold)}
 .sec-h span{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:500;color:#4a3324}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 .f{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -52,13 +52,13 @@ h1 em{color:var(--copper)}
 .f input:focus,.f textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,146,90,.16)}
 .f input.upper{text-transform:uppercase}
 .f input.upper::placeholder{text-transform:none}
-.f small{font-size:12px;color:#a19582}
+.f small{font-size:12px;color:#6b604f}
 .f.bad input,.f.bad textarea,.f.bad .pills{border-color:var(--err)}
 .f .msg{display:none;font-size:12.5px;color:var(--err)}
 .f.bad .msg{display:block}
 
 /* screenshot upload */
-.f label.drop{text-transform:none;letter-spacing:normal;font-size:13px;font-weight:300}
+.f label.drop{text-transform:none;letter-spacing:normal;font-size:13px;font-weight:400}
 .drop{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;border:1.5px dashed #d4c3a6;border-radius:6px;background:#fffdf9;cursor:pointer;transition:border-color .2s,background .2s}
 .drop:hover,.drop.over{border-color:var(--copper);background:#fbf1e7}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -99,7 +99,7 @@ h1 em{color:var(--copper)}
 .submit:disabled{opacity:.7;cursor:wait}
 .note{display:none;margin:0 0 20px;padding:14px 16px;border-radius:4px;font-size:14px;line-height:1.55;background:#FBEDEA;border:1px solid #EBC5BB;color:#8A3B2A}
 .note.on{display:block}
-.secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#a19582;margin-top:16px;text-align:center}
+.secure{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#6b604f;margin-top:16px;text-align:center}
 .secure svg{width:15px;height:15px;fill:none;stroke:var(--gold2);stroke-width:1.5;flex:none}
 
 /* thank-you */
@@ -115,7 +115,7 @@ footer{line-height:1.9;text-align:center;font-size:14px;font-weight:400;color:#3
 footer a{color:#6f4e22;font-weight:600}
 
 @media(max-width:720px){
-  .top{padding:18px 18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:10px;letter-spacing:.16em}
+  .top{padding:18px 18px}.top img{height:38px}.back{height:40px;padding:0 15px 0 12px;font-size:11.5px;letter-spacing:.16em}
   .intro{padding:0 18px}.intro p{font-size:15px}
   .card{margin:26px 12px 0;padding:30px 20px 28px;border-radius:8px}
   .grid{grid-template-columns:1fr}
