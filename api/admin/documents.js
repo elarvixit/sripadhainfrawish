@@ -12,9 +12,11 @@
    DELETE ?id=<docId>                  — remove the file and its record
    GET    ?requests=1                  — investors' requests to download a document, newest first
    PATCH  ?request=<id> { status }     — 'approved' lets that investor download it, 'rejected' refuses
+   PATCH  ?id=<docId> { docType, projectId } — change a document's type and project (migration 020)
    DELETE ?request=<id>                — remove a request (an approved download stops working) */
 import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
+import { SETUP_020, missing } from '../_lib/project-info.js';
 import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, copyObject, T_USERS, T_PROJECTS, T_DOCUMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
 
 export const ALLOWED_TYPES = {
@@ -26,6 +28,15 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_SHARE = 300;   // investors per shared document
 const DOC_COLS = `id,title,file_name,content_type,size_bytes,uploaded_at,project_id,${T_PROJECTS}(name)`;
 
+const typeOf = v => clean(v, 60) || null;                // Sale Deed, RTC, JDA, … (migration 020)
+/* saves rows with their type; before 020 is run they are saved without it */
+async function addDocs(rows, prefer) {
+  try { return await db('POST', T_DOCUMENTS, rows, { Prefer: prefer }); }
+  catch (e) {
+    if (!/doc_type/.test(e.message || '')) throw e;
+    return db('POST', T_DOCUMENTS, rows.map(({ doc_type, ...r }) => r), { Prefer: prefer });
+  }
+}
 const safeName = n => clean(n, 150).replace(/[^\w.\- ]+/g, '_').replace(/\s+/g, '_') || 'document';
 
 async function checkTargets(res, userId, projectId) {
@@ -66,6 +77,23 @@ export default withErrors(async function handler(req, res) {
     }) });
   }
 
+  if (req.method === 'PATCH' && q.id) {
+    if (!isUuid(q.id)) return send(res, 400, { error: 'Invalid id' });
+    const b = jsonBody(req, res); if (!b) return;
+    const patch = {};
+    if ('docType' in b) patch.doc_type = typeOf(b.docType);
+    if ('projectId' in b) {
+      const [p] = isUuid(b.projectId) ? await db('GET', `${T_PROJECTS}?select=id&id=eq.${b.projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`) : [];
+      if (b.projectId && !p) return send(res, 404, { error: 'Project not found' });
+      patch.project_id = b.projectId || null;
+    }
+    if (!Object.keys(patch).length) return send(res, 400, { error: 'Nothing to save.' });
+    try {
+      const rows = await db('PATCH', `${T_DOCUMENTS}?id=eq.${q.id}&env=eq.${DATA_ENV}`, patch, { Prefer: 'return=representation' });
+      return rows && rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
+    } catch (e) { if (missing(e)) return send(res, 503, { error: SETUP_020, setupNeeded: true }); throw e; }
+  }
+
   if (req.method === 'PATCH') {
     if (!isUuid(q.request)) return send(res, 400, { error: 'Invalid id' });
     const b = jsonBody(req, res); if (!b) return;
@@ -94,7 +122,9 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'GET') {
     if (!isUuid(q.user)) return send(res, 400, { error: 'Choose an investor.' });
     const rows = await db('GET', `${T_DOCUMENTS}?select=${DOC_COLS}&user_id=eq.${q.user}&env=eq.${DATA_ENV}&order=uploaded_at.desc`);
-    return send(res, 200, { items: rows.map(r => ({ ...r, project: r[T_PROJECTS]?.name || null, [T_PROJECTS]: undefined })) });
+    let types = {};
+    try { types = Object.fromEntries((await db('GET', `${T_DOCUMENTS}?select=id,doc_type&user_id=eq.${q.user}&env=eq.${DATA_ENV}`)).map(x => [x.id, x.doc_type])); } catch { /* 020 not run yet */ }
+    return send(res, 200, { items: rows.map(r => ({ ...r, docType: types[r.id] || null, project: r[T_PROJECTS]?.name || null, [T_PROJECTS]: undefined })) });
   }
 
   if (req.method === 'DELETE') {
@@ -140,10 +170,10 @@ export default withErrors(async function handler(req, res) {
       await Promise.all(ids.slice(i, i + 5).map(async uid => {
         const dest = `${DATA_ENV}/${uid}/${crypto.randomUUID()}-${name}`;
         await copyObject(path, dest);
-        rows.push({ env: DATA_ENV, user_id: uid, project_id: projectId, title, file_path: dest, file_name: name, content_type: contentType, size_bytes: size });
+        rows.push({ env: DATA_ENV, user_id: uid, project_id: projectId, title, file_path: dest, file_name: name, content_type: contentType, size_bytes: size, doc_type: typeOf(b.docType) });
       }));
     }
-    await db('POST', T_DOCUMENTS, rows, { Prefer: 'return=minimal' });
+    await addDocs(rows, 'return=minimal');
     await removeObjects([path]).catch(() => {});
     return send(res, 200, { shared: rows.length });
   }
@@ -159,10 +189,10 @@ export default withErrors(async function handler(req, res) {
     const path = clean(b.path, 400);
     if (!path.startsWith(`${DATA_ENV}/${userId}/`) || path.includes('..')) return send(res, 400, { error: 'Invalid upload' });
     if (!(await objectExists(path))) return send(res, 400, { error: 'The file did not finish uploading. Please try again.' });
-    const [row] = await db('POST', T_DOCUMENTS, {
+    const [row] = await addDocs([{
       env: DATA_ENV, user_id: userId, project_id: projectId, title,
-      file_path: path, file_name: safeName(b.fileName), content_type: contentType, size_bytes: size
-    }, { Prefer: 'return=representation' });
+      file_path: path, file_name: safeName(b.fileName), content_type: contentType, size_bytes: size, doc_type: typeOf(b.docType)
+    }], 'return=representation');
     return send(res, 200, { item: row });
   }
 

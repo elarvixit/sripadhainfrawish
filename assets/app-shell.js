@@ -162,7 +162,7 @@
   /* A tapped notification opens /admin#enquiries or /admin#advance: go to that page once signed in. */
   function openHash(){
     const sec = location.hash.slice(1);
-    if (!/^(enquiries|advance|projects|investors|share)$/.test(sec)) return;
+    if (!/^(enquiries|advance|projects|investors|share|support|updates)$/.test(sec)) return;
     history.replaceState(null, '', location.pathname);
     setTimeout(press('.side-nav button[data-sec="' + sec + '"]'), 0);
   }
@@ -182,6 +182,8 @@
       { id: 'investors', label: 'Investors', icon: IC.people, act: press('.side-nav button[data-sec="investors"]') },
       { id: 'more', label: 'More', icon: IC.more, n: count('cntAdv'), act: () => openSheet('More', ($('#sideWho')?.textContent || '').trim(), [
           { label: 'Advance payments', icon: IC.card, n: count('cntAdv'), on: adminSec() === 'advance', act: press('.side-nav button[data-sec="advance"]') },
+          { label: 'Investor queries', icon: IC.enquiry, n: count('cntTk'), on: adminSec() === 'support', act: press('.side-nav button[data-sec="support"]') },
+          { label: 'Project updates', icon: IC.globe, on: adminSec() === 'updates', act: press('.side-nav button[data-sec="updates"]') },
           { label: 'Share documents', icon: IC.share, on: adminSec() === 'share', act: press('.side-nav button[data-sec="share"]') },
           '-',
           ...(droid() ? [{ label: 'Test notification', icon: IC.chat, act: pushTest }] : []),
@@ -212,7 +214,7 @@
   };
   const below = (el, line) => !!el && el.getBoundingClientRect().top <= line;
   function current(){
-    if (mode === 'admin') { const s = adminSec(); return s === 'advance' || s === 'share' ? 'more' : s; }
+    if (mode === 'admin') { const s = adminSec(); return ['advance', 'share', 'support', 'updates', 'payments', 'requests'].includes(s) ? 'more' : s; }
     if (mode === 'investor') { const line = headH('.p-header') + 60; return below($('#docsTop'), line) ? 'documents' : below($('#projects')?.previousElementSibling, line) ? 'projects' : 'portfolio'; }
     const p = path();
     if (p === '/admin') return 'admin';

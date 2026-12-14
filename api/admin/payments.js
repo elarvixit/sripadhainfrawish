@@ -5,9 +5,12 @@
             kind 'cheque'  — mode (Cheque | DD | NEFT | RTGS), reference (required: 6 digits for a cheque or DD, the UTR for NEFT / RTGS), amount
             kind 'gst'     — stampDuty, invoiceNumber, invoiceAmount; total amount = stamp duty share + GST invoice amount (worked out here)
                             — one payment for each chosen investor (the same details for all of them)
+            projectId? — the project the payment is for (migration 020)
+   PATCH  ?id=<id> { projectId | null }  — set or clear the project of a payment
    DELETE ?id=<id>          — remove one payment */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
-import { db, T_USERS, T_PAYMENTS, DATA_ENV } from '../_lib/db.js';
+import { db, T_USERS, T_PROJECTS, T_PAYMENTS, DATA_ENV } from '../_lib/db.js';
+import { SETUP_020, missing } from '../_lib/project-info.js';
 
 export const PAY_KINDS = { advance: ['Online', 'Bank transfer'], cheque: ['Cheque', 'DD', 'NEFT', 'RTGS'], gst: [] };
 export const PAY_MODES = [...PAY_KINDS.advance, ...PAY_KINDS.cheque];
@@ -17,7 +20,7 @@ const SETUP = 'Payments are not set up in the database yet. Run supabase/migrati
 const SETUP17 = 'The three payment types are not set up in the database yet. Run supabase/migrations/017_sripadhainfrawish_payment_types.sql in the Supabase SQL Editor, then save again.';
 
 export default withErrors(async function handler(req, res) {
-  if (!onlyMethods(req, res, ['GET', 'POST', 'DELETE'])) return;
+  if (!onlyMethods(req, res, ['GET', 'POST', 'PATCH', 'DELETE'])) return;
   if (!(await requireAdminReady(req, res))) return;
   const q = req.query || {};
 
@@ -33,7 +36,7 @@ export default withErrors(async function handler(req, res) {
     } catch (e) { if (noTable(e)) return send(res, 200, { items: [], setupNeeded: true }); throw e; }
     const num = v => v == null ? null : Number(v);
     return send(res, 200, { items: rows.map(r => ({
-      id: r.id, userId: r.user_id, surveyNumber: r.survey_number, paidOn: r.paid_on, kind: r.kind || null, mode: r.mode || '',
+      id: r.id, userId: r.user_id, projectId: r.project_id || null, surveyNumber: r.survey_number, paidOn: r.paid_on, kind: r.kind || null, mode: r.mode || '',
       stampDuty: num(r.stamp_duty), invoiceNumber: r.invoice_number || '', invoiceAmount: num(r.invoice_amount),
       amount: num(r.amount), reference: r.reference || '', remarks: r.remarks || '', createdAt: r.created_at
     })) });
@@ -47,6 +50,18 @@ export default withErrors(async function handler(req, res) {
   }
 
   const b = jsonBody(req, res); if (!b) return;
+  const projectId = b.projectId || null;
+  if (projectId) {
+    const [p] = isUuid(projectId) ? await db('GET', `${T_PROJECTS}?select=id&id=eq.${projectId}&env=eq.${DATA_ENV}&deleted_at=is.null`) : [];
+    if (!p) return send(res, 400, { error: 'That project was not found. Refresh the page and try again.' });
+  }
+  if (req.method === 'PATCH') {
+    if (!isUuid(q.id)) return send(res, 400, { error: 'Invalid id' });
+    try {
+      const rows = await db('PATCH', `${T_PAYMENTS}?id=eq.${q.id}&env=eq.${DATA_ENV}`, { project_id: projectId }, { Prefer: 'return=representation' });
+      return rows && rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
+    } catch (e) { if (missing(e)) return send(res, 503, { error: SETUP_020, setupNeeded: true }); throw e; }
+  }
   const kind = clean(b.kind, 10);
   const surveyNumber = clean(b.surveyNumber, 120);
   const userIds = [...new Set(Array.isArray(b.userIds) ? b.userIds : [])];
@@ -94,9 +109,12 @@ export default withErrors(async function handler(req, res) {
   if (found.length !== userIds.length) return send(res, 404, { error: 'One of the investors was not found. Refresh the page and try again.' });
 
   try {
-    const made = await db('POST', T_PAYMENTS, userIds.map(id => ({
-      env: DATA_ENV, user_id: id, survey_number: surveyNumber, paid_on: paidOn, ...row, remarks
+    const add = extra => db('POST', T_PAYMENTS, userIds.map(id => ({
+      env: DATA_ENV, user_id: id, survey_number: surveyNumber, paid_on: paidOn, ...row, remarks, ...extra
     })), { Prefer: 'return=representation' });
+    let made;
+    try { made = await add(projectId ? { project_id: projectId } : {}); }
+    catch (e) { if (!projectId || !/project_id/.test(e.message || '')) throw e; made = await add({}); }   // 020 not run yet: saved without the project
     return send(res, 200, { ok: true, added: made.length });
   } catch (e) {
     if (/kind|invoice_number|stamp_duty|invoice_amount|mode_check|null value in column "mode"|23514|23502/i.test(e.message || '')) return send(res, 503, { error: SETUP17, setupNeeded: true });

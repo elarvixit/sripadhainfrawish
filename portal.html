@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/portal.css">
+<link rel="stylesheet" href="/assets/portal-project.css">
 <style>
   body{background:var(--bg)}
   .p-main{padding:34px 0 70px}
@@ -205,6 +206,7 @@
   .mv-geo[hidden]{display:none}
   .mv-geo .mv-sy{background:#e11d48;color:#fff;border:0;border-radius:4px;font:700 12px Jost,Arial,sans-serif;padding:3px 7px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .mv-geo .mv-sy::before{border-top-color:#e11d48}
+  .mv-geo .mv-road{background:#2563eb}.mv-geo .mv-gate{background:#15803d}.mv-geo .mv-gate::before{border-top-color:#15803d}
   .mv-geo path.mv-geo-mine{animation:minePulse 1.8s ease-in-out infinite}
   .mv-key.mv-proj::before{border-radius:3px;background:rgba(255,214,120,.25);border:2px dashed #d8a33a}
   .mv-key + .mv-key{margin-left:14px}
@@ -320,6 +322,7 @@
   <div class="wrap">
     <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <nav class="hright">
+      <button type="button" class="bell" id="bell" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
       <span class="who"><i id="whoI"></i><span id="who"></span></span>
       <a href="/" class="back-link" aria-label="Back to site" title="Back to site"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to site</a>
       <button type="button" class="hlink" id="pwBtn">Password</button>
@@ -327,6 +330,8 @@
     </nav>
   </div>
 </header>
+
+<div class="nt-panel" id="ntPanel" role="dialog" aria-label="Notifications" hidden><div class="nt-h"><h3>Notifications</h3><button type="button" id="ntClose" aria-label="Close">×</button></div><div class="nt-list" id="ntList"></div></div>
 
 <main class="p-main">
   <div class="wrap">
@@ -343,10 +348,17 @@
           <div class="stat"><span>Documents</span><b id="stDocs">0</b></div>
           <div class="stat wide" id="svyCard" hidden><span>Survey number(s)</span><b class="txt" id="svyNo"></b></div>
         </div>
+        <nav class="q-nav" aria-label="Go to"><a href="#projTop">Projects</a><a href="#paySec" id="qPay" hidden>Payments</a><a href="#docsTop">Documents</a><a href="#supSec" id="qSup" hidden>Raise a query</a><a href="#upcTop">Upcoming projects</a></nav>
       </section>
       <div class="notice" id="notice" hidden role="status" style="margin-top:20px"></div>
 
-      <div class="section-h"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
+      <!-- newest news of the investor's projects -->
+      <div id="luSec" hidden>
+        <div class="section-h"><h2>Latest <em>updates.</em></h2></div>
+        <div class="lu" id="lu"></div>
+      </div>
+
+      <div class="section-h" id="projTop"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
 
       <!-- around the project: hospitals, schools, metro, railway, airport and malls nearby, with animated arcs -->
@@ -365,12 +377,15 @@
       </div>
 
       <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
+      <p class="upd-at" id="docsAt" hidden></p>
+      <div class="doc-tools" id="docTools" hidden><input type="search" id="docQ" placeholder="Search your documents, e.g. Sale Deed" aria-label="Search your documents"><select id="docType" aria-label="Document type"></select></div>
       <div class="filters" id="filters"></div>
       <div class="docs" id="docs"></div>
 
       <div id="paySec" hidden>
         <div class="section-h"><h2>Your <em>payments.</em></h2><span class="n" id="payN"></span></div>
-        <p class="co-note">Payments recorded by our office. If something is missing or not right, please contact our team.</p>
+        <p class="co-note">Payments recorded by our office. If something is missing or not right, please contact our team. <span id="payAt"></span></p>
+        <div class="pay-bar"><div class="filters" id="payTabs"></div><button type="button" class="btn btn-solid btn-sm" id="payStmt">Download statement (PDF)</button></div>
         <div class="pay-sum" id="paySum"></div>
         <div class="docs" id="payList"></div>
       </div>
@@ -390,8 +405,27 @@
         <div class="fam-card" id="famCard"></div>
       </div>
 
+      <!-- ask the office something and follow the answer -->
+      <div id="supSec" hidden>
+        <div class="section-h"><h2>Investor <em>support.</em></h2><span class="n" id="supN" hidden></span></div>
+        <p class="co-note">Raise a query or a request, and follow its status until it is resolved.</p>
+        <div class="sup">
+          <form id="supForm" novalidate>
+            <h3>Raise a query</h3>
+            <label>About<select id="su-topic"><option>General</option><option>Payment</option><option>Documents</option><option>Project progress</option><option>Site visit</option><option>My details</option></select></label>
+            <label>Project<select id="su-proj"></select></label>
+            <label>Subject<input id="su-sub" maxlength="200" autocomplete="off" placeholder="e.g. Receipt for my last payment"></label>
+            <label>Message<textarea id="su-msg" maxlength="2000" rows="4" placeholder="Write your question here"></textarea></label>
+            <span class="err" id="supErr" role="alert"></span>
+            <div class="notice ok" id="supOk" role="status" hidden></div>
+            <button type="submit" class="btn btn-solid btn-sm">Send query</button>
+          </form>
+          <div class="tks" id="tks"></div>
+        </div>
+      </div>
+
       <!-- the same two upcoming projects as the pop-up on the home page -->
-      <div class="section-h"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
+      <div class="section-h" id="upcTop"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
       <div class="upc">
         <article class="upc-card">
           <div class="upc-pic ajna"><img src="/assets/ajna-scene.jpg" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression." loading="lazy"><span>Farmland</span></div>
@@ -399,7 +433,7 @@
             <h3>Ajna, farmland reimagined for well-being</h3>
             <div class="upc-loc">Chikkaballapur · Near Isha Adiyogi</div>
             <p>A wellness-themed farmland community within easy reach of Bengaluru, designed around nature and sustainable living.</p>
-            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/#opportunities">View details</a></div>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=ajna">View details</a></div>
           </div>
         </article>
         <article class="upc-card">
@@ -408,7 +442,7 @@
             <h3>Upcoming villa project</h3>
             <div class="upc-loc">Bengaluru · Coming soon</div>
             <p>A new villa community by Sripadha Infrawish is on the way. Register your interest to get the project details first.</p>
-            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20the%20upcoming%20villa%20project.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/#opportunities">View details</a></div>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20the%20upcoming%20villa%20project.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=villa">View details</a></div>
           </div>
         </article>
       </div>
@@ -423,6 +457,16 @@
     </div>
   </div>
 </main>
+
+<!-- one project: status and timeline, updates, payments, documents, information, contact (assets/portal-project.js) -->
+<section class="room" id="room" role="dialog" aria-modal="true" aria-labelledby="rmName" hidden>
+  <div class="rm-top"><div class="wrap">
+    <div class="rm-bar"><button type="button" class="rm-back" id="rmBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>My Portfolio</button><div class="rm-t"><h2 id="rmName"></h2><small id="rmLoc"></small></div><span class="rm-st" id="rmSt"></span></div>
+    <div class="rm-tabs" id="rmTabs" role="tablist" aria-label="Project sections"></div>
+  </div></div>
+  <div class="rm-body" id="rmBody"></div>
+</section>
+<div class="big" id="big" role="dialog" aria-modal="true" aria-label="Site photo" hidden><img id="bigImg" alt="Site photo"><button type="button" class="bx-x" id="bigClose" aria-label="Close">×</button><button type="button" class="bx-p" id="bigPrev" aria-label="Previous photo">‹</button><button type="button" class="bx-n" id="bigNext" aria-label="Next photo">›</button></div>
 
 <!-- view-only document viewer: renders PDFs/images onto canvases, no download or print -->
 <div class="viewer" id="viewer" hidden aria-modal="true" role="dialog" aria-label="Document viewer">
@@ -488,6 +532,7 @@
 <footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish</p><p>Strategic land · Bengaluru</p></div></footer>
 
 <script src="/assets/validate.js"></script>
+<script src="/assets/portal-project.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -519,11 +564,24 @@ function gmLinks(p, verb = 'open in'){
     }).filter(r => r && !seen.has(r.survey) && seen.add(r.survey))
     .map(r => `<a class="gm-link" href="https://www.google.com/maps?q=${encodeURIComponent(r.ll[0] + ',' + r.ll[1])}&t=k&z=19" target="_blank" rel="noopener">${PIN_IC}Sy. ${esc(r.survey)} — ${verb} Google Maps ↗</a>`).join('');
 }
+/* money: GST is always kept apart, never added to a total */
+const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const KIND = { advance: 'Advance', cheque: 'DD / Cheque', gst: 'GST' };
+const kindOf = p => p.kind || (p.stampDuty != null || p.invoiceAmount != null ? 'gst' : ['Online', 'Bank transfer'].includes(p.mode) ? 'advance' : 'cheque');
+const typeOf = d => SIWCheck.docTypeOf(d.docType, d.title);
+const newest = list => list.filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+function saveFile(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+/* the website shows "My Portfolio" instead of "Investor Login" while this is set (no personal details in it) */
+const signedIn = on => { try { on ? localStorage.setItem('siw-investor', '1') : localStorage.removeItem('siw-investor'); } catch { /* private window */ } };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 async function load(){
   const r = await api('/api/user/me');
-  if (!r.ok || r.data.mustReset || r.data.needsFamily) return location.replace('/login');
-  const me = r.data;
+  if (!r.ok || r.data.mustReset || r.data.needsFamily) { if (r.status === 401) signedIn(false); return location.replace('/login'); }
+  const me = r.data; signedIn(true);
+  SIWProject.use({ me, esc, fmtDate, api, money, KIND, kindOf, typeOf, docTypes: SIWCheck.docTypes, docRow, plural, openMap, gmLinks, loadPdfLib, save: saveFile });
   $('who').textContent = me.name; $('whoI').textContent = (me.name.trim()[0] || '?');
   $('greet').innerHTML = 'Welcome, <em>' + esc((me.name.replace(/^\s*((mr|mrs|ms|miss|dr|smt|sri|shri|kum)\b\.?\s*)+/i, '').trim() || me.name).split(' ')[0]) + '.</em>';   // "MR. RAVI KUMAR" → "RAVI"
   me_ = me;
@@ -569,6 +627,8 @@ async function load(){
       <h3>${esc(p.name)}</h3>
       ${p.location ? `<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(p.location)}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>${p.description.length > 150 ? '<button type="button" class="more" data-more>Read more</button>' : ''}` : ''}
+      ${SIWProject.card(p)}
+      <button type="button" class="btn btn-solid open-room" data-room="${esc(p.id)}">View status, payments and details</button>
       ${p.mapUrl ? `<button type="button" class="map-link" data-map="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>View project map${p.plots && p.plots.length ? `<i>Sy. ${esc([...new Set(p.plots.map(x => x.survey))].join(', '))}</i>` : ''}</button>` : ''}
       ${gmLinks(p) ? `<div class="gm-row">${gmLinks(p, 'view on')}</div>` : ''}
       <div class="proj-foot"><div class="line">${n
@@ -580,12 +640,12 @@ async function load(){
   nearby(me.projects);
   loadFamily();
   renderFilters();
-  renderDocs();
-  const pays = me.payments || [];
-  if (pays.length) {
-    const money = n => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
-    const KIND = { advance: 'Advance', cheque: 'DD / Cheque', gst: 'GST' };
-    const kindOf = p => p.kind || (p.stampDuty != null || p.invoiceAmount != null ? 'gst' : ['Online', 'Bank transfer'].includes(p.mode) ? 'advance' : 'cheque');
+  docTools(); renderDocs();
+  const allPays = me.payments || [];
+  const showPays = only => {
+    const pays = allPays.filter(p => !only || p.projectId === only);
+    $('payTabs').innerHTML = payProj.length > 1 ? [['', 'All projects'], ...payProj.map(p => [p.id, p.name])].map(([id, n]) => `<button type="button" data-pp="${esc(id)}" class="${id === only ? 'on' : ''}">${esc(n)}</button>`).join('') : '';
+    $('payStmt').dataset.stmt = only || (payProj.length === 1 && allPays.every(p => p.projectId === payProj[0].id) ? payProj[0].id : '');
     const total = pays.filter(p => kindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);   // GST is not part of the total
     $('payN').textContent = plural(pays.length, 'payment') + (total ? ' · ' + money(total) + ' (without GST)' : '');
     /* summary: Total = Advance + DD / Cheque; GST's stamp duty share and invoice amount are shown on their own, never added */
@@ -596,13 +656,21 @@ async function load(){
       + `<div class="s-chq"><small>DD / Cheque</small><b>${esc(money(sum(chq, 'amount')) || '₹0')}</b><i>${cnt(chq.length)}</i></div>`
       + `<div class="s-gst"><small>GST · shown only, not added</small><div class="two"><span><em>Stamp duty share</em><b>${esc(money(sum(gst, 'stampDuty')) || '₹0')}</b></span><span><em>GST invoice</em><b>${esc(money(sum(gst, 'invoiceAmount')) || '₹0')}</b></span></div><i>${cnt(gst.length)}</i></div>`;
     $('payList').innerHTML = pays.map(p => { const k = kindOf(p); return `<div class="pay">
-      <div><span class="pk-tag k-${k}">${KIND[k]}</span><b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode ? p.mode + (p.reference ? ' no. ' + p.reference : '') : '', p.invoiceNumber ? 'GST invoice no. ' + p.invoiceNumber : ''].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
+      <div><span class="pk-tag k-${k}">${KIND[k]}</span>${p.project ? `<span class="pj">${esc(p.project)}</span>` : ''}<b>${esc(fmtDate(p.paidOn + 'T00:00:00'))}</b><small>${esc([p.owner, 'Survey no. ' + p.surveyNumber, p.mode ? p.mode + (p.reference ? ' no. ' + p.reference : '') : '', p.invoiceNumber ? 'GST invoice no. ' + p.invoiceNumber : ''].filter(Boolean).join(' · '))}</small>${p.remarks ? `<small>${esc(p.remarks)}</small>` : ''}</div>
       <div class="amt">${k === 'gst' && (p.stampDuty != null || p.invoiceAmount != null)
         ? `<small>Stamp duty share: <b>${esc(money(p.stampDuty || 0))}</b></small><small>GST invoice amount: <b>${esc(money(p.invoiceAmount || 0))}</b></small>`
         : `<span class="tot" style="border:0;margin:0;padding:0"><i>${k === 'advance' ? 'Advance amount' : 'DD / Cheque amount'}</i>${esc(money(p.amount))}</span>`}</div>
     </div>`; }).join('');
-    $('paySec').hidden = false;
+  };
+  const payProj = me.projects.filter(p => allPays.some(x => x.projectId === p.id));
+  if (allPays.length) {
+    showPays('');
+    $('payTabs').onclick = e => { const b = e.target.closest('[data-pp]'); if (b) showPays(b.dataset.pp); };
+    const at = newest(allPays.map(p => p.createdAt)); if (at) $('payAt').textContent = 'Last updated ' + fmtDate(at) + '.';
+    $('paySec').hidden = false; $('qPay').hidden = false;
   }
+  $('qSup').hidden = !me.tickets;
+  SIWProject.start();
   $('loading').hidden = true; $('app').hidden = false;
   const qs = new URLSearchParams(location.search), mapId = qs.get('map');
   if (mapId && me.projects.some(p => p.id === mapId && p.mapUrl)) { document.body.classList.add('map-tab'); openMap(mapId, qs.get('sy') || undefined); }
@@ -612,20 +680,37 @@ function renderFilters(){
   $('filters').innerHTML = projNames.length > 1 || (projNames.length && docs.some(d => !d.project))
     ? ['all', ...projNames].map(n => `<button type="button" data-f="${esc(n)}" class="${n === filter ? 'on' : ''}">${n === 'all' ? 'All' : esc(n)}</button>`).join('') : '';
 }
+/* search and type: shown once there are a few documents to look through */
+function docTools(){
+  const types = [...new Set(docs.map(typeOf))].sort((a, b) => SIWCheck.docTypes.indexOf(a) - SIWCheck.docTypes.indexOf(b)), was = $('docType').value;
+  $('docTools').hidden = docs.length < 3;
+  $('docType').innerHTML = '<option value="">All types</option>' + types.map(t => `<option value="${esc(t)}">${esc(t === 'Other' ? 'Other documents' : t)}</option>`).join(''); $('docType').value = types.includes(was) ? was : '';
+  const at = newest(docs.map(d => d.uploadedAt)); $('docsAt').hidden = !at; $('docsAt').textContent = at ? 'Last updated ' + fmtDate(at) : '';
+}
+$('docQ').addEventListener('input', () => renderDocs()); $('docType').addEventListener('change', () => renderDocs());
 const EYE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>';
 const DOWN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
 function renderDocs(){
-  const rows = docs.filter(d => filter === 'all' || d.project === filter);
+  const q = $('docQ').value.trim().toLowerCase(), type = $('docType').value;
+  const rows = docs.filter(d => (filter === 'all' || d.project === filter) && (!type || typeOf(d) === type) && (!q || [d.title, d.project, typeOf(d), d.owner].join(' ').toLowerCase().includes(q)));
   $('docsN').hidden = !docs.length; $('docsN').textContent = plural(rows.length, 'document');
   $('docs').classList.toggle('none', !rows.length);
-  $('docs').innerHTML = rows.length ? rows.map(d => `<div class="doc">
+  const order = t => { const i = SIWCheck.docTypes.indexOf(t); return i < 0 ? 99 : i; };
+  const groups = [...new Set(rows.map(typeOf))].sort((a, b) => order(a) - order(b));
+  $('docs').innerHTML = rows.length ? groups.map(t => { const g = rows.filter(d => typeOf(d) === t); return `<div class="doc-g"><span>${esc(t === 'Other' ? 'Other documents' : t)}</span><span>${g.length}</span></div>` + g.map(docRow).join(''); }).join('')
+    : docs.length ? `<div class="empty">${DOC_IC}No document matches. Try another word or type.</div>` : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
+  SIWProject.redraw();
+}
+/* one document with its View and Download buttons (also used inside the project window) */
+function docRow(d){
+  return `<div class="doc">
     <div class="ic">${EXT(d.type)}</div>
     <div class="info"><b>${esc(d.title)}</b><small>${d.owner ? esc(d.owner) + ' · ' : ''}${esc(d.project || 'General')} · ${esc(fmtSize(d.size))} · added ${esc(fmtDate(d.uploadedAt))}</small></div>
     <div class="acts">${d.download === 'rejected' ? '<span class="dl-note">Download not approved</span>' : ''}${d.viewable ? `<button type="button" class="btn btn-solid btn-sm" data-view="${esc(d.id)}">${EYE_IC}View</button>` : '<span class="view-only">Available at our office</span>'}${
       d.download === 'approved' ? `<button type="button" class="btn btn-line btn-sm" data-dl="${esc(d.id)}">${DOWN_IC}Download</button>`
       : d.download === 'pending' ? '<span class="view-only" title="Our team will approve it soon">Download requested</span>'
       : d.download ? `<button type="button" class="btn btn-line btn-sm" data-ask="${esc(d.id)}">${DOWN_IC}${d.download === 'rejected' ? 'Ask again' : 'Request download'}</button>` : ''}</div>
-  </div>`).join('') : `<div class="empty">${DOC_IC}No documents have been shared with you yet. Our team will add them here.</div>`;
+  </div>`;
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDocs(); });
 $('projects').addEventListener('click', e => {
@@ -712,12 +797,12 @@ async function openViewer(id){
   } catch (err) { if (run === vwRun) vwMsg(esc(err.message)); }
 }
 function closeViewer(){
-  vwRun++; $('viewer').hidden = true; document.body.style.overflow = '';
+  vwRun++; $('viewer').hidden = true; document.body.style.overflow = SIWProject.isOpen() ? 'hidden' : '';
   $('vwPages').innerHTML = ''; if (vwDoc) vwDoc.destroy(); vwDoc = null; vwImg = null;
 }
-$('docs').addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view); });
+document.addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view); });
 /* downloading a document needs the office's approval: the investor asks, and the Download button appears once approved */
-$('docs').addEventListener('click', async e => {
+document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ask],[data-dl]'); if (!b) return;
   const id = b.dataset.ask || b.dataset.dl, d = docs.find(x => x.id === id); if (!d) return;
   b.disabled = true;
@@ -737,8 +822,7 @@ $('docs').addEventListener('click', async e => {
     const res = await fetch(r.data.url, { cache: 'no-store' });
     if (!res.ok) throw new Error('Could not download the document. Please try again.');
     const out = await stampFile(await res.arrayBuffer(), r.data.type || '', r.data.fileName || d.title);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = out.name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    saveFile(out.blob, out.name);
   } catch (err) { alert(err.message || 'Could not download the document. Please try again.'); }
   finally { b.disabled = false; b.innerHTML = label; }
 });
@@ -976,7 +1060,7 @@ const SAT_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
 
 /* satellite view of the project: land outlined, everything else dimmed, survey number pinned */
 let mvGeoMap = null, mvGeoLayer = null, mvSatOn = false;
-function mvSatPoints(p){ return { areas: (p.geoAreas || []).filter(a => a && a.length >= 3), pins: (p.plots || []).filter(r => r.ll || (r.geo && r.geo.length >= 3)) }; }
+function mvSatPoints(p){ return { areas: (p.geoAreas || []).filter(a => a && a.length >= 3), pins: (p.plots || []).filter(r => r.ll || (r.geo && r.geo.length >= 3)), gates: p.entrances || [], roads: p.roads || [] }; }
 async function mvSetSat(on){
   mvSatOn = on;
   $('mvSat').classList.toggle('on', on); $('mvSat').textContent = on ? 'Layout map' : 'Satellite';
@@ -996,7 +1080,7 @@ async function mvSetSat(on){
     if (window.ResizeObserver) new ResizeObserver(() => mvGeoMap.invalidateSize()).observe($('mvGeo'));
   }
   mvGeoLayer.clearLayers();
-  const { areas, pins } = mvSatPoints(mvProj);
+  const { areas, pins, gates, roads } = mvSatPoints(mvProj);
   if (areas.length) {
     // dim the world outside the project's land (a polygon with the land cut out as holes)
     L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], ...areas], { stroke: false, fillColor: '#0c0a08', fillOpacity: .5, interactive: false }).addTo(mvGeoLayer);
@@ -1005,6 +1089,11 @@ async function mvSetSat(on){
       L.polygon(a, { color: '#d8a33a', weight: 3, dashArray: '10 6', fillColor: '#ffd678', fillOpacity: .08, interactive: false }).addTo(mvGeoLayer);
     });
   }
+  roads.forEach(a => {
+    L.polyline(a, { color: '#fff', weight: 9, opacity: .95, interactive: false }).addTo(mvGeoLayer);
+    L.polyline(a, { color: '#2563eb', weight: 5 }).bindTooltip('Approach road', { permanent: true, direction: 'center', className: 'mv-sy mv-road' }).addTo(mvGeoLayer);
+  });
+  gates.forEach(a => L.circleMarker(a, { radius: 10, color: '#fff', weight: 3, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('Site entrance', { permanent: true, direction: 'top', offset: [0, -10], className: 'mv-sy mv-gate' }).addTo(mvGeoLayer));
   // the investor's survey number: its exact outline when the survey chart gave one, else a pin
   pins.forEach(r => {
     if (r.geo && r.geo.length >= 3) {
@@ -1017,7 +1106,7 @@ async function mvSetSat(on){
   // opened from a survey number's button: zoom onto that plot; otherwise fit the whole project
   const focus = mvFocus && pins.filter(r => r.survey === mvFocus);
   const pts = focus && focus.length ? focus.flatMap(r => r.geo && r.geo.length >= 3 ? r.geo : [r.ll])
-    : [...areas.flat(), ...pins.flatMap(r => r.geo && r.geo.length >= 3 ? r.geo : [r.ll])];
+    : [...areas.flat(), ...gates, ...roads.flat(), ...pins.flatMap(r => r.geo && r.geo.length >= 3 ? r.geo : [r.ll])];
   setTimeout(() => {
     mvGeoMap.invalidateSize();
     if (pts.length > 1) mvGeoMap.fitBounds(pts, { padding: [50, 50], maxZoom: 18 }); else if (pts.length) mvGeoMap.setView(pts[0], 17);
@@ -1038,12 +1127,12 @@ function openMap(id, focusSurvey){
   $('mvSvg').innerHTML = '';
   $('mvBackdrop').hidden = false; $('mapViewer').hidden = false; document.body.style.overflow = 'hidden'; mvFitWindow();
   // opens on the satellite map when the project has one (the layout map is one click away)
-  const sat = mvSatPoints(p), hasSat = !!(sat.areas.length || sat.pins.length); $('mvSat').hidden = !hasSat; mvSetSat(hasSat);
+  const sat = mvSatPoints(p), hasSat = !!(sat.areas.length || sat.pins.length || sat.gates.length || sat.roads.length); $('mvSat').hidden = !hasSat; mvSetSat(hasSat);
   const show = () => { const fit = mvFitScale(); if (fit) mvScale = fit; mvLayout(true); };
   $('mvImg').onload = show;
   if ($('mvImg').getAttribute('src') === p.mapUrl && $('mvImg').complete) show(); else $('mvImg').src = p.mapUrl;
 }
-function closeMap(){ $('mapViewer').hidden = true; $('mapViewer').style.cssText = ''; $('mvBackdrop').hidden = true; document.body.style.overflow = ''; mvProj = null;
+function closeMap(){ $('mapViewer').hidden = true; $('mapViewer').style.cssText = ''; $('mvBackdrop').hidden = true; document.body.style.overflow = SIWProject.isOpen() ? 'hidden' : ''; mvProj = null;
   if (document.body.classList.contains('map-tab')) { document.body.classList.remove('map-tab'); history.replaceState(null, '', location.pathname); } }
 $('mvBackdrop').addEventListener('click', closeMap);
 /* Keep the pop-up inside the part of the page that is actually on screen. When the browser is zoomed in
@@ -1066,7 +1155,7 @@ $('mvOut').addEventListener('click', () => { mvScale = Math.max(.5, +(mvScale - 
 $('mapViewer').addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mapViewer').hidden) closeMap(); });
 
-$('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); location.replace('/login?signedout=1'); });
+$('signout').addEventListener('click', async () => { await api('/api/user/logout', {}); signedIn(false); location.replace('/login?signedout=1'); });
 
 /* ---------- your family: view, add or change (saved with /api/user/family) ---------- */
 let famData = null;

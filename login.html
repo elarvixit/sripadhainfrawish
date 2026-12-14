@@ -513,7 +513,7 @@ const params = new URLSearchParams(location.search);
 if (params.get('role') === 'admin') return location.replace('/admin');   // old admin link
 setRole('user', true);
 if (params.get('signedout')) note($('#note'), 'You have been signed out.', 'ok');
-api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else if (r.data.needsFamily) showFamily(); else location.replace('/portal'); } });
+api('/api/user/me').then(r => { if (r.ok) { if (r.data.mustReset) showSetPassword(); else if (r.data.needsFamily) showFamily(); else location.replace('/portal'); } else if (r.status === 401) { try { localStorage.removeItem('siw-investor'); } catch {} } });
 })();
 </script>
 <script src="/assets/app-shell.js" defer></script>

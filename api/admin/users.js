@@ -21,6 +21,7 @@
    must replace it with their own password at their first sign-in. */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret, surveyGroups } from '../_lib/common.js';
 import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
+import { SETUP_020, missing } from '../_lib/project-info.js';
 import '../../assets/validate.js';
 
 const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadhaar,pan,total_area,co_investors,password_hash,active,password_set_at,last_login_at,created_at,deleted_at,${T_USER_PROJECTS}(project_id),${T_DOCUMENTS}(count)`;
@@ -33,6 +34,11 @@ async function addFamily(rows, one){
     const m = Object.fromEntries(f.map(x => [x.id, x.family]));
     rows.forEach(r => { r.family = m[r.id] || null; });
   } catch { /* 018 not run yet */ }
+  try {                                                    // total investment per project (migration 020)
+    const f = await db('GET', `${T_USERS}?select=id,investments&${one ? 'id=eq.' + rows[0].id : 'env=eq.' + DATA_ENV + '&investments=not.is.null'}`);
+    const m = Object.fromEntries(f.map(x => [x.id, x.investments]));
+    rows.forEach(r => { r.investments = m[r.id] || null; });
+  } catch { /* 020 not run yet */ }
   return rows;
 }
 function shape(u) {
@@ -44,10 +50,22 @@ function shape(u) {
     lastLoginAt: u.last_login_at, createdAt: u.created_at, deletedAt: u.deleted_at || null,
     projectIds: (u[T_USER_PROJECTS] || []).map(x => x.project_id),
     documents: u[T_DOCUMENTS]?.[0]?.count || 0,
+    investments: u.investments || {},                // { "<project id>": total investment agreed } (migration 020)
     family: u.family || null                         // filled in by the investor after their first sign-in (migration 018)
   };
 }
 
+/* { "<project id>": "25,00,000" } → clean numbers; an empty amount is left out. null = something is not a number. */
+function readInvestments(v) {
+  const out = {};
+  for (const [k, x] of Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {}).slice(0, 50)) {
+    const t = String(x ?? '').replace(/[,₹\s]/g, '');
+    if (!t || !isUuid(k)) continue;
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(t)) return null;
+    if (Number(t) > 0) out[k] = Number(t);
+  }
+  return out;
+}
 /* Investor ID (e.g. SIW01), Aadhaar, PAN, total area and co-investors: only the ones present in the request are touched. */
 const codeOf = v => clean(v, 40).toUpperCase().replace(/\s+/g, '');
 /* co-investors are stored as a list (not tied to a project, e.g. from the Excel import) or, once they are set
@@ -356,6 +374,12 @@ export default withErrors(async function handler(req, res) {
     }
     const u = readUser(b, res, false, !existing.mobile || !!link); if (!u) return;
     const wrong = fieldProblem(b, existing); if (wrong) return send(res, 400, { error: wrong });
+    const invest = 'investments' in b ? readInvestments(b.investments) : undefined;
+    if (invest === null) return send(res, 400, { error: 'Enter the total investment in numbers only, for example 2500000.' });
+    if (invest) {                                          // saved first, on its own, so nothing is half saved when 020 has not been run
+      try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { investments: invest }, { Prefer: 'return=minimal' }); }
+      catch (err) { if (!missing(err)) throw err; if (Object.keys(invest).length) return send(res, 409, { error: SETUP_020 }); }
+    }
     if (linking) u.login_with = link;
     if (typeof b.active === 'boolean') u.active = b.active;
     try { await db('PATCH', `${T_USERS}?id=eq.${id}`, { ...u, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' }); }

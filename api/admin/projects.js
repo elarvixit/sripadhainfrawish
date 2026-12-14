@@ -13,11 +13,15 @@
                        optional geo:[[lat,lng],…] = the survey number's exact outline on the satellite map)
    PATCH  ?id=<id>  — same fields, update (imagePath: omit = keep, null = remove, path = replace)
    DELETE ?id=<id>  — move to "Recently deleted" (hidden everywhere, tags kept so a restore brings everything back)
+           { kind:'entrance', ll:[lat,lng] } = the site entrance, { kind:'road', geo:[[lat,lng],…] } = the approach road (a line)
+   PATCH  ?id=<id>&action=details — { info?, progress?, announce? } project information, stages and timeline (migration 020)
+                      announce: tell the investors about a stage that started, finished or was delayed
    PATCH  ?id=<id>&action=restore — bring a deleted project back
    DELETE ?id=<id>&forever=1      — permanently delete a project that is in "Recently deleted" */
 import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
-import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, DATA_ENV } from '../_lib/db.js';
+import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, T_UPDATES, DATA_ENV } from '../_lib/db.js';
+import { SETUP_020, missing, readInfo, readProgress, stageNews } from '../_lib/project-info.js';
 
 const STATUSES = ['upcoming', 'ongoing', 'completed'];
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -30,8 +34,17 @@ const MAP_DIR = `${IMAGE_DIR}maps/`;
 function readRegions(list) {
   if (!Array.isArray(list) || list.length > 400) return null;
   const out = [];
-  let boundaries = 0, geoAreas = 0;
+  let boundaries = 0, geoAreas = 0, marks = 0;
   for (const r of list) {
+    if (r?.kind === 'entrance' || r?.kind === 'road') {                      // site entrance (a point) and approach road (a line)
+      const road = r.kind === 'road', g = road ? (Array.isArray(r.geo) ? r.geo : []) : [r.ll];
+      if (road && (g.length < 2 || g.length > 200) || ++marks > 40) return null;
+      const ll = g.map(p => [Number(p?.[0]), Number(p?.[1])]);
+      if (ll.some(([a, b]) => !(a >= -90 && a <= 90 && b >= -180 && b <= 180))) return null;
+      const pts = ll.map(([a, b]) => [+a.toFixed(6), +b.toFixed(6)]);
+      out.push(road ? { kind: 'road', survey: 'Approach road', geo: pts } : { kind: 'entrance', survey: 'Site entrance', ll: pts[0] });
+      continue;
+    }
     if (r?.kind === 'project-geo') {                                         // land drawn on the satellite map
       const g = Array.isArray(r.geo) ? r.geo : [];
       if (g.length < 3 || g.length > 200 || ++geoAreas > 40) return null;
@@ -97,8 +110,12 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
     const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,map_path,map_regions,created_at,deleted_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
+    let extra = {}, ready = true;                                             // information and timeline (migration 020)
+    try { extra = Object.fromEntries((await db('GET', `${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&env=eq.${DATA_ENV}`)).map(x => [x.id, x])); }
+    catch (e) { if (!missing(e)) throw e; ready = false; }
     const [urls, maps] = await Promise.all([Promise.all(projects.map(p => photoUrl(p.image_path))), Promise.all(projects.map(p => photoUrl(p.map_path)))]);
-    return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], mapUrl: maps[i], map_regions: p.map_regions || [], investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })) });
+    return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], mapUrl: maps[i], map_regions: p.map_regions || [],
+      info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null, progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null, investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })), detailsReady: ready });
   }
 
   if (req.method === 'POST') {
@@ -134,6 +151,22 @@ export default withErrors(async function handler(req, res) {
     return send(res, 200, { item: rows[0] });
   }
 
+  if (req.method === 'PATCH' && req.query?.action === 'details') {
+    const b = jsonBody(req, res); if (!b) return;
+    const now = new Date().toISOString(), patch = {};
+    if (b.info) { const i = readInfo(b.info); if (i.error) return send(res, 400, { error: i.error }); patch.info = i.value; patch.info_updated_at = now; }
+    if (b.progress) { const p = readProgress(b.progress); if (p.error) return send(res, 400, { error: p.error }); patch.progress = p.value; patch.progress_updated_at = now; }
+    if (!Object.keys(patch).length) return send(res, 400, { error: 'Nothing to save.' });
+    try {
+      const [old] = await db('GET', `${T_PROJECTS}?select=id,progress&id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=is.null`);
+      if (!old) return send(res, 404, { error: 'Not found' });
+      await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, patch, { Prefer: 'return=minimal' });
+      const news = patch.progress && b.announce ? stageNews(old.progress, patch.progress) : [];
+      if (news.length) await db('POST', T_UPDATES, news.map(n => ({ ...n, env: DATA_ENV, project_id: id, photos: [], happened_on: new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10) })), { Prefer: 'return=minimal' });
+      return send(res, 200, { ok: true, announced: news.length });
+    } catch (e) { if (missing(e)) return send(res, 503, { error: SETUP_020, setupNeeded: true }); throw e; }
+  }
+
   if (req.method === 'PATCH' && req.query?.action === 'restore') {
     const rows = await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, { deleted_at: null, updated_at: new Date().toISOString() }, { Prefer: 'return=representation' });
     return rows.length ? send(res, 200, { item: rows[0] }) : send(res, 404, { error: 'Not found' });
@@ -155,8 +188,11 @@ export default withErrors(async function handler(req, res) {
     return rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
   }
   // permanent: only from "Recently deleted"
+  let news = [];                                                             // site photos of its updates
+  try { news = (await db('GET', `${T_UPDATES}?select=photos&project_id=eq.${id}&env=eq.${DATA_ENV}`)).flatMap(x => x.photos || []); } catch { /* 020 not run yet */ }
   const gone = await db('DELETE', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}&deleted_at=not.is.null`, undefined, { Prefer: 'return=representation' });
   if (!gone.length) return send(res, 404, { error: 'Not found' });
+  try { await removeObjects(news); } catch { /* photos of updates that could not be removed do no harm */ }
   await dropPhoto(gone[0].image_path);
   await dropPhoto(gone[0].map_path);
   return send(res, 200, { ok: true });

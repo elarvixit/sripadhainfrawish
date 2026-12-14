@@ -231,5 +231,12 @@
     });
   }
 
-  globalThis.SIWCheck = { tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates };
+  /* document types, in the order they are listed; a document without a type is placed by its title */
+  const docTypes = ['Sale Deed', 'Sale Agreement', 'MOU', 'RTC', 'JDA', 'GPA', 'EC', 'Khata / Tax', 'Conversion / Approval', 'Survey / Map', 'GST Invoice', 'Payment Receipt', 'Legal Opinion', 'Other'];
+  const TYPE_HINT = [['Sale Agreement', /agreement\s+(of|to|for)\s+(sale|sell)|sale\s+agreement|\bats\b/i], ['Sale Deed', /sale\s*deed|\bdeed\b/i], ['MOU', /\bmou\b|memorandum/i], ['RTC', /\brtc\b|pahani/i], ['JDA', /\bjda\b|joint\s+dev/i],
+    ['GPA', /\bgpa\b|power\s+of\s+attorney/i], ['EC', /\bec\b|encumbrance/i], ['Khata / Tax', /khata|\btax\b/i], ['Conversion / Approval', /conversion|approval|\bplan\b|sanction|\bnoc\b/i], ['Survey / Map', /survey|sketch|\bmap\b|layout/i],
+    ['GST Invoice', /\bgst\b|invoice/i], ['Payment Receipt', /receipt|acknowledg/i], ['Legal Opinion', /legal|opinion/i]];
+  const docTypeOf = (type, title) => tidy(type) || (TYPE_HINT.find(([, r]) => r.test(String(title || '').replace(/[_-]+/g, ' '))) || ['Other'])[0];
+
+  globalThis.SIWCheck = { docTypes, docTypeOf, tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates };
 })();

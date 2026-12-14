@@ -1339,6 +1339,37 @@
   .del{background:linear-gradient(180deg,#fff,#fbefec);border-color:rgba(176,58,38,.4);color:#a33a26;border-radius:8px}
   .bin-btn,.gen-btn,.grp-chip{box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,28,14,.1);border-color:rgba(27,23,18,.22)}
   .tabs button:not(.on){color:#5b4120}
+  /* project details & timeline, updates, investor queries */
+  @media(min-width:1101px){#projDetPage .add-actions,#updPage .add-actions{margin-right:-26px}}      /* these two windows have no side column */
+  .pcard-foot .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pcard-det{width:100%;margin-top:12px;min-height:40px;white-space:normal;line-height:1.35}
+  .sg{border:1px solid rgba(27,23,18,.14);border-left:4px solid #cbbfa8;border-radius:12px;padding:16px;margin-bottom:14px;background:#fffdf8}
+  .sg[data-status=done]{border-left-color:#4c7a3c}.sg[data-status=current]{border-left-color:#c2943f}
+  .sg-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .sg-n{flex:none;width:28px;height:28px;border-radius:50%;background:#efe3cd;color:#6f522c;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:.84rem}
+  .sg-name{flex:1 1 200px;min-width:0;border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:10px 12px;font:inherit;font-weight:500;background:#fff}
+  .sg .acts{display:flex;gap:6px}
+  .sg-st{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .sg-st button{flex:1 1 110px;border:1px solid rgba(27,23,18,.18);background:#fff;border-radius:9px;padding:9px 12px;font:inherit;font-size:.84rem;color:var(--ink-2);cursor:pointer}
+  .sg-st button.on[data-st=done]{background:#4c7a3c;border-color:#4c7a3c;color:#fff}.sg-st button.on[data-st=current]{background:#8a6a3f;border-color:#8a6a3f;color:#fff}.sg-st button.on[data-st=pending]{background:#6b6252;border-color:#6b6252;color:#fff}
+  .sg textarea,#pdForm textarea,#updForm textarea,.tk textarea{width:100%;min-height:0;border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:10px 12px;font:inherit;font-size:.9rem;background:#fff;resize:vertical}
+  .sg .fields+.fields{margin-top:14px}.sg-doneon[hidden]{display:none}
+  @media(max-width:640px){#projDetPage .add-sec-h{flex-wrap:wrap}#projDetPage .add-sec-h > div{flex:1 1 60%}}
+  .sg-add{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 22px}.sg-add .mini{min-height:40px;padding:9px 16px}
+  .sg-over{border-top:1px solid var(--line);padding-top:18px}.sg-ann{margin:18px 4px}
+  .upd-list{display:grid;gap:14px;padding:16px}
+  .upd,.tk{border:1px solid rgba(27,23,18,.12);border-radius:12px;padding:16px 18px;background:#fff}
+  .upd{border-left:4px solid #8a6a3f}.upd.k-milestone{border-left-color:#4c7a3c}.upd.k-delay{border-left-color:#b0452f}
+  .upd-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.upd-k{font-size:.74rem;font-weight:500;color:#5b4120;background:#f6ecdd;border-radius:999px;padding:3px 10px}
+  .upd h3{font-family:var(--sans);font-size:1.04rem;font-weight:500}.upd p,.tk-m p{white-space:pre-line;font-size:.9rem;color:var(--ink-2);margin-top:4px;overflow-wrap:anywhere}
+  .upd-ph,.upp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.upd-ph img,.upp img{width:92px;height:70px;object-fit:cover;border-radius:8px;display:block}
+  .upp{position:relative}.upp button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#b0452f;color:#fff;line-height:1;cursor:pointer}.upp-row:not(:empty){margin-bottom:12px}
+  .upd .acts,.tk .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.upd .lnk{display:inline-block;margin-top:8px}
+  .tk-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tk-who{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+  .st.tk-open{background:#fbe9e2;color:#9a3b1f}.st.tk-in_progress{background:#faf0d8;color:#7a5a14}.st.tk-resolved{background:#e6f0e1;color:#3f6a2f}
+  .tk-msgs{display:grid;gap:8px;margin-bottom:12px}.tk-m{background:#f7f2e7;border-radius:10px;padding:10px 14px;max-width:680px}.tk-m.team{background:#eaf0e4;margin-left:auto;width:fit-content}.tk-m small{font-size:.74rem;color:var(--muted)}
+  .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
+  .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
 </style>
 </head>
 <body class="auth">
@@ -1425,12 +1456,14 @@
 
       <div class="side-k">Projects</div>
       <button type="button" data-sec="projects"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>All projects<span class="cnt" id="cntProj"></span></button>
+      <button type="button" data-sec="updates"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Project updates</button>
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
       <button type="button" data-sec="share"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>Share documents</button>
       <button type="button" data-sec="payments"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 8.5h6M9 11.5h6M10 8.5c3.5 0 3.5 5.5 0 5.5H9l4.5 4"/></svg>Payments</button>
       <button type="button" data-sec="requests"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.500-4.500"/><path d="M5 19h14"/></svg>Download requests<span class="cnt" id="cntReq"></span></button>
+      <button type="button" data-sec="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.600 2.400c-.8.4-1.100.9-1.100 1.800"/><path d="M12 17h.01"/></svg>Investor queries<span class="cnt" id="cntTk"></span></button>
     </nav>
 
     <div class="side-foot">
@@ -1560,6 +1593,54 @@
         </div>
       </div>
 
+      <div class="add-page is-modal" id="projDetPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+        <div class="add-modal-head">
+          <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5v14"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10 5h10M10 12h10M10 19h7"/></svg></span>
+          <div class="md-tt"><h2 id="pdTitle"></h2><p id="pdWhen"></p></div>
+          <button type="button" class="md-x" id="pdClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" data-md-notice hidden role="alert"></div>
+        <form class="add-form" id="pdForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">1</span><div><h3>Stages and timeline</h3><p>From start to finish. Investors see what is completed, what is going on now and what is pending.</p></div><span class="sh-count" id="pdSum"></span></header>
+            <div id="pdStages"></div>
+            <p class="co-hint" id="pdNoStages">No stages yet. Start with the usual stages and change them for this project, or add your own.</p>
+            <div class="sg-add"><button type="button" class="mini solid" id="pdAddStage">+ Add stage</button><button type="button" class="mini" id="pdUsual">Add the usual stages</button></div>
+            <div class="fields sg-over">
+              <div class="field"><label for="pd-next">Next milestone</label><input id="pd-next" maxlength="200" placeholder="e.g. Layout plan approval"></div>
+              <div class="field"><label for="pd-nextdate">Next milestone, expected on</label><input id="pd-nextdate" type="date"></div>
+              <div class="field"><label for="pd-completion">Expected project completion</label><input id="pd-completion" type="date"></div>
+            </div>
+          </section>
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">2</span><div><h3>Project information</h3><p>Fill in only what is verified. Empty boxes are not shown to investors.</p></div></header>
+            <div class="fields">
+              <div class="field full"><label for="pd-extent">Land extent</label><input id="pd-extent" maxlength="120" placeholder="e.g. 25 acres 10 guntas"></div>
+              <div class="field full"><label for="pd-surveys">Survey numbers of the project</label><textarea id="pd-surveys" rows="2" maxlength="2000" placeholder="e.g. 139/1, 139/2, 140/1"></textarea></div>
+              <div class="field full"><label for="pd-acq">Acquisition status</label><textarea id="pd-acq" rows="2" maxlength="2000" placeholder="e.g. 20 acres registered, 5 acres under agreement"></textarea></div>
+              <div class="field full"><label for="pd-appr">Approvals</label><textarea id="pd-appr" rows="3" maxlength="2000" placeholder="e.g. Conversion order received, plan approval applied"></textarea></div>
+              <div class="field full"><label for="pd-legal">Legal documentation</label><textarea id="pd-legal" rows="3" maxlength="2000" placeholder="e.g. Title report completed by our advocate"></textarea></div>
+              <div class="field full"><label for="pd-future">Expected future activities</label><textarea id="pd-future" rows="3" maxlength="2000" placeholder="e.g. Road work, fencing, plantation"></textarea></div>
+            </div>
+          </section>
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">3</span><div><h3>Project coordinator</h3><p>The person investors of this project can call. Leave empty to show our main number.</p></div></header>
+            <div class="fields">
+              <div class="field"><label for="pd-cname">Name</label><input id="pd-cname" maxlength="100"></div>
+              <div class="field"><label for="pd-crole">Role</label><input id="pd-crole" maxlength="100" placeholder="e.g. Project coordinator"></div>
+              <div class="field"><label for="pd-cphone">Phone number</label><input id="pd-cphone" inputmode="tel" maxlength="20"></div>
+              <div class="field"><label for="pd-cemail">Email</label><input id="pd-cemail" type="email" maxlength="200"></div>
+            </div>
+          </section>
+          <label class="consent-row sg-ann"><input type="checkbox" id="pdAnnounce"> Tell the investors when a stage starts, is completed or is delayed (shown in their notifications)</label>
+          <div class="add-actions"><button class="btn btn-solid" type="submit" id="pdSave">Save details</button><button class="btn btn-line btn-sm" type="button" id="pdCancel">Cancel</button></div>
+        </form>
+        </div>
+        </div>
+      </div>
+
       <div class="add-page" id="projMapPage" hidden>
         <nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="crumb-back" id="mapBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>All projects</button><span class="sep">/</span><b id="mapCrumb">Project map</b></nav>
         <input type="file" id="mapFile" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
@@ -1593,7 +1674,7 @@
             </div>
             <div class="map-box">
               <h4>Satellite map <span class="sub2" id="geoN"></span></h4>
-              <p>Outline the project's land on a real satellite map too. Investors can switch to it from their project map, with their survey number pinned at its Google Maps location.</p>
+              <p>Outline the project's land on a real satellite map too, and mark the site entrance and the approach road. Investors can switch to it from their project map, with their survey number pinned at its Google Maps location.</p>
               <div class="acts"><button type="button" class="mini solid" id="geoOpen">Draw on satellite map</button></div>
             </div>
             <div class="map-box">
@@ -1869,7 +1950,8 @@
             <header class="add-sec-h"><span class="num">3</span><div><h3>Document</h3><p>It is uploaded once and added to each selected investor's portal.</p></div></header>
             <div class="fields">
               <div class="field"><label for="sh-title">Title *</label><input id="sh-title" maxlength="200" placeholder="e.g. Layout approval plan"></div>
-              <div class="field"><label for="sh-docproject">File under project</label><select id="sh-docproject"></select></div>
+              <div class="field"><label for="sh-type">Document type</label><select id="sh-type"></select></div>
+              <div class="field full"><label for="sh-docproject">File under project</label><select id="sh-docproject"></select></div>
               <div class="field full"><label for="sh-file">File *</label><input id="sh-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="hint">PDF, JPG, PNG, WEBP, Word or Excel, up to 50 MB. Investors can view PDFs and images in their portal.</span></div>
             </div>
           </section>
@@ -2087,6 +2169,50 @@
     </div>
     </section>
 
+    <section id="secUpdates" hidden>
+      <div class="add-page is-modal" id="updPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="updTitleH">
+        <div class="add-modal-head">
+          <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.500 9a4 4 0 0 1 0 6"/></svg></span>
+          <div class="md-tt"><h2 id="updTitleH">Add an update</h2><p>Every investor of the project sees it in their portal, with a notification.</p></div>
+          <button type="button" class="md-x" id="updClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" data-md-notice hidden role="alert"></div>
+        <form class="add-form" id="updForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <div class="fields">
+              <div class="field"><label for="un-project">Project *</label><select id="un-project"></select></div>
+              <div class="field"><label for="un-kind">Type</label><select id="un-kind"><option value="update">Progress update</option><option value="milestone">Milestone completed</option><option value="delay">Delay</option></select></div>
+              <div class="field"><label for="un-title">Title *</label><input id="un-title" maxlength="200" placeholder="e.g. Fencing work started"></div>
+              <div class="field"><label for="un-date">Date *</label><input id="un-date" type="date"></div>
+              <div class="field full"><label for="un-body">Details</label><textarea id="un-body" rows="5" maxlength="4000" placeholder="What was done, and what comes next."></textarea></div>
+              <div class="field full"><label>Site photos (up to 12)</label><input type="file" id="un-photos" accept="image/jpeg,image/png,image/webp" multiple hidden><div class="upp-row" id="updPhotos"></div><button type="button" class="mini solid" id="updPick" style="align-self:flex-start">Choose photos</button></div>
+              <div class="field full"><label for="un-video">Video link (YouTube or Google Drive)</label><input id="un-video" inputmode="url" maxlength="500" placeholder="https://youtu.be/…"></div>
+            </div>
+          </section>
+          <div class="add-actions"><button class="btn btn-solid" type="submit" id="updSave">Post update</button><button class="btn btn-line btn-sm" type="button" id="updCancel">Cancel</button></div>
+        </form>
+        </div>
+        </div>
+      </div>
+      <div class="notice err" id="updNotice" hidden role="alert"></div>
+      <div class="panel">
+        <div class="panel-bar"><p class="meta" id="updCount" style="margin-right:auto"></p><label class="fsel"><span>Project</span><select id="updFilter"><option value="">All projects</option></select></label></div>
+        <div id="updList" class="upd-list"><div class="loading">Loading…</div></div>
+      </div>
+    </section>
+
+    <section id="secSupport" hidden>
+      <div class="notice err" id="tkNotice" hidden role="alert"></div>
+      <div class="panel">
+        <div class="panel-bar"><p class="meta" id="tkCount" style="margin-right:auto"></p>
+          <label class="fsel"><span>Show</span><select id="tkFilter"><option value="active">Open and in progress</option><option value="resolved">Resolved</option><option value="">All</option></select></label>
+          <button type="button" class="mini" id="tkRefresh">Refresh</button></div>
+        <div id="tkList" class="upd-list"><div class="loading">Loading…</div></div>
+      </div>
+    </section>
+
     <section id="secAdvance" hidden>
     <div class="notice err" id="advNotice" hidden role="alert"></div>
     <div class="panel">
@@ -2154,6 +2280,8 @@
         <input id="dw-co" maxlength="1500" placeholder="Investor IDs for this project, e.g. SIW02, SIW03">
         <small class="co-hint">Choose a project, then type the Investor IDs (separated by commas) of the people who invest together with this investor in it. In their portal the investor sees these names under that project.</small></div>
       <div class="field full"><label>Tagged projects</label><div class="chk-group" id="dw-projects"></div></div>
+      <div class="field full"><label>Total investment agreed, for each project</label><div class="fields" id="dwInvest"></div>
+        <small class="co-hint">The investor sees this with the amount paid and the amount pending. GST is shown on its own and is never added. Leave empty if it is not decided yet.</small></div>
       <label class="consent-row field full"><input type="checkbox" id="dw-active"> Account active (can sign in)</label>
     </div>
     <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit">Save Changes</button></div>
@@ -2164,7 +2292,8 @@
     <form id="upForm" class="up-form" novalidate>
       <div class="fields">
         <div class="field"><label for="up-title">Title *</label><input id="up-title" maxlength="200" placeholder="e.g. Sale agreement"></div>
-        <div class="field"><label for="up-project">Project</label><select id="up-project"></select></div>
+        <div class="field"><label for="up-type">Document type</label><select id="up-type"></select></div>
+        <div class="field full"><label for="up-project">Project</label><select id="up-project"></select></div>
         <div class="field full"><label for="up-file">File * (PDF or image is best, up to 50 MB)</label><input id="up-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"><span class="up-hint">Investors can <b>view</b> PDFs and images in their portal but cannot download them. Word/Excel files are kept for admins only.</span></div>
       </div>
       <div class="form-actions"><button class="btn btn-solid btn-sm" type="submit" id="upBtn">Upload</button><span class="up-status" id="upStatus"></span></div>
@@ -2208,6 +2337,7 @@
       <div class="geo-go"><input type="text" id="geoGoIn" placeholder="Go to: paste a Google Maps link or 12.98, 77.80"><button type="button" class="mini" id="geoGo">Go</button></div>
       <button type="button" class="shot-x" id="geoClose" aria-label="Close">×</button>
     </div>
+    <div class="geo-modes" id="geoModes"><span>Mark:</span><button type="button" class="mini on" data-gm="land">Project land</button><button type="button" class="mini" data-gm="entrance">Site entrance</button><button type="button" class="mini" data-gm="road">Approach road</button></div>
     <div class="geo-map" id="geoMap"></div>
     <div class="geo-foot">
       <span class="geo-hint" id="geoHint">Click around one piece of the project's land, then press Add area.</span>
@@ -2849,6 +2979,8 @@ const SECTIONS = {
   'investors':    { el: $('secInvestors'),   kicker: 'Investors', title: 'All <em>investors.</em>', sub: 'Click Manage to edit details, set a password or upload documents. Click a mobile number to send the login details on WhatsApp.', action: ['+ Add investor', 'new-investor'], load: () => loadInvestors() },
   'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() },
   'payments':     { el: $('secPayments'),    kicker: 'Investors', title: 'Investor <em>payments.</em>', sub: 'Record each payment against a survey number and investor. Investors see their own payments in their portal.', action: ['+ Add payment', 'new-payment'], load: () => loadPayments() },
+  'updates':      { el: $('secUpdates'),     kicker: 'Projects',  title: 'Project <em>updates.</em>', sub: 'Tell the investors of a project what is happening: progress, milestones, delays, site photos and videos.', action: ['+ Add update', 'new-update'], load: () => loadUpdates() },
+  'support':      { el: $('secSupport'),     kicker: 'Investors', title: 'Investor <em>queries.</em>', sub: 'Questions investors raise in their portal. Reply here; they see your answer and its status in their portal.', load: () => loadSupport() },
   'requests':     { el: $('secRequests'),    kicker: 'Investors', title: 'Download <em>requests.</em>', sub: 'Investors can view their documents. To download one they ask here, and it downloads only after you approve.', load: () => loadRequests() }
 };
 /* =====================================================================
@@ -2967,9 +3099,27 @@ function payVisible(){
     if (f && p.surveyNumber !== f) return false;
     if (!q) return true;
     const u = payUser(p.userId) || {};
-    return [u.name, u.investorId, u.mobile, p.surveyNumber, PAY_KIND_NAME[payKindOf(p)], p.mode, p.reference, p.invoiceNumber, p.remarks, payDay(p.paidOn), p.amount].filter(v => v != null).join(' | ').toLowerCase().includes(q);
+    return [u.name, u.investorId, u.mobile, projectName(payProjOf(p)), p.surveyNumber, PAY_KIND_NAME[payKindOf(p)], p.mode, p.reference, p.invoiceNumber, p.remarks, payDay(p.paidOn), p.amount].filter(v => v != null).join(' | ').toLowerCase().includes(q);
   });
 }
+/* the project of a payment: chosen by the office, or the investor's only project. Anything else has to be chosen. */
+const payProjOf = p => p.projectId || ((payUser(p.userId)?.projectIds || []).length === 1 ? payUser(p.userId).projectIds[0] : '');
+function payProjCell(p, u){
+  const ids = (u && u.projectIds) || [], now = payProjOf(p);
+  if (ids.length < 2 && now) return `<span class="nm">${esc(projectName(now) || 'Removed project')}</span>`;
+  if (!ids.length) return '<span class="sub2">—</span>';
+  return `<select class="pay-proj${now ? '' : ' need'}" data-payproj="${esc(p.id)}" aria-label="Project of this payment"><option value="">${now ? 'No project' : 'Choose project…'}</option>${[...new Set([...ids, now].filter(Boolean))].map(id => `<option value="${esc(id)}"${id === now ? ' selected' : ''}>${esc(projectName(id) || 'Removed project')}</option>`).join('')}</select>`;
+}
+$('payList').addEventListener('change', async e => {
+  const s = e.target.closest('[data-payproj]'); if (!s) return;
+  const p = payItems.find(x => x.id === s.dataset.payproj), was = p.projectId;
+  s.disabled = true;
+  const r = await api('/api/admin/payments?id=' + encodeURIComponent(p.id), { method: 'PATCH', body: JSON.stringify({ projectId: s.value || null }) });
+  s.disabled = false;
+  if (!guard(r)) return;
+  if (!r.ok) { s.value = was || ''; return note($('payNotice'), r.data.error || 'Could not save the project.', 'err'); }
+  p.projectId = s.value || null; s.classList.toggle('need', !s.value); note($('payNotice'), '');
+});
 function renderPayments(){
   const rows = payVisible(), total = rows.filter(p => payKindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);
   const byKind = k => rows.filter(p => payKindOf(p) === k), kSum = k => byKind(k).reduce((a, p) => a + (p.amount || 0), 0);
@@ -2985,11 +3135,12 @@ function renderPayments(){
     return;
   }
   const cash = n => n == null ? '<span class="sub2">—</span>' : esc(payMoney(n));
-  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Survey no.</th><th>Type</th><th>Paid by</th><th>Advance amount</th><th>DD / Cheque amount</th><th>Stamp duty share</th><th>GST invoice</th><th>Total amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
+  $('payList').innerHTML = `<table class="dtable"><thead><tr><th>Payment date</th><th>Investor</th><th>Project</th><th>Survey no.</th><th>Type</th><th>Paid by</th><th>Advance amount</th><th>DD / Cheque amount</th><th>Stamp duty share</th><th>GST invoice</th><th>Total amount</th><th>Remarks</th><th></th></tr></thead><tbody>` + rows.map(p => {
     const u = payUser(p.userId), k = payKindOf(p);
     return `<tr>
       <td class="when-d" data-l="Payment date">${esc(payDay(p.paidOn))}</td>
       <td data-l="Investor"><span class="nm">${esc(u ? u.name : 'Investor removed')}</span>${u && u.investorId ? `<span class="sub2">${esc(u.investorId)}</span>` : ''}</td>
+      <td data-l="Project">${payProjCell(p, u)}</td>
       <td data-l="Survey no."><span class="svy">${esc(p.surveyNumber)}</span></td>
       <td data-l="Type"><span class="pk-pill k-${k}">${PAY_KIND_NAME[k]}</span></td>
       <td data-l="Paid by">${p.mode ? esc(p.mode) : '<span class="sub2">—</span>'}${p.reference ? `<span class="sub2">No. ${esc(p.reference)}</span>` : ''}</td>
@@ -3004,7 +3155,7 @@ function renderPayments(){
   }).join('') + '</tbody>' + (() => {
     const sumK = (k, key) => rows.filter(p => payKindOf(p) === k).reduce((a, p) => a + (p[key] || 0), 0);
     const m = v => esc(payMoney(v) || '₹0');
-    return `<tfoot><tr class="pay-foot"><td colspan="5"><b>Total</b><span class="sub2">${rows.length} payment${rows.length === 1 ? '' : 's'} shown · GST not added</span></td>
+    return `<tfoot><tr class="pay-foot"><td colspan="6"><b>Total</b><span class="sub2">${rows.length} payment${rows.length === 1 ? '' : 's'} shown · GST not added</span></td>
       <td data-l="Advance amount"><span class="amt">${m(sumK('advance', 'amount'))}</span></td>
       <td data-l="DD / Cheque amount"><span class="amt">${m(sumK('cheque', 'amount'))}</span></td>
       <td data-l="Stamp duty share"><span class="amt muted-amt">${m(sumK('gst', 'stampDuty'))}</span></td>
@@ -3142,7 +3293,7 @@ $('payForm').addEventListener('submit', async e => {
   if (!userIds.length) return msg('Tick who paid.');
   if (!payKind) return msg('Choose the payment type: Advance, DD / Cheque or GST.');
   if (!$('pay-date').value) return msg(payKind === 'gst' ? 'Choose the date.' : 'Choose the payment date.');
-  const body = { kind: payKind, surveyNumber, userIds, paidOn: $('pay-date').value, remarks: $('pay-remarks').value };
+  const body = { kind: payKind, projectId: $('pay-project').value === PAY_NOPROJ ? null : $('pay-project').value || null, surveyNumber, userIds, paidOn: $('pay-date').value, remarks: $('pay-remarks').value };
   const amountOf = (id, label) => { const v = payNum(id); return v === null || v === 0 ? `Enter the ${label}.` : isNaN(v) ? `Enter the ${label} in numbers only.` : ''; };
   if (payKind === 'advance') {
     if (!$('pa-mode').value) return msg('Choose how it was paid: Online or Bank transfer.');
@@ -3197,15 +3348,15 @@ $('payCsv').addEventListener('click', async () => {
     [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(u => {
       const mine = payItems.filter(p => p.surveyNumber === sv && p.userId === u.id).sort((a, b) => String(a.paidOn).localeCompare(String(b.paidOn)));
       const n = v => v == null ? '' : v;
-      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', '', '', '', '', '', '', 'No payment recorded']);
-      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, PAY_KIND_NAME[payKindOf(p)], payDay(p.paidOn), p.mode, p.reference, payKindOf(p) === 'advance' ? n(p.amount) : '', payKindOf(p) === 'cheque' ? n(p.amount) : '', n(p.stampDuty), p.invoiceNumber, n(p.invoiceAmount), payKindOf(p) === 'gst' ? '' : n(p.amount), p.remarks]));
+      if (!mine.length) out.push([sv, u.investorId, u.name, u.mobile, '', '', '', '', '', '', '', '', '', '', '', 'No payment recorded']);
+      mine.forEach(p => out.push([sv, u.investorId, u.name, u.mobile, PAY_KIND_NAME[payKindOf(p)], payDay(p.paidOn), projectName(payProjOf(p)), p.mode, p.reference, payKindOf(p) === 'advance' ? n(p.amount) : '', payKindOf(p) === 'cheque' ? n(p.amount) : '', n(p.stampDuty), p.invoiceNumber, n(p.invoiceAmount), payKindOf(p) === 'gst' ? '' : n(p.amount), p.remarks]));
     });
   });
   if (!out.length) return note($('payNotice'), 'There is nothing to export.', 'err');
   const btn = $('payCsv'); btn.disabled = true; note($('payNotice'), '');
   try {
     for (const src of LIBS.xlsx) await loadLib(src);
-    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment type', 'Payment date', 'Paid by', 'Cheque / DD / UTR number', 'Advance amount', 'DD / Cheque amount', 'Stamp duty share', 'GST invoice number', 'GST invoice amount', 'Total amount', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
+    const aoa = [['Sl. no.', 'Survey number', 'Investor ID', 'Investor name', 'Mobile', 'Payment type', 'Payment date', 'Project', 'Paid by', 'Cheque / DD / UTR number', 'Advance amount', 'DD / Cheque amount', 'Stamp duty share', 'GST invoice number', 'GST invoice amount', 'Total amount', 'Remarks'], ...out.map((row, i) => [i + 1, ...row].map(v => String(v ?? '')))];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     Object.keys(ws).forEach(k => { if (k[0] !== '!' && ws[k]) { ws[k].t = 's'; ws[k].z = '@'; } });
     const fitted = fitExcelCols(aoa);
@@ -3282,6 +3433,7 @@ function openSection(name){
   $('dashTitle').innerHTML = s.title;
   $('dashSub').textContent = s.sub;
   closeProjectForm();
+  closeDetails(); closeUpdate();
   closeMapPage();
   closeInvestorForm();
   closeImportPage();
@@ -3294,6 +3446,7 @@ function openSection(name){
   $('payActs').hidden = name !== 'payments';
   if (name !== 'payments') closePayForm();
   if (name !== 'requests') pingRequests();
+  if (name !== 'support') pingSupport();
   note($('secNotice'), '');
   closeMenu();
   window.scrollTo(0, 0);
@@ -3305,6 +3458,7 @@ $('headAction').addEventListener('click', () => {
   else if (go === 'new-investor') openInvestorForm();
   else if (go === 'new-share') openShare();
   else if (go === 'new-payment') openPayForm();
+  else if (go === 'new-update') openUpdate();
   else openSection(go);
 });
 
@@ -3504,7 +3658,8 @@ function renderProjects(){
     <div class="pcard-foot">
       <span class="inv-n"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>${p.investors} investor${p.investors === 1 ? '' : 's'}</span>
       <span class="acts"><button type="button" class="mini" data-pedit="${esc(p.id)}">Edit</button><button type="button" class="mini${p.mapUrl ? ' good' : ''}" data-pmap="${esc(p.id)}">${p.mapUrl ? 'Map · ' + (p.map_regions || []).length : 'Add map'}</button><button type="button" class="mini danger" data-pdel="${esc(p.id)}">Delete</button></span>
-    </div></div>
+    </div>
+    <button type="button" class="mini solid pcard-det" data-pdet="${esc(p.id)}">Details & timeline${(p.progress?.stages || []).length ? ' · ' + p.progress.stages.filter(s => s.status === 'done').length + ' of ' + p.progress.stages.length + ' stages done' : ' · not filled in yet'}</button></div>
   </article>`).join('');
 }
 /* + Add project / Edit open the project pop-up over the project list */
@@ -3644,6 +3799,8 @@ $('projForm').addEventListener('submit', async e => {
 $('projList').addEventListener('click', async e => {
   const ed = e.target.closest('[data-pedit]'), del = e.target.closest('[data-pdel]'), add = e.target.closest('[data-go]');
   if (add) return openProjectForm();
+  const dt = e.target.closest('[data-pdet]');
+  if (dt) { const p = projects.find(x => x.id === dt.dataset.pdet); if (p) openDetails(p); return; }
   const mp = e.target.closest('[data-pmap]');
   if (mp) { const p = projects.find(x => x.id === mp.dataset.pmap); if (p) openMapPage(p); return; }
   if (ed) {
@@ -3754,6 +3911,7 @@ function renderMap(){
   const nGeo = mapSt.regions.filter(r => r.kind === 'project-geo').length;
   $('geoN').textContent = nGeo ? '(' + nGeo + ' area' + (nGeo === 1 ? '' : 's') + ')' : '';
   $('mapList').innerHTML = mapSt.regions.length ? mapSt.regions.map((r, i) => {
+    if (r.kind === 'entrance' || r.kind === 'road') return `<div class="it"><div><b>${r.kind === 'road' ? 'Approach road' : 'Site entrance'}</b> <span class="sub2">on the satellite map</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`;
     if (r.kind === 'project-geo') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project-geo').length; return `<div class="it"><div><b>Satellite area ${nth}</b> <span class="sub2">project land on the satellite map · ${r.geo.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
     if (r.kind === 'project') { const nth = mapSt.regions.slice(0, i + 1).filter(x => x.kind === 'project').length; return `<div class="it"><div><b>Project area ${nth}</b> <span class="sub2">part of the project's land · ${r.points.length} corners</span></div><button type="button" class="mini" data-mdel="${i}">Remove</button></div>`; }
     const who = mapInvestorsFor(r.survey);
@@ -3768,7 +3926,7 @@ function drawMapSvg(){
   const P = p => (p[0] * W).toFixed(1) + ',' + (p[1] * H).toFixed(1);
   let out = '';
   mapSt.regions.forEach(r => {
-    if (r.kind === 'project-geo') return;                                     // drawn on the satellite map, not here
+    if (['project-geo', 'entrance', 'road'].includes(r.kind)) return;                                     // drawn on the satellite map, not here
     const c = mapCentroid(r.points);
     if (r.kind === 'project') {
       out += `<polygon points="${r.points.map(P).join(' ')}" fill="rgba(31,59,108,.06)" stroke="#1f3b6c" stroke-width="${2.5 * k}" stroke-dasharray="${10 * k} ${6 * k}"/>`;
@@ -3833,7 +3991,7 @@ const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Referen
 const SAT_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
 
 /* draw the project's land on the satellite map */
-let geoMap = null, geoLayer = null, geoDraft = [];
+let geoMap = null, geoLayer = null, geoDraft = [], geoMode = 'land';   // what is being drawn: land | entrance | road
 function geoRender(){
   if (!geoMap || !mapSt) return;
   geoLayer.clearLayers();
@@ -3841,16 +3999,30 @@ function geoRender(){
     L.polygon(r.geo, { color: '#fff', weight: 6, opacity: .9, fill: false, interactive: false }).addTo(geoLayer);
     L.polygon(r.geo, { color: '#d8a33a', weight: 3, dashArray: '10 6', fillColor: '#ffd678', fillOpacity: .15 }).bindTooltip('Satellite area ' + (i + 1)).addTo(geoLayer);
   });
+  mapSt.regions.filter(r => r.kind === 'road').forEach(r => {
+    L.polyline(r.geo, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(geoLayer);
+    L.polyline(r.geo, { color: '#2563eb', weight: 4 }).bindTooltip('Approach road').addTo(geoLayer);
+  });
+  mapSt.regions.filter(r => r.kind === 'entrance').forEach(r => L.circleMarker(r.ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('Site entrance').addTo(geoLayer));
   mapSt.regions.filter(r => !r.kind && r.ll).forEach(r =>
     L.circleMarker(r.ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#e11d48', fillOpacity: 1 }).bindTooltip('Sy. ' + r.survey).addTo(geoLayer));
   if (geoDraft.length) {
-    L.polyline(geoDraft.length > 2 ? [...geoDraft, geoDraft[0]] : geoDraft, { color: '#4cc3ff', weight: 3, dashArray: '6 5' }).addTo(geoLayer);
+    L.polyline(geoDraft.length > 2 && geoMode === 'land' ? [...geoDraft, geoDraft[0]] : geoDraft, { color: '#4cc3ff', weight: 3, dashArray: '6 5' }).addTo(geoLayer);
     geoDraft.forEach(p => L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#1f6fb5', fillOpacity: 1 }).addTo(geoLayer));
   }
   const d = geoDraft.length;
+  if (geoMode !== 'land') {
+    const road = geoMode === 'road';
+    $('geoHint').textContent = road ? (d < 2 ? 'Click along the approach road, from the main road to the site.' : `${d} points — press Add road, or keep clicking along it.`) : d ? 'Press Add entrance, or click again to move it.' : 'Click on the site entrance.';
+    $('geoAdd').disabled = d < (road ? 2 : 1);
+  } else {
   $('geoHint').textContent = !d ? 'Click around one piece of the project’s land, then press Add area.' : d < 3 ? `${d} point${d === 1 ? '' : 's'} — click at least ${3 - d} more corner${3 - d === 1 ? '' : 's'}.` : `${d} corners — press Add area, or keep clicking to follow the edge.`;
-  $('geoAdd').disabled = d < 3; $('geoUndo').disabled = !d; $('geoClear').disabled = !d;
+  $('geoAdd').disabled = d < 3; }
+  $('geoAdd').textContent = { land: 'Add area', road: 'Add road', entrance: 'Add entrance' }[geoMode];
+  $('geoUndo').disabled = !d; $('geoClear').disabled = !d;
+  document.querySelectorAll('#geoModes [data-gm]').forEach(b => b.classList.toggle('on', b.dataset.gm === geoMode));
 }
+document.getElementById('geoModes').addEventListener('click', e => { const b = e.target.closest('[data-gm]'); if (!b) return; geoMode = b.dataset.gm; geoDraft = []; geoRender(); });
 function geoFit(){
   const pts = [...mapSt.regions.filter(r => r.kind === 'project-geo').flatMap(r => r.geo), ...mapSt.regions.filter(r => !r.kind && r.ll).map(r => r.ll)];
   if (pts.length > 1) geoMap.fitBounds(pts, { padding: [40, 40], maxZoom: 18 });
@@ -3861,7 +4033,7 @@ $('geoOpen').addEventListener('click', async () => {
   if (!mapSt) return;
   if (!mapSt.url) return flash('Upload the project map first.', 'err');
   try { await loadLeaflet(); } catch (e) { return flash(e.message, 'err'); }
-  geoDraft = [];
+  geoDraft = []; geoMode = 'land';
   $('geoTitle').textContent = mapSt.name + ' — outline the land';
   $('geoModal').hidden = false; document.body.style.overflow = 'hidden';
   if (!geoMap) {
@@ -3869,7 +4041,7 @@ $('geoOpen').addEventListener('click', async () => {
     L.tileLayer(SAT_TILES, { maxZoom: 20, maxNativeZoom: 19, attribution: SAT_CREDIT }).addTo(geoMap);
     L.tileLayer(SAT_LABELS, { maxZoom: 20, maxNativeZoom: 19, opacity: .85 }).addTo(geoMap);
     geoLayer = L.layerGroup().addTo(geoMap);
-    geoMap.on('click', e => { if (geoDraft.length < 200) { geoDraft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); geoRender(); } });
+    geoMap.on('click', e => { if (geoMode === 'entrance') geoDraft = []; if (geoDraft.length < 200) { geoDraft.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); geoRender(); } });
   }
   setTimeout(() => { geoMap.invalidateSize(); geoFit(); geoRender(); }, 30);
 });
@@ -3879,6 +4051,12 @@ $('geoDone').addEventListener('click', geoCloseFn);
 $('geoUndo').addEventListener('click', () => { geoDraft.pop(); geoRender(); });
 $('geoClear').addEventListener('click', () => { geoDraft = []; geoRender(); });
 $('geoAdd').addEventListener('click', () => {
+  if (geoMode !== 'land') {
+    if (geoDraft.length < (geoMode === 'road' ? 2 : 1)) return;
+    mapSt.regions.push(geoMode === 'road' ? { kind: 'road', survey: 'Approach road', geo: geoDraft } : { kind: 'entrance', survey: 'Site entrance', ll: geoDraft[0] });
+    geoDraft = []; geoRender(); renderMap();
+    return flash((geoMode === 'road' ? 'Approach road' : 'Site entrance') + ' added. Press Done, then Save Map.');
+  }
   if (geoDraft.length < 3) return;
   const n = mapSt.regions.filter(r => r.kind === 'project-geo').length;
   mapSt.regions.push({ kind: 'project-geo', survey: 'Project land (satellite)', geo: geoDraft });
@@ -3936,8 +4114,10 @@ $('shapesFile').addEventListener('change', async () => {
     if (mapSt.regions.length && !confirm(`Replace everything marked on this map with the ${nSv} survey numbers and project land from "${file.name}"?
 
 Nothing changes until you click Save Map.`)) return;
+    const marks = mapSt.regions.filter(r => r.kind === 'entrance' || r.kind === 'road');      // a shapes file does not carry these: kept
     mapSt.regions = list.map(r => r.kind === 'project-geo' ? { kind: r.kind, survey: r.survey, geo: r.geo }
       : Object.assign({ survey: r.kind === 'project' ? 'Project area' : String(r.survey || ''), points: r.points }, r.kind ? { kind: r.kind } : {}, r.ll ? { ll: r.ll } : {}, r.geo ? { geo: r.geo } : {}));
+    mapSt.regions.push(...marks);
     mapSt.draft = []; note($('secNotice'), ''); renderMap();
     flash(`Imported ${nSv} survey numbers and the project's land. Check the map, then press Save Map.`);
   } catch (err) { flash(err instanceof SyntaxError ? 'That file could not be read (not valid JSON).' : err.message, 'err'); }
@@ -4074,7 +4254,7 @@ $('shForm').addEventListener('submit', async e => {
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return flash('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
   if (f.size > 50 * 1024 * 1024) return flash('Files must be smaller than 50 MB.', 'err');
   if (!confirm(`Share "${title}" with ${people.length} investor${people.length === 1 ? '' : 's'}?\n\n${people.slice(0, 12).map(u => '• ' + u.name).join('\n')}${people.length > 12 ? '\n…and ' + (people.length - 12) + ' more' : ''}`)) return;
-  const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, title, fileName: f.name, contentType, size: f.size };
+  const meta = { userIds: people.map(u => u.id), projectId: $('sh-docproject').value || null, docType: $('sh-type').value || SIWCheck.docTypeOf('', title), title, fileName: f.name, contentType, size: f.size };
   $('shBtn').disabled = true; note($('secNotice'), ''); shBusy = true;
   try {
     $('shStatus').textContent = ''; upBar('shBar', 3, 'Preparing…');
@@ -4087,7 +4267,7 @@ $('shForm').addEventListener('submit', async e => {
     upBar('shBar', 90, 'Sharing with ' + people.length + ' investor' + (people.length === 1 ? '' : 's') + '…');
     const fin = await api('/api/admin/documents', { method:'POST', body: JSON.stringify({ ...meta, step:'bulk-finish', path: start.data.path }) });
     if (!fin.ok) throw new Error(fin.data.error || 'Could not share the document.');
-    $('sh-title').value = ''; $('sh-file').value = '';
+    $('sh-title').value = ''; $('sh-file').value = ''; $('sh-type').value = '';
     people.forEach(u => { u.documents = (u.documents || 0) + 1; });
     upBar('shBar', 100, 'Sent', 'done'); setTimeout(() => upBar('shBar', null), 1500);
     shBusy = false; closeShare();
@@ -4601,9 +4781,9 @@ function dwFamFill(u){
       + (f.married && f.spouse ? row("Spouse", esc(f.spouse.name) + " · " + d(f.spouse.dob)) : row("Married", "No"))
       + (f.children && f.children.length ? f.children.map((c, i) => row("Child " + (i + 1), esc(c.name) + " · " + d(c.dob))).join("") : row("Children", "None"));
 }
-const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects'];
+const DW_FIELDS = ['dw-name', 'dw-mobile', 'dw-loginwith', 'dw-email', 'dw-survey', 'dw-notes', 'dw-code', 'dw-area', 'dw-aadhaar', 'dw-pan', 'dw-co', 'dw-active', 'dw-projects', 'dwInvest'];
 let dwBase = {};
-const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : String($(id).value).trim();
+const dwVal = id => id === 'dw-active' ? String($(id).checked) : id === 'dw-projects' ? checkedIds($(id)).sort().join(',') : id === 'dw-co' ? JSON.stringify(dwCoBody()) : id === 'dwInvest' ? JSON.stringify(dwInvBody()) : String($(id).value).trim();
 
 /* co-investors are kept per project: dwCo holds the typed IDs for each project ('' = not tied to a project) */
 let dwCo = {};
@@ -4676,6 +4856,7 @@ function openDrawer(id){
   $('dw-loginwith').value = u.loginWith || ''; dwShareSync();
   projectChecks($('dw-projects'), u.projectIds);
   dwCoFill(u);
+  dwInv = Object.fromEntries(Object.entries(u.investments || {}).map(([k, v]) => [k, Number(v).toLocaleString('en-IN')])); dwInvRows();
   $('up-project').innerHTML = '<option value="">— No project —</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${u.projectIds.includes(p.id) ? '' : ' (not tagged)'}</option>`).join('');
   if (u.projectIds.length === 1) $('up-project').value = u.projectIds[0];
   $('upForm').reset(); $('upStatus').textContent = '';
@@ -4703,9 +4884,11 @@ $('dwForm').noValidate = true;
 $('dwForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!current) return;
   const body = { name: $('dw-name').value, mobile: $('dw-mobile').value, email: $('dw-email').value, notes: $('dw-notes').value, surveyNumber: $('dw-survey').value, active: $('dw-active').checked, projectIds: checkedIds($('dw-projects')),
-    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody() };
+    investorId: $('dw-code').value, totalArea: $('dw-area').value, aadhaar: $('dw-aadhaar').value, pan: $('dw-pan').value, coByProject: dwCoBody(), investments: dwInvBody() };
   if (!$('dwShareWrap').hidden) body.loginWith = $('dw-loginwith').value || null;
   if (dwFields.check()) return;
+  const badInv = Object.entries(body.investments).find(([, v]) => SIWCheck.amount(v));
+  if (badInv) { document.getElementById('dwi-' + badInv[0])?.focus(); $('drawer').scrollTop = 0; return dwNote('Total investment: enter the amount in numbers only, for example 2500000.', 'err'); }
   const r = await api('/api/admin/users?id=' + encodeURIComponent(current.id), { method:'PATCH', body: JSON.stringify(body) });
   if (!guard(r)) return;
   if (!r.ok) { $('drawer').scrollTop = 0; return dwNote(r.data.error || 'Could not save.', 'err'); }
@@ -5114,6 +5297,7 @@ async function loadDocs(){
   const docs = r.data.items || [];
   $('dwDocs').innerHTML = docs.length ? docs.map(d => `<div class="doc">
     <div><b>${esc(d.title)}</b><small>${esc(d.project || 'No project')} · ${esc(d.file_name)} · ${esc(fmtSize(d.size_bytes))} · ${esc(fmtDate(d.uploaded_at))}</small></div>
+    <select class="dtype" data-dtype="${esc(d.id)}" aria-label="Type of this document">${docTypeOpts(SIWCheck.docTypeOf(d.docType, d.title))}</select>
     <div class="acts"><button type="button" class="mini" data-dview="${esc(d.id)}">View</button><button type="button" class="mini" data-ddl="${esc(d.id)}">Download</button><button type="button" class="mini danger" data-ddel="${esc(d.id)}" data-title="${esc(d.title)}">Delete</button></div>
   </div>`).join('') : '<div class="empty" style="padding:24px">No documents yet for this investor.</div>';
 }
@@ -5152,7 +5336,7 @@ $('upForm').addEventListener('submit', async e => {
   if (!Object.values(TYPE_BY_EXT).includes(contentType)) return dwNote('Only PDF, JPG, PNG, WEBP, Word or Excel files can be uploaded.', 'err');
   if (f.size > 50 * 1024 * 1024) return dwNote('Files must be smaller than 50 MB.', 'err');
 
-  const meta = { userId: current.id, projectId: $('up-project').value || null, title, fileName: f.name, contentType, size: f.size };
+  const meta = { userId: current.id, projectId: $('up-project').value || null, docType: $('up-type').value || SIWCheck.docTypeOf('', title), title, fileName: f.name, contentType, size: f.size };
   $('upBtn').disabled = true; dwNote('');
   try {
     $('upStatus').textContent = ''; upBar('upBar', 3, 'Preparing…');
@@ -5177,6 +5361,251 @@ $('upForm').addEventListener('submit', async e => {
   } catch (err) {
     $('upStatus').textContent = ''; upBar('upBar', 100, 'Not uploaded', 'fail'); setTimeout(() => upBar('upBar', null), 4000); dwNote(err.message, 'err');
   } finally { $('upBtn').disabled = false; }
+});
+
+/* =====================================================================
+   Project details & timeline (what investors see when they open a project)
+   ===================================================================== */
+const SETUP_020 = 'This is not set up in the database yet. Run supabase/migrations/020_sripadhainfrawish_investor_portal.sql in the Supabase SQL Editor. Until then it cannot be saved.';
+const inIndia = iso => new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+/* a usual order of work to start from; the team changes, removes or adds stages for each project */
+const USUAL_STAGES = ['Land identification', 'Title and document check', 'Land acquisition', 'Registration', 'Approvals', 'Site development', 'Completion and handover'];
+let pdProj = null, pdBase = '';
+const PD_INFO = { 'pd-extent': 'landExtent', 'pd-surveys': 'surveyNumbers', 'pd-acq': 'acquisition', 'pd-appr': 'approvals', 'pd-legal': 'legal', 'pd-future': 'future' };
+const PD_CO = { 'pd-cname': 'name', 'pd-crole': 'role', 'pd-cphone': 'phone', 'pd-cemail': 'email' };
+function pdStageRow(s = {}){
+  const el = document.createElement('div'); el.className = 'sg';
+  el.innerHTML = `<div class="sg-h"><span class="sg-n"></span><input class="sg-name" maxlength="120" placeholder="Stage name, e.g. Approvals" aria-label="Stage name">
+      <span class="acts"><button type="button" class="mini" data-sg="up" title="Move up" aria-label="Move this stage up">↑</button><button type="button" class="mini" data-sg="down" title="Move down" aria-label="Move this stage down">↓</button><button type="button" class="mini danger" data-sg="del">Remove</button></span></div>
+    <div class="sg-st" role="radiogroup" aria-label="Status of this stage"><button type="button" role="radio" data-st="done">Completed</button><button type="button" role="radio" data-st="current">In progress</button><button type="button" role="radio" data-st="pending">Not started</button></div>
+    <div class="fields sg-dates">
+      <div class="field"><label>Tentative start</label><input type="date" class="sg-start"></div>
+      <div class="field"><label>Tentative finish</label><input type="date" class="sg-end"></div>
+      <div class="field sg-doneon"><label>Completed on</label><input type="date" class="sg-donedate"></div>
+    </div>
+    <div class="fields">
+      <div class="field"><label>Activities completed (one on each line)</label><textarea class="sg-done" rows="3" placeholder="e.g. Title deeds checked"></textarea></div>
+      <div class="field"><label>Activities pending (one on each line)</label><textarea class="sg-pend" rows="3" placeholder="e.g. Conversion order"></textarea></div>
+      <div class="field full"><label>Reason for delay, if any</label><textarea class="sg-delay" rows="2" maxlength="500" placeholder="Leave empty when there is no delay"></textarea></div>
+    </div>`;
+  const q = c => el.querySelector(c);
+  q('.sg-name').value = s.name || ''; q('.sg-done').value = (s.done || []).join('\n'); q('.sg-pend').value = (s.pending || []).join('\n'); q('.sg-delay').value = s.delay || '';
+  SIWCheck.dates(el);
+  q('.sg-start').value = s.start || ''; q('.sg-end').value = s.end || ''; q('.sg-donedate').value = s.doneOn || '';
+  pdStatus(el, s.status || 'pending');
+  $('pdStages').appendChild(el);
+}
+function pdStatus(el, st){
+  el.dataset.status = st;
+  el.querySelectorAll('[data-st]').forEach(b => { const on = b.dataset.st === st; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  el.querySelector('.sg-doneon').hidden = st !== 'done';
+}
+function pdNumber(){
+  const all = [...$('pdStages').children];
+  all.forEach((el, i) => { el.querySelector('.sg-n').textContent = i + 1; });
+  $('pdNoStages').hidden = !!all.length;
+  const done = all.filter(x => x.dataset.status === 'done').length;
+  $('pdSum').textContent = all.length ? `${done} of ${all.length} stages completed` : '';
+}
+const pdInfoBody = () => ({ ...Object.fromEntries(Object.entries(PD_INFO).map(([id, k]) => [k, $(id).value])), coordinator: Object.fromEntries(Object.entries(PD_CO).map(([id, k]) => [k, $(id).value])) });
+const pdProgressBody = () => ({ completion: $('pd-completion').value || null, nextTitle: $('pd-next').value, nextDate: $('pd-nextdate').value || null,
+  stages: [...$('pdStages').children].map(el => { const v = c => el.querySelector(c).value; return { name: v('.sg-name'), status: el.dataset.status, start: v('.sg-start') || null, end: v('.sg-end') || null, doneOn: v('.sg-donedate') || null, done: v('.sg-done').split('\n'), pending: v('.sg-pend').split('\n'), delay: v('.sg-delay') }; }) });
+const pdNow = () => JSON.stringify([pdInfoBody(), pdProgressBody()]);
+function openDetails(p){
+  pdProj = p;
+  const i = p.info || {}, c = i.coordinator || {}, g = p.progress || {};
+  $('pdTitle').textContent = p.name;
+  $('pdWhen').textContent = [p.progressUpdatedAt && 'Timeline last updated ' + inIndia(p.progressUpdatedAt), p.infoUpdatedAt && 'Details last updated ' + inIndia(p.infoUpdatedAt)].filter(Boolean).join(' · ') || 'Nothing filled in yet. Investors see only what you fill in here.';
+  Object.entries(PD_INFO).forEach(([id, k]) => { $(id).value = i[k] || ''; });
+  Object.entries(PD_CO).forEach(([id, k]) => { $(id).value = c[k] || ''; });
+  $('pd-completion').value = g.completion || ''; $('pd-next').value = g.nextTitle || ''; $('pd-nextdate').value = g.nextDate || '';
+  $('pdStages').innerHTML = ''; (g.stages || []).forEach(pdStageRow); pdNumber();
+  $('pdAnnounce').checked = true;
+  pdBase = pdNow();
+  $('projDetPage').hidden = false; modalState($('projDetPage'), true);
+}
+function closeDetails(){ if ($('projDetPage').hidden) return; $('projDetPage').hidden = true; modalState($('projDetPage'), false); pdProj = null; }
+function tryCloseDetails(){ if (pdProj && pdNow() !== pdBase && !confirm('Close without saving your changes?')) return; closeDetails(); }
+$('pdClose').addEventListener('click', tryCloseDetails); $('pdCancel').addEventListener('click', tryCloseDetails);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('projDetPage').hidden) tryCloseDetails(); });
+$('pdAddStage').addEventListener('click', () => { pdStageRow(); pdNumber(); $('pdStages').lastElementChild.querySelector('.sg-name').focus(); });
+$('pdUsual').addEventListener('click', () => { USUAL_STAGES.forEach(name => pdStageRow({ name })); pdNumber(); });
+$('pdStages').addEventListener('click', e => {
+  const st = e.target.closest('[data-st]'), b = e.target.closest('[data-sg]'), el = e.target.closest('.sg'); if (!el) return;
+  if (st) { pdStatus(el, st.dataset.st); return pdNumber(); }
+  if (!b) return;
+  if (b.dataset.sg === 'del') { const n = el.querySelector('.sg-name').value.trim(); if (n && !confirm(`Remove the stage "${n}"?`)) return; el.remove(); }
+  if (b.dataset.sg === 'up' && el.previousElementSibling) el.previousElementSibling.before(el);
+  if (b.dataset.sg === 'down' && el.nextElementSibling) el.nextElementSibling.after(el);
+  pdNumber();
+});
+$('pdForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!pdProj) return;
+  modalClear();
+  const base = JSON.parse(pdBase), info = pdInfoBody(), progress = pdProgressBody(), body = { announce: $('pdAnnounce').checked };
+  if (JSON.stringify(info) !== JSON.stringify(base[0])) body.info = info;              // only what changed gets a new "last updated" date
+  if (JSON.stringify(progress) !== JSON.stringify(base[1])) body.progress = progress;
+  if (!body.info && !body.progress) return closeDetails();
+  const btn = $('pdSave'), name = pdProj.name; btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await api('/api/admin/projects?action=details&id=' + encodeURIComponent(pdProj.id), { method: 'PATCH', body: JSON.stringify(body) });
+  btn.disabled = false; btn.textContent = 'Save details';
+  if (!guard(r)) return;
+  if (!r.ok) return flash(r.data.error || 'Could not save.', 'err');
+  closeDetails(); await loadProjects();
+  flash(`"${name}" updated. Investors of this project see it now.` + (r.data.announced ? ` ${r.data.announced} update${r.data.announced === 1 ? ' was' : 's were'} posted to them.` : ''));
+});
+
+/* =====================================================================
+   Project updates: news, site photos and videos for the investors of a project
+   ===================================================================== */
+const UP_KIND = { update: 'Progress update', milestone: 'Milestone completed', delay: 'Delay' };
+let upItems = [], upEdit = null, upPhotos = [];
+async function loadUpdates(){
+  $('updList').innerHTML = '<div class="loading">Loading…</div>'; note($('updNotice'), '');
+  const [r, rj] = await Promise.all([api('/api/admin/updates'), api('/api/admin/projects')]);
+  if (!guard(r)) return;
+  if (!r.ok) { $('updList').innerHTML = ''; return note($('updNotice'), r.data.error || 'Could not load the updates.', 'err'); }
+  if (r.data.setupNeeded) note($('updNotice'), SETUP_020, 'err');
+  if (rj.ok) projects = rj.data.items || [];
+  upItems = r.data.items || [];
+  const keep = $('updFilter').value;
+  $('updFilter').innerHTML = '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); $('updFilter').value = keep;
+  renderUpdates();
+}
+function renderUpdates(){
+  const f = $('updFilter').value, rows = upItems.filter(x => !f || x.projectId === f);
+  $('updCount').textContent = rows.length ? `${rows.length} update${rows.length === 1 ? '' : 's'}` : '';
+  $('updList').innerHTML = rows.length ? rows.map(x => `<article class="upd k-${esc(x.kind)}">
+      <div class="upd-h"><span class="upd-k">${UP_KIND[x.kind] || 'Update'}</span><span class="sub2">${esc(payDay(x.happenedOn))} · ${esc(projectName(x.projectId) || 'Removed project')}</span></div>
+      <h3>${esc(x.title)}</h3>${x.body ? `<p>${esc(x.body)}</p>` : ''}
+      ${x.photos.length ? `<div class="upd-ph">${x.photos.map(p => p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="Site photo" loading="lazy"></a>` : '').join('')}</div>` : ''}
+      ${x.videoUrl ? `<a class="lnk" href="${esc(x.videoUrl)}" target="_blank" rel="noopener">Open the video ↗</a>` : ''}
+      <div class="acts"><button type="button" class="mini" data-uedit="${esc(x.id)}">Edit</button><button type="button" class="mini danger" data-udel="${esc(x.id)}">Delete</button></div>
+    </article>`).join('') : '<div class="empty">No updates yet.<br>Click <b>+ Add update</b> at the top right to tell the investors of a project what is happening on site.</div>';
+}
+$('updFilter').addEventListener('change', renderUpdates);
+function upPhotoShow(){
+  $('updPhotos').innerHTML = upPhotos.map((p, i) => `<span class="upp"><img src="${esc(p.url || '')}" alt="Photo ${i + 1}"><button type="button" data-uphoto="${i}" aria-label="Remove photo ${i + 1}">×</button></span>`).join('');
+}
+function openUpdate(x){
+  upEdit = x || null; upPhotos = x ? x.photos.map(p => ({ ...p })) : [];
+  $('updForm').reset();
+  $('updTitleH').textContent = x ? 'Edit update' : 'Add an update'; $('updSave').textContent = x ? 'Save changes' : 'Post update';
+  $('un-project').innerHTML = '<option value="">Choose a project…</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${p.investors} investor${p.investors === 1 ? '' : 's'})</option>`).join('');
+  $('un-project').value = x ? x.projectId : $('updFilter').value; $('un-kind').value = x ? x.kind : 'update';
+  $('un-title').value = x ? x.title : ''; $('un-body').value = x ? x.body : ''; $('un-video').value = x ? x.videoUrl : '';
+  $('un-date').value = x ? x.happenedOn : new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+  upPhotoShow();
+  $('updPage').hidden = false; modalState($('updPage'), true);
+}
+function closeUpdate(){ if ($('updPage').hidden) return; $('updPage').hidden = true; modalState($('updPage'), false); upPhotos.forEach(p => p.blob && URL.revokeObjectURL(p.url)); upPhotos = []; }
+$('updClose').addEventListener('click', closeUpdate); $('updCancel').addEventListener('click', closeUpdate);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('updPage').hidden) closeUpdate(); });
+$('updPick').addEventListener('click', () => $('un-photos').click());
+$('un-photos').addEventListener('change', async () => {
+  for (const f of [...$('un-photos').files]) {
+    if (upPhotos.length >= 12) { flash('At most 12 photos in one update.', 'err'); break; }
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { flash('Choose JPG, PNG or WEBP photos.', 'err'); continue; }
+    try { const blob = await shrinkPhoto(f); upPhotos.push({ blob, url: URL.createObjectURL(blob) }); } catch { flash('One photo could not be read.', 'err'); }
+  }
+  $('un-photos').value = ''; upPhotoShow();
+});
+$('updPhotos').addEventListener('click', e => { const b = e.target.closest('[data-uphoto]'); if (!b) return; upPhotos.splice(+b.dataset.uphoto, 1); upPhotoShow(); });
+$('updForm').addEventListener('submit', async e => {
+  e.preventDefault(); modalClear();
+  const body = { projectId: $('un-project').value, kind: $('un-kind').value, title: $('un-title').value, body: $('un-body').value, videoUrl: $('un-video').value.trim(), happenedOn: $('un-date').value };
+  if (!body.projectId) return flash('Choose the project.', 'err');
+  if (SIWCheck.words(body.title)) return flash('Write the title in words, for example Fencing work started.', 'err');
+  if (!body.happenedOn) return flash('Choose the date of the update.', 'err');
+  const btn = $('updSave'), was = btn.textContent; btn.disabled = true;
+  try {
+    for (const [i, p] of upPhotos.entries()) {
+      if (p.path) continue;
+      btn.textContent = `Uploading photo ${i + 1} of ${upPhotos.length}…`;
+      const s = await api('/api/admin/updates', { method: 'POST', body: JSON.stringify({ step: 'image', contentType: p.blob.type, size: p.blob.size }) });
+      if (!guard(s)) return; if (!s.ok) throw new Error(s.data.error || 'Could not upload the photo.');
+      const put = await putFile(s.data.uploadUrl, p.blob, p.blob.type, () => {});
+      if (!put.ok) throw new Error('A photo could not be uploaded. Please try again.');
+      p.path = s.data.path;
+    }
+    btn.textContent = 'Saving…'; body.photos = upPhotos.map(p => p.path);
+    const r = await api('/api/admin/updates' + (upEdit ? '?id=' + encodeURIComponent(upEdit.id) : ''), { method: upEdit ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    if (!guard(r)) return; if (!r.ok) throw new Error(r.data.error || 'Could not save the update.');
+    const edited = !!upEdit; closeUpdate(); await loadUpdates();
+    flash(edited ? 'Update saved.' : `Update posted. The investors of ${projectName(body.projectId)} see it in their portal now.`);
+  } catch (err) { flash(err.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = was; }
+});
+$('updList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-uedit]'), del = e.target.closest('[data-udel]');
+  if (ed) return openUpdate(upItems.find(x => x.id === ed.dataset.uedit));
+  if (!del) return;
+  const x = upItems.find(y => y.id === del.dataset.udel);
+  if (!x || !confirm(`Delete the update "${x.title}"? Investors will no longer see it. This cannot be undone.`)) return;
+  const r = await api('/api/admin/updates?id=' + encodeURIComponent(x.id), { method: 'DELETE' });
+  if (!guard(r)) return; if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
+  upItems = upItems.filter(y => y !== x); renderUpdates();
+});
+
+/* =====================================================================
+   Investor queries: read, answer, mark as resolved
+   ===================================================================== */
+const TK_ST = { open: 'Open', in_progress: 'In progress', resolved: 'Resolved' };
+let tkItems = [];
+const tkBadge = () => { $('cntTk').textContent = tkItems.filter(t => t.status === 'open').length || ''; };
+async function pingSupport(){ try { const r = await api('/api/admin/support'); if (r.ok) { tkItems = r.data.items || []; tkBadge(); } } catch {} }
+async function loadSupport(){
+  $('tkList').innerHTML = '<div class="loading">Loading…</div>'; note($('tkNotice'), '');
+  const [r, rj] = await Promise.all([api('/api/admin/support'), projects.length ? { ok: false } : api('/api/admin/projects')]);
+  if (!guard(r)) return;
+  if (!r.ok) { $('tkList').innerHTML = ''; return note($('tkNotice'), r.data.error || 'Could not load the queries.', 'err'); }
+  if (r.data.setupNeeded) note($('tkNotice'), SETUP_020, 'err');
+  if (rj.ok) projects = rj.data.items || [];
+  tkItems = r.data.items || []; tkBadge(); renderSupport();
+}
+function renderSupport(){
+  const f = $('tkFilter').value, rows = tkItems.filter(t => !f || (f === 'active' ? t.status !== 'resolved' : t.status === f)), open = tkItems.filter(t => t.status === 'open').length;
+  $('tkCount').textContent = !tkItems.length ? '' : open ? `${open} waiting for a reply` : 'Nothing is waiting for a reply';
+  $('tkList').innerHTML = rows.length ? rows.map(t => `<article class="tk" data-tk="${esc(t.id)}">
+      <div class="tk-h"><span class="st tk-${esc(t.status)}">${TK_ST[t.status] || ''}</span><b>${esc(t.subject)}</b><span class="sub2">${esc([t.topic, projectName(t.projectId)].filter(Boolean).join(' · '))}</span></div>
+      <p class="tk-who">${esc([t.investor, t.investorId, t.mobile].filter(Boolean).join(' · '))}</p>
+      <div class="tk-msgs">${t.messages.map(m => `<div class="tk-m ${m.by === 'team' ? 'team' : ''}"><small>${m.by === 'team' ? 'Our team' : esc(t.investor)} · ${esc(inIndia(m.at))}</small><p>${esc(m.text)}</p></div>`).join('')}</div>
+      <textarea rows="2" maxlength="2000" placeholder="Write a reply. The investor sees it in their portal." aria-label="Reply to ${esc(t.subject)}"></textarea>
+      <div class="acts"><button type="button" class="btn btn-solid btn-sm" data-tkdo="reply">Send reply</button>${t.status === 'resolved' ? '<button type="button" class="mini" data-tkdo="open">Open again</button>' : '<button type="button" class="mini good" data-tkdo="resolved">Mark as resolved</button>'}</div>
+    </article>`).join('') : `<div class="empty">${f === 'active' ? 'No queries are waiting.<br>When an investor raises a query in their portal, it appears here.' : 'Nothing to show.'}</div>`;
+}
+$('tkFilter').addEventListener('change', renderSupport); $('tkRefresh').addEventListener('click', loadSupport);
+$('tkList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-tkdo]'); if (!b) return;
+  const card = b.closest('[data-tk]'), t = tkItems.find(x => x.id === card.dataset.tk), text = card.querySelector('textarea').value.trim(), what = b.dataset.tkdo;
+  if (what === 'reply' && !text) { card.querySelector('textarea').focus(); return note($('tkNotice'), 'Write the reply first.', 'err'); }
+  note($('tkNotice'), ''); b.disabled = true;
+  const r = await api('/api/admin/support?id=' + encodeURIComponent(t.id), { method: 'PATCH', body: JSON.stringify({ reply: text, ...(what === 'reply' ? {} : { status: what }) }) });
+  if (!guard(r)) return;
+  if (!r.ok) { b.disabled = false; return note($('tkNotice'), r.data.error || 'Could not save.', 'err'); }
+  Object.assign(t, { status: r.data.status, messages: r.data.messages, updatedAt: r.data.updatedAt }); tkBadge(); renderSupport();
+});
+
+/* ---------- total investment of one investor, for each tagged project (Manage window) ---------- */
+let dwInv = {};
+function dwInvRows(){
+  const ids = checkedIds($('dw-projects'));
+  $('dwInvest').innerHTML = ids.length ? ids.map(id => `<div class="field"><label for="dwi-${esc(id)}">${esc(projectName(id) || 'Project')} (₹)</label><input id="dwi-${esc(id)}" data-inv="${esc(id)}" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="e.g. 25,00,000" value="${esc(dwInv[id] ?? '')}"></div>`).join('')
+    : '<small class="co-hint">Tag a project first.</small>';
+}
+const dwInvBody = () => Object.fromEntries(checkedIds($('dw-projects')).map(id => [id, String(dwInv[id] ?? '').trim()]).filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b)));
+$('dwInvest').addEventListener('input', e => { const i = e.target.closest('[data-inv]'); if (i) dwInv[i.dataset.inv] = i.value; });
+$('dw-projects').addEventListener('change', dwInvRows);
+
+/* ---------- document types ---------- */
+const docTypeOpts = v => '<option value="">Choose the type…</option>' + [...new Set([...SIWCheck.docTypes, v].filter(Boolean))].map(t => `<option${t === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+['up-type', 'sh-type'].forEach(id => { $(id).innerHTML = docTypeOpts(''); });
+[['up-title', 'up-type'], ['sh-title', 'sh-type']].forEach(([t, s]) => $(t).addEventListener('change', () => { const g = SIWCheck.docTypeOf('', $(t).value); if (!$(s).value && g !== 'Other') $(s).value = g; }));
+$('dwDocs').addEventListener('change', async e => {
+  const s = e.target.closest('[data-dtype]'); if (!s) return;
+  const r = await api('/api/admin/documents?id=' + encodeURIComponent(s.dataset.dtype), { method: 'PATCH', body: JSON.stringify({ docType: s.value }) });
+  if (!guard(r)) return;
+  dwNote(r.ok ? 'Document type saved.' : r.data.error || 'Could not save.', r.ok ? 'ok' : 'err');
 });
 
 boot();

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upcoming project — Sripadha Infrawish</title>
+<meta name="description" content="Details of an upcoming project by Sripadha Infrawish.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#8a6a3f;--ink:#1b1712;--ink-2:#4a4135;--bg:#f2eee3;--line:#ddd2bd;--err:#9a2f14;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0}
+[hidden]{display:none!important}
+body{font-family:Jost,'Segoe UI',sans-serif;font-weight:400;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid #b8925a;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(242,238,227,.96);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:76px}
+header img{height:44px;width:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 20px;border-radius:9px;border:1px solid #b89668;background:linear-gradient(180deg,#fff,#f3eadb);color:#5b4120;font:inherit;font-size:.95rem;font-weight:500;text-decoration:none;cursor:pointer;box-shadow:0 2px 6px rgba(40,28,14,.14);transition:background .2s,color .2s}
+.btn:hover{background:#7d5a30;color:#fff}
+.btn.solid{background:linear-gradient(180deg,#9b7446,#7d5a30);border-color:#6d4d27;color:#fff}.btn.solid:hover{background:#5f4322}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn:disabled{opacity:.6;cursor:default}
+.hero{position:relative;margin-top:26px;border-radius:20px;overflow:hidden;background:#1f1a14;box-shadow:0 40px 80px -50px rgba(70,45,20,.8)}
+.hero img{display:block;width:100%;height:clamp(260px,48vw,520px);object-fit:cover}
+.hero small{position:absolute;right:14px;bottom:12px;font-size:.78rem;color:#fff;background:rgba(20,15,10,.6);border-radius:999px;padding:5px 12px}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;padding:38px 0 70px;align-items:start}
+.tag{display:inline-block;background:#f6ecdd;color:#6f522c;border:1px solid #dcc59c;border-radius:999px;padding:6px 14px;font-size:.84rem;font-weight:500}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.3rem,5.4vw,3.6rem);line-height:1.04;margin:16px 0 10px;text-wrap:balance}
+.loc{font-size:1.02rem;color:var(--gold);font-weight:500;margin-bottom:18px}
+.txt p{font-size:1.06rem;line-height:1.7;color:var(--ink-2);margin-bottom:14px;max-width:62ch}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}
+.facts small{display:block;font-size:.84rem;color:#6d6454;margin-bottom:3px}
+.facts b{font-weight:500;font-size:1.04rem;line-height:1.35}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-top:5px solid #b8925a;border-radius:16px;padding:26px 26px 28px;position:sticky;top:100px;box-shadow:0 30px 60px -46px rgba(70,45,20,.8)}
+.card h2{font-family:var(--serif);font-weight:500;font-size:1.9rem;line-height:1.1}
+.card p{color:var(--ink-2);line-height:1.55;margin:6px 0 18px}
+.f{display:block;margin-bottom:14px}
+.f span{display:block;font-size:.9rem;color:#5d5344;margin-bottom:6px}
+.f input{width:100%;min-height:48px;border:1px solid #b89668;border-radius:9px;padding:11px 14px;font:inherit;font-size:1rem;background:#fffdf8;color:var(--ink)}
+.f em{display:block;font-style:normal;font-size:.88rem;color:var(--err);margin-top:5px}.f em:empty{display:none}
+.cons{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.45;color:var(--ink-2);margin-bottom:6px;cursor:pointer}
+.cons input{width:20px;height:20px;flex:none;margin:0;accent-color:#7d5a30}
+.card .btn{width:100%;margin-top:12px}
+.hp{position:absolute;left:-9999px}
+.err{color:var(--err);font-size:.92rem;margin-top:8px}.err:empty{display:none}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:.88rem;color:#5d5344;text-align:center;line-height:1.6}
+@media(max-width:860px){.cols{grid-template-columns:1fr;gap:28px;padding:26px 0 50px}.card{position:static}}
+@media(max-width:560px){.wrap{padding:0 16px}header .wrap{min-height:66px}header img{height:36px}header .btn{padding:8px 13px;font-size:.86rem;min-height:42px}.hero{margin-top:14px;border-radius:14px}.card{padding:22px 18px}.links .btn{flex:1 1 100%}.facts div{padding:13px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="/" aria-label="Sripadha Infrawish, home page"><img src="/logo.png" alt="Sripadha Infrawish"></a>
+  <a class="btn" id="back" href="/login"></a>
+</div></header>
+<main class="wrap">
+  <figure class="hero" style="margin-left:0;margin-right:0"><img id="pic" alt=""><small>Artistic impression</small></figure>
+  <div class="cols">
+    <div class="txt">
+      <span class="tag" id="tag"></span>
+      <h1 id="name"></h1>
+      <div class="loc" id="loc"></div>
+      <div id="about"></div>
+      <div class="facts" id="facts"></div>
+      <div class="links" id="links"></div>
+    </div>
+    <aside class="card">
+      <form id="form" novalidate>
+        <h2>I'm interested</h2>
+        <p>Leave your name and number. Our team will call you with the details.</p>
+        <label class="f"><span>Name</span><input id="nm" maxlength="100" autocomplete="name"><em id="nmE" role="alert"></em></label>
+        <label class="f"><span>Phone number</span><input id="mb" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number"><em id="mbE" role="alert"></em></label>
+        <div class="hp" aria-hidden="true"><label>Website <input id="hp" tabindex="-1" autocomplete="off"></label></div>
+        <label class="cons"><input type="checkbox" id="cs"><span>I consent to being contacted by Sripadha Infrawish about this project.</span></label>
+        <div class="err" id="er" role="alert"></div>
+        <button type="submit" class="btn solid" id="send">Send</button>
+      </form>
+      <div class="ok" id="ok" role="status" hidden><h2>Thank you.</h2><p>We've noted your interest. Our team will call you shortly.</p></div>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Ask on WhatsApp</a>
+    </aside>
+  </div>
+</main>
+<footer><div class="wrap">Project details and terms are shared individually after due diligence. Nothing on this page is an offer or an assurance of returns.<br>© <span id="yr"></span> Sripadha Infrawish</div></footer>
+<script src="/assets/validate.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+/* one project at a time: /upcoming?project=ajna or /upcoming?project=villa */
+const LIST = {
+  ajna: { key: 'Ajna – Chikkaballapur', title: 'Ajna', tag: 'Upcoming · Farmland', name: 'Ajna, farmland reimagined for well-being', loc: 'Chikkaballapur · Near Isha Adiyogi', pic: '/assets/ajna-scene.jpg', alt: 'Ajna wellness farmland, Chikkaballapur. Artistic impression.',
+    about: ['A wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.', 'Designed around nature, wellness and sustainable living, it offers a quiet place to slow down, away from the pace of the city.'],
+    facts: [['Land', '18+ acres'], ['Location', 'Chikkaballapur'], ['Setting', 'Beside a lake'], ['Close to', 'Isha Adiyogi and NH 44']],
+    links: [['View brochure', '/ajna-brochure'], ['Paid advance? Submit details', '/advance-payment']] },
+  villa: { key: 'Upcoming Villa Project', title: 'Upcoming villa project', tag: 'Upcoming · Villas', name: 'Upcoming villa project', loc: 'Bengaluru · Coming soon', pic: '/assets/villa-coming-soon.jpg', pos: '50% 63%', alt: 'Sripadha Infrawish villa project, coming soon. Artistic impression.',
+    about: ['A new villa community by Sripadha Infrawish is on the way.', 'Register your interest to get the project details first.'],
+    facts: [['Type', 'Villas'], ['Location', 'Bengaluru'], ['Status', 'Coming soon']], links: [] }
+};
+const want = (new URLSearchParams(location.search).get('project') || '').toLowerCase(), p = LIST[want];
+if (!p) return location.replace('/#opportunities');
+document.title = p.title + ' — Sripadha Infrawish';
+$('pic').src = p.pic; $('pic').alt = p.alt; if (p.pos) $('pic').style.objectPosition = p.pos; $('tag').textContent = p.tag; $('name').textContent = p.name; $('loc').textContent = p.loc;
+const el = (tag, text, cls) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; return x; };
+p.about.forEach(t => $('about').append(el('p', t)));
+p.facts.forEach(([k, v]) => { const d = document.createElement('div'); d.append(el('small', k), el('b', v)); $('facts').append(d); });
+p.links.forEach(([t, href]) => { const a = el('a', t, 'btn'); a.href = href; $('links').append(a); });
+$('links').hidden = !p.links.length;
+$('wa').href = 'https://wa.me/917032738985?text=' + encodeURIComponent('Hello, I am interested in ' + p.title + '. Please share the details.');
+$('yr').textContent = new Date().getFullYear();
+/* signed in: back to the portfolio; otherwise: the investor sign-in */
+let inside = false; try { inside = localStorage.getItem('siw-investor') === '1'; } catch { /* private window */ }
+$('back').href = inside ? '/portal' : '/login';
+$('back').innerHTML = inside ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to My Portfolio' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Investor Login';
+
+$('mb').addEventListener('input', () => { let d = $('mb').value.replace(/\D/g, ''); if (d.length > 10) d = d.replace(/^(91|0)/, ''); $('mb').value = d.slice(0, 10); });
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('nmE').textContent = SIWCheck.name($('nm').value, 'your name') || ''; $('mbE').textContent = SIWCheck.mobile($('mb').value) || ''; $('er').textContent = '';
+  if ($('nmE').textContent) return $('nm').focus();
+  if ($('mbE').textContent) return $('mb').focus();
+  if (!$('cs').checked) { $('er').textContent = 'Please tick the consent box.'; return; }
+  $('send').disabled = true; $('send').textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'interested', name: $('nm').value.trim(), mobile: $('mb').value, location: p.key, consent: true, website: $('hp').value, page: location.href }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+    $('form').hidden = true; $('ok').hidden = false;
+  } catch (x) { $('er').textContent = /fetch|network/i.test(x.message) ? 'Network problem. Please check your connection and try again.' : x.message; }
+  finally { $('send').disabled = false; $('send').textContent = 'Send'; }
+});
+})();
+</script>
+<script src="/assets/app-shell.js" defer></script>
+</body>
+</html>

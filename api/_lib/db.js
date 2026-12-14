@@ -14,6 +14,8 @@ export const T_ADVANCE = 'sripadhainfrawish_advance_payments';
 export const T_PUSH = 'sripadhainfrawish_push_devices';
 export const T_PAYMENTS = 'sripadhainfrawish_payments';
 export const T_REQUESTS = 'sripadhainfrawish_download_requests';
+export const T_UPDATES = 'sripadhainfrawish_project_updates';
+export const T_TICKETS = 'sripadhainfrawish_support_tickets';
 export const BUCKET = 'sripadhainfrawish-documents';
 
 /* Which slice of data this deployment uses: live site = production, preview links = preview. */
@@ -68,6 +70,18 @@ export async function signedDownloadUrl(path, downloadName, seconds = 300) {
   const r = await call('storage/v1', 'POST', `object/sign/${BUCKET}/${enc(path)}`, { expiresIn: seconds });
   const link = `${url}/storage/v1${r.signedURL || r.signedUrl}`;
   return downloadName ? `${link}&download=${encodeURIComponent(downloadName)}` : link;
+}
+
+/* Links for many files in one call: { path: url }. A file that is gone is simply not in the answer. */
+export async function signedUrls(paths, seconds = 3600) {
+  const list = [...new Set(paths.filter(Boolean))], out = {};
+  if (!list.length) return out;
+  const { url } = config();
+  try {
+    const r = await call('storage/v1', 'POST', `object/sign/${BUCKET}`, { expiresIn: seconds, paths: list });
+    if (Array.isArray(r)) r.forEach(x => { const s = x.signedURL || x.signedUrl; if (s && x.path) out[x.path] = `${url}/storage/v1${s}`; });
+  } catch (e) { console.error('signedUrls:', e.message); }
+  return out;
 }
 
 /* Upload bytes straight from a server function (small files only, e.g. a payment screenshot). */
