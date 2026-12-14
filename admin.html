@@ -496,7 +496,7 @@
   .dtable .chip.ref-chip{background:#eef3fb;border-color:rgba(45,79,138,.3);color:#1f3b6c}
   .dtable .chip.ref-chip i{color:#4a6390}
   #invList, #list{overflow-x:auto}
-  @media(min-width:861px){#invList .dtable{min-width:1230px}#list .dtable{min-width:980px}}
+  @media(min-width:861px){#invList .dtable:not(.i-tbl){min-width:980px}#list .dtable{min-width:980px}}
 
   /* ===== Add investor page ===== */
   .crumbs{display:flex;align-items:center;gap:10px;margin:-6px 0 22px;font-size:.84rem;color:var(--muted)}
@@ -577,16 +577,13 @@
   /* investors of each project, under the four boxes; a click filters the list */
   .bp{margin:-10px 0 26px}
   .bp h3{font-size:.95rem;font-weight:600;margin:0 0 10px;color:var(--ink)}
-  .bp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-  .bp-g button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;background:#fff;border:1px solid rgba(27,23,18,.13);border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  .bp-g{display:flex;flex-wrap:wrap;gap:8px}
+  .bp-g button{display:inline-flex;align-items:center;gap:10px;font:inherit;background:#fff;border:1px solid rgba(27,23,18,.16);border-radius:999px;padding:7px 8px 7px 16px;cursor:pointer;color:var(--ink);transition:border-color .2s,background .2s}
   .bp-g button:hover{border-color:var(--accent)}
-  .bp-g button.on{border-color:var(--accent);background:#fcf7ee;box-shadow:0 0 0 3px var(--accent-faint)}
-  .bp-g span{font-size:.86rem;line-height:1.3;min-width:0;overflow-wrap:anywhere}
-  .bp-g b{font-family:var(--sans,inherit);font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums;color:#5d4526}
-  @media(max-width:560px){.bp-g{grid-template-columns:1fr 1fr;gap:8px}.bp-g button{padding:10px 12px}}
-  .ldc{white-space:nowrap;font-variant-numeric:tabular-nums}.ldc+.ldc{margin-top:7px}
-  .ldc small{display:block;font-size:.7rem;color:var(--ink-2);white-space:normal;line-height:1.25}
-  .ldc .yes{color:#3f6a31;font-weight:600}.ldc .nil{color:var(--muted)}
+  .bp-g button.on{background:#1b1712;border-color:#1b1712;color:#fff}
+  .bp-g span{font-size:.86rem;font-weight:400;line-height:1.3;text-align:left}
+  .bp-g b{min-width:30px;padding:3px 9px;border-radius:999px;background:#f1ead9;color:#5d4526;font-size:.86rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+  .bp-g button.on b{background:#d9b97f;color:#1b1712}
   .seg .dot{width:10px;height:10px;border-radius:50%;margin-bottom:4px}
   .seg .dot.up{background:#c2943f}.seg .dot.on{background:#4c7a3c}.seg .dot.done{background:#1f3b6c}
   .add-sec textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:3px;padding:13px 15px;font-family:inherit;font-size:.92rem;font-weight:300;color:var(--ink);resize:vertical;min-height:120px}
@@ -1201,8 +1198,36 @@
   /* ===== All investors: compact rows, Manage and delete side by side ===== */
   #invList .dtable td{padding-top:10px;padding-bottom:10px}
   #invList .dtable th{padding-top:12px;padding-bottom:12px}
-  @media(min-width:861px){#invList .dtable th,#invList .dtable td{padding-left:10px;padding-right:10px}#invList .dtable th:first-child,#invList .dtable td:first-child{padding-left:16px}
-    #invList .dtable th{letter-spacing:.04em;font-size:.7rem;white-space:normal;line-height:1.25;vertical-align:bottom}#invList .chip{white-space:normal;border-radius:8px;line-height:1.3}#invList td[data-l="Projects"]{min-width:140px}}
+  /* the whole row fits the screen: no sideways scrolling */
+  .i-ph{display:none}
+  .i-tbl td{font-size:.88rem;font-weight:400}
+  .i-tbl .inv-cell .nm{white-space:normal}
+  .i-tbl .wa-cell{flex-direction:row;align-items:center;gap:7px!important;margin-top:3px}
+  .i-tbl .wa-cell .lnk{font-size:.82rem;color:var(--ink-2)}
+  .i-tbl .wa-cell .wa-go{padding:3px!important;flex:none}
+  .i-sub{display:block;margin-top:4px;font-size:.74rem;color:#6d6454}
+  .i-tbl .nil{color:#a69c8a}
+  .i-tbl .st-pill{text-transform:none;letter-spacing:0!important;font-size:.74rem!important;white-space:nowrap}
+  .i-l>div{height:28px;line-height:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .i-l b,.i-card b{color:#3f6a31;font-weight:600}
+  .i-p>div{max-width:170px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  @media(min-width:861px){
+    #invList .i-tbl th,#invList .i-tbl td{padding-left:8px;padding-right:8px}
+    #invList .i-tbl th:first-child,#invList .i-tbl td:first-child{padding-left:18px}#invList .i-tbl th:last-child,#invList .i-tbl td:last-child{padding-right:16px}
+    #invList .i-tbl th{letter-spacing:.02em;font-size:.76rem;text-transform:none;white-space:normal;line-height:1.25;vertical-align:bottom}
+    #invList .i-tbl td{padding-top:14px;padding-bottom:14px}
+    #invList .i-tbl td:last-child{box-shadow:none}
+  }
+  @media(max-width:1500px) and (min-width:861px){.i-tbl .av{display:none}.i-p>div{max-width:130px}}
+  /* smaller laptops: Delete is inside Manage */
+  @media(max-width:1400px) and (min-width:861px){#invList .i-tbl .btn-del{display:none}.i-tbl td{font-size:.82rem}#invList .i-tbl th,#invList .i-tbl td{padding-left:6px;padding-right:6px}.i-tbl td.i-who{min-width:150px}}
+  @media(max-width:860px){
+    .i-l{display:none!important}.i-tbl td.i-ph{display:block}
+    .i-tbl .i-card{background:#fbf8f1;border:1px solid rgba(27,23,18,.1);border-radius:10px;padding:10px 14px;margin:6px 0}
+    .i-card strong{display:block;font-weight:600;margin-bottom:4px}.i-card em{font-style:normal}
+    .i-card p{display:flex;justify-content:space-between;gap:12px;font-size:.86rem;line-height:1.75;margin:0}.i-card p span:first-child:not(.nil){color:#6d6454}
+    .i-tbl .row-acts{justify-content:flex-start;margin-top:8px}
+  }
   #invList .av{width:34px;height:34px;font-size:.7rem}
   #invList .inv-cell{gap:11px}
   #invList .inv-cell .nm{font-family:inherit;font-size:.9rem;font-weight:600;letter-spacing:.01em;line-height:1.25;color:#1b1712}
@@ -4535,10 +4560,16 @@ $('invByProjectG').addEventListener('click', e => {
 });
 /* the land columns: one line for each project of the investor, with the project's name when there are several */
 const landList = u => u.projectIds.map(id => ({ name: projectName(id), ...landOf(projects.find(p => p.id === id)?.land, u.lands?.[id]) }));
-function landCell(u, key){
-  const list = landList(u); if (!list.length) return '<span class="sub2">—</span>';
-  return list.map(l => `<div class="ldc">${list.length > 1 ? `<small>${esc(l.name)}</small>` : ''}${key === 'regDate' ? (l.regDate ? esc(dmy(l.regDate)) : '<span class="nil">—</span>') : l[key] === 'yes' ? `<span class="yes">Yes</span><br>${esc(dmy(l[key + 'Date']))}` : l[key] === 'no' ? 'No' : '<span class="nil">—</span>'}</div>`).join('');
+/* one line for each project, level across the four columns; on a phone the same as a small list under each project */
+function landCells(u){
+  const list = landList(u), nil = '<span class="nil">—</span>';
+  const yn = (l, k) => l[k] === 'yes' ? `<b>Yes</b>, ${esc(dmy(l[k + 'Date']))}` : l[k] === 'no' ? 'No' : nil;
+  const col = (cls, f) => `<td class="i-l ${cls}">${list.map(l => `<div>${f(l)}</div>`).join('') || nil}</td>`;
+  return col('i-p', l => `<span title="${esc(l.name)}">${esc(l.name)}</span>`) + col('i-d', l => l.regDate ? esc(dmy(l.regDate)) : nil) + col('i-d', l => yn(l, 'jda')) + col('i-d', l => yn(l, 'sharing')) +
+    `<td class="i-ph">${list.map(l => `<div class="i-card"><strong>${esc(l.name)}</strong><p><span>Land registration</span>${l.regDate ? esc(dmy(l.regDate)) : nil}</p><p><span>JDA</span><em>${yn(l, 'jda')}</em></p><p><span>Sharing agreement</span><em>${yn(l, 'sharing')}</em></p></div>`).join('') || '<span class="i-sub">No project yet</span>'}</td>`;
 }
+/* the mobile number under the name; a click sends the login details on WhatsApp */
+const mob = (u, owner, family) => `${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg></button></div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}`;
 const landText = (u, get) => { const list = landList(u).map(l => [l.name, get(l)]).filter(x => x[1]); return list.map(([n, v]) => u.projectIds.length > 1 ? n + ': ' + v : v).join('\n'); };
 const ynWord = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '';
 function renderInvestors(){
@@ -4567,29 +4598,23 @@ function renderInvestors(){
   const pages = invPer ? Math.max(1, Math.ceil(rows.length / invPer)) : 1;
   invPage = Math.min(Math.max(1, invPage), pages);
   const from = invPer ? (invPage - 1) * invPer : 0, shown = invPer ? rows.slice(from, from + invPer) : rows;
-  $('invList').innerHTML = `<div class="tbl-scroll"><table class="dtable"><thead><tr>
-      <th>Investor</th><th>Mobile (login)</th><th>Survey no.</th><th>Projects</th><th>Land registration</th><th>JDA</th><th>Sharing agreement</th><th>Status</th><th>Documents</th><th>Last sign-in</th><th></th>
+  $('invList').innerHTML = `<div class="tbl-scroll"><table class="dtable i-tbl"><thead><tr>
+      <th>Investor</th><th>Survey no.</th><th>Project</th><th>Land registration</th><th>JDA</th><th>Sharing agreement</th><th class="i-ph"></th><th>Status</th><th></th>
     </tr></thead><tbody>` + shown.map(u => {
     const owner = u.loginWith ? investors.find(x => x.id === u.loginWith) : null;                 // whose login this investor uses
     const family = investors.filter(x => x.loginWith === u.id);                                    // who else this login shows
     const status = !u.active ? '<span class="st-pill off">Inactive</span>'
       : owner ? `<span class="st-pill ok" title="Signs in with ${esc(owner.name)}’s mobile number and password">Shared login</span>`
       : u.canLogin === false ? `<span class="st-pill warn" title="${u.mobile ? 'No password yet: set one in Manage' : 'No mobile number yet: add one in Manage'}">No login yet</span>`
-      : u.mustChangePassword ? '<span class="st-pill warn">Must change password</span>'
+      : u.mustChangePassword ? `<span class="st-pill warn" title="They choose their own password when they sign in">${u.lastLoginAt ? 'Must change password' : 'Not signed in yet'}</span>`
       : '<span class="st-pill ok">Active</span>';
     const initials = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     const tint = 'c' + ([...u.name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6);
     return `<tr>
-      <td data-l="Investor"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${u.email ? `<span class="sub2">${esc(u.email)}</span>` : ''}</div></div></td>
-      <td data-l="Mobile (login)">${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}</td>
-      <td data-l="Survey no.">${u.surveyNumber ? `<span class="svy">${esc(u.surveyNumber)}</span>` : '<span class="sub2">—</span>'}</td>
-      <td data-l="Projects"><div class="chips">${u.projectIds.map(id => `<span class="chip">${esc(projectName(id))}</span>`).join('') || '<span class="sub2">None</span>'}</div></td>
-      <td data-l="Land registration">${landCell(u, 'regDate')}</td>
-      <td data-l="JDA">${landCell(u, 'jda')}</td>
-      <td data-l="Sharing agreement">${landCell(u, 'sharing')}</td>
-      <td data-l="Status">${status}</td>
-      <td data-l="Documents"><span class="doc-n${u.documents ? '' : ' zero'}"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>${u.documents}</span></td>
-      <td data-l="Last sign-in" class="when-d">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : '<span class="sub2">Never</span>'}</td>
+      <td class="i-who"><div class="inv-cell"><span class="av ${tint}" aria-hidden="true">${esc(initials)}</span><div><span class="nm">${esc(u.name)}</span>${mob(u, owner, family)}</div></div></td>
+      <td data-l="Survey no.">${u.surveyNumber ? esc(u.surveyNumber) : '<span class="nil">—</span>'}</td>
+      ${landCells(u)}
+      <td data-l="Status">${status}${u.documents ? `<span class="i-sub">${u.documents} document${u.documents === 1 ? '' : 's'}</span>` : ''}${u.lastLoginAt ? `<span class="i-sub">Last sign-in ${esc(dmy(u.lastLoginAt))}</span>` : ''}</td>
       <td class="ta-r"><div class="row-acts"><button type="button" class="btn btn-line btn-sm" data-open="${esc(u.id)}">Manage</button><button type="button" class="btn-del" data-idel="${esc(u.id)}" title="Delete ${esc(u.name)}" aria-label="Delete ${esc(u.name)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></td>
     </tr>`;
   }).join('') + '</tbody></table></div>' + invPager(rows.length, from, shown.length, pages);
