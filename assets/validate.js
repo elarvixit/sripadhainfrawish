@@ -231,6 +231,86 @@
     });
   }
 
+  /* ---------- wrong characters are stopped while typing or pasting, in every box of every page ----------
+     clean(kind, text) → the text without the characters that kind of box does not take. Passwords are never touched. */
+  const M = '\\u200C\\u200D', KEEP = {                     // [what may stay, how many symbols may follow each other, what the box takes]
+    name: ["\\p{L}\\p{M} .,'’\\-" + M, 1, 'Only letters can be typed here.'],
+    relation: ["\\p{L}\\p{M} .,'’\\/:\\-" + M, 1, 'Only letters can be typed here, for example S/o Ramesh Kumar.'],
+    party: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/\\-" + M, 2, 'Symbols are not allowed in a name.'],
+    place: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/:#\\-–" + M, 2, 'This symbol is not allowed here.'],
+    size: ["\\p{L}\\p{M}\\p{N} .,\\/+()'\"½¼¾&\\-–", 2, 'Type the size, for example 2 acres or 40 guntas.'],
+    survey: ["\\p{L}\\p{M}\\p{N}\\s.,\\/:()&#*+_\\-–", 3, 'This symbol is not allowed in a survey number.'],
+    bank: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/:\\-–—", 2, 'This symbol is not allowed here.'],
+    code: ['A-Za-z0-9_\\-', 1, 'Only letters and numbers can be typed here.'],
+    codes: ['A-Za-z0-9_\\-,\\s', 2, 'Only Investor IDs with commas can be typed here.'],
+    reference: ['A-Za-z0-9 \\/_.,:#()\\-', 2, 'Only letters and numbers can be typed here.'],
+    phone: ['\\d\\s()+.\\-', 2, 'Only numbers can be typed here.'],
+    digits: ['\\d\\s', 0, 'Only numbers can be typed here.'],
+    pan: ['A-Za-z0-9', 0, 'Only letters and numbers can be typed here.'],
+    amount: ['\\d.,', 1, 'Only numbers can be typed here.'],
+    date: ['\\d\\/.\\-', 1, 'Type the date in numbers, as DD/MM/YYYY.'],
+    email: ["A-Za-z0-9@._+'\\-", 1, 'This symbol is not allowed in an email address.'],
+    find: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/:#@+_*\\-–" + M, 2, 'This symbol cannot be searched.']
+  };
+  const DROP = Object.fromEntries(Object.entries(KEEP).map(([k, [c]]) => [k, new RegExp('[^' + c + ']', 'gu')]));
+  const SYM = '[^\\p{L}\\p{M}\\p{N}\\s' + M + '\\p{Extended_Pictographic}\\uFE0F]';
+  const RUN = [1, 2, 3].map(n => new RegExp('(' + SYM + '{' + n + '})' + SYM + '+', 'gu'));
+  function clean(kind, v) {
+    let t = String(v ?? '');
+    if (kind === 'url') return t.replace(/[<>"^{}|\\`]/g, '').replace(/^[^\p{L}\p{N}(+\-]+/u, '');
+    if (kind === 'text') return t.replace(/[\^~`|\\{}<>]/g, '').replace(/^[^\p{L}\p{N}\p{Extended_Pictographic}("'“‘₹•\-]+/u, '').replace(/^["'(“‘₹•\-]{2,}/, m => m[0]).replace(RUN[2], '$1');
+    t = t.replace(DROP[kind], '');
+    t = kind === 'phone' ? t.replace(/^[^\d+(]+/, '') : t.replace(kind === 'party' || kind === 'find' ? /^[^\p{L}\p{N}(+]+/u : /^[^\p{L}\p{N}½¼¾]+/u, '');
+    if (kind === 'email') { const a = t.indexOf('@'); if (a >= 0) t = t.slice(0, a + 1) + t.slice(a + 1).replace(/@/g, ''); }
+    if (kind === 'amount') { const a = t.indexOf('.'); if (a >= 0) t = t.slice(0, a + 1) + t.slice(a + 1).replace(/[.,]/g, ''); }
+    return KEEP[kind][1] ? t.replace(RUN[KEEP[kind][1] - 1], '$1') : t;
+  }
+  /* the kind of each box, by its id; a text box that is not listed takes ordinary text */
+  const KIND = [
+    [/^(inv-name|inv-ref-name|lo-name|im-name|nm|fullName|fb-sname|fb-kn\d+|fm-sname|fm-kn\d+|pd-cname|inv-city)$/, 'name'], [/^relation$/, 'relation'],
+    [/^(iv|dw)-name$/, 'party'], [/^(lo-loc|pj-loc|referredBy)$/, 'place'], [/^(lo-size|dw-area)$/, 'size'], [/^(iv-survey|dw-survey|pd-surveys|mapSurvey)$/, 'survey'],
+    [/^bankAccount$/, 'bank'], [/^dw-code$/, 'code'], [/^dw-co$/, 'codes'], [/^(txnRef|pc-ref|pg-invno)$/, 'reference'],
+    [/^(inv-mobile|inv-ref-mobile|lo-mobile|im-mobile|mb|mobile|idInput|iv-mobile|dw-mobile|pd-cphone)$/, 'phone'], [/^(age|aadhaar|dw-aadhaar)$/, 'digits'], [/^(pan|dw-pan)$/, 'pan'],
+    [/^(amount|pa-amount|pc-amount|pg-stamp|pg-invamt|dwi-.+)$/, 'amount'], [/^(mapLL|geoGoIn)$/, 'url'], [/^(iv-pass|dw-pass)$/, '']
+  ];
+  function kindOf(i) {
+    if (!i || !/^(INPUT|TEXTAREA)$/.test(i.tagName) || i.tabIndex < 0 || !/^(text|search|tel|email|url|textarea)$/.test(i.type)) return '';
+    if (i.classList.contains('dmy')) return 'date';
+    if (i.id === 'idInput' && (i.type === 'email' || /\S@\S/.test(i.value))) return 'email';       // an email the browser filled in: the sign-in page deals with it
+    const k = KIND.find(([r]) => r.test(i.id)); if (k) return k[1];
+    return i.type === 'email' ? 'email' : i.type === 'search' ? 'find' : i.type === 'tel' ? 'phone' : i.type === 'url' || i.inputMode === 'url' ? 'url' : 'text';
+  }
+  if (typeof document !== 'undefined') {
+    let tip, gone;
+    const hide = () => { if (tip) tip.hidden = true; };
+    const tell = (i, msg) => {                             // a small note under the box: why nothing appeared
+      if (!tip) {
+        tip = document.createElement('div'); tip.setAttribute('role', 'status');
+        tip.style.cssText = 'position:fixed;z-index:2147483000;max-width:min(320px,calc(100vw - 24px));padding:9px 14px;border-radius:9px;background:#8f2417;color:#fff;font:500 14px/1.4 Jost,system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 12px 28px -10px rgba(0,0,0,.5);pointer-events:none';
+        document.body.appendChild(tip);
+      }
+      tip.textContent = msg; tip.hidden = false;
+      const b = i.getBoundingClientRect(), h = tip.offsetHeight;
+      tip.style.left = Math.max(12, Math.min(b.left, innerWidth - tip.offsetWidth - 12)) + 'px';
+      tip.style.top = (b.bottom + 6 + h > innerHeight ? Math.max(6, b.top - h - 6) : b.bottom + 6) + 'px';
+      clearTimeout(gone); gone = setTimeout(hide, 2600);
+    };
+    const raw = { INPUT: Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), TEXTAREA: Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') };
+    document.addEventListener('input', e => {              // first in line, so the page's own code only ever sees the clean text
+      const i = e.target, kind = kindOf(i); if (!kind) return;
+      const p = raw[i.tagName], was = p.get.call(i), now = clean(kind, was);
+      if (now === was) return hide();
+      let at = null; try { at = i.selectionStart; } catch { /* email boxes do not tell */ }
+      p.set.call(i, now);
+      if (at !== null && document.activeElement === i) { at = clean(kind, was.slice(0, at)).length; i.setSelectionRange(at, at); }
+      if (now !== was.trimStart()) tell(i, KEEP[kind]?.[2] || 'This symbol is not allowed here.');
+    }, true);
+    document.addEventListener('beforeinput', e => {        // number boxes: no e, + or -
+      if (e.target.type === 'number' && e.data && /\D/.test(e.data)) { e.preventDefault(); tell(e.target, 'Only numbers can be typed here.'); }
+    }, true);
+    document.addEventListener('focusout', hide, true); document.addEventListener('scroll', hide, { capture: true, passive: true });
+  }
+
   /* document types, in the order they are listed; a document without a type is placed by its title */
   const docTypes = ['Sale Deed', 'Sale Agreement', 'MOU', 'RTC', 'JDA', 'GPA', 'EC', 'Khata / Tax', 'Conversion / Approval', 'Survey / Map', 'GST Invoice', 'Payment Receipt', 'Legal Opinion', 'Other'];
   const TYPE_HINT = [['Sale Agreement', /agreement\s+(of|to|for)\s+(sale|sell)|sale\s+agreement|\bats\b/i], ['Sale Deed', /sale\s*deed|\bdeed\b/i], ['MOU', /\bmou\b|memorandum/i], ['RTC', /\brtc\b|pahani/i], ['JDA', /\bjda\b|joint\s+dev/i],
@@ -238,5 +318,5 @@
     ['GST Invoice', /\bgst\b|invoice/i], ['Payment Receipt', /receipt|acknowledg/i], ['Legal Opinion', /legal|opinion/i]];
   const docTypeOf = (type, title) => tidy(type) || (TYPE_HINT.find(([, r]) => r.test(String(title || '').replace(/[_-]+/g, ' '))) || ['Other'])[0];
 
-  globalThis.SIWCheck = { docTypes, docTypeOf, tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates };
+  globalThis.SIWCheck = { docTypes, docTypeOf, tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates, clean };
 })();
