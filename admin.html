@@ -390,7 +390,8 @@
   .fsel:focus-within{border-color:var(--accent)}
   .fsel span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
   .fsel select{border:0;outline:none;background:transparent;padding:10px 4px;font-family:inherit;font-size:.86rem;color:var(--ink);max-width:200px;cursor:pointer}
-  .fsel input[type=date]{border:0;outline:none;background:transparent;padding:9px 2px;font-family:inherit;font-size:.84rem;color:var(--ink);cursor:pointer}
+  .fsel .dmy-w{width:138px}
+  .fsel input.dmy{border:0;outline:none;background:transparent;padding:9px 2px;font-family:inherit;font-size:.84rem;color:var(--ink);cursor:pointer}
   /* ---- groups on advance payments, the payments page, download requests ---- */
   .grp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff}
   .grp-bar .k{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
@@ -4402,6 +4403,7 @@ $('invDlMenu').addEventListener('click', async e => {
   finally { b.disabled = false; }
 });
 /* add an investor: each message shows under its box (rules: /assets/validate.js, the server uses the same) */
+SIWCheck.dates();          // every date box: DD/MM/YYYY
 const hasNumber = (v, msg) => /\d/.test(v) ? '' : msg;
 const ivFields = SIWCheck.form({ 'iv-name': SIWCheck.party, 'iv-mobile': SIWCheck.mobileAny, 'iv-email': SIWCheck.optional(SIWCheck.email),
   'iv-survey': v => hasNumber(v, 'Enter the survey number(s), for example 45/2.') });

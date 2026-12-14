@@ -72,7 +72,7 @@ h2{font-size:52px;font-weight:400;margin:16px 0 8px;line-height:1}h2 i{color:var
 .foot a{color:#6F4E22;font-weight:600}
 .newinv{margin-top:26px;padding:16px 18px;border:1px dashed #D8CBB2;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:400;color:#3F362B;background:rgba(255,255,255,.72)}
 .fld.dt label{top:9px!important;transform:none!important;font-size:10px!important;letter-spacing:.2em!important}
-.fld input[type=date]{min-height:58px;color:var(--ink)}
+.fld input.dmy{min-height:58px;color:var(--ink)}
 .fam-chk{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;font-size:15px;color:var(--ink);transition:border-color .25s,background .25s}
 .fam-chk:has(input:checked){border-color:#B8925A;background:#fbf6ec}
 .fam-chk input{width:20px;height:20px;accent-color:#8A6A3F;margin:0;flex:none}
@@ -443,6 +443,7 @@ $('#setpw').addEventListener('submit', async e => {
 const go3 = $('#go3'); setBtn(go3, 'Save & continue');
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $$('#family input[type=date]').forEach(i => { i.max = today; i.min = '1900-01-01'; });
+SIWCheck.dates($('#family'));          // DD/MM/YYYY
 async function afterSignIn(){
   const r = await api('/api/user/family');
   if (r.ok && r.data.needed) return showFamily();
@@ -464,7 +465,7 @@ function kidRows(){
     d.innerHTML = `<div class="kid-h">Child ${i + 1}</div>
       <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg><label for="fb-kn${i}">Child ${i + 1} name</label><input id="fb-kn${i}" maxlength="100" autocomplete="off"></div>
       <div class="fld dt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label for="fb-kd${i}">Child ${i + 1} date of birth</label><input id="fb-kd${i}" type="date" min="1900-01-01" max="${today}"></div>`;
-    box.appendChild(d);
+    box.appendChild(d); SIWCheck.dates(d);
   }
   have.slice(n).forEach(d => d.remove());
 }

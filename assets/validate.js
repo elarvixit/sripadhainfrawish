@@ -119,7 +119,7 @@
   const day = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ''))) return null; const d = new Date(v + 'T00:00:00Z'); return isNaN(d) || d.toISOString().slice(0, 10) !== v ? null : d; };
   const TODAY = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);          // the date in India
   function past(v, label = 'date', from = '1900-01-01') {
-    if (!v) return `Enter the ${label}.`.replace('the your', 'your');
+    if (!v) return `Enter the ${label} as DD/MM/YYYY.`.replace('the your', 'your');
     if (!day(v) || v < from) return `Enter the correct ${label}.`.replace('the your', 'your');
     return v > TODAY() ? `The ${label} cannot be in the future.`.replace('The your', 'Your') : '';
   }
@@ -179,5 +179,57 @@
     };
   }
 
-  globalThis.SIWCheck = { tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form };
+  /* ---------- date boxes: always DD/MM/YYYY ----------
+     A browser shows <input type="date"> in the computer's own order (MM/DD/YYYY on many PCs) and a page cannot change that.
+     So the box becomes a text box that writes the slashes itself, with a calendar button beside it.
+     For the rest of the code nothing changes: .value is still YYYY-MM-DD, or '' while the date is not complete or not a real date. */
+  function dates(root = document) {
+    if (!document.getElementById('dmy-css')) {
+      const s = document.createElement('style'); s.id = 'dmy-css';
+      s.textContent = '.dmy-w{position:relative!important;display:block!important;width:100%;min-width:0;letter-spacing:normal!important;text-transform:none!important}'
+        + '.dmy-w>input.dmy{width:100%;padding-right:46px!important}'
+        + '.dmy-cal{position:absolute!important;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex!important;align-items:center;justify-content:center;border-radius:8px;color:#7d5a30;cursor:pointer;overflow:hidden;z-index:3}'
+        + '.dmy-cal:hover{background:#f3eadb}.dmy-cal svg{position:static!important;transform:none!important;width:19px!important;height:19px!important;fill:none;stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+        + '.dmy-cal input.dmy-pick{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;cursor:pointer;font-size:16px!important}';
+      document.head.appendChild(s);
+    }
+    const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    root.querySelectorAll('input[type=date]:not(.dmy-pick)').forEach(i => {
+      const get = () => own.get.call(i), put = v => own.set.call(i, v);
+      const show = v => day(v) ? v.split('-').reverse().join('/') : '';
+      const iso = () => {
+        const p = get().trim().split(/\D+/);
+        if (p.length !== 3 || p[2].length !== 4) return '';
+        const v = p[2] + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
+        return day(v) ? v : '';
+      };
+      const start = i.value;
+      i.type = 'text'; i.inputMode = 'numeric'; i.placeholder = 'DD/MM/YYYY'; i.maxLength = 10; i.autocomplete = 'off'; i.classList.add('dmy');
+      Object.defineProperty(i, 'value', { configurable: true, get: iso, set: v => put(show(String(v ?? ''))) });
+      i.value = start;
+      i.addEventListener('input', e => {
+        const t = get();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return put(show(t));                         // pasted as YYYY-MM-DD
+        if (/^delete/.test(e.inputType || '') || i.selectionStart < t.length) return;   // correcting something: leave it alone
+        const p = t.split(/\D+/);
+        for (const k of [0, 1]) if (p.length > k + 1 && p[k].length === 1) p[k] = '0' + p[k];      // "5/8/" becomes 05/08/
+        const n = p.join('').slice(0, 8);
+        put(n.slice(0, 2) + (n.length > 1 ? '/' : '') + n.slice(2, 4) + (n.length > 3 ? '/' : '') + n.slice(4));
+      }, true);
+      i.addEventListener('blur', () => { const v = iso(); if (v) put(show(v)); });
+      const w = document.createElement('span'), cal = document.createElement('span'), pick = document.createElement('input');
+      w.className = 'dmy-w'; cal.className = 'dmy-cal'; cal.title = 'Choose from calendar';
+      cal.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+      pick.type = 'date'; pick.className = 'dmy-pick'; pick.tabIndex = -1; pick.setAttribute('aria-label', 'Choose from calendar');
+      i.before(w); cal.append(pick); w.append(i, cal);
+      pick.addEventListener('click', () => { pick.min = i.min; pick.max = i.max; pick.value = iso(); try { pick.showPicker(); } catch { /* the phone opens it by itself */ } });
+      pick.addEventListener('input', e => e.stopPropagation());
+      pick.addEventListener('change', e => {
+        e.stopPropagation(); i.value = pick.value;
+        ['input', 'change'].forEach(n => i.dispatchEvent(new Event(n, { bubbles: true })));
+      });
+    });
+  }
+
+  globalThis.SIWCheck = { tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates };
 })();

@@ -99,7 +99,8 @@
   .nb-tabs button,.nb-cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .nb-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
   .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
-  .nb-map{height:480px;background:#eef0ea}
+  /* the map's own layers stay inside it: under the header, the pop-ups and the document viewer */
+  .nb-map{height:480px;background:#eef0ea;position:relative;z-index:0;isolation:isolate}
   .nb-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:480px;overflow:auto}
   .nb-cats{display:flex;flex-wrap:wrap;gap:6px}
   .nb-cats button{padding:5px 10px;font-size:.72rem}
@@ -1090,11 +1091,13 @@ function famKidRows(keep){
     const d = document.createElement('div'); d.className = 'fam-kid';
     d.innerHTML = '<div class="fam-kid-h">Child ' + (i + 1) + '</div><div class="fields"><div class="field full"><label for="fm-kn' + i + '">Child ' + (i + 1) + ' name *</label><input id="fm-kn' + i + '" maxlength="100" autocomplete="off"></div>'
       + '<div class="field full"><label for="fm-kd' + i + '">Child ' + (i + 1) + ' date of birth *</label><input id="fm-kd' + i + '" type="date" min="1900-01-01" max="' + famToday + '"></div></div>';
+    SIWCheck.dates(d);
     if (keep && keep[i]) { d.querySelector('#fm-kn' + i).value = keep[i].name; d.querySelector('#fm-kd' + i).value = keep[i].dob; }
     box.appendChild(d);
   }
   have.slice(n).forEach(d => d.remove());
 }
+SIWCheck.dates($('famForm'));          // DD/MM/YYYY
 $('famEdit').addEventListener('click', () => {
   const f = famData || {};
   say($('famNotice'), ''); clearMarks('famForm');
