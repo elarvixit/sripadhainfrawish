@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://sripadha-infrawish.vercel.app/sitemap.xml
+Sitemap: https://www.sripadhainfrawish.com/sitemap.xml
