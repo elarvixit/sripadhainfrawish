@@ -1458,7 +1458,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .nw h3{font-family:var(--sans);font-size:1.04rem;font-weight:500;overflow-wrap:anywhere}.nw p{font-size:.9rem;color:var(--ink-2);margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
   .nw .acts{display:flex;gap:8px;margin-top:12px}
   .nw-q{border:1px solid rgba(27,23,18,.2);border-radius:9px;padding:10px 14px;font:inherit;font-size:.9rem;background:#fff;min-width:0;width:260px;max-width:100%}
-  .nw-who{margin-top:16px}.nw-who-h{font-size:.88rem;color:var(--ink-2);margin-bottom:10px}.nw-who .sv-chips{max-height:300px}.nw-to{font-size:.74rem;font-weight:500;color:#fff;background:#2f3a66;border-radius:999px;padding:3px 10px;overflow-wrap:anywhere}
+  .nw-who{margin-top:16px}.nw-who-h{font-size:.88rem;color:var(--ink-2);margin-bottom:10px}.nw-to{font-size:.74rem;font-weight:500;color:#fff;background:#2f3a66;border-radius:999px;padding:3px 10px;overflow-wrap:anywhere}
   .nw-prev-h{font-size:.84rem;font-weight:500;color:#6f522c;margin-bottom:10px}
   .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
   .nw-prev small{font-size:.8rem;color:var(--muted)}.nw-prev b{font-weight:500;font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere}.nw-prev p{font-size:.88rem;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-height:190px;overflow:hidden}.nw-go{color:#7d5a30;font-weight:500;font-size:.88rem}
@@ -2338,17 +2338,12 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
             </div>
           </section>
           <section class="add-sec">
-            <header class="add-sec-h"><span class="num">3</span><div><h3>Who sees it</h3><p>Only the investors you choose here can see this news.</p></div></header>
+            <header class="add-sec-h"><span class="num">3</span><div><h3>Who sees it</h3><p>Send it to all investors, or only to the investors of the projects you tick.</p></div></header>
             <div class="chk-group" id="nwWho" role="radiogroup" aria-label="Who sees it">
               <label><input type="radio" name="nwWho" value="all" checked> All investors</label>
               <label><input type="radio" name="nwWho" value="projects"> Investors of a project</label>
-              <label><input type="radio" name="nwWho" value="users"> Chosen investors only</label>
             </div>
             <div class="nw-who" id="nwWhoProjects" hidden><p class="nw-who-h">Tick one or more projects</p><div class="chk-group" id="nwProjects"></div></div>
-            <div class="nw-who" id="nwWhoUsers" hidden>
-              <div class="pay-pick-bar"><input type="search" id="nwUserQ" class="nw-q" placeholder="Search name, ID or mobile" aria-label="Search investors"><label class="fsel"><span>Project</span><select id="nwUserP"></select></label><button type="button" class="mini" id="nwUserAll">Tick all</button><span class="pay-picked-n" id="nwUserN"></span></div>
-              <div class="sv-chips pay-names" id="nwUsers"></div>
-            </div>
           </section>
           <div class="add-actions"><button class="btn btn-solid" type="submit" id="nwSave">Post news</button><button class="btn btn-line btn-sm" type="button" id="nwCancel">Cancel</button></div>
         </form>
@@ -3161,7 +3156,7 @@ const SECTIONS = {
   'share':        { el: $('secShare'),       kicker: 'Investors', title: 'Share <em>documents.</em>', sub: 'Send one document to every investor of a survey number in one go.', action: ['+ Share document', 'new-share'], load: () => loadShare() },
   'payments':     { el: $('secPayments'),    kicker: 'Investors', title: 'Investor <em>payments.</em>', sub: 'Record each payment against a survey number and investor. Investors see their own payments in their portal.', action: ['+ Add payment', 'new-payment'], load: () => loadPayments() },
   'updates':      { el: $('secUpdates'),     kicker: 'Projects',  title: 'Project <em>updates.</em>', sub: 'Tell the investors of a project what is happening: progress, milestones, delays, site photos and videos.', action: ['+ Add update', 'new-update'], load: () => loadUpdates() },
-  'news':         { el: $('secNews'),        kicker: 'Projects',  title: 'News for <em>investors.</em>', sub: 'Share news with all investors, with the investors of a project, or only with the investors you choose.', action: ['+ Add news', 'new-news'], load: () => loadNews() },
+  'news':         { el: $('secNews'),        kicker: 'Projects',  title: 'News for <em>investors.</em>', sub: 'Share news with all investors, or only with the investors of a project.', action: ['+ Add news', 'new-news'], load: () => loadNews() },
   'support':      { el: $('secSupport'),     kicker: 'Investors', title: 'Investor <em>queries.</em>', sub: 'Questions investors raise in their portal. Reply here; they see your answer and its status in their portal.', load: () => loadSupport() },
   'requests':     { el: $('secRequests'),    kicker: 'Investors', title: 'Download <em>requests.</em>', sub: 'Investors can view their documents. To download one they ask here, and it downloads only after you approve.', load: () => loadRequests() }
 };
@@ -5915,12 +5910,12 @@ $('dwDocs').addEventListener('change', async e => {
 });
 
 /* =====================================================================
-   News: other companies' projects, roads, the market. For every investor, the investors of chosen projects, or chosen investors.
+   News: other companies' projects, roads, the market. For every investor, or the investors of chosen projects.
    ===================================================================== */
 const SETUP_021 = 'News is not set up in the database yet. Run supabase/migrations/021_sripadhainfrawish_news.sql in the Supabase SQL Editor. Until then it cannot be saved.';
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 let nwItems = [], nwEdit = null, nwPhotos = [];
-const nwWho = () => document.querySelector('#nwWho input:checked').value, nwPs = new Set(), nwUs = new Set();      // ticked projects, ticked investors
+const nwWho = () => document.querySelector('#nwWho input:checked').value, nwPs = new Set();      // ticked projects
 const nwInProject = id => investors.filter(u => (u.projectIds || []).includes(id)).length;
 /* "All investors", "Kommasandra, Ajna (18 investors)", "Ravi Kumar and 3 more" */
 function nwTo(a){
@@ -5928,26 +5923,13 @@ function nwTo(a){
   const names = (a.projects || []).map(id => projectName(id) || 'Removed project'), us = (a.users || []).map(id => investors.find(u => u.id === id)?.name || 'Removed investor');
   return [names.join(', '), us.length > 2 ? us[0] + ' and ' + (us.length - 1) + ' more' : us.join(', ')].filter(Boolean).join(' + ');
 }
-function nwUserRows(){
-  const q = $('nwUserQ').value.trim().toLowerCase(), p = $('nwUserP').value;
-  return investors.filter(u => (!p || (u.projectIds || []).includes(p)) && (!q || [u.name, u.investorId, u.mobile].some(v => String(v || '').toLowerCase().includes(q)))).sort((a, b) => a.name.localeCompare(b.name));
-}
 function nwWhoShow(){
-  const w = nwWho(); $('nwWhoProjects').hidden = w !== 'projects'; $('nwWhoUsers').hidden = w !== 'users';
+  const w = nwWho(); $('nwWhoProjects').hidden = w !== 'projects';
   if (w === 'projects') $('nwProjects').innerHTML = projects.length ? projects.map(p => { const n = nwInProject(p.id); return `<label><input type="checkbox" value="${esc(p.id)}"${nwPs.has(p.id) ? ' checked' : ''}> ${esc(p.name)} (${n} investor${n === 1 ? '' : 's'})</label>`; }).join('') : '<span class="none">No projects yet.</span>';
-  if (w === 'users') {
-    const rows = nwUserRows();
-    $('nwUsers').innerHTML = rows.length ? rows.map(u => `<label><input type="checkbox" class="pick" value="${esc(u.id)}"${nwUs.has(u.id) ? ' checked' : ''}><span class="pn"><b>${esc(u.name)}</b><em>${esc([u.investorId, (u.projectIds || []).map(projectName).filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</em></span></label>`).join('') : '<div class="none">No investor matches.</div>';
-    $('nwUserN').textContent = nwUs.size ? nwUs.size + ' ticked' : ''; $('nwUserAll').hidden = rows.length < 2;
-    $('nwUserAll').textContent = rows.length && rows.every(u => nwUs.has(u.id)) ? 'Untick all' : 'Tick all';
-  }
 }
-const nwAudience = () => nwWho() === 'projects' ? { projects: [...nwPs], users: [] } : nwWho() === 'users' ? { projects: [], users: [...nwUs] } : null;
+const nwAudience = () => nwWho() === 'projects' ? { projects: [...nwPs], users: [] } : null;
 $('nwWho').addEventListener('change', nwWhoShow);
 $('nwProjects').addEventListener('change', e => { e.target.checked ? nwPs.add(e.target.value) : nwPs.delete(e.target.value); });
-$('nwUsers').addEventListener('change', e => { const top = $('nwUsers').scrollTop; e.target.checked ? nwUs.add(e.target.value) : nwUs.delete(e.target.value); nwWhoShow(); $('nwUsers').scrollTop = top; });
-$('nwUserQ').addEventListener('input', nwWhoShow); $('nwUserQ').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }); $('nwUserP').addEventListener('change', nwWhoShow);
-$('nwUserAll').addEventListener('click', () => { const rows = nwUserRows(), all = rows.every(u => nwUs.has(u.id)); rows.forEach(u => all ? nwUs.delete(u.id) : nwUs.add(u.id)); nwWhoShow(); });
 async function loadNews(){
   $('nwList').innerHTML = '<div class="loading">Loading…</div>'; note($('nwNotice'), '');
   const [r, rp, ru] = await Promise.all([api('/api/admin/news'), api('/api/admin/projects'), api('/api/admin/users')]);
@@ -5983,9 +5965,8 @@ function openNews(x){
   $('nwTitleH').textContent = x ? 'Edit news' : 'Add news'; $('nwSave').textContent = x ? 'Save changes' : 'Post news';
   $('nw-topic').value = x ? x.topic : 'New project'; $('nw-title').value = x ? x.title : ''; $('nw-body').value = x ? x.body : ''; $('nw-link').value = x ? x.linkUrl : ''; $('nw-source').value = x ? x.source : '';
   $('nw-date').value = x ? x.happenedOn : new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
-  const a = x?.audience; nwPs.clear(); nwUs.clear(); (a?.projects || []).forEach(id => nwPs.add(id)); (a?.users || []).forEach(id => nwUs.add(id));
-  document.querySelector(`#nwWho input[value="${!a ? 'all' : a.users?.length ? 'users' : 'projects'}"]`).checked = true;
-  $('nwUserQ').value = ''; $('nwUserP').innerHTML = '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const a = x?.audience; nwPs.clear(); (a?.projects || []).forEach(id => nwPs.add(id));
+  document.querySelector(`#nwWho input[value="${a ? 'projects' : 'all'}"]`).checked = true;
   nwWhoShow();
   nwPhotoShow(); $('nwPage').hidden = false; modalState($('nwPage'), true);
 }
@@ -6004,7 +5985,6 @@ $('nwForm').addEventListener('submit', async e => {
   if (!body.happenedOn) return flash('Choose the date of the news.', 'err');
   body.audience = nwAudience();
   if (nwWho() === 'projects' && !nwPs.size) return flash('Tick at least one project, or choose All investors.', 'err');
-  if (nwWho() === 'users' && !nwUs.size) return flash('Tick at least one investor, or choose All investors.', 'err');
   const btn = $('nwSave'), was = btn.textContent; btn.disabled = true;
   try {
     if (!(await sendPhotos('/api/admin/news', nwPhotos, btn))) return;

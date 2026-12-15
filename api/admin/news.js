@@ -12,7 +12,7 @@ import { photoUpload, readPhotos, uploaded, today, LOST } from '../_lib/photos.j
 
 export const TOPICS = ['New project', 'Roads and transport', 'Property market', 'Government', 'General'];
 const SETUP_021 = 'News is not set up in the database yet. Run supabase/migrations/021_sripadhainfrawish_news.sql in the Supabase SQL Editor, then try again.';
-const SETUP_023 = 'To send news to chosen projects or investors, run supabase/migrations/023_sripadhainfrawish_news_audience.sql once in the Supabase SQL Editor. News for all investors works without it.';
+const SETUP_023 = 'To send news to the investors of a project, run supabase/migrations/023_sripadhainfrawish_news_audience.sql once in the Supabase SQL Editor. News for all investors works without it.';
 const DIR = `${DATA_ENV}/news/`, MAX_PHOTOS = 6;
 
 /* "www.thehindu.com/…" is accepted as typed; only ordinary web addresses are kept */
@@ -25,8 +25,8 @@ function webLink(v) {
 function readAudience(a) {
   if (a == null) return { audience: null };
   const ids = v => [...new Set(Array.isArray(v) ? v.map(x => clean(x, 60)) : [])], projects = ids(a.projects), users = ids(a.users);
-  if (!projects.length && !users.length) return { error: 'Choose at least one project or investor, or choose All investors.' };
-  if (projects.length + users.length > 1000 || ![...projects, ...users].every(isUuid)) return { error: 'Choose the projects or investors again.' };
+  if (!projects.length && !users.length) return { error: 'Choose at least one project, or choose All investors.' };
+  if (projects.length + users.length > 1000 || ![...projects, ...users].every(isUuid)) return { error: 'Choose the projects again.' };
   return { audience: { projects, users } };
 }
 function read(b) {
