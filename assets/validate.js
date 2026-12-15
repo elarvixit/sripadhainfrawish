@@ -7,6 +7,37 @@
   const digitsOf = v => String(v ?? '').replace(/\D/g, '');
   const same = v => /([\p{L}\p{N}])\1{4,}/iu.test(v);                     // "aaaaa", "77777" typed to fill a box
 
+  /* letters hit at random ("buasbfijfjieqbv", "asdfgh"). Only English letters are judged, and only clear cases:
+     Indian names join consonants freely (Lakshmnarayan, Krishnchandra), so a word is refused for pairs that names do not have. */
+  const PAIR = { b: 'bdjsrlwT', k: 'kstbvprlwSTdm', g: 'gdvwprljbSTnm', d: 'dvwgbprlmnsTk', t: 'tsvwpkrlnmTbSC', p: 'ptsdkrlnmTSjb', s: 'stpkmwvdbgnrlfThTjcqS', f: 'fstzrlnmkT', v: 'vntdkjrlpgmsSTbC', j: 'jwdpkbvrlnmsSTt',
+    c: 'cktrlqsT', q: 'qbrlvdtSsw', z: 'zmrlnvkTbt', x: 'tmwplc', S: 'SvkwtpfgdrlmnbTjq', C: 'CcrlnmwvtT', T: 'TvwrlmnSskptdbgjCh', h: 'mnrlvwdtkbjsT', w: 'nrlsdktTmpS' };
+  const KEYS = /qwert|werty|ertyu|asdf|sdfg|dfgh|fghj|ghjk|hjkl|zxcv|xcvb|cvbn|vbnm|qazw|wsxe|poiu|lkjh|kjhg|mnbv|abcde/;
+  const NOTHING = /^(test(ing|er)?|demo|dummy|sample|abc+d?|xyz|na|nil|none|null|unknown|anonymous|nothing|noname|name|fullname|yourname|aaa+|xxx+)$/;
+  function mashed(word, alone, short) {                  // short: short forms in capitals (BMRDA, SJCIT) are fine here
+    const raw = word.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’'\-.]/g, ''), w = raw.toLowerCase();
+    if (!/^[a-z]{4,}$/.test(w)) return false;
+    if (KEYS.test(w) || /^([a-z]{2})\1\1/.test(w) || /[aeiou]{5,}/.test(w)) return true;
+    const twice = w.match(/^([a-z]{3,}?)\1+[a-z]{0,2}$/);
+    if (twice && !/^[^aeiou]+[aeiou]+[^aeiou]+$/.test(twice[1])) return true;             // "asdasd", but not Kumkum or Jhunjhunu
+    if (short && raw === raw.toUpperCase() && raw.length < 7) return false;
+    if (!/[aeiouy]/.test(w)) return alone || (w.length > 5 && (raw !== raw.toUpperCase() || w.length > 7));    // initials (KVSR) are fine beside a name
+    // one sign for each sound written with two letters; n, m, r, l and y go with nearly everything
+    const s = w.replace(/^ma?c(?=[^aeiou])/, '').replace(/schw/g, 'Sw').replace(/szcz|cz|sz|rz/g, 'S').replace(/^mst/, 'st').replace(/chh|ch/g, 'C').replace(/sh/g, 'S').replace(/[tdbpkgj]h/g, 'T').replace(/ck/g, 'k');
+    let odd = /^[^aeiouynmrl]{2}/.test(s) && !/^(.[jh]|s[cC])/.test(s) && !(PAIR[s[0]] || '').includes(s[1]) ? 1 : 0;    // counts double at the start of a word
+    for (const run of s.match(/[^aeiouy]+/g) || []) {
+      let here = 0;
+      for (let i = 0; i + 1 < run.length; i++) { const a = run[i], b = run[i + 1]; if (!/[nmrl]/.test(a) && !/[nmrl]/.test(b) && !(PAIR[a] || '').includes(b)) here++; }
+      if ((run.length > 4 && run.replace(/[rlnm]/g, '').length > 2) || (run.length > 3 && here)) return true;
+      odd += here;
+    }
+    return odd > 1 || /^[^aeiouy]{2,}[^aeiouyrlwvnm]/.test(s.replace(/^s(?=[ptk])/, ''));
+  }
+  const wordsIn = t => t.split(/[\s,;:/()&]+/).filter(x => /\p{L}/u.test(x));
+  const anyMashed = (t, short) => { const all = wordsIn(t), full = all.filter(x => /[aeiouy]/i.test(x)).length; return all.some(x => mashed(x, !full, short)); };
+  /* longer text: refused only when at least half of its longer words are random letters */
+  const mostlyMashed = t => { const all = wordsIn(t).filter(x => letters(x) > 4); return all.length > 0 && all.filter(x => mashed(x, false, true)).length * 2 >= all.length; };
+  const JUNK = 'This does not look like a real ';
+
   /* a person's name: letters of any language, spaces, dots, hyphens and apostrophes */
   function name(v, label = 'name') {
     const t = tidy(v);
@@ -14,6 +45,7 @@
     if (/\p{N}/u.test(t)) return 'A name cannot contain numbers.';
     if (!/^[\p{L}\p{M} .,'’\-‌‍]+$/u.test(t)) return 'A name can have letters only, without symbols.';
     if (letters(t) < 2) return 'Enter the full name.';
+    if (anyMashed(t) || wordsIn(t).every(x => NOTHING.test(x.toLowerCase()))) return JUNK + 'name. Please type the full name.';
     return same(t) || t.length > 100 ? 'Enter the correct name.' : '';
   }
   /* an investor's name typed by the office: firms and joint names are allowed too ("M/s ABC & Co. (HUF)") */
@@ -56,12 +88,14 @@
     if (!t) return `Enter the ${label}.`;
     if (!numbers && /\p{N}/u.test(t)) return `The ${label} cannot contain numbers.`;
     if (!/^[\p{L}\p{M}\p{N} .,'’&()\/:#\-–‌‍]+$/u.test(t)) return `The ${label} has a symbol that is not allowed.`;
+    if (anyMashed(t, true) || wordsIn(t).every(x => NOTHING.test(x.toLowerCase()))) return JUNK + label + '. Please check it.';
     return letters(t) < 2 || same(t) ? `Enter the correct ${label}.` : '';
   }
   /* free text: anything, as long as it is words */
   function words(v, label = 'details', least = 2) {
     const t = tidy(v);
     if (!t) return `Enter the ${label}.`;
+    if (mostlyMashed(t)) return `Please write the ${label} in real words.`;
     return letters(t) < least || /([^\s.\-_=*])\1{6,}/u.test(t) ? `Enter the ${label} in words.` : '';
   }
   function size(v) {
@@ -114,6 +148,7 @@
   function address(v) {
     const t = tidy(v);
     if (!t) return 'Enter the full address.';
+    if (mostlyMashed(t)) return JUNK + 'address. Please type the full address.';
     return letters(t) < 6 || t.length < 12 || /([^\s.\-_])\1{5,}/u.test(t) ? 'Enter the full address: house no., street, area, city and PIN code.' : '';
   }
   const day = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ''))) return null; const d = new Date(v + 'T00:00:00Z'); return isNaN(d) || d.toISOString().slice(0, 10) !== v ? null : d; };
@@ -165,6 +200,9 @@
       const i = el(id); if (!i) return;
       i.addEventListener('blur', () => { if (tidy(i.value)) show(i, test(id)); });
       const again = () => { if (wrap(i).classList.contains('fv-bad')) show(i, test(id)); };
+      let soon; i.addEventListener('input', () => {       // random letters: told after a short pause, without waiting to leave the box
+        clearTimeout(soon); soon = setTimeout(() => { if (document.activeElement === i && tidy(i.value).length > 7) { const m = test(id); if (m.startsWith(JUNK)) show(i, m); } }, 600);
+      });
       i.addEventListener('input', again); i.addEventListener('change', again);
     });
     return {
