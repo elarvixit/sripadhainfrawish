@@ -4597,7 +4597,7 @@ function renderGoneInvestors(){
 /* how many investors each project has, under the four boxes */
 function renderByProject(fp){
   const many = investors.filter(u => u.projectIds.length > 1).length, none = investors.filter(u => !u.projectIds.length).length;
-  const list = projects.map(p => [p.id, p.name, investors.filter(u => u.projectIds.includes(p.id)).length]).sort((a, b) => b[2] - a[2]);
+  const list = projects.map(p => [p.id, p.name, investors.filter(u => u.projectIds.includes(p.id)).length]).sort((a, b) => a[1].localeCompare(b[1]));   // by name, A to Z
   if (many) list.push(['__many', 'In 2 or more projects', many]);
   if (none) list.push(['__none', 'No project yet', none]);
   $('invByProject').hidden = invBin || !projects.length;
@@ -4728,7 +4728,7 @@ const surveyParts = s => String(s || '').split(/[;\n]+/).flatMap(chunk => {
 });
 function fillInvestorFilters(){
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
-  keep($('invFProject'), '<option value="">All projects</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__many">In 2 or more projects (' + investors.filter(u => u.projectIds.length > 1).length + ')</option><option value="__none">No project tagged</option>');
+  keep($('invFProject'), '<option value="">All projects</option>' + projects.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__many">In 2 or more projects (' + investors.filter(u => u.projectIds.length > 1).length + ')</option><option value="__none">No project tagged</option>');
   const surveys = [...new Set(investors.flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   keep($('invFSurvey'), '<option value="">All survey numbers</option>' + surveys.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
 }
