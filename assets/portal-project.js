@@ -190,19 +190,21 @@ function latestUpdates(){
 let allNews = false;
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 function newsCards(){
-  const list = me.news || []; $('newsSec').hidden = !list.length; $('qNews').hidden = !list.length; if (!list.length) return;
+  const list = me.news || []; $('newsSec').hidden = $('qNews').hidden = false; $('newsN').hidden = !list.length;
+  if (!list.length) { $('nwsMore').hidden = true; $('nws').innerHTML = '<div class="empty">No news yet. News from our team will show here.</div>'; return; }
   $('newsN').textContent = list.length + (list.length === 1 ? ' item' : ' items');
-  $('nws').innerHTML = (allNews ? list : list.slice(0, 3)).map(n => `<button type="button" class="nwc${n.photos[0] ? '' : ' txt'}" data-news="${esc(n.id)}">${n.photos[0] ? `<img src="${esc(n.photos[0])}" alt="" loading="lazy">` : ''}<span class="nwc-in"><span class="nwc-t">${esc(n.topic)}</span><b>${esc(n.title)}</b>${n.body ? `<span class="nwc-b">${esc(n.body)}</span>` : ''}<small>${esc([dt(n.date), n.source || siteOf(n.link)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  $('nws').innerHTML = (allNews ? list : list.slice(0, 3)).map(n => `<button type="button" class="nwc${n.photos[0] ? '' : ' txt'}" data-news="${esc(n.id)}">${n.photos[0] ? `<img src="${esc(n.photos[0])}" alt="" loading="lazy">` : ''}<span class="nwc-in">${newsTags(n)}<b>${esc(n.title)}</b>${n.body ? `<span class="nwc-b">${esc(n.body)}</span>` : ''}<small>${esc([dt(n.date), n.source || siteOf(n.link)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
   $('nwsMore').hidden = list.length <= 3; $('nwsMore').textContent = allNews ? 'Show less' : `Show all ${list.length} news items`;
 }
+const newsTags = n => `<span class="nwc-ts"><span class="nwc-t">${esc(n.topic)}</span>${n.to ? `<span class="nwc-t to">${esc(n.to)}</span>` : ''}</span>`;
 let nvFrom = null;
 function openNews(id){
   const n = (me.news || []).find(x => x.id === id); if (!n) return;
   nvFrom = document.activeElement;
   const link = /^https?:\/\//i.test(n.link) ? `<a class="btn btn-solid btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Read on ${esc(siteOf(n.link))}</a>` : '';
-  $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button>` : ''}<div class="nv-in"><span class="nwc-t">${esc(n.topic)}</span><h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
+  $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button>` : ''}<div class="nv-in">${newsTags(n)}<h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
     ${n.body ? `<p class="nv-b">${esc(n.body)}</p>` : ''}${n.photos.length > 1 ? `<div class="up-ph">${n.photos.slice(1).map((x, i) => `<button type="button" data-nbig="${esc(n.id)}" data-i="${i + 1}" aria-label="Open picture ${i + 2}"><img src="${esc(x)}" alt="Picture ${i + 2}: ${esc(n.title)}" loading="lazy"></button>`).join('')}</div>` : ''}
-    ${link ? `<div class="nv-go">${link}</div>` : ''}<p class="nv-n">General news for your information, not about a Sripadha Infrawish project.</p></div>`;
+    ${link ? `<div class="nv-go">${link}</div>` : ''}<p class="nv-n">${!n.to ? 'General news for your information, not about a Sripadha Infrawish project.' : n.to === 'For you' ? 'Our team shared this with you.' : 'Shared with the investors of ' + esc(n.to) + '.'}</p></div>`;
   $('nv').hidden = false; $('nv').scrollTop = 0; document.body.style.overflow = 'hidden'; $('nvClose').focus({ preventScroll: true });
 }
 function closeNews(){ $('nv').hidden = true; document.body.style.overflow = room ? 'hidden' : ''; nvFrom?.focus?.({ preventScroll: true }); }
@@ -272,9 +274,24 @@ async function reply(b){
 let big = { list: [], i: 0 };
 function showBig(i){ big.i = (i + big.list.length) % big.list.length; $('bigImg').src = big.list[big.i]; $('bigPrev').hidden = $('bigNext').hidden = big.list.length < 2; $('big').hidden = false; }
 
+/* The page is often left open: coming back to it brings in what the office posted meanwhile, without reloading.
+   Only what really changed is drawn again (the photo links are new each time, so they are not compared). */
+let lastLook = Date.now(), looking = false;
+const sameNews = list => JSON.stringify((list || []).map(({ photos, ...x }) => [x, (photos || []).length]));
+async function lookAgain(){
+  if (document.hidden || looking || Date.now() - lastLook < 20000) return;
+  looking = true;
+  try {
+    const r = await T.api('/api/user/me'); if (!r.ok || !r.data.projects) return;
+    const d = r.data; lastLook = Date.now();
+    if (sameNews(d.news) !== sameNews(me.news)) { me.news = d.news; newsCards(); }
+    if (JSON.stringify(d.notices) !== JSON.stringify(me.notices)) { me.notices = d.notices; bell(); if (!$('ntPanel').hidden) notices(); }
+  } catch { /* no internet just now: next time */ } finally { looking = false; }
+}
 function use(tools){ T = tools; me = tools.me; me.projects.forEach(p => { p.updates ||= []; }); }   // first, before the page draws the project cards
 function start(){
   latestUpdates(); newsCards(); bell(); support();
+  document.addEventListener('visibilitychange', lookAgain); window.addEventListener('focus', lookAgain); setInterval(lookAgain, 120000);
   $('nwsMore').onclick = () => { allNews = !allNews; newsCards(); if (!allNews) $('newsSec').scrollIntoView(); };
   $('nvClose').onclick = closeNews; $('nv').onclick = e => { if (e.target === $('nv')) closeNews(); };
   $('su-proj').innerHTML = '<option value="">General</option>' + me.projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');

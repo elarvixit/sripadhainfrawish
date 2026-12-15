@@ -14,7 +14,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/portal.css?v=2">
-<link rel="stylesheet" href="/assets/portal-project.css?v=2">
+<link rel="stylesheet" href="/assets/portal-project.css?v=3">
 <style>
   body{background:var(--bg)}
   .p-main{padding:34px 0 70px}
@@ -427,10 +427,10 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
         </div>
       </div>
 
-      <!-- general news from the office: not about the investor's own projects -->
+      <!-- news from the office: for everyone, for one of their projects, or for them by name -->
       <div id="newsSec" hidden>
         <div class="section-h"><h2>News and <em>market updates.</em></h2><span class="n" id="newsN"></span></div>
-        <p class="co-note">General news shared by our team for your information. Projects mentioned here belong to other companies, not to Sripadha Infrawish.</p>
+        <p class="co-note">News shared by our team for your information. General news is about other companies’ projects, not those of Sripadha Infrawish.</p>
         <div class="nws" id="nws"></div>
         <button type="button" class="btn btn-line btn-sm nws-more" id="nwsMore" hidden></button>
       </div>

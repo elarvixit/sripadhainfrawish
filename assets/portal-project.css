@@ -240,6 +240,8 @@
 .nwc.txt{background:linear-gradient(160deg,#fffdf8,#f6ecdd)}
 .nwc.txt b{font-family:var(--serif);font-size:1.5rem;line-height:1.2}
 .nwc-t{font-size:.78rem;font-weight:500;color:#5b4120;background:#f3e4c8;border-radius:999px;padding:4px 12px}
+.nwc-ts{display:flex;flex-wrap:wrap;gap:6px}.nwc-t.to{background:#2f3a66;color:#fff}
+.nws > .empty{grid-column:1/-1}
 .nwc b{font-weight:500;font-size:1.08rem;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nwc-b{font-size:.92rem;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nwc small{margin-top:auto;padding-top:4px;font-size:.82rem;color:#6d6454}

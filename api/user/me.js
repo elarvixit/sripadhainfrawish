@@ -30,9 +30,7 @@ export default withErrors(async function handler(req, res) {
     qAsked = ask(T_REQUESTS + '?select=document_id,status,decided_at&user_id=eq.' + u.id + '&env=eq.' + DATA_ENV),
     qTypes = ask(`${T_DOCUMENTS}?select=id,doc_type&user_id=in.(${ids})&env=eq.${DATA_ENV}`),
     qTickets = ask(`${T_TICKETS}?select=*&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=updated_at.desc&limit=100`),
-    qNews = ask(`${T_NEWS}?select=*&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=40`),
-    qNewsPics = qNews.then(rows => signedUrls(rows.flatMap(r => r.photos || [])));
-  qNewsPics.catch(() => {});
+    qNews = ask(`${T_NEWS}?select=*&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=500`);
   const [allTags, docs] = await Promise.all([
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,map_path,map_regions,deleted_at),user_id&user_id=in.(${ids})`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,user_id,${T_PROJECTS}(name)&user_id=in.(${ids})&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
@@ -40,6 +38,11 @@ export default withErrors(async function handler(req, res) {
   const seenProject = new Set();
   const tags = allTags.filter(t => { const p = t[T_PROJECTS]; if (!p || seenProject.has(p.id)) return false; seenProject.add(p.id); return true; });   // a project both of them are in is listed once
   const live = tags.map(t => t[T_PROJECTS]).filter(p => !p.deleted_at), liveIds = live.map(p => p.id).join(',');
+  // news for everyone, for one of their projects, or for them by name (migration 023); nothing else leaves the server
+  const newsFor = a => !a ? '' : (a.users || []).some(x => people.some(p => p.id === x)) ? 'For you' : live.filter(p => (a.projects || []).includes(p.id)).map(p => p.name).join(', ') || null;
+  const qMyNews = qNews.then(rows => rows.map(r => ({ ...r, to: newsFor(r.audience) })).filter(r => r.to !== null).slice(0, 40)),
+    qNewsPics = qMyNews.then(rows => signedUrls(rows.flatMap(r => r.photos || [])));
+  qNewsPics.catch(() => {});
   const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
   const qInfo = live.length ? ask(`${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&id=in.(${liveIds})&env=eq.${DATA_ENV}`) : null,
     qUpdates = live.length ? ask(`${T_UPDATES}?select=*&project_id=in.(${liveIds})&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=80`) : null,
@@ -142,18 +145,18 @@ export default withErrors(async function handler(req, res) {
       id: t.id, topic: t.topic, projectId: t.project_id, subject: t.subject, status: t.status, messages: t.messages || [], createdAt: t.created_at, updatedAt: t.updated_at }));
   } catch (e) { console.error('me: queries', e.message); }
 
-  // general news for every investor, not about their own projects (migration 021; until it is run there is none to show)
+  // news from the office (migration 021; until it is run there is none to show)
   let general = [];
   try {
-    const rows = await qNews, url = await qNewsPics;
-    general = rows.map(r => ({ id: r.id, topic: r.topic, title: r.title, body: r.body || '', source: r.source || '', link: r.link_url || '', date: r.happened_on, createdAt: r.created_at, photos: (r.photos || []).map(p => url[p]).filter(Boolean) }));
+    const rows = await qMyNews, url = await qNewsPics;
+    general = rows.map(r => ({ id: r.id, to: r.to, topic: r.topic, title: r.title, body: r.body || '', source: r.source || '', link: r.link_url || '', date: r.happened_on, createdAt: r.created_at, photos: (r.photos || []).map(p => url[p]).filter(Boolean) }));
   } catch (e) { console.error('me: news', e.message); }
 
   // notifications: worked out from what the office added; nothing extra is stored
   const note = (type, at, title, text, o = {}) => ({ type, at, title, text, ...o }), docTitle = Object.fromEntries(docs.map(d => [d.id, d.title]));
   const notices = [
     ...projects.flatMap(p => p.updates.map(x => note(x.kind, x.createdAt, x.title, p.name, { projectId: p.id }))),
-    ...general.slice(0, 10).map(x => note('news', x.createdAt, x.title, 'News · ' + x.topic, { newsId: x.id })),
+    ...general.slice(0, 10).map(x => note('news', x.createdAt, x.title, 'News · ' + (x.to || x.topic), { newsId: x.id })),
     ...docs.map(d => note('document', d.uploaded_at, 'New document: ' + d.title, d[T_PROJECTS]?.name || 'General', { documentId: d.id })),
     ...payments.map(p => note('payment', p.createdAt, 'Payment details added', [p.project, 'Survey no. ' + p.surveyNumber].filter(Boolean).join(' · '), { projectId: p.projectId })),
     ...(tickets || []).flatMap(t => t.messages.filter(m => m.by === 'team').slice(-1).map(m => note('query', m.at, 'Our team replied to your query', t.subject, { ticketId: t.id }))),
