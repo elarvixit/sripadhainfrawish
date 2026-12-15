@@ -2003,24 +2003,23 @@ function multiPick(id, text){
   const ms = document.getElementById(id + '-ms'); if (!ms) return null;
   const btn = ms.querySelector('.ms-btn'), list = ms.querySelector('.ms-list'), out = document.getElementById(id), txt = document.getElementById(id + '-val');
   const boxes = [...list.querySelectorAll('input[type=checkbox]')], any = boxes.find(b => 'any' in b.dataset), own = boxes.filter(b => b !== any);
-  const it = { boxes: own, onchange: null, onany: null };
-  // what "Any" stands for: every choice on show, except the ones that are not a place or type of their own
-  const pool = () => own.filter(b => !('free' in b.dataset) && !b.closest('.ms-g[hidden]'));
-  const say = p => text ? text(p) : p.map(b => b.value).join(', ');
-  it.all = on => { pool().forEach(b => { b.checked = on; }); it.sync(); };
+  const it = { boxes: own, any, onpick: null };
+  // "Any" is a choice of its own: it does not tick the others, and ticking one of the others takes it off
   it.sync = () => {
-    const picked = own.filter(b => b.checked), can = pool(), rest = picked.filter(b => !can.includes(b)).map(b => '; ' + b.value).join('');
-    if (any) { any.closest('label').hidden = can.length < 2; any.checked = can.length > 1 && can.every(b => b.checked); }
-    const every = any && any.checked;
-    out.value = !picked.length ? '' : every ? 'Any (' + say(can) + ')' + rest : say(picked);
-    txt.textContent = !picked.length ? 'Select one or more' : every ? 'Any (' + (any.dataset.any || 'all projects') + ')' + rest : out.value;
+    if (any) { any.closest('label').hidden = own.filter(b => !('free' in b.dataset) && !b.closest('.ms-g[hidden]')).length < 2; if (any.closest('label').hidden) any.checked = false; }
+    const picked = own.filter(b => b.checked);
+    out.value = any && any.checked ? 'Any (' + (any.dataset.any || 'all projects') + ')' : text ? text(picked) : picked.map(b => b.value).join(', ');
+    txt.textContent = out.value || 'Select one or more';
     btn.title = out.value;
-    btn.classList.toggle('placeholder', !picked.length);
-    if (it.onchange) it.onchange(picked.map(b => b.value));
+    btn.classList.toggle('placeholder', !out.value);
   };
   const open = on => { list.hidden = !on; ms.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
   btn.addEventListener('click', () => open(list.hidden));
-  boxes.forEach(b => b.addEventListener('change', () => { if (b !== any) return it.sync(); const on = any.checked; it.all(on); if (it.onany) it.onany(on); }));
+  boxes.forEach(b => b.addEventListener('change', () => {
+    if (any && b.checked) { if (b === any) own.forEach(x => { x.checked = false; }); else any.checked = false; }
+    it.sync(); if (it.onpick) it.onpick();
+  }));
+  if (ms.closest('form')) ms.closest('form').addEventListener('reset', () => setTimeout(() => { it.sync(); if (it.onpick) it.onpick(); }));
   document.addEventListener('click', e => { if (!ms.contains(e.target)) open(false); });
   ms.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { open(false); btn.focus(); } });
   // close when keyboard focus moves to another field (a mouse click on an option has no relatedTarget, so it stays open)
@@ -2029,7 +2028,9 @@ function multiPick(id, text){
   return it;
 }
 multiPick('lo-type');
-/* the locations follow the chosen interest; "Any" (or nothing chosen yet) shows all of them */
+/* Interest and Preferred Location are linked both ways:
+   - a type chosen in Interest shows only its locations;
+   - with "Any" or nothing in Interest, every location shows, and ticking one ticks its type in Interest */
 const groupOf = b => b.closest('.ms-g').dataset.g;
 const pickLocation = multiPick('inv-location', picked => {
   const groups = [...new Set(picked.map(groupOf))];
@@ -2037,18 +2038,29 @@ const pickLocation = multiPick('inv-location', picked => {
 });
 const pickInterest = multiPick('inv-interest');
 const LOCATIONS_FOR = { 'Apartment': 'Apartments', 'Villa': 'Villas', 'Villa Plots': 'Villas', 'Farm Land': 'Farmland' };
-pickInterest.onchange = picked => {
-  const want = picked.map(v => LOCATIONS_FOR[v]);
+const TYPE_OF = { Apartments: 'Apartment', Villas: 'Villa', Farmland: 'Farm Land' };
+let linked = true, startAny = false;                  // linked: Interest follows the ticked locations; startAny: it goes back to "Any" when they are unticked
+pickInterest.onpick = () => {
+  const want = pickInterest.boxes.filter(b => b.checked).map(b => LOCATIONS_FOR[b.value]);
+  linked = !want.length; startAny = pickInterest.any.checked;
   document.querySelectorAll('#inv-location-ms .ms-g[data-g]').forEach(g => {
-    g.hidden = !!(g.dataset.g && want.length && !want.includes(g.dataset.g));
-    if (g.hidden) g.querySelectorAll('input').forEach(b => { b.checked = false; });
+    if (!g.dataset.g) return;
+    g.hidden = !linked && !want.includes(g.dataset.g);
+    if (linked || g.hidden) g.querySelectorAll('input').forEach(b => { b.checked = false; });
   });
   pickLocation.sync();
 };
-pickInterest.onany = on => pickLocation.all(on);      // every type of project: every location too; single ones can still be unticked
+pickLocation.onpick = () => {
+  if (!linked) return;
+  const types = new Set(pickLocation.boxes.filter(b => b.checked).map(b => TYPE_OF[groupOf(b)]).filter(Boolean));
+  pickInterest.boxes.forEach(b => { b.checked = types.has(b.value); });
+  pickInterest.any.checked = startAny && !types.size;
+  pickInterest.sync();
+};
 /* a project button ("Register for Brochure") chooses the interest and, when nothing is chosen yet, its location */
 function chooseInterest(v){
-  pickInterest.boxes.forEach(b => { b.checked = b.value === v; }); pickInterest.sync();
+  pickInterest.any.checked = false;
+  pickInterest.boxes.forEach(b => { b.checked = b.value === v; }); pickInterest.sync(); pickInterest.onpick();
   if (v === 'Farm Land' && !pickLocation.boxes.some(b => b.checked)) { pickLocation.boxes.find(b => b.value === 'Chikkaballapur').checked = true; pickLocation.sync(); }
 }
 
