@@ -1,6 +1,6 @@
 /* POST /api/submit — saves an investor, landowner or quick "I'm Interested" enquiry from the website. */
-import { send, onlyMethods, jsonBody, clean, sleep, withErrors } from './_lib/common.js';
-import { db, T_ENQUIRIES, DATA_ENV } from './_lib/db.js';
+import { send, onlyMethods, jsonBody, clean, sleep, withErrors, isUuid } from './_lib/common.js';
+import { db, T_ENQUIRIES, T_UPCOMING, DATA_ENV } from './_lib/db.js';
 import { notifyAdmins } from './_lib/push.js';
 import { resolveMx } from 'node:dns/promises';
 import '../assets/validate.js';            // the same field rules the page uses
@@ -21,6 +21,8 @@ const FIELDS = {
   interested: { required: ['name', 'mobile'], optional: ['interest', 'location'] }
 };
 const INTERESTED_PROJECTS = { 'Ajna – Chikkaballapur': 'Farm Land', 'Upcoming Villa Project': 'Villa' };
+// projects added in admin (Upcoming projects) are sent by their id; the enquiry keeps the name and the same words as the Interest box
+const INTEREST_OF = { Farmland: 'Farm Land', Villas: 'Villa', Apartments: 'Apartment', 'Villa plots': 'Villa Plots' };
 
 const REFERRED_BY = ['Friend', 'Existing Investor', 'Others'];
 
@@ -48,8 +50,14 @@ export default withErrors(async function handler(req, res) {
   if (wrong) return send(res, 400, { error: checks[wrong], field: wrong });
   row.name = V.tidy(row.name); row.mobile = V.indian(row.mobile);
   if (type === 'interested') {
-    row.location = INTERESTED_PROJECTS[row.location] ? row.location : 'Ajna – Chikkaballapur';
-    row.interest = INTERESTED_PROJECTS[row.location];
+    if (isUuid(row.location)) {
+      const [p] = await db('GET', `${T_UPCOMING}?select=name,kind&id=eq.${row.location}&env=eq.${DATA_ENV}`);
+      if (!p) return send(res, 400, { error: 'This project is no longer on our list. Please refresh the page.' });
+      row.location = p.name; row.interest = INTEREST_OF[p.kind] || p.kind;
+    } else {
+      row.location = INTERESTED_PROJECTS[row.location] ? row.location : 'Ajna – Chikkaballapur';
+      row.interest = INTERESTED_PROJECTS[row.location];
+    }
   }
   if (b.consent !== true) return send(res, 400, { error: 'Consent is required' });
 

@@ -1463,6 +1463,9 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;height:auto}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
   .nw-prev small{font-size:.8rem;color:var(--muted)}.nw-prev b{font-weight:500;font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere}.nw-prev p{font-size:.88rem;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-height:190px;overflow:hidden}.nw-go{color:#7d5a30;font-weight:500;font-size:.88rem}
   @media(max-width:560px){.nw{grid-template-columns:1fr}.nw > img{width:100%;height:170px}.nw-no{display:none}.nw-q{width:100%}}
+  .nw-prev .uc-pic{position:relative;display:block;padding:0;aspect-ratio:3/2;background:#efe6d4;overflow:hidden}.nw-prev .uc-pic img{width:100%;height:100%}.uc-pic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#7a6a50;font-size:.9rem}
+  .uc-pic span{position:absolute;left:10px;top:10px;font-size:.74rem;font-weight:500;color:#fff;background:rgba(27,23,18,.7);padding:4px 10px;border-radius:999px}
+  .nw .acts{flex-wrap:wrap}.nw .acts a.mini{text-decoration:none}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
   .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
 </style>
@@ -1553,6 +1556,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
       <button type="button" data-sec="projects"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>All projects<span class="cnt" id="cntProj"></span></button>
       <button type="button" data-sec="updates"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Project updates</button>
       <button type="button" data-sec="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg>News</button>
+      <button type="button" data-sec="upcoming"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20v-8l6-4 6 4v8"/><path d="M9.500 20v-4h3v4"/><path d="M19 3v5M16.500 5.500h5"/></svg>Upcoming projects</button>
 
       <div class="side-k">Investors</div>
       <button type="button" data-sec="investors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>All investors<span class="cnt" id="cntInv"></span></button>
@@ -2359,6 +2363,55 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
       </div>
     </section>
 
+    <section id="secUpcoming" hidden>
+      <div class="add-page is-modal" id="ucPage" hidden>
+        <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="ucTitleH">
+        <div class="add-modal-head">
+          <span class="md-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20v-8l6-4 6 4v8"/><path d="M9.500 20v-4h3v4"/><path d="M19 3v5M16.500 5.500h5"/></svg></span>
+          <div class="md-tt"><h2 id="ucTitleH">Add upcoming project</h2><p>Everyone who opens the website can see it.</p></div>
+          <button type="button" class="md-x" id="ucClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="add-modal-body">
+        <div class="notice err" data-md-notice hidden role="alert"></div>
+        <div class="add-grid">
+        <form class="add-form" id="ucForm" novalidate autocomplete="off">
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">1</span><div><h3>Picture</h3><p>A wide picture looks best. Use a picture you made or have permission to use.</p></div></header>
+            <div class="fields">
+              <div class="field full"><label>Picture *</label><input type="file" id="uc-photo" accept="image/jpeg,image/png,image/webp" hidden><div class="upp-row" id="ucPhoto"></div><button type="button" class="mini solid" id="ucPick" style="align-self:flex-start">Choose picture</button></div>
+            </div>
+            <p class="nw-who-h" style="margin:18px 0 10px">What is in the picture?</p>
+            <div class="chk-group" id="ucLook" role="radiogroup" aria-label="What is in the picture">
+              <label><input type="radio" name="ucLook" value="photo" checked> Only a picture (the website adds the name)</label>
+              <label><input type="radio" name="ucLook" value="poster"> A poster (the name is already in it)</label>
+            </div>
+            <div class="chk-group" style="margin-top:10px"><label><input type="checkbox" id="uc-imp" checked> Write "Artistic impression" (untick for a real photo)</label></div>
+          </section>
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">2</span><div><h3>The project</h3><p>This is what people read on the website.</p></div></header>
+            <div class="fields">
+              <div class="field full"><label for="uc-name">Project name *</label><input id="uc-name" maxlength="120" placeholder="Name of the project"></div>
+              <div class="field"><label for="uc-kind">Type *</label><select id="uc-kind"><option value="">Select…</option><option>Apartments</option><option>Villas</option><option>Villa plots</option><option>Farmland</option><option>Commercial</option><option>Land</option></select></div>
+              <div class="field"><label for="uc-loc">Location *</label><input id="uc-loc" maxlength="120" placeholder="e.g. Devanahalli, Bengaluru"></div>
+              <div class="field full"><label for="uc-sum">Short text *</label><textarea id="uc-sum" rows="3" maxlength="300" placeholder="One or two lines about the project."></textarea></div>
+              <div class="field full"><label for="uc-about">Full details</label><textarea id="uc-about" rows="6" maxlength="4000" placeholder="Shown when someone clicks View details. Leave it empty to show the short text there."></textarea></div>
+            </div>
+          </section>
+          <section class="add-sec">
+            <header class="add-sec-h"><span class="num">3</span><div><h3>Show it</h3><p>Untick to save it now and show it later.</p></div></header>
+            <div class="chk-group"><label><input type="checkbox" id="uc-shown" checked> Show it on the website and in the investor portal</label></div>
+          </section>
+          <div class="add-actions"><button class="btn btn-solid" type="submit" id="ucSave">Add project</button><button class="btn btn-line btn-sm" type="button" id="ucCancel">Cancel</button></div>
+        </form>
+        <aside class="add-side"><div class="nw-prev-h">How it looks in the pop-up</div><div class="nw-prev" id="ucPrev"></div></aside>
+        </div>
+        </div>
+        </div>
+      </div>
+      <div class="notice err" id="ucNotice" hidden role="alert"></div>
+      <div class="panel"><div id="ucList" class="upd-list"><div class="loading">Loading…</div></div></div>
+    </section>
+
     <section id="secSupport" hidden>
       <div class="notice err" id="tkNotice" hidden role="alert"></div>
       <div class="panel">
@@ -2525,6 +2578,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
 <footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
 
 <script src="/assets/validate.js"></script>
+<script src="/assets/upcoming.js?v=1"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -3157,6 +3211,7 @@ const SECTIONS = {
   'payments':     { el: $('secPayments'),    kicker: 'Investors', title: 'Investor <em>payments.</em>', sub: 'Record each payment against a survey number and investor. Investors see their own payments in their portal.', action: ['+ Add payment', 'new-payment'], load: () => loadPayments() },
   'updates':      { el: $('secUpdates'),     kicker: 'Projects',  title: 'Project <em>updates.</em>', sub: 'Tell the investors of a project what is happening: progress, milestones, delays, site photos and videos.', action: ['+ Add update', 'new-update'], load: () => loadUpdates() },
   'news':         { el: $('secNews'),        kicker: 'Projects',  title: 'News for <em>investors.</em>', sub: 'Share news with all investors, or only with the investors of a project.', action: ['+ Add news', 'new-news'], load: () => loadNews() },
+  'upcoming':     { el: $('secUpcoming'),    kicker: 'Projects',  title: 'Upcoming <em>projects.</em>', sub: 'Shown in the home page pop-up, under Opportunities on the home page, and in the investor portal.', action: ['+ Add upcoming project', 'new-upcoming'], load: () => loadUpcoming() },
   'support':      { el: $('secSupport'),     kicker: 'Investors', title: 'Investor <em>queries.</em>', sub: 'Questions investors raise in their portal. Reply here; they see your answer and its status in their portal.', load: () => loadSupport() },
   'requests':     { el: $('secRequests'),    kicker: 'Investors', title: 'Download <em>requests.</em>', sub: 'Investors can view their documents. To download one they ask here, and it downloads only after you approve.', load: () => loadRequests() }
 };
@@ -3637,6 +3692,7 @@ $('headAction').addEventListener('click', () => {
   else if (go === 'new-payment') openPayForm();
   else if (go === 'new-update') openUpdate();
   else if (go === 'new-news') openNews();
+  else if (go === 'new-upcoming') openUpcoming();
   else openSection(go);
 });
 
@@ -6005,6 +6061,85 @@ $('nwList').addEventListener('click', async e => {
   const r = await api('/api/admin/news?id=' + encodeURIComponent(x.id), { method: 'DELETE' });
   if (!guard(r)) return; if (!r.ok) return flash(r.data.error || 'Could not delete.', 'err');
   nwItems = nwItems.filter(y => y !== x); renderNews();
+});
+
+/* ---------- upcoming projects: the pop-up and Opportunities on the home page, and the investor portal ---------- */
+const SETUP_024 = 'Upcoming projects are not set up in the database yet. Run supabase/migrations/024_sripadhainfrawish_upcoming.sql in the Supabase SQL Editor. Until then they cannot be saved.';
+const UC_FIXED = { ajna: '/assets/img/ajna-1000.webp', villa: '/assets/img/villa-720.webp' };
+let ucItems = [], ucEdit = null, ucPic = [];
+const ucLink = x => '/upcoming?project=' + encodeURIComponent(x.slug || x.id);
+async function loadUpcoming(){
+  $('ucList').innerHTML = '<div class="loading">Loading…</div>'; note($('ucNotice'), '');
+  const r = await api('/api/admin/upcoming');
+  if (!guard(r)) return;
+  if (!r.ok) { $('ucList').innerHTML = ''; return note($('ucNotice'), r.data.error || 'Could not load the upcoming projects.', 'err'); }
+  if (r.data.setupNeeded) note($('ucNotice'), SETUP_024, 'err');
+  ucItems = r.data.items || []; renderUpcoming();
+}
+function renderUpcoming(){
+  $('ucList').innerHTML = ucItems.length ? ucItems.map(x => `<article class="nw">
+      <img src="${esc(UC_FIXED[x.slug] || x.photoUrl || '')}" alt="" loading="lazy">
+      <div><div class="upd-h"><span class="st ${x.shown ? 'tk-resolved' : 'tk-open'}">${x.shown ? 'On the website' : 'Hidden'}</span><span class="upd-k">${esc(x.kind)}</span><span class="sub2">${esc(x.location)}</span></div>
+      <h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p>
+      ${x.slug ? '<span class="sub2">Part of the website design. You can show or hide it here.</span>' : ''}
+      <div class="acts">${x.slug ? '' : `<button type="button" class="mini" data-uced="${esc(x.id)}">Edit</button>`}<button type="button" class="mini${x.shown ? '' : ' good'}" data-ucshow="${esc(x.id)}">${x.shown ? 'Hide' : 'Show on website'}</button>${x.shown ? `<a class="mini" href="${esc(ucLink(x))}" target="_blank" rel="noopener">View page</a>` : ''}${x.slug ? '' : `<button type="button" class="mini danger" data-ucdel="${esc(x.id)}">Delete</button>`}</div></div>
+    </article>`).join('') : '<div class="empty">No upcoming projects yet.<br>Click <b>+ Add upcoming project</b> at the top right.</div>';
+}
+const ucPoster = () => document.querySelector('#ucLook input:checked').value === 'poster';
+function ucPreview(){
+  const name = $('uc-name').value.trim(), p = { photo: ucPic[0]?.url || '', name, poster: ucPoster(), impression: $('uc-imp').checked };
+  $('ucPrev').innerHTML = `<div class="uc-pic">${p.photo ? SIWUp.pic(p) : '<em>Your picture</em>'}<span>${esc($('uc-kind').value || 'Type')}</span></div><div><b>${esc(name || 'Name of the project')}</b><small>${esc($('uc-loc').value.trim() || 'Location')}</small><p>${esc($('uc-sum').value.trim() || 'Short text')}</p></div>`;
+}
+$('ucForm').addEventListener('input', ucPreview); $('ucForm').addEventListener('change', ucPreview);
+function ucPhotoShow(){ photoRow($('ucPhoto'), ucPic); $('ucPick').textContent = ucPic.length ? 'Change picture' : 'Choose picture'; ucPreview(); }
+function openUpcoming(x){
+  ucEdit = x || null; ucPic = x ? [{ path: x.photo, url: x.photoUrl }] : [];
+  $('ucForm').reset();
+  $('ucTitleH').textContent = x ? 'Edit upcoming project' : 'Add upcoming project'; $('ucSave').textContent = x ? 'Save changes' : 'Add project';
+  if (x) { $('uc-name').value = x.name; $('uc-kind').value = x.kind; $('uc-loc').value = x.location; $('uc-sum').value = x.summary; $('uc-about').value = x.about; $('uc-imp').checked = x.impression; $('uc-shown').checked = x.shown;
+    document.querySelector(`#ucLook input[value="${x.poster ? 'poster' : 'photo'}"]`).checked = true; }
+  ucPhotoShow(); $('ucPage').hidden = false; modalState($('ucPage'), true);
+}
+function closeUpcoming(){ if ($('ucPage').hidden) return; $('ucPage').hidden = true; modalState($('ucPage'), false); ucPic.forEach(p => p.blob && URL.revokeObjectURL(p.url)); ucPic = []; }
+function tryCloseUpcoming(){ if (!ucEdit && ($('uc-name').value.trim() || $('uc-sum').value.trim() || ucPic.length) && !confirm('Close without adding this project?')) return; closeUpcoming(); }
+$('ucClose').addEventListener('click', tryCloseUpcoming); $('ucCancel').addEventListener('click', tryCloseUpcoming);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ucPage').hidden) tryCloseUpcoming(); });
+$('ucPick').addEventListener('click', () => $('uc-photo').click());
+$('uc-photo').addEventListener('change', async () => {                     // one picture: a new one takes the place of the old
+  const got = []; await pickPhotos($('uc-photo'), got, 1, 1800); if (!got.length) return;
+  ucPic.forEach(p => p.blob && URL.revokeObjectURL(p.url)); ucPic = got; ucPhotoShow();
+});
+$('ucPhoto').addEventListener('click', e => { if (!e.target.closest('[data-uphoto]')) return; ucPic = []; ucPhotoShow(); });
+$('ucForm').addEventListener('submit', async e => {
+  e.preventDefault(); modalClear();
+  const body = { name: $('uc-name').value, kind: $('uc-kind').value, location: $('uc-loc').value, summary: $('uc-sum').value, about: $('uc-about').value, poster: ucPoster(), impression: $('uc-imp').checked, shown: $('uc-shown').checked };
+  const stop = (id, msg) => { if (id) $(id).focus(); flash(msg, 'err'); };
+  if (!ucPic.length) return stop('ucPick', 'Choose a picture of the project.');
+  if (SIWCheck.words(body.name)) return stop('uc-name', 'Enter the project name in words.');
+  if (!body.kind) return stop('uc-kind', 'Choose the type of project.');
+  if (SIWCheck.words(body.location)) return stop('uc-loc', 'Enter the location in words, for example Devanahalli, Bengaluru.');
+  if (SIWCheck.words(body.summary)) return stop('uc-sum', 'Write one or two lines about the project.');
+  const btn = $('ucSave'), was = btn.textContent; btn.disabled = true;
+  try {
+    if (!(await sendPhotos('/api/admin/upcoming', ucPic, btn))) return;
+    btn.textContent = 'Saving…'; body.photo = ucPic[0].path;
+    const r = await api('/api/admin/upcoming' + (ucEdit ? '?id=' + encodeURIComponent(ucEdit.id) : ''), { method: ucEdit ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    if (!guard(r)) return; if (!r.ok) throw new Error(r.data.error || 'Could not save the project.');
+    closeUpcoming(); await loadUpcoming();
+    flash(body.shown ? 'Saved. The website shows it in about two minutes.' : 'Saved, but hidden. Click "Show on website" when you are ready.');
+  } catch (err) { flash(err.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = was; }
+});
+$('ucList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-uced],[data-ucshow],[data-ucdel]'); if (!b) return;
+  const x = ucItems.find(y => y.id === (b.dataset.uced || b.dataset.ucshow || b.dataset.ucdel)); if (!x) return;
+  if (b.dataset.uced) return openUpcoming(x);
+  if (b.dataset.ucdel && !confirm(`Delete "${x.name}"? It is removed from the website and the investor portal. This cannot be undone. To take it off only for now, click Hide instead.`)) return;
+  b.disabled = true;
+  const r = await api('/api/admin/upcoming?id=' + encodeURIComponent(x.id), b.dataset.ucdel ? { method: 'DELETE' } : { method: 'PATCH', body: JSON.stringify({ shown: !x.shown }) });
+  if (!guard(r)) return; if (!r.ok) { b.disabled = false; return flash(r.data.error || 'Could not save.', 'err'); }
+  if (b.dataset.ucdel) ucItems = ucItems.filter(y => y !== x); else x.shown = !x.shown;
+  renderUpcoming(); flash(b.dataset.ucdel ? 'Deleted.' : x.shown ? 'The website shows it in about two minutes.' : 'Hidden. It leaves the website in about two minutes.');
 });
 
 /* opened again with the Back button: load it fresh, so nothing from before a sign-out is shown */

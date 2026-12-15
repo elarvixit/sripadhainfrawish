@@ -607,6 +607,42 @@
     .opp-slide-villa .opp-poster>.btn{padding:13px 24px;font-size:.7rem;letter-spacing:.14em;width:auto;min-height:0;white-space:nowrap}
   }
   @media(max-width:760px) and (prefers-reduced-motion:reduce){ .opp-track{transition:none} }
+  .opp-nav[hidden],.opp-dots[hidden],.up-dots[hidden]{display:none}
+  /* slides of projects added in admin: the same box, feathered edges and colours as the two designed ones */
+  .opp-slide-new{align-self:stretch}
+  .opp-new{position:relative;width:100%;max-width:1120px;min-height:760px;display:flex;flex-direction:column;align-items:center}
+  .opp-new-art{position:absolute;inset:0;overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);mask-composite:intersect}
+  .opp-new-art .up-fill{position:absolute;inset:0;width:100%;height:100%}
+  .opp-new.photo .opp-new-art::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 50% at 50% 35%,rgba(253,246,236,.95) 0%,rgba(253,246,236,.9) 52%,rgba(253,246,236,.45) 78%,rgba(253,246,236,0) 100%)}
+  .opp-new-txt{position:relative;z-index:1;max-width:640px;padding:104px 24px 0;text-align:center}
+  .opp-new .opp-tag{color:#8c5630;margin-bottom:18px;line-height:1.7}
+  .opp-new h3{font-size:clamp(2rem,3.8vw,3.1rem);line-height:1.12;margin-bottom:18px;color:#4a3324;overflow-wrap:anywhere;text-wrap:balance}
+  .opp-new p{color:#6b4a36;font-size:1.04rem;line-height:1.75;overflow-wrap:anywhere}
+  .opp-new-ctas{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:28px}
+  .opp-new-ctas .btn{padding:18px 34px;justify-content:center;border:0;background:linear-gradient(180deg,#96613a,#7a4723);color:#fff;box-shadow:0 16px 30px -16px rgba(110,60,25,.75)}
+  .opp-new-ctas .btn:hover{background:linear-gradient(180deg,#85522e,#6a3c1b)}
+  .opp-new-ctas .btn-interest{background:linear-gradient(180deg,#2b4f86,#1b3460);font-family:inherit;line-height:inherit;cursor:pointer}
+  .opp-new-ctas .btn-interest:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
+  .opp-new.poster .opp-new-art{position:relative;inset:auto;width:100%;flex:1 1 660px}
+  .opp-new.poster .opp-new-ctas{margin-top:20px}
+  .opp-new .opp-caption{background:rgba(253,246,236,.86);padding:5px 12px;border-radius:999px}
+  .opp-new.poster .opp-caption{position:static;margin-top:14px;padding:0;background:none}
+  @media(max-width:760px){
+    .opp-slide-new{align-self:flex-start}
+    .opp-new{min-height:0}
+    .opp-new.photo{background:linear-gradient(180deg,transparent 0,#f4e6d5 7%,#f4e6d5 93%,transparent 100%)}
+    .opp-new.photo .opp-new-art{order:3;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;margin-top:22px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 94%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+    .opp-new.photo .opp-new-art::after{display:none}
+    .opp-new-txt{padding:54px 22px 0}
+    .opp-new .opp-tag{letter-spacing:.2em}
+    .opp-new p{font-size:.95rem}
+    .opp-new-ctas{width:min(340px,calc(100% - 96px));gap:10px;margin-top:22px}
+    .opp-new-ctas .btn{width:100%;max-width:none;padding:15px 8px;letter-spacing:.1em}
+    .opp-new.poster .opp-new-art{flex:none;aspect-ratio:4/3}
+    .opp-new.photo .opp-caption{right:auto;left:16px;bottom:26px}
+  }
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
   .opp-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1238,7 +1274,7 @@
     <!-- opportunities carousel: slides move on their own every few seconds (paused on hover/touch); arrows and dots too -->
     <div class="opp-carousel reveal" data-delay="3" aria-roledescription="carousel" aria-label="Current opportunities">
     <div class="opp-track" id="oppTrack">
-    <div class="opp-slide" aria-roledescription="slide" aria-label="1 of 2: Ajna farmland">
+    <div class="opp-slide" data-fixed="ajna" aria-roledescription="slide" aria-label="Ajna farmland">
     <div class="opp-empty opp-feature">
       <div class="opp-panel">
         <div class="opp-tag">Ajna · Upcoming in Chikkaballapur</div>
@@ -1260,7 +1296,7 @@
       <span class="opp-caption">Artistic impression</span>
     </div>
     </div>
-    <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
+    <div class="opp-slide opp-slide-villa" data-fixed="villa" aria-roledescription="slide" aria-label="Upcoming villa project">
       <figure class="opp-poster">
         <div class="villa-art">
           <img src="/assets/img/villa.webp" srcset="/assets/img/villa-720.webp 720w, /assets/img/villa.webp 1199w" sizes="(max-width:760px) 92vw, 1100px" width="1199" height="957" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
@@ -1594,7 +1630,7 @@
     </div>
     <div class="up-grid">
      <div class="up-track" id="upTrack">
-      <div class="up-card">
+      <div class="up-card" data-fixed="ajna" data-name="Ajna farmland">
         <div class="up-pic ajna"><img src="/assets/img/ajna-1000.webp" width="1000" height="513" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression."><span class="up-tag">Farmland</span></div>
         <div class="up-txt">
           <h4>Ajna, farmland reimagined for well-being</h4>
@@ -1604,7 +1640,7 @@
           <a class="btn btn-line" href="/upcoming?project=ajna">View details</a>
         </div>
       </div>
-      <div class="up-card">
+      <div class="up-card" data-fixed="villa" data-name="Villa project">
         <div class="up-pic"><img src="/assets/img/villa-720.webp" width="720" height="575" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."><span class="up-tag">Villas</span></div>
         <div class="up-txt">
           <h4>Upcoming villa project</h4>
@@ -1616,7 +1652,7 @@
       </div>
      </div>
     </div>
-    <div class="up-dots" id="upDots"><button type="button" class="on" aria-label="Ajna farmland"></button><button type="button" aria-label="Villa project"></button></div>
+    <div class="up-dots" id="upDots"></div>
     <div class="up-foot"><a href="#opportunities" id="upExplore">See all opportunities →</a></div>
   </div>
 </div>
@@ -1660,6 +1696,7 @@
 </div>
 
 <script src="/assets/validate.js"></script>
+<script src="/assets/upcoming.js?v=1"></script>
 <script>
 /* ---------- header scroll + scroll progress + hero parallax + scroll-spy ---------- */
 const header = document.getElementById('header');
@@ -1939,18 +1976,31 @@ document.querySelectorAll('.faq-item').forEach(item => {
   place(); img.addEventListener('load', place);
   addEventListener('resize', place, { passive: true });
 })();
+/* ---------- upcoming projects added in admin: one slide and one pop-up card each, after the two designed ones ---------- */
+const upcomingReady = SIWUp.ready.then(({ items, hidden }) => {
+  const e = SIWUp.esc, ask = (p, cls) => `<button type="button" class="btn ${cls}" data-im-project="${e(p.id)}" data-im-kicker="${e(p.kind + ' · ' + p.location)}" data-im-name="${e(p.name)}">I'm Interested <span class="ar">→</span></button>`;
+  hidden.forEach(s => document.querySelectorAll('[data-fixed="' + (s === 'ajna' ? 'ajna' : 'villa') + '"]').forEach(x => x.remove()));
+  document.getElementById('oppTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="opp-slide opp-slide-new" aria-roledescription="slide" aria-label="${e(p.name)}"><div class="opp-new ${p.poster ? 'poster' : 'photo'}">
+    <div class="opp-new-art">${SIWUp.pic(p, true)}</div>
+    ${p.poster ? '' : `<div class="opp-new-txt"><div class="opp-tag">${e(p.kind)} · ${e(p.location)}</div><h3>${e(p.name)}</h3><p>${e(p.summary)}</p></div>`}
+    <div class="opp-new-ctas">${ask(p, 'btn-interest')}<a class="btn" href="/upcoming?project=${e(p.id)}">View details <span class="ar">→</span></a></div>
+    ${p.impression ? '<span class="opp-caption">Artistic impression</span>' : ''}</div></div>`).join(''));
+  document.getElementById('upTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="up-card" data-name="${e(p.name)}"><div class="up-pic">${SIWUp.pic(p)}<span class="up-tag">${e(p.kind)}</span></div>
+    <div class="up-txt"><h4>${e(p.name)}</h4><div class="up-loc">${e(p.location)}</div><p>${e(p.summary)}</p>${ask(p, 'btn-solid')}<a class="btn btn-line" href="/upcoming?project=${e(p.id)}">View details</a></div></div>`).join(''));
+});
 /* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; it pauses while the mouse is over it; a click or swipe restarts the count ---------- */
 (() => {
   const track = document.getElementById('oppTrack'); if (!track) return;
-  const slides = [...track.children], dots = document.getElementById('oppDots');
+  let slides = [...track.children]; const dots = document.getElementById('oppDots');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, timer = null, hold = false, hover = false, seen = false;
-  dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join('');
+  const drawDots = () => { dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Show opportunity ${i + 1}"></button>`).join(''); track.parentElement.querySelectorAll('.opp-nav').forEach(b => { b.hidden = slides.length < 2; }); dots.hidden = slides.length < 2; };
+  drawDots();
   // phones: the box is as tall as the slide on show, so a short slide leaves no empty space above and below it
   const phone = matchMedia('(max-width:760px)');
-  const fit = () => { track.style.height = phone.matches && slides[cur].offsetHeight ? slides[cur].offsetHeight + 'px' : ''; };
+  const fit = () => { track.style.height = phone.matches && slides[cur]?.offsetHeight ? slides[cur].offsetHeight + 'px' : ''; };
   const mark = () => { [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false')); fit(); };
-  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
+  const go = i => { if (!slides.length) return; cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
   const stop = () => { clearInterval(timer); timer = null; };
   const start = () => { stop(); if (!hold && !hover && seen && !document.hidden) timer = setInterval(() => {
     // phones: once the content under the slides is on screen, stay put, so a change of height cannot move what is being read
@@ -1971,8 +2021,15 @@ document.querySelectorAll('.faq-item').forEach(item => {
   document.addEventListener('visibilitychange', start);
   new IntersectionObserver(es => { seen = es[0].isIntersecting; start(); }, { threshold: .1 }).observe(box);
   addEventListener('resize', fit, { passive: true }); addEventListener('load', fit);
-  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); slides.forEach(sl => ro.observe(sl)); }
+  const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+  if (ro) slides.forEach(sl => ro.observe(sl));
   mark();
+  upcomingReady.then(() => {
+    const on = slides[cur]; slides = [...track.children]; cur = Math.max(0, slides.indexOf(on));
+    if (ro) slides.forEach(sl => ro.observe(sl));
+    drawDots(); mark(); if (slides.length) track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: 'instant' });
+    if (!slides.length) track.outerHTML = '<p class="lede" style="margin:0 auto;text-align:center">New opportunities will be shown here soon.</p>';
+  });
 })();
 document.querySelectorAll('a[data-interest]').forEach(a => {
   a.addEventListener('click', e => {
@@ -2221,20 +2278,22 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
 
 /* ---------- "I'm Interested" (Ajna): name + phone, saved as an 'interested' enquiry ---------- */
 (() => {
-  const modal = document.getElementById('interestModal'), btns = document.querySelectorAll('[data-im-project]');
-  if (!modal || !btns.length) return;
+  const modal = document.getElementById('interestModal');
+  if (!modal) return;
   let project = 'Ajna – Chikkaballapur';
   const form = document.getElementById('interestForm'), err = form.querySelector('.form-err');
   const name = document.getElementById('im-name'), mobile = document.getElementById('im-mobile'), consent = form.querySelector('.consent input');
   const fields = FV.form({ 'im-name': v => FV.name(v, 'your name'), 'im-mobile': FV.mobile });
-  btns.forEach(btn => btn.addEventListener('click', () => {
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-im-project]'); if (!btn) return;
+    const from = btn.closest('.modal-backdrop.open'); if (from) closeModal(from);      // asked from the upcoming projects pop-up
     project = btn.dataset.imProject;
     document.getElementById('imKicker').textContent = btn.dataset.imKicker;
     modal.querySelectorAll('.im-name').forEach(el => { el.textContent = btn.dataset.imName; });
     modal.classList.remove('done'); err.hidden = true; fields.clear();
     openModal(modal);
     setTimeout(() => name.focus(), 60);
-  }));
+  });
   mobile.addEventListener('input', () => {
     let d = mobile.value.replace(/\D/g, '');
     if (d.length > 10) d = d.replace(/^(91|0)/, '');
@@ -2288,21 +2347,30 @@ addEventListener('keydown', e => {
   // each card's I'm Interested opens that project's interest form
   up.querySelectorAll('[data-up-go]').forEach(b => b.addEventListener('click', () => { closeModal(up); const t = document.querySelector(b.dataset.upGo); if (t) t.click(); }));
   document.getElementById('upExplore').addEventListener('click', goOpps);
-  // the two projects slide sideways every 2 seconds (they wait while the mouse is on the pop-up)
-  const track = document.getElementById('upTrack'), dots = [...document.querySelectorAll('#upDots button')];
+  // the projects slide sideways every 2 seconds (they wait while the mouse is on the pop-up)
+  const track = document.getElementById('upTrack'), dotBox = document.getElementById('upDots');
+  let dots = [];
+  const drawDots = () => {
+    const cards = [...track.children];
+    dotBox.innerHTML = cards.map(() => '<button type="button"></button>').join(''); dots = [...dotBox.children];
+    dots.forEach((d, k) => { d.setAttribute('aria-label', cards[k].dataset.name); d.addEventListener('click', () => show(k)); }); dotBox.hidden = dots.length < 2;
+    bar.style.animationDuration = Math.max(5, dots.length * 2 + 1) + 's';              // time to see every project once
+    if (dots.length) show(Math.min(slide, dots.length - 1));
+  };
+  const bar = document.getElementById('upTimerBar');
   let slide = 0, slider = null;
   const show = i => { slide = (i + dots.length) % dots.length; track.style.transform = 'translateX(' + (-100 * slide) + '%)'; dots.forEach((d, k) => d.classList.toggle('on', k === slide)); };
-  dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
   const startSlides = () => { clearInterval(slider); show(0); slider = setInterval(() => { if (!up.querySelector('.up-modal:hover')) show(slide + 1); }, 2000); };
   new MutationObserver(() => { if (!up.classList.contains('open')) clearInterval(slider); }).observe(up, { attributes: true, attributeFilter: ['class'] });
-  // closes by itself after 5 seconds; the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
-  const bar = document.getElementById('upTimerBar');
+  // closes by itself after 5 seconds (longer when there are more than two projects); the line at the top runs down meanwhile (it waits while the mouse is on the pop-up)
   bar.addEventListener('animationend', () => { if (up.classList.contains('open')) closeModal(up); });
-  setTimeout(() => {
-    if (document.querySelector('.modal-backdrop.open') || location.hash.length > 1) return;   // opened for one section (a link such as /#opportunities): no pop-up over it
+  drawDots(); upcomingReady.then(drawDots);
+  // opens once the list of projects has come, and after 1.5 seconds at the latest
+  Promise.all([new Promise(r => setTimeout(r, 250)), Promise.race([upcomingReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
+    if (!track.children.length || document.querySelector('.modal-backdrop.open') || location.hash.length > 1) return;   // opened for one section (a link such as /#opportunities): no pop-up over it
     openModal(up); startSlides();
     bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
-  }, 250);   // almost straight away when the page opens
+  });
 })();
 
 /* ---------- a signed-in investor goes straight back to the portfolio ---------- */

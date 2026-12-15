@@ -84,8 +84,9 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   .co-list span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.84rem;color:var(--ink)}
   .co-list span i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe3cd;color:#8a5a2e;font-style:normal;font-size:.72rem;font-weight:500;display:flex;align-items:center;justify-content:center}
   .co-more{margin-top:14px}
-  /* upcoming projects (the same two as the home page pop-up) */
+  /* upcoming projects (the same ones as the home page pop-up) */
   .upc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:44px}
+  .upc[hidden],#upcTop[hidden],.q-nav a[hidden]{display:none}
   .upc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
   .upc-pic{position:relative;aspect-ratio:3/2;background:#efe6d4;overflow:hidden}
   .upc-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}   /* the villa picture has the logo and "Coming soon" at the top */
@@ -455,10 +456,10 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
         <button type="button" class="btn btn-line btn-sm nws-more" id="nwsMore" hidden></button>
       </div>
 
-      <!-- the same two upcoming projects as the pop-up on the home page -->
+      <!-- the same upcoming projects as the pop-up on the home page; the ones added in admin follow these two -->
       <div class="section-h" id="upcTop"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
-      <div class="upc">
-        <article class="upc-card">
+      <div class="upc" id="upcList">
+        <article class="upc-card" data-fixed="ajna">
           <div class="upc-pic ajna"><img src="/assets/img/ajna-1000.webp" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression." loading="lazy"><span>Farmland</span></div>
           <div class="upc-in">
             <h3>Ajna, farmland reimagined for well-being</h3>
@@ -467,7 +468,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
             <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=ajna">View details</a></div>
           </div>
         </article>
-        <article class="upc-card">
+        <article class="upc-card" data-fixed="villa">
           <div class="upc-pic"><img src="/assets/img/villa-720.webp" alt="Sripadha Infrawish villa project, coming soon. Artistic impression." loading="lazy"><span>Villas</span></div>
           <div class="upc-in">
             <h3>Upcoming villa project</h3>
@@ -564,6 +565,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
 <footer class="p-footer"><div class="wrap"><p>© <span id="year"></span> Sripadha Infrawish</p><p>Strategic land · Bengaluru</p></div></footer>
 
 <script src="/assets/validate.js"></script>
+<script src="/assets/upcoming.js?v=1"></script>
 <script src="/assets/portal-project.js?v=5"></script>
 <script>
 (() => {
@@ -573,6 +575,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&
 const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); };
 const fmtSize = n => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 const EXT = t => ({ 'application/pdf':'PDF', 'image/jpeg':'JPG', 'image/png':'PNG', 'image/webp':'IMG' }[t] || (/word/.test(t || '') ? 'DOC' : /sheet|excel/.test(t || '') ? 'XLS' : 'FILE'));
+/* upcoming projects added in admin; hidden ones leave */
+SIWUp.ready.then(({ items, hidden }) => {
+  const box = document.getElementById('upcList'), wa = p => 'https://wa.me/917032738985?text=' + encodeURIComponent("Hello Sripadha Infrawish, I'm interested in " + p.name + ', ' + p.location + '. Please share the details.');
+  box.querySelectorAll('[data-fixed]').forEach(c => { if (hidden.includes(c.dataset.fixed)) c.remove(); });
+  box.insertAdjacentHTML('beforeend', items.map(p => `<article class="upc-card"><div class="upc-pic">${SIWUp.pic(p, true)}<span>${esc(p.kind)}</span></div>
+    <div class="upc-in"><h3>${esc(p.name)}</h3><div class="upc-loc">${esc(p.location)}</div><p>${esc(p.summary)}</p>
+    <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="${esc(wa(p))}" target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=${esc(p.id)}">View details</a></div></div></article>`).join(''));
+  if (!box.children.length) [box, document.getElementById('upcTop'), document.querySelector('.q-nav a[href="#upcTop"]')].forEach(x => { if (x) x.hidden = true; });
+});
 const STATUS = { upcoming:'Upcoming', ongoing:'Ongoing', completed:'Completed' };
 function say(el, msg, kind){ el.hidden = !msg; el.textContent = msg || ''; el.className = 'notice' + (kind ? ' ' + kind : ''); }
 async function api(path, body){
