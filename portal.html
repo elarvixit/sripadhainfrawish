@@ -100,7 +100,6 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   /* around the project map */
   .nb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
   .nb-tabs:empty{display:none}
-  .nb-tabs .g{flex:0 0 100%;font-size:.8rem;font-weight:500;color:#4d4334;margin-top:2px}
   .nb-tabs button,.nb-cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .nb-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
   .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
@@ -970,7 +969,7 @@ function mvFitScale(){
 }
 
 /* ---------- around the project: nearby hospitals, schools, metro, railway, airport, malls ----------
-   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the area. An investor's own projects come first, then the other Sripadha projects. */
+   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the area. Only the investor's own projects are offered. */
 const NB_TYPES = {
   apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' },
   hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
@@ -979,10 +978,10 @@ const NB_TYPES = {
 let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbD = null, nbOnly = '', nbItems = [], nbSeen = false, nbLine = null, nbFit = () => {};
 /* the area of a project, from its name (or location) in any of the usual spellings; the first one mentioned counts */
 const NB_AREAS = [
-  ['kodathi', 'Kodathi', /kod[ha]*th?i\b/], ['kommasandra', 'Kommasandra', /kom+asandra/], ['gunjur', 'Gunjur', /gunjur/], ['sarjapur', 'Sarjapur', /sarjapur/],
-  ['gattahalli', 'Gattahalli', /gh?at+[ai]h?al+i/], ['siddapura', 'Siddapura', /sid+h?apur/], ['whitefield', 'Whitefield', /white\s*field|soukya/], ['hoskote', 'Hoskote', /hosa?kote/], ['ajna', 'Ajna', /ajna/]
+  ['kodathi', /kod[ha]*th?i\b/], ['kommasandra', /kom+asandra/], ['gunjur', /gunjur/], ['sarjapur', /sarjapur/],
+  ['gattahalli', /gh?at+[ai]h?al+i/], ['siddapura', /sid+h?apur/], ['whitefield', /white\s*field|soukya/], ['hoskote', /hosa?kote/], ['ajna', /ajna/]
 ];
-const nbKey = text => { const t = String(text || '').toLowerCase(); return NB_AREAS.map(([k, , re]) => [k, t.search(re)]).filter(x => x[1] >= 0 && nbData[x[0]]).sort((a, b) => a[1] - b[1])[0]?.[0] || ''; };
+const nbKey = text => { const t = String(text || '').toLowerCase(); return NB_AREAS.map(([k, re]) => [k, t.search(re)]).filter(x => x[1] >= 0 && nbData[x[0]]).sort((a, b) => a[1] - b[1])[0]?.[0] || ''; };
 const nbKm = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 /* a project's point and the places near it. No area in its name: the land marked on its map is used; else its location. */
 function nbSpot(p){
@@ -998,13 +997,10 @@ function nbSpot(p){
 }
 async function nearby(projects){
   try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); } catch { return; }
-  const mine = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);
-  const others = NB_AREAS.filter(([k]) => nbData[k] && !mine.some(p => p.d === nbData[k])).map(([k, name]) => ({ id: 'area-' + k, name, d: nbData[k] }));
-  const list = [...mine, ...others];
+  const list = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);   // only the projects this investor is in
   if (!list.length) return;
   nbProj = list[0];
-  const tab = p => `<button type="button" role="tab" data-nb="${esc(p.id)}" aria-selected="${p === nbProj}"${p === nbProj ? ' class="on"' : ''}>${esc(p.name)}</button>`;
-  $('nbTabs').innerHTML = (mine.length ? `<span class="g">${mine.length > 1 ? 'Your projects' : 'Your project'}</span>` + mine.map(tab).join('') : '') + (others.length ? `<span class="g">${mine.length ? 'Other Sripadha projects' : 'Sripadha projects'}</span>` + others.map(tab).join('') : '');
+  $('nbTabs').innerHTML = list.length > 1 ? list.map(p => `<button type="button" role="tab" data-nb="${esc(p.id)}" aria-selected="${p === nbProj}"${p === nbProj ? ' class="on"' : ''}>${esc(p.name)}</button>`).join('') : '';
   $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); nbOnly = ''; $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(); };
   $('nbSec').hidden = false;
   // the map is built when the section comes into view
