@@ -180,6 +180,13 @@
   .nav-cta{padding:12px 26px;font-size:.68rem}
   .nav-cta-alt{background:var(--navy);border-color:var(--navy);color:#fff;margin-left:-14px}
   .nav-cta-alt:hover{background:#17305a;border-color:#17305a;color:#fff}
+  /* Instagram line above the menu; it folds away while scrolling */
+  .topline{height:36px;margin:-18px 0 14px;background:var(--dark);overflow:hidden;text-align:center;transition:height .45s var(--ease),margin .45s var(--ease),visibility .45s}
+  .topline a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;color:#fdfaf2;font-size:.86rem;font-weight:400;white-space:nowrap}
+  .topline b{font-weight:600;color:#f0cf8e}.topline a:hover b{text-decoration:underline;text-underline-offset:3px}
+  .topline a:focus-visible{outline:2px solid #f0cf8e;outline-offset:-3px}
+  .topline svg{width:17px;height:17px;fill:none;stroke:#f0cf8e;stroke-width:1.8;stroke-linecap:round}
+  header.scrolled .topline{height:0;margin:-10px 0 10px;visibility:hidden}
   /* scrolled state: compact */
   header.scrolled{padding:10px 0}
   header.scrolled .logo-img{height:42px}
@@ -1052,6 +1059,7 @@
 
 <!-- ================= HEADER ================= -->
 <header id="header">
+  <div class="topline"><a href="https://www.instagram.com/infrawish" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.9 7.1h.01"/></svg>Follow us on Instagram <b>@infrawish</b></a></div>
   <div class="wrap nav">
     <a href="#top" class="logo" aria-label="Sripadha Infrawish home">
       <img src="/assets/img/logo.webp" alt="Sripadha Infrawish" class="logo-img" width="1520" height="428">
