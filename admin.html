@@ -1488,7 +1488,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .nw .acts{flex-wrap:wrap}.nw .acts a.mini{text-decoration:none}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
   .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
-  .pay-sv{min-width:96px;max-width:150px}.pay-bad{display:block;margin-top:5px;font-size:.76rem;line-height:1.35;color:#a33a24;max-width:170px}
+  .pay-sv{min-width:96px;max-width:230px}.pay-bad{display:block;margin-top:5px;font-size:.76rem;line-height:1.35;color:#a33a24;max-width:170px}
   .pay-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:#fdf3ef;border-top:1px solid #eccfc4;color:#5d2a1c;font-size:.9rem;line-height:1.5}.pay-check[hidden]{display:none}.pay-check span{flex:1 1 320px}.pay-check b{font-weight:500}
 </style>
 </head>
@@ -3381,16 +3381,18 @@ function payWrong(p){
 }
 /* no project yet, but only one of the investor's projects has this survey number */
 const paySure = p => { const u = payUser(p.userId); if (p.projectId || payProjOf(p) || !u) return ''; const hit = u.projectIds.filter(id => paySvIn(u, id).some(x => svSame(x, p.surveyNumber))); return hit.length === 1 ? hit[0] : ''; };
+/* every survey number of the investor with its project; choosing one sets both */
 function paySvCell(p, u){
-  const list = u ? paySvIn(u, payProjOf(p)) : [], ok = list.some(x => svSame(x, p.surveyNumber));
-  if (!payProjOf(p) || !list.length || (ok && list.length < 2)) return `<span class="svy">${esc(p.surveyNumber)}</span>${payWrong(p) === 'survey' ? '<span class="pay-bad">Not in this project</span>' : ''}`;
-  return `<select class="pay-proj pay-sv${ok ? '' : ' need'}" data-paysv="${esc(p.id)}" aria-label="Survey number of this payment">${ok ? '' : `<option value="" selected>${esc(p.surveyNumber)}</option>`}${list.map(x => `<option value="${esc(x)}"${svSame(x, p.surveyNumber) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${ok ? '' : '<span class="pay-bad">Not in this project: choose the right one</span>'}`;
+  const pid = payProjOf(p), all = u ? u.projectIds.flatMap(id => paySvIn(u, id).map(x => [id, x])) : [], at = all.findIndex(([id, x]) => id === pid && svSame(x, p.surveyNumber));
+  const bad = payWrong(p) === 'survey' ? '<span class="pay-bad">Not in this project: choose the right one</span>' : '';
+  if (!all.length || (all.length === 1 && at === 0)) return `<span class="svy">${esc(p.surveyNumber)}</span>${bad}`;
+  return `<select class="pay-proj pay-sv${at < 0 ? ' need' : ''}" data-paysv="${esc(p.id)}" aria-label="Survey number of this payment">${at < 0 ? `<option value="" selected>${esc(p.surveyNumber)}</option>` : ''}${all.map(([id, x], i) => `<option value="${esc(id + '|' + x)}"${i === at ? ' selected' : ''}>${esc(x)}${u.projectIds.length > 1 ? ' · ' + esc(projectName(id) || 'Removed project') : ''}</option>`).join('')}</select>${bad}`;
 }
 const paySet = (p, body) => api('/api/admin/payments?id=' + encodeURIComponent(p.id), { method: 'PATCH', body: JSON.stringify(body) });
 $('payList').addEventListener('change', async e => {
   const s = e.target.closest('[data-payproj],[data-paysv]'); if (!s) return;
   const p = payItems.find(x => x.id === (s.dataset.payproj || s.dataset.paysv)), u = payUser(p.userId), body = {};
-  if (s.dataset.paysv) { if (!s.value) return; body.surveyNumber = s.value; }
+  if (s.dataset.paysv) { if (!s.value) return; const at = s.value.indexOf('|'), id = s.value.slice(0, at); body.surveyNumber = s.value.slice(at + 1); if (id !== p.projectId) body.projectId = id; }
   else {
     body.projectId = s.value || null;
     const list = s.value ? paySvIn(u, s.value) : [];
@@ -3403,7 +3405,7 @@ $('payList').addEventListener('change', async e => {
   if (!r.ok) { renderPayments(); return note($('payNotice'), r.data.error || 'Could not save the change.', 'err'); }
   Object.assign(p, body); renderPayments();
   const bad = payWrong(p) === 'survey';
-  note($('payNotice'), bad ? `Project saved. Now choose the survey number of ${projectName(payProjOf(p))} for ${u.name}.` : body.surveyNumber ? `Saved. The survey number is now ${body.surveyNumber}.` : '', bad ? 'err' : 'ok');
+  note($('payNotice'), bad ? `Project saved. Now choose the survey number of ${projectName(payProjOf(p))} for ${u.name}.` : body.surveyNumber ? `Saved. This payment is now for survey number ${body.surveyNumber}, ${projectName(payProjOf(p))}.` : '', bad ? 'err' : 'ok');
 });
 /* payments whose project and survey number do not go together */
 function renderPayCheck(){
