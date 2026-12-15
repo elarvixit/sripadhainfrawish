@@ -1481,9 +1481,10 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;height:auto}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
   .nw-prev small{font-size:.8rem;color:var(--muted)}.nw-prev b{font-weight:500;font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere}.nw-prev p{font-size:.88rem;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-height:190px;overflow:hidden}.nw-go{color:#7d5a30;font-weight:500;font-size:.88rem}
   @media(max-width:560px){.nw{grid-template-columns:1fr}.nw > img{width:100%;height:170px}.nw-no{display:none}.nw-q{width:100%}}
-  .nw-prev .uc-pic{position:relative;display:block;padding:0;aspect-ratio:3/2;background:#efe6d4;overflow:hidden}.nw-prev .uc-pic img{width:100%;height:100%}.uc-pic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#7a6a50;font-size:.9rem}
-  .nw-prev > .uc-cap{padding:10px 18px;font-size:.8rem;font-weight:500;color:#6f522c;background:#faf4e8}
-  .nw-prev .uc-btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:8px 16px;border-radius:5px;background:#1b3460;color:#fff;font-size:.74rem;white-space:nowrap}
+  .uc-prev{display:grid;gap:10px}.uc-prev h4{font-family:var(--sans);font-size:.95rem;font-weight:500;color:#6f522c}.uc-prev .uc-btn + *{margin:0}.uc-prev .uc-pic + h4{margin-top:12px}
+  .uc-pic{position:relative;aspect-ratio:3/2;background:#efe6d4;overflow:hidden;border-radius:14px}.uc-pic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#7a6a50;font-size:.9rem}.uc-prev .upc-card .btn{cursor:default;pointer-events:none}
+  @media(min-width:1101px){#ucPage .add-grid{grid-template-columns:minmax(0,1fr) 420px}#ucPage .add-form{align-self:stretch}#ucPage .add-modal-body .add-actions{margin-top:auto;margin-right:calc(-26px - 420px - 22px)}#ucPage .add-modal-body .add-side{padding-bottom:96px}}
+  .uc-prev .uc-btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:8px 16px;border-radius:5px;background:#1b3460;color:#fff;font-size:.74rem;white-space:nowrap}
   .nw .acts{flex-wrap:wrap}.nw .acts a.mini{text-decoration:none}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
   .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
@@ -1649,7 +1650,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
                 <div class="field full"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur, near Isha Adiyogi"></div>
                 <div class="field full"><label for="pj-link">Google Maps link</label>
                   <div class="pjm-row"><input id="pj-link" maxlength="1500" inputmode="url" placeholder="Paste the link, e.g. https://maps.app.goo.gl/…"><button type="button" class="mini solid" id="pjLinkGo">Find places</button></div>
-                  <p class="pjm-help">Investors see a map around this exact point, with the nearest hospitals, schools, college, shopping malls and projects. They are found automatically.</p>
+                  <p class="pjm-help">Investors see a map around this exact point, with the nearest hospitals, schools, college, shopping malls and new projects being built. They are found automatically.</p>
                   <div class="pjm-out" id="pjLinkOut" aria-live="polite" hidden></div></div>
               </div>
             </section>
@@ -2421,7 +2422,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
           </section>
           <div class="add-actions"><button class="btn btn-solid" type="submit" id="ucSave">Add project</button><button class="btn btn-line btn-sm" type="button" id="ucCancel">Cancel</button></div>
         </form>
-        <aside class="add-side"><div class="nw-prev-h">How it looks</div><div class="nw-prev" id="ucPrev"></div></aside>
+        <aside class="add-side"><div class="uc-prev" id="ucPrev" aria-label="How it looks"></div></aside>
         </div>
         </div>
         </div>
@@ -2596,7 +2597,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
 <footer class="p-footer"><div class="wrap a-wrap"><p>© <span id="year"></span> Sripadha Infrawish &nbsp;·&nbsp; Admin</p><p>Signed-in sessions expire after 8 hours.</p></div></footer>
 
 <script src="/assets/validate.js"></script>
-<script src="/assets/upcoming.js?v=2"></script>
+<script src="/assets/upcoming.js?v=3"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -4114,7 +4115,7 @@ async function uploadProjectPhoto(blob){
   return start.data.path;
 }
 /* the Google Maps link of a project: what it points to, and the places investors will see around it */
-const PLACE_NAMES = { hospital: ['🏥', 'Hospital'], school: ['🏫', 'School'], college: ['🎓', 'College'], mall: ['🛍️', 'Shopping mall'], apt: ['🏢', 'Nearby project'] };
+const PLACE_NAMES = { hospital: ['🏥', 'Hospital'], school: ['🏫', 'School'], college: ['🎓', 'College'], mall: ['🛍️', 'Shopping mall'], apt: ['🏢', 'New project'] };
 let pjLinkTurn = 0;
 function pjLinkClear(){ pjLinkTurn++; $('pjLinkOut').hidden = true; $('pjLinkOut').innerHTML = ''; $('pjLinkGo').disabled = false; $('pjLinkGo').textContent = 'Find places'; }
 async function pjLinkFind(){
@@ -6211,7 +6212,7 @@ function renderUpcoming(){
 }
 function ucPreview(){
   const name = $('uc-name').value.trim(), p = { photo: ucPic[0]?.url || '', name }, pic = p.photo ? SIWUp.pic(p) : '<em>Your picture</em>';
-  $('ucPrev').innerHTML = `<div class="uc-cap">Home page</div><div class="uc-pic">${pic}<b class="uc-btn">I'm Interested →</b></div><div class="uc-cap">Investor portal</div><div class="uc-pic">${pic}</div><div><b>${esc(name || 'Project name')}</b><small>Project type: ${esc($('uc-kind').value || '—')}</small><small>Location: ${esc($('uc-loc').value.trim() || '—')}</small></div>`;
+  $('ucPrev').innerHTML = `<h4>Home page</h4><div class="uc-pic">${pic}<b class="uc-btn">I'm Interested →</b></div><h4>Investor page</h4>${SIWUp.card({ ...p, name: name || 'Project name', kind: $('uc-kind').value || '—', location: $('uc-loc').value.trim() || '—' })}`;
 }
 $('ucForm').addEventListener('input', ucPreview); $('ucForm').addEventListener('change', ucPreview);
 function ucPhotoShow(){ photoRow($('ucPhoto'), ucPic); $('ucPick').textContent = ucPic.length ? 'Change picture' : 'Choose picture'; ucPreview(); }
