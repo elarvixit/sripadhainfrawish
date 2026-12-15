@@ -1022,13 +1022,13 @@ function nbSpot(p){
   if (pts.length) {
     const c = [0, 1].map(i => pts.reduce((t, x) => t + x[i], 0) / pts.length), seen = new Set(), many = {};
     const all = Object.values(nbData).flatMap(d => d.p).filter(x => { const id = x.t + x.n + x.a; return seen.has(id) ? false : seen.add(id); })
-      .map(x => ({ ...x, r: null, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= 25).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
+      .map(x => ({ ...x, r: null, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= 25).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= (x.t === 'school' ? 10 : 4));
     if (all.length) return { c, p: all };
   }
   const area = nbKey(p.location); return area ? nbData[area] : null;
 }
 async function nearby(projects){
-  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); Object.keys(nbData).forEach(k => { nbData[k].id = k; nbData[k].p = nbData[k].p.filter(x => NB_TYPES[x.t]); }); } catch { nbData = {}; }
+  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=3', { cache: 'force-cache' })).json(); Object.keys(nbData).forEach(k => { nbData[k].p = nbData[k].p.filter(x => NB_TYPES[x.t]); }); } catch { nbData = {}; }
   const list = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);   // only the projects this investor is in
   if (!list.length) return;
   nbProj = list[0];
@@ -1041,9 +1041,8 @@ async function nearby(projects){
   else go();
 }
 /* ---------- the way by road ----------
-   The known areas have their routes saved in /assets/routes.json. For a project placed by its marked land, the OpenStreetMap routing service
-   is asked when needed, at most once a second (its rule). x.r = { m: metres, s: seconds, g: the line }. No answer: a dashed straight line. */
-let nbRoutes = null, nbTurn = 0, nbLast = Promise.resolve();
+   The OpenStreetMap routing service is asked when needed, at most once a second (its rule). x.r = { m: metres, s: seconds, g: the line }. No answer: a dashed straight line. */
+let nbTurn = 0, nbLast = Promise.resolve();
 const nbAsk = path => nbLast = nbLast.catch(() => {}).then(async () => {
   const wait = nbTurn + 1100 - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
   nbTurn = Date.now();
@@ -1058,11 +1057,6 @@ function nbDecode(s){
 }
 async function nbDistances(d){                       // the road distance of every place, before the list is drawn
   if (d.asked) return; d.asked = true;
-  if (d.id) {
-    try { nbRoutes = nbRoutes || await (await fetch('/assets/routes.json?v=1', { cache: 'force-cache' })).json(); } catch {}
-    const saved = nbRoutes?.[d.id] || {};
-    d.p.forEach(x => { const r = saved[x.a.join()]; if (r) x.r = { m: r[0], s: r[1], g: nbDecode(r[2]) }; });
-  }
   const left = d.p.filter(x => !x.r); if (!left.length) return;
   try {
     const t = await nbAsk('table/v1/driving/' + [d.c, ...left.map(x => x.a)].map(nbLL).join(';') + '?sources=0&annotations=distance,duration');

@@ -738,6 +738,7 @@
   #interestModal .kicker-sm{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:#8c5630;font-weight:500;margin-bottom:10px}
   #interestModal h3{margin-bottom:8px}
   #interestModal .lead{color:var(--muted);font-size:.92rem;margin-bottom:22px}
+  #interestModal:not(.brochure) .im-bro,#interestModal.brochure .im-call{display:none}
   #interestModal .fields{grid-template-columns:1fr}
   #interestModal .btn{margin-top:6px}
   #interestModal .im-done{display:none;text-align:center;padding:10px 0 4px}
@@ -1282,7 +1283,7 @@
         <p>Our next project is a wellness-themed farmland community in Chikkaballapur, within easy reach of Bengaluru and close to the iconic Isha Adiyogi.</p>
         <p>Designed around nature, wellness, sustainable living and refined luxury, it offers a quiet place to slow down, away from the pace of the city. Registered investors receive the project details first.</p>
         <div class="opp-ctas">
-          <a href="#invest" class="btn btn-solid" data-interest="Farm Land">Register for Brochure <span class="ar">→</span></a>
+          <button type="button" class="btn btn-solid" id="brochureBtn" data-im-project="Ajna – Chikkaballapur" data-im-kicker="Ajna · Brochure" data-im-name="Ajna" data-im-brochure>Register for Brochure <span class="ar">→</span></button>
           <button type="button" class="btn btn-interest" id="interestBtn" data-im-project="Ajna – Chikkaballapur" data-im-kicker="Ajna · Chikkaballapur" data-im-name="Ajna">I'm Interested <span class="ar">→</span></button>
           <a href="/advance-payment" class="btn btn-advance">Paid Advance? Submit Details <span class="ar">→</span></a>
         </div>
@@ -1664,20 +1665,22 @@
       <div class="im-intro">
         <div class="kicker-sm" id="imKicker">Ajna · Chikkaballapur</div>
         <h3 id="interestTitle">I'm interested.</h3>
-        <p class="lead">Leave your name and number, and our team will call you with the details of <span class="im-name">Ajna</span>.</p>
+        <p class="lead im-call">Leave your name and number, and our team will call you with the details of <span class="im-name">Ajna</span>.</p>
+        <p class="lead im-bro">Leave your name and WhatsApp number, and our team will send you the <span class="im-name">Ajna</span> brochure on WhatsApp.</p>
       </div>
       <form class="fields" id="interestForm" novalidate>
         <div class="field"><label for="im-name">Name *</label><input id="im-name" type="text" maxlength="100" required autocomplete="name" placeholder="Your full name"></div>
-        <div class="field"><label for="im-mobile">Phone number *</label><input id="im-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+        <div class="field"><label for="im-mobile" id="imMobileL">Phone number *</label><input id="im-mobile" type="tel" required inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
         <div class="hp" aria-hidden="true"><label>Website <input type="text" tabindex="-1" autocomplete="off"></label></div>
         <label class="consent"><input type="checkbox" required><span>I consent to being contacted by Sripadha Infrawish about <span class="im-name">Ajna</span>.</span></label>
         <p class="form-err" role="alert" hidden></p>
-        <button type="submit" class="btn btn-solid" style="grid-column:1/-1">Send <span class="ar">→</span></button>
+        <button type="submit" class="btn btn-solid" style="grid-column:1/-1"><span id="imSend">Send</span> <span class="ar">→</span></button>
       </form>
       <div class="im-done" role="status">
         <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h3>Thank you.</h3>
-        <p class="lead" style="margin-bottom:0">We've noted your interest in <span class="im-name">Ajna</span>. Our team will call you shortly.</p>
+        <p class="lead im-bro" style="margin-bottom:0">Our team will send the <span class="im-name">Ajna</span> brochure to your WhatsApp number shortly.</p>
+        <p class="lead im-call" style="margin-bottom:0">We've noted your interest in <span class="im-name">Ajna</span>. Our team will call you shortly.</p>
       </div>
     </div>
   </div>
@@ -1962,7 +1965,6 @@ document.querySelectorAll('.faq-item').forEach(item => {
   });
 });
 
-/* ---------- "Register for Brochure" / "Register Your Interest": preselect, then bring Name + Mobile to the middle of the screen ---------- */
 /* ---------- villa slide: keep "I'm Interested" just under the "Coming Soon" lettering of the artwork ---------- */
 (() => {
   const art = document.querySelector('.villa-art'); if (!art) return;
@@ -2031,30 +2033,6 @@ const upcomingReady = SIWUp.ready.then(({ items, hidden }) => {
     if (!slides.length) track.outerHTML = '<p class="lede" style="margin:0 auto;text-align:center">New opportunities will be shown here soon.</p>';
   });
 })();
-document.querySelectorAll('a[data-interest]').forEach(a => {
-  a.addEventListener('click', e => {
-    chooseInterest(a.dataset.interest);
-    const name = document.getElementById('inv-name');
-    if (!name) return;
-    e.preventDefault();
-    // finish the card's slide-in instantly, so we measure where the row will really sit
-    const card = name.closest('.form-card');
-    if (card) { card.style.transition = 'none'; card.classList.add('visible'); void card.offsetHeight; card.style.transition = ''; }
-    // Name + Mobile together (side by side on desktop, stacked on phones)
-    const a1 = name.closest('.field').getBoundingClientRect();
-    const mob = document.getElementById('inv-mobile');
-    const a2 = mob ? mob.closest('.field').getBoundingClientRect() : a1;
-    const r = { top: Math.min(a1.top, a2.top), height: Math.max(a1.bottom, a2.bottom) - Math.min(a1.top, a2.top) };
-    // centre that block in the part of the screen below the fixed header
-    const head = document.querySelector('header');
-    const headH = head && getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().height : 0;
-    const centre = headH + (innerHeight - headH) / 2;
-    window.scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - centre), behavior: 'smooth' });
-    history.replaceState(null, '', '#invest');
-    if (matchMedia('(hover: hover)').matches) setTimeout(() => name.focus({ preventScroll: true }), 700);   // no surprise keyboard on phones
-  });
-});
-
 /* ---------- boxes where you pick one or more (Interest, Preferred Location, Discussion Type) ---------- */
 function multiPick(id, text){
   const ms = document.getElementById(id + '-ms'); if (!ms) return null;
@@ -2114,13 +2092,6 @@ pickLocation.onpick = () => {
   pickInterest.any.checked = startAny && !types.size;
   pickInterest.sync();
 };
-/* a project button ("Register for Brochure") chooses the interest and, when nothing is chosen yet, its location */
-function chooseInterest(v){
-  pickInterest.any.checked = false;
-  pickInterest.boxes.forEach(b => { b.checked = b.value === v; }); pickInterest.sync(); pickInterest.onpick();
-  if (v === 'Farm Land' && !pickLocation.boxes.some(b => b.checked)) { pickLocation.boxes.find(b => b.value === 'Chikkaballapur').checked = true; pickLocation.sync(); }
-}
-
 /* ---------- forms: saved through /api/submit, read on /admin ---------- */
 /* "Referred By": Friend / Existing Investor -> their name + 10-digit mobile; Other -> where they heard about us */
 (() => {
@@ -2280,20 +2251,26 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
 (() => {
   const modal = document.getElementById('interestModal');
   if (!modal) return;
-  let project = 'Ajna – Chikkaballapur';
+  let project = 'Ajna – Chikkaballapur', brochure = false;
   const form = document.getElementById('interestForm'), err = form.querySelector('.form-err');
   const name = document.getElementById('im-name'), mobile = document.getElementById('im-mobile'), consent = form.querySelector('.consent input');
   const fields = FV.form({ 'im-name': v => FV.name(v, 'your name'), 'im-mobile': FV.mobile });
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-im-project]'); if (!btn) return;
     const from = btn.closest('.modal-backdrop.open'); if (from) closeModal(from);      // asked from the upcoming projects pop-up
-    project = btn.dataset.imProject;
+    project = btn.dataset.imProject; brochure = 'imBrochure' in btn.dataset;
+    modal.classList.toggle('brochure', brochure);
+    document.getElementById('interestTitle').textContent = brochure ? 'Get the brochure.' : "I'm interested.";
+    document.getElementById('imMobileL').textContent = brochure ? 'WhatsApp number *' : 'Phone number *';
+    document.getElementById('imSend').textContent = brochure ? 'Register' : 'Send';
     document.getElementById('imKicker').textContent = btn.dataset.imKicker;
     modal.querySelectorAll('.im-name').forEach(el => { el.textContent = btn.dataset.imName; });
     modal.classList.remove('done'); err.hidden = true; fields.clear();
     openModal(modal);
     setTimeout(() => name.focus(), 60);
   });
+  // a link to /?brochure=1 (the Ajna details page) opens the brochure form
+  if (new URLSearchParams(location.search).has('brochure')) document.getElementById('brochureBtn')?.click();
   mobile.addEventListener('input', () => {
     let d = mobile.value.replace(/\D/g, '');
     if (d.length > 10) d = d.replace(/^(91|0)/, '');
@@ -2309,7 +2286,7 @@ document.getElementById('oppModalCta').addEventListener('click', () => {
     const send = form.querySelector('button[type=submit]'); send.disabled = true;
     try {
       const r = await fetch('/api/submit', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
-        type:'interested', name: name.value.trim(), mobile: mobile.value, location: project,
+        type:'interested', name: name.value.trim(), mobile: mobile.value, location: project, brochure,
         consent:true, website: form.querySelector('.hp input').value, page: location.href }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');

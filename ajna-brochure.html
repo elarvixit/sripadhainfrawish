@@ -6,13 +6,19 @@
 <title>Ajna Brochure — Sripadha Infrawish</title>
 <meta name="description" content="Ajna — a wellness-themed farmland retreat in Chikkaballapur by Sripadha Infrawish. View the brochure.">
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ajna Brochure — Sripadha Infrawish">
+<meta property="og:description" content="Wellness-themed farmland in Chikkaballapur, near Isha Adiyogi. Tap to open the brochure.">
+<meta property="og:url" content="https://www.sripadhainfrawish.com/ajna-brochure">
+<meta property="og:image" content="https://www.sripadhainfrawish.com/assets/ajna-brochure/page-01.jpg?v=3">
+<meta property="og:image:width" content="1600"><meta property="og:image:height" content="900">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap"></noscript>
-<link rel="preload" as="image" href="/assets/ajna-brochure/page-01.jpg">
+<link rel="preload" as="image" href="/assets/ajna-brochure/page-01.jpg?v=3">
 <style>
 :root{--gold2:#B8925A;--copper:#96552b;--copper-d:#8a4f28;--green-d:#2f5229;--ink:#1B1712;--paper:#F4EEE2;--muted:#5c5344;--line:#E3D9C6}
 *{box-sizing:border-box}html,body{margin:0}
@@ -101,7 +107,7 @@ footer a{color:#6b5a3c}
   <div class="intro">
     <div class="eyebrow">Ajna · Chikkaballapur</div>
     <h1>A place to pause, <em>breathe and renew.</em></h1>
-    <p>18+ acres of wellness-themed farmland beside a lake, minutes from Isha Adiyogi and NH 44. Tap any page to see it larger.</p>
+    <p>25+ acres of wellness-themed farmland beside a lake, minutes from Isha Adiyogi and NH 44. Tap any page to see it larger.</p>
     <div class="ctas" id="topCtas">
       <a href="/advance-payment" class="btn btn-slot">Interested to Slot Book <span aria-hidden="true">→</span></a>
       <a href="/assets/ajna-brochure.pdf" class="btn btn-line" download="Sripadha Infrawish - Ajna Brochure.pdf">Download PDF</a>
@@ -140,10 +146,10 @@ footer a{color:#6b5a3c}
 const $ = id => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
 
-const TOTAL = 15;
+const TOTAL = 19;
 const TITLES = ['Ajna — cover','The story','Our roots','The land','Wellness','The clubhouse','Amenities','Yoga & meditation',
-                'A weekend at Ajna','Your farm plot','The organic garden','Homes','Ownership','The investment','Come back to what matters'];
-const src = i => `/assets/ajna-brochure/page-${String(i).padStart(2, '0')}.jpg`;
+                'A weekend at Ajna','Your farm plot','The organic garden','Homes','The market','What nearby stays charge','Your villa, your income','Live it, share it, celebrate it','The investment','Phase 1 and Phase 2 prices','Come back to what matters'];
+const src = i => `/assets/ajna-brochure/page-${String(i).padStart(2, '0')}.jpg?v=3`;                // ?v= goes up when the brochure is replaced
 
 // pages
 const wrap = $('pages');

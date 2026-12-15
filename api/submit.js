@@ -59,6 +59,8 @@ export default withErrors(async function handler(req, res) {
       row.interest = INTERESTED_PROJECTS[row.location];
     }
   }
+  const brochure = type === 'interested' && b.brochure === true && row.location === 'Ajna – Chikkaballapur';      // "Register for Brochure": the team sends it from admin
+  if (brochure) row.message = 'Asked for the brochure';
   if (b.consent !== true) return send(res, 400, { error: 'Consent is required' });
 
   // "Referred By" (investor form). Only written when chosen, so plain enquiries never touch these columns.
@@ -88,7 +90,7 @@ export default withErrors(async function handler(req, res) {
   await db('POST', T_ENQUIRIES, row, { Prefer: 'return=minimal' });
 
   // tell the admin's phone (Android app). Short line only; it never delays or fails the form.
-  const what = type === 'landowner' ? `Landowner · ${row.location}` : type === 'interested' ? `Interested in ${row.location}` : `Investor${row.interest ? ' · ' + row.interest : ''}`;
+  const what = type === 'landowner' ? `Landowner · ${row.location}` : brochure ? 'Asked for the Ajna brochure' : type === 'interested' ? `Interested in ${row.location}` : `Investor${row.interest ? ' · ' + row.interest : ''}`;
   await Promise.race([notifyAdmins({ title: 'New enquiry', body: `${row.name} — ${what}`, url: '/admin#enquiries' }), sleep(5000)]);
   send(res, 200, { ok: true });
 });

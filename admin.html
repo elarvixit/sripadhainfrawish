@@ -179,8 +179,9 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   body.dash .p-header, body.dash footer.p-footer{display:none}
   .admin-shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh;flex:1}
   .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#16130e;color:#d9d0bd;display:flex;flex-direction:column;padding:26px 16px 22px}
-  .side-logo{display:block;padding:6px 10px 0}
-  .side-logo img{height:44px;width:auto;filter:brightness(0) invert(1) sepia(.25) saturate(.6) brightness(.95)}
+  /* the same navy and gold logo on an ivory plate as the investor login page */
+  .side-logo{display:block;line-height:0;margin:0 8px;width:max-content;max-width:calc(100% - 16px);background:#fdfaf3;border:1px solid rgba(255,255,255,.7);border-radius:3px;padding:10px 16px;box-shadow:0 14px 34px -14px rgba(0,0,0,.6)}
+  .side-logo img{height:auto;width:170px;max-width:100%}
   .side-tag{font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:#cfae7d;padding:10px 12px 18px;border-bottom:1px solid rgba(239,233,219,.1);margin-bottom:12px}
   .side-k{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:#7f7563;padding:16px 12px 6px}
   .side-nav{display:flex;flex-direction:column;gap:2px}
@@ -1395,6 +1396,11 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .enq-wa{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:500;color:#23874a;padding:4px 11px 4px 8px;border-radius:999px;background:#eef8f1;border:1px solid #cde8d6;transition:background .2s,color .2s,border-color .2s}
   .enq-wa svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .enq-wa:hover{background:#25a35a;border-color:#25a35a;color:#fff}
+  /* brochure on WhatsApp; solid green for someone who asked for it on the website */
+  .bro-go{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:500;color:#6b4a22;padding:4px 11px 4px 8px;border-radius:999px;background:#fbf4e6;border:1px solid #dcc59c;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+  .bro-go svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .bro-go:hover{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
+  .bro-go.asked{background:#1f7a41;border-color:#1f7a41;color:#fff}.bro-go.asked:hover{background:#17622f}
   #list .chip{background:#faf6ee;border-color:rgba(138,90,46,.18);border-radius:8px;padding:5px 10px}
   #list .fu-sel{border-radius:10px;font-weight:600;min-width:140px}
   #list .fu-note .fu-add{color:#8a6a3f;font-weight:500}
@@ -1596,6 +1602,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
       <div class="head-acts">
         <p class="meta" id="loadedAt"></p>
         <span class="enq-acts" id="enqActs">
+          <a class="btn btn-line btn-sm" href="/assets/ajna-brochure.pdf" download="Sripadha Infrawish - Ajna Brochure.pdf" title="Save the brochure on this computer or phone, to attach it in WhatsApp yourself">Brochure PDF</a>
           <button type="button" class="btn btn-line btn-sm" id="btnRefresh">Refresh</button>
           <button type="button" class="btn btn-solid btn-sm" id="btnCsv">Export Excel</button>
         </span>
@@ -2810,6 +2817,7 @@ function render(){
         ${it.mobile ? `<a class="lnk enq-tel" href="tel:${esc(tel)}">${esc(it.mobile)}</a>` : ''}
         ${it.email ? `<span class="sub2"><a class="lnk" href="mailto:${esc(it.email)}">${esc(it.email)}</a></span>` : ''}
         ${tel ? `<a class="enq-wa" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.7 1 1.4 1.6 1.9.6.5 1.2.8 1.6 1 .2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.4 0 .5-.1 1.1-.5 1.4-.5.4-1.1.6-1.8.5-1-.2-2.4-.8-3.6-1.9-1.4-1.2-2.2-2.6-2.5-3.6-.2-.8 0-1.6.4-2.2z"/></svg>WhatsApp</a>` : ''}
+        ${tel && wantsAjna(it) ? broLink(it.name, waNum, /^Asked for the brochure/.test(it.message || '')) : ''}
       </div></td>
       <td data-l="Details"><div class="chips">${facts || (it.message ? '' : '<span class="sub2">—</span>')}</div>${it.message ? `<div class="msg-cell in-det" title="${esc(it.message)}">${esc(it.message)}</div>` : ''}</td>
       <td data-l="Status"><select class="fu-sel s-${fuKey(it)}" data-fu="${esc(it.id)}" aria-label="Follow-up status of ${esc(it.name)}">${FU.map(([k, l]) => `<option value="${k}"${fuKey(it) === k ? ' selected' : ''}>${FU_ICON[k]} ${l}</option>`).join('')}</select></td>
@@ -4707,7 +4715,7 @@ function landCells(u){
     `<td class="i-ph">${list.map(l => `<div class="i-card"><strong>${esc(l.name)}</strong><p><span>Land registration</span>${l.regDate ? esc(dmy(l.regDate)) : nil}</p><p><span>JDA</span><em>${yn(l, 'jda')}</em></p><p><span>Sharing agreement</span><em>${yn(l, 'sharing')}</em></p></div>`).join('') || '<span class="sub2">No project yet</span>'}</td>`;
 }
 /* the mobile number; a click sends the login details on WhatsApp */
-const mob = (u, owner, family) => `${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button></div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}`;
+const mob = (u, owner, family) => `${u.mobile ? `<div class="wa-cell"><button type="button" class="lnk" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp">${esc(u.mobile)}</button><button type="button" class="wa-go" data-wa="${esc(u.id)}" title="Send the login details to ${esc(u.name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.3 8.2c-.5 1.1.3 2.9 1.7 4.300s3.200 2.200 4.300 1.700l.5-1.400-1.700-.9-.8.600c-.7-.3-1.500-1.100-1.800-1.800l.6-.8-.9-1.700z"/></svg>WhatsApp</button>${broLink(u.name, u.mobile)}</div>${family.length ? `<span class="sub2" title="These investors have no login of their own; they are shown in this investor’s portal">Also shows ${esc(family.map(x => x.name).join(', '))}</span>` : ''}` : owner ? `<span class="sub2">Signs in with ${esc(owner.name)}${owner.mobile ? ' (' + esc(owner.mobile) + ')' : ''}</span>` : '<span class="sub2">No mobile</span>'}`;
 const landText = (u, get) => { const list = landList(u).map(l => [l.name, get(l)]).filter(x => x[1]); return list.map(([n, v]) => u.projectIds.length > 1 ? n + ': ' + v : v).join('\n'); };
 const ynWord = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '';
 function renderInvestors(){
@@ -5067,6 +5075,11 @@ document.addEventListener('click', async e => {
   }
 });
 
+/* ---------- the Ajna brochure on WhatsApp: opens the chat with the message typed in. WhatsApp does not let a website attach a file,
+   so the message carries the brochure's link; WhatsApp shows it as a card with the cover picture. ---------- */
+const broMsg = name => `Hello ${name},\n\nThank you for your interest in Ajna, our wellness farmland project in Chikkaballapur, near Isha Adiyogi.\n\nPlease see the brochure here:\nhttps://www.sripadhainfrawish.com/ajna-brochure\n\nDownload the PDF:\nhttps://www.sripadhainfrawish.com/assets/ajna-brochure.pdf\n\nFor any questions, or to plan a site visit, please reply to this message.\n\n— Sripadha Infrawish`;
+const broLink = (name, mobile, asked) => `<a class="bro-go${asked ? ' asked' : ''}" href="${esc(waLink(mobile, broMsg(name)))}" target="_blank" rel="noopener" title="Send the Ajna brochure to ${esc(name)} on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 16.5h4"/></svg>Send brochure</a>`;
+const wantsAjna = it => it.type === 'investor' || (it.type === 'interested' && /ajna/i.test(it.location || ''));
 /* ---------- login details on WhatsApp ---------- */
 const waLink = (mobile, msg) => 'https://wa.me/' + (mobile.length === 10 ? '91' + mobile : mobile) + '?text=' + encodeURIComponent(msg);
 /* password = '' means the investor already uses a password of their own, which nobody else can see */

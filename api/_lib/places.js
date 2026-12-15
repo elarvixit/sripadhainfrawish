@@ -40,7 +40,7 @@ export async function readPlace(text) {
 
 export const kmBetween = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 /* what is shown, how many of each, and how far away it may be (km) */
-const SHOWN = [['hospital', 3, 15], ['school', 2, 10], ['college', 1, 20], ['mall', 3, 25], ['apt', 4, 10]];
+const SHOWN = [['hospital', 5, 15], ['school', 10, 10], ['college', 3, 20], ['mall', 3, 25], ['apt', 4, 10]];
 let data = null;
 export async function placesNear(ll) {
   data = data || (await import('./places-data.js')).default;
