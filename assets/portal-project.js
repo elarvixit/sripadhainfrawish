@@ -36,13 +36,14 @@ function card(p){
   return `<div class="pg"><div class="pg-t"><b>${s.done} of ${s.list.length} stages completed</b><span>${s.pct}%</span></div><div class="pg-bar"><i style="width:${s.pct}%"></i></div>
     <div class="pg-l"><span>Current stage: <b>${esc(nowText(s))}</b></span>${g.nextTitle ? `<span>Next milestone: <b>${esc(g.nextTitle)}</b>${g.nextDate ? ' · ' + esc(dt(g.nextDate)) : ''}</span>` : ''}${g.completion ? `<span>Expected completion: <b>${esc(dt(g.completion))}</b></span>` : ''}</div></div>` + own;
 }
-const landShort = p => (p.land || []).map(l => `<div class="pg lds">${l.owner ? `<b>${esc(l.owner)}</b>` : ''}${[['Land registration', l.regDate ? dt(l.regDate) : ''], ['JDA', l.jda === 'yes' ? 'Yes, ' + dt(l.jdaDate) : l.jda === 'no' ? 'No' : ''], ['Sharing agreement', l.sharing === 'yes' ? 'Yes, ' + dt(l.sharingDate) : l.sharing === 'no' ? 'No' : '']].filter(x => x[1]).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join('')}</div>`).join('');
+const whose = l => [l.owner, l.survey && 'Sy. ' + l.survey].filter(Boolean).join(' · ');     // shown only where there is more than one
+const landShort = p => (p.land || []).map(l => `<div class="pg lds">${whose(l) ? `<b>${esc(whose(l))}</b>` : ''}${[['Flat number', l.flat], ['Land registration', l.regDate ? dt(l.regDate) : ''], ['JDA', l.jda === 'yes' ? 'Yes, ' + dt(l.jdaDate) : l.jda === 'no' ? 'No' : ''], ['Sharing agreement', l.sharing === 'yes' ? 'Yes, ' + dt(l.sharingDate) : l.sharing === 'no' ? 'No' : '']].filter(x => x[1]).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join('')}</div>`).join('');
 
 /* land registration date, JDA and sharing agreement of this investor in this project */
 function land(p){
   const list = p.land || []; if (!list.length) return '';
   const yn = (l, k) => l[k] === 'yes' ? 'Yes' + (l[k + 'Date'] ? `<i>Date: ${esc(dt(l[k + 'Date']))}</i>` : '') : l[k] === 'no' ? 'No' : 'To be updated';
-  return '<div class="rm-h"><h3>Land registration and agreements</h3></div>' + list.map(l => `${l.owner ? `<p class="ld-o">${esc(l.owner)}</p>` : ''}<div class="kf ld"><div><small>Land registration date</small><b>${l.regDate ? esc(dt(l.regDate)) : 'To be updated'}</b></div><div><small>JDA (joint development agreement)</small><b>${yn(l, 'jda')}</b></div><div><small>Sharing agreement</small><b>${yn(l, 'sharing')}</b></div></div>`).join('');
+  return '<div class="rm-h"><h3>Land registration and agreements</h3></div>' + list.map(l => `${whose(l) ? `<p class="ld-o">${esc(whose(l))}</p>` : ''}<div class="kf ld">${l.flat ? `<div><small>Flat number</small><b>${esc(l.flat)}</b></div>` : ''}<div><small>Land registration date</small><b>${l.regDate ? esc(dt(l.regDate)) : 'To be updated'}</b></div><div><small>JDA (joint development agreement)</small><b>${yn(l, 'jda')}</b></div><div><small>Sharing agreement</small><b>${yn(l, 'sharing')}</b></div></div>`).join('');
 }
 
 /* ---------- the project window ---------- */

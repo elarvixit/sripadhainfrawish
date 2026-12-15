@@ -3,7 +3,7 @@
    GET    ?deleted=1 — projects in "Recently deleted"
    POST             — { name, location, status, description, imagePath? } create
                       also track { "<step>": "done"|"current"|"pending" } + announce (the detailed status) and
-                      land { regDate, jda, jdaDate, sharing, sharingDate }; same on PATCH ?id=
+                      land { regDate, jda, jdaDate, sharing, sharingDate, surveys { "<survey number>": the same }, flats { "<investor id>": { "<survey number>": "A-101" } } }; same on PATCH ?id=
    POST             — { step:'image', contentType, size } → { uploadUrl, path }
                       the browser PUTs the photo straight to Supabase Storage, then saves the project with imagePath
    POST             — { step:'image', kind:'map', contentType, size } → upload link for a project map
@@ -26,7 +26,7 @@ import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
 import { db, ask, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, T_UPDATES, DATA_ENV } from '../_lib/db.js';
 import { readPlace, placesNear, SETUP_025 } from '../_lib/places.js';
-import { SETUP_020, missing, readInfo, readProgress, stageNews, mergeSteps, readLand, SETUP_022 } from '../_lib/project-info.js';
+import { SETUP_020, missing, readInfo, readProgress, stageNews, mergeSteps, readProjectLand, SETUP_022 } from '../_lib/project-info.js';
 
 const STATUSES = ['upcoming', 'ongoing', 'completed'];
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -105,8 +105,13 @@ async function saveExtras(id, b, land, place) {
       if (b.announce) await postNews(id, stageNews(old?.progress, next));
     }
   } catch (e) { if (!missing(e)) throw e; if (Object.values(b.track).some(s => s !== 'pending')) warning = SETUP_020; }
-  if (land !== undefined) try { await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { land }, { Prefer: 'return=minimal' }); }
-  catch (e) { if (!missing(e)) throw e; if (land) warning = SETUP_022; }
+  if (land !== undefined) try {
+    if (b.land && !('surveys' in b.land)) {                // sent by a page opened before survey numbers had their own dates: keep those and the flat numbers
+      const [old] = await db('GET', `${T_PROJECTS}?select=land&id=eq.${id}&env=eq.${DATA_ENV}`), { surveys, flats } = old?.land || {};
+      if (surveys || flats) land = { ...land, ...(surveys && { surveys }), ...(flats && { flats }) };
+    }
+    await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { land }, { Prefer: 'return=minimal' });
+  } catch (e) { if (!missing(e)) throw e; if (land) warning = SETUP_022; }
   if (place !== undefined) try { await db('PATCH', `${T_PROJECTS}?id=eq.${id}&env=eq.${DATA_ENV}`, { place }, { Prefer: 'return=minimal' }); }
   catch (e) { if (!missing(e)) throw e; if (place) warning = SETUP_025; }
   return warning;
@@ -175,7 +180,7 @@ export default withErrors(async function handler(req, res) {
     }
 
     const p = readProject(b, res); if (!p) return;
-    const land = b.land ? readLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
+    const land = b.land ? readProjectLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
     const place = await readLink(b, res); if (place === false) return;
     const image = await readImage(b, res); if (image === false) return;
     const [row] = await db('POST', T_PROJECTS, { ...p, ...(image ? { image_path: image } : {}), env: DATA_ENV }, { Prefer: 'return=representation' });
@@ -222,7 +227,7 @@ export default withErrors(async function handler(req, res) {
   if (req.method === 'PATCH') {
     const b = jsonBody(req, res); if (!b) return;
     const p = readProject(b, res); if (!p) return;
-    const land = b.land ? readLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
+    const land = b.land ? readProjectLand(b.land) : {}; if (land.error) return send(res, 400, { error: land.error[0].toUpperCase() + land.error.slice(1) });
     const place = await readLink(b, res); if (place === false) return;
     const image = await readImage(b, res); if (image === false) return;
     const [old] = image === undefined ? [] : await db('GET', `${T_PROJECTS}?select=image_path&id=eq.${id}&env=eq.${DATA_ENV}`);

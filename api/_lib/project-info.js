@@ -1,6 +1,7 @@
 /* Project information, stages and timeline (migration 020): the rules for what the admin can save,
    and small helpers shared by the admin and investor endpoints. */
-import { clean } from './common.js';
+import { clean, isUuid } from './common.js';
+import '../../assets/validate.js';
 
 export const SETUP_020 = 'This is not set up in the database yet. Run supabase/migrations/020_sripadhainfrawish_investor_portal.sql in the Supabase SQL Editor, then try again.';
 /* true when a table or column of a migration that has not been run yet is missing */
@@ -96,8 +97,22 @@ export function readLand(b, whose = '') {
   }
   return { value: Object.keys(v).length ? v : null };
 }
-/* what holds for one investor: their own entry where there is one, else the project's */
-export const landOf = (project, own) => {
-  const p = project || {}, o = own || {}, yn = k => o[k] ? { [k]: o[k], [k + 'Date']: o[k + 'Date'] || null } : { [k]: p[k] || null, [k + 'Date']: p[k + 'Date'] || null };
-  return { regDate: o.regDate || p.regDate || null, ...yn('jda'), ...yn('sharing') };
-};
+/* the project's: the common dates, the dates of each survey number, and the flat numbers given to its investors. → { value } or { error } */
+export function readProjectLand(b) {
+  const r = readLand(b); if (r.error) return r;
+  const v = { ...r.value }, surveys = {}, flats = {}, rows = x => Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  for (const [s, x] of rows(b.surveys).slice(0, 1000)) {
+    const name = clean(s, 300), l = readLand(x, 'Survey number ' + name); if (l.error) return l;
+    if (name && l.value) surveys[name] = l.value;
+  }
+  for (const [id, m] of rows(b.flats).slice(0, 2000)) {
+    if (!isUuid(id)) continue;
+    for (const [s, x] of rows(m).slice(0, 50)) {
+      const name = clean(s, 300), no = clean(x, 100), wrong = globalThis.SIWCheck.flat(no); if (wrong) return { error: `Survey number ${name}: ${wrong[0].toLowerCase() + wrong.slice(1)}` };
+      if (name && no) (flats[id] ||= {})[name] = no.toUpperCase();
+    }
+  }
+  if (Object.keys(surveys).length) v.surveys = surveys;
+  if (Object.keys(flats).length) v.flats = flats;
+  return { value: Object.keys(v).length ? v : null };
+}

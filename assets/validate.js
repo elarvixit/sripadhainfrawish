@@ -103,6 +103,29 @@
     if (!t) return 'Enter the land size.';
     return !/^[\p{L}\p{M}\p{N} .,\/+()'"½¼¾&\-–]+$/u.test(t) || !/[\p{N}½¼¾]|one|two|three|four|five|six|seven|eight|nine|ten|half/iu.test(t) ? 'Enter the size, for example 2 acres or 40 guntas.' : '';
   }
+  /* one or more flat numbers: "A-101", "Tower 2 - 1203", "A-101, A-102". Ordinary words are refused. */
+  const FLAT_WORDS = /^(flat|tower|block|wing|villa|plot|unit|floor|phase|no|apt|apartment|house|row|ph|penthouse|east|west|north|south)$/i;
+  function flat(v) {
+    const t = tidy(v); if (!t) return '';
+    const good = x => /^[A-Za-z0-9 \/\-]{1,30}$/.test(x) && /\d/.test(x) && !/\d{6}/.test(x) && !/^[0\s\/\-]+$/.test(x) && (x.match(/[A-Za-z]+/g) || []).every(w => w.length <= 2 || FLAT_WORDS.test(w));
+    return t.split(',').every(x => good(x.trim())) ? '' : 'Enter the flat number, for example A-101.';
+  }
+  /* What holds for one investor in one project: their own entry, else their survey number's, else the project's.
+     project = { regDate, jda, jdaDate, sharing, sharingDate, surveys: { "<survey number>": the same }, flats: { "<investor id>": { "<survey number>": "A-101" } } }
+     → one row, or one for each of their survey numbers where these differ. many = the investor is in several projects:
+     then only the survey numbers filled in for this project count, when there are any. Used by the server and the admin page. */
+  const surveyKey = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const ofSurvey = (map, s) => (Object.entries(map || {}).find(([k]) => surveyKey(k) === surveyKey(s)) || [])[1];
+  function lands(project, own, id, surveys, many) {
+    const p = project || {}, flats = (p.flats || {})[id], filled = surveys.filter(s => ofSurvey(p.surveys, s) || ofSurvey(flats, s));
+    const list = many && filled.length ? filled : surveys;
+    const rows = (list.length ? list : ['']).map(s => {
+      const from = [own || {}, (s && ofSurvey(p.surveys, s)) || {}, p], yn = k => { const x = from.find(l => l[k]) || {}; return { [k]: x[k] || null, [k + 'Date']: x[k + 'Date'] || null }; };
+      return { survey: s || null, regDate: (from.find(l => l.regDate) || {}).regDate || null, ...yn('jda'), ...yn('sharing'), flat: (s && ofSurvey(flats, s)) || null };
+    });
+    const same = new Set(rows.map(r => JSON.stringify({ ...r, survey: null }))).size === 1;
+    return same ? [{ ...rows[0], survey: null }] : rows;
+  }
   /* the last digit of an Aadhaar number is a check on the other eleven (Verhoeff), so one wrong digit is caught */
   const D = ['0123456789', '1234067895', '2340178956', '3401289567', '4012395678', '5987604321', '6598710432', '7659821043', '8765932104', '9876543210'];
   const P = ['0123456789', '1576283094', '5803796142', '8916043527', '9453126870', '4286573901', '2793806415', '7046913258'];
@@ -277,6 +300,7 @@
     party: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/\\-" + M, 2, 'Symbols are not allowed in a name.'],
     place: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/:#\\-–" + M, 2, 'This symbol is not allowed here.'],
     size: ["\\p{L}\\p{M}\\p{N} .,\\/+()'\"½¼¾&\\-–", 2, 'Type the size, for example 2 acres or 40 guntas.'],
+    flat: ['A-Za-z0-9 ,\\/\\-', 1, 'Only letters and numbers can be typed here, for example A-101.'],
     survey: ["\\p{L}\\p{M}\\p{N}\\s.,\\/:()&#*+_\\-–", 3, 'This symbol is not allowed in a survey number.'],
     bank: ["\\p{L}\\p{M}\\p{N} .,'’&()\\/:\\-–—", 2, 'This symbol is not allowed here.'],
     code: ['A-Za-z0-9_\\-', 1, 'Only letters and numbers can be typed here.'],
@@ -307,7 +331,7 @@
   const KIND = [
     [/^(inv-name|inv-ref-name|lo-name|im-name|nm|fullName|fb-sname|fb-kn\d+|fm-sname|fm-kn\d+|pd-cname|inv-city)$/, 'name'], [/^relation$/, 'relation'],
     [/^(iv|dw)-name$/, 'party'], [/^(lo-loc|pj-loc|referredBy)$/, 'place'], [/^(lo-size|dw-area)$/, 'size'], [/^(iv-survey|dw-survey|pd-surveys|mapSurvey)$/, 'survey'],
-    [/^bankAccount$/, 'bank'], [/^dw-code$/, 'code'], [/^dw-co$/, 'codes'], [/^(txnRef|pc-ref|pg-invno)$/, 'reference'],
+    [/^fl-\d+$/, 'flat'], [/^bankAccount$/, 'bank'], [/^dw-code$/, 'code'], [/^dw-co$/, 'codes'], [/^(txnRef|pc-ref|pg-invno)$/, 'reference'],
     [/^(inv-mobile|inv-ref-mobile|lo-mobile|im-mobile|mb|mobile|idInput|iv-mobile|dw-mobile|pd-cphone)$/, 'phone'], [/^(age|aadhaar|dw-aadhaar)$/, 'digits'], [/^(pan|dw-pan)$/, 'pan'],
     [/^(amount|pa-amount|pc-amount|pg-stamp|pg-invamt|dwi-.+)$/, 'amount'], [/^(mapLL|geoGoIn)$/, 'url'], [/^(iv-pass|dw-pass)$/, '']
   ];
@@ -356,5 +380,5 @@
     ['GST Invoice', /\bgst\b|invoice/i], ['Payment Receipt', /receipt|acknowledg/i], ['Legal Opinion', /legal|opinion/i]];
   const docTypeOf = (type, title) => tidy(type) || (TYPE_HINT.find(([, r]) => r.test(String(title || '').replace(/[_-]+/g, ' '))) || ['Other'])[0];
 
-  globalThis.SIWCheck = { docTypes, docTypeOf, tidy, name, party, indian, mobile, mobileAny, email, place, words, size, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates, clean };
+  globalThis.SIWCheck = { docTypes, docTypeOf, tidy, name, party, indian, mobile, mobileAny, email, place, words, size, flat, lands, surveyKey, ofSurvey, aadhaar, pan, age, rupees, amount, reference, relation, address, past, family, optional, form, dates, clean };
 })();

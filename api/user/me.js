@@ -1,7 +1,7 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
 import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
 import { db, ask, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
-import { landOf } from '../_lib/project-info.js';
+import '../../assets/validate.js';
 import { placesNear } from '../_lib/places.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
@@ -91,14 +91,15 @@ export default withErrors(async function handler(req, res) {
     rows.forEach(r => Object.entries(r.investments || {}).forEach(([k, v]) => { if (Number(v) > 0) invested[k] = (invested[k] || 0) + Number(v); }));   // a family on one login: added up
     profile.noticesSeenAt = rows.find(r => r.id === u.id)?.notices_seen_at || null;
   } catch (e) { console.error('me: investments', e.message); }
-  // land registration date, JDA and sharing agreement: this investor's own, else the project's (migration 022)
+  // land registration date, JDA, sharing agreement and flat number: this investor's own, else their survey number's, else the project's (migration 022)
   const lands = {};
   if (live.length) try {
     const [pl, ul] = await Promise.all([qLand, qUserLand]);
     pl.forEach(p => {
-      const each = ul.filter(x => x.project_id === p.id).map(x => ({ owner: nameOf[x.user_id] || null, ...landOf(p.land, x.land) })).filter(x => x.regDate || x.jda || x.sharing);
-      const same = new Set(each.map(({ owner, ...x }) => JSON.stringify(x))).size === 1;
-      lands[p.id] = same ? each.slice(0, 1).map(({ owner, ...x }) => x) : each;        // a family on one login: named only when they differ
+      const each = ul.filter(x => x.project_id === p.id).map(x => [nameOf[x.user_id] || null, globalThis.SIWCheck.lands(p.land, x.land, x.user_id, surveyGroups(people.find(q => q.id === x.user_id)?.survey_number), ul.filter(y => y.user_id === x.user_id).length > 1)
+        .filter(l => l.regDate || l.jda || l.sharing || l.flat)]).filter(([, l]) => l.length);
+      const same = new Set(each.map(([, l]) => JSON.stringify(l))).size === 1;
+      lands[p.id] = same ? each[0][1] : each.flatMap(([owner, l]) => l.map(x => ({ owner, ...x })));        // a family on one login: named only when they differ
     });
   } catch (e) { console.error('me: land details', e.message); }
   // the location the team pasted in admin, and the places near it (migration 025)
