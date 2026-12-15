@@ -3434,7 +3434,7 @@ function fillPayProjects(){
 }
 function fillPaySurveys(){
   const sel = $('pay-survey'), v = sel.value, on = !!$('pay-project').value;
-  const svs = on ? [...new Set(investors.filter(payInProject).flatMap(u => surveyParts(u.surveyNumber)))].sort(byNumber) : [];
+  const svs = on ? [...new Set(investors.filter(payInProject).flatMap(u => surveyParts(u.surveyNumber)))].filter($('pay-project').value === PAY_NOPROJ ? () => true : surveysIn($('pay-project').value)).sort(byNumber) : [];   // not the numbers an investor holds in another project
   sel.innerHTML = (on ? '<option value="">Choose a survey number…</option>' : '<option value="">Choose the project first</option>') + svs.map(x => `<option value="${esc(x)}">${esc(x)} (${payList(x).length})</option>`).join('');
   sel.disabled = !on; sel.value = [...sel.options].some(o => o.value === v) ? v : '';
 }
@@ -4278,7 +4278,7 @@ async function openMapPage(p){
   if (ru.ok && mapSt && mapSt.id === p.id) {
     investors = ru.data.items || [];
     const here = investors.filter(u => u.projectIds.includes(p.id));
-    const opts = [...new Set((here.length ? here : investors).flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const opts = [...new Set((here.length ? here : investors).flatMap(u => surveyParts(u.surveyNumber)))].filter(surveysIn(here.length ? p.id : '')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     $('mapSurveyList').innerHTML = opts.map(o => `<option value="${esc(o)}">`).join('');
     renderMap();
   }
@@ -4616,7 +4616,9 @@ function surveysIn(fp){
   if (!fp) return () => true;
   const only = pick => new Set(investors.filter(u => u.projectIds.length === 1 && pick(u.projectIds[0])).flatMap(u => surveyParts(u.surveyNumber)));
   const here = only(p => p === fp), elsewhere = only(p => p !== fp);
-  return x => here.has(x) || !elsewhere.has(x);
+  const listed = p => new Set([...surveyParts(p.info?.surveyNumbers), ...Object.keys(p.land?.surveys || {})].map(SIWCheck.surveyKey));      // written in the project itself
+  const own = new Set(projects.filter(p => p.id === fp).flatMap(p => [...listed(p)])), others = new Set(projects.filter(p => p.id !== fp).flatMap(p => [...listed(p)]));
+  return x => { const k = SIWCheck.surveyKey(x); return here.has(x) || own.has(k) || !(elsewhere.has(x) || others.has(k)); };
 }
 function renderShare(){
   const pool = shPool(), q = $('shQ').value.trim().toLowerCase(), inProject = shInProject();
@@ -4902,10 +4904,11 @@ const surveyParts = s => String(s || '').split(/[;\n]+/).flatMap(chunk => {
 function fillInvestorFilters(){
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
   keep($('invFProject'), '<option value="">All projects</option>' + projects.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') + '<option value="__many">In 2 or more projects (' + investors.filter(u => u.projectIds.length > 1).length + ')</option><option value="__none">No project tagged</option>');
-  const surveys = [...new Set(investors.flatMap(u => surveyParts(u.surveyNumber)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const fp = projects.some(p => p.id === $('invFProject').value) ? $('invFProject').value : '';                          // a project chosen: only its survey numbers
+  const surveys = [...new Set(investors.filter(u => !fp || u.projectIds.includes(fp)).flatMap(u => surveyParts(u.surveyNumber)))].filter(surveysIn(fp)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   keep($('invFSurvey'), '<option value="">All survey numbers</option>' + surveys.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
 }
-$('invFProject').addEventListener('change', () => { invPage = 1; renderInvestors(); });
+$('invFProject').addEventListener('change', () => { fillInvestorFilters(); invPage = 1; renderInvestors(); });
 $('invFSurvey').addEventListener('change', () => { invPage = 1; renderInvestors(); });
 $('invFClear').addEventListener('click', () => { $('invQ').value = ''; $('invFProject').value = ''; $('invFSurvey').value = ''; invPage = 1; renderInvestors(); });
 $('invBinBtn').addEventListener('click', () => { invBin = !invBin; renderInvestors(); });
