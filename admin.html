@@ -1488,6 +1488,8 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .nw .acts{flex-wrap:wrap}.nw .acts a.mini{text-decoration:none}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
   .pay-proj,.dtype{border:1px solid rgba(27,23,18,.2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.82rem;background:#fff;max-width:200px}.pay-proj.need{border-color:#b0452f;background:#fdf3ef}
+  .pay-sv{min-width:96px;max-width:150px}.pay-bad{display:block;margin-top:5px;font-size:.76rem;line-height:1.35;color:#a33a24;max-width:170px}
+  .pay-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:#fdf3ef;border-top:1px solid #eccfc4;color:#5d2a1c;font-size:.9rem;line-height:1.5}.pay-check[hidden]{display:none}.pay-check span{flex:1 1 320px}.pay-check b{font-weight:500}
 </style>
 </head>
 <body class="auth">
@@ -2289,6 +2291,7 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
         <label class="fsel"><span>Survey no.</span><select id="payFilter"><option value="">All</option></select></label>
         <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="payQ" type="search" placeholder="Search name, Investor ID, reference or remarks" autocomplete="off"></div>
       </div>
+      <div class="pay-check" id="payCheck" hidden></div>
       <div id="payList"><div class="loading">Loading…</div></div>
     </div>
     </section>
@@ -3348,6 +3351,7 @@ async function loadPayments(){
 function payVisible(){
   const f = $('payFilter').value, q = $('payQ').value.trim().toLowerCase();
   return payItems.filter(p => {
+    if (payCheckOnly && !payWrong(p)) return false;
     if (f && p.surveyNumber !== f) return false;
     if (!q) return true;
     const u = payUser(p.userId) || {};
@@ -3362,17 +3366,64 @@ function payProjCell(p, u){
   if (!ids.length) return '<span class="sub2">—</span>';
   return `<select class="pay-proj${now ? '' : ' need'}" data-payproj="${esc(p.id)}" aria-label="Project of this payment"><option value="">${now ? 'No project' : 'Choose project…'}</option>${[...new Set([...ids, now].filter(Boolean))].map(id => `<option value="${esc(id)}"${id === now ? ' selected' : ''}>${esc(projectName(id) || 'Removed project')}</option>`).join('')}</select>`;
 }
+/* the survey numbers this investor holds in that project; a payment's project and survey number have to go together */
+const payN = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+let payCheckOnly = false, paySvCache = new Map();
+function paySvIn(u, pid){
+  if (!paySvCache.has(pid)) paySvCache.set(pid, surveysIn(pid));
+  return u && u.projectIds.includes(pid) ? surveyParts(u.surveyNumber).filter(paySvCache.get(pid)) : [];
+}
+/* '' = in order, 'project' = no project chosen, 'survey' = the survey number is not one of that project */
+function payWrong(p){
+  const u = payUser(p.userId), pid = payProjOf(p);
+  if (!u || !u.projectIds.length || !surveyParts(u.surveyNumber).length) return '';
+  return !pid ? 'project' : !u.projectIds.includes(pid) ? 'project' : paySvIn(u, pid).some(x => svSame(x, p.surveyNumber)) ? '' : 'survey';
+}
+/* no project yet, but only one of the investor's projects has this survey number */
+const paySure = p => { const u = payUser(p.userId); if (p.projectId || payProjOf(p) || !u) return ''; const hit = u.projectIds.filter(id => paySvIn(u, id).some(x => svSame(x, p.surveyNumber))); return hit.length === 1 ? hit[0] : ''; };
+function paySvCell(p, u){
+  const list = u ? paySvIn(u, payProjOf(p)) : [], ok = list.some(x => svSame(x, p.surveyNumber));
+  if (!payProjOf(p) || !list.length || (ok && list.length < 2)) return `<span class="svy">${esc(p.surveyNumber)}</span>${payWrong(p) === 'survey' ? '<span class="pay-bad">Not in this project</span>' : ''}`;
+  return `<select class="pay-proj pay-sv${ok ? '' : ' need'}" data-paysv="${esc(p.id)}" aria-label="Survey number of this payment">${ok ? '' : `<option value="" selected>${esc(p.surveyNumber)}</option>`}${list.map(x => `<option value="${esc(x)}"${svSame(x, p.surveyNumber) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${ok ? '' : '<span class="pay-bad">Not in this project: choose the right one</span>'}`;
+}
+const paySet = (p, body) => api('/api/admin/payments?id=' + encodeURIComponent(p.id), { method: 'PATCH', body: JSON.stringify(body) });
 $('payList').addEventListener('change', async e => {
-  const s = e.target.closest('[data-payproj]'); if (!s) return;
-  const p = payItems.find(x => x.id === s.dataset.payproj), was = p.projectId;
+  const s = e.target.closest('[data-payproj],[data-paysv]'); if (!s) return;
+  const p = payItems.find(x => x.id === (s.dataset.payproj || s.dataset.paysv)), u = payUser(p.userId), body = {};
+  if (s.dataset.paysv) { if (!s.value) return; body.surveyNumber = s.value; }
+  else {
+    body.projectId = s.value || null;
+    const list = s.value ? paySvIn(u, s.value) : [];
+    if (s.value && !list.length && surveyParts(u.surveyNumber).length) { renderPayments(); return note($('payNotice'), `${u.name} has no survey number of ${projectName(s.value)} yet. Add it in All investors, Manage, and then choose the project here.`, 'err'); }
+    if (list.length === 1 && !svSame(list[0], p.surveyNumber)) body.surveyNumber = list[0];          // the project's only survey number of this investor
+  }
   s.disabled = true;
-  const r = await api('/api/admin/payments?id=' + encodeURIComponent(p.id), { method: 'PATCH', body: JSON.stringify({ projectId: s.value || null }) });
-  s.disabled = false;
+  const r = await paySet(p, body);
   if (!guard(r)) return;
-  if (!r.ok) { s.value = was || ''; return note($('payNotice'), r.data.error || 'Could not save the project.', 'err'); }
-  p.projectId = s.value || null; s.classList.toggle('need', !s.value); note($('payNotice'), '');
+  if (!r.ok) { renderPayments(); return note($('payNotice'), r.data.error || 'Could not save the change.', 'err'); }
+  Object.assign(p, body); renderPayments();
+  const bad = payWrong(p) === 'survey';
+  note($('payNotice'), bad ? `Project saved. Now choose the survey number of ${projectName(payProjOf(p))} for ${u.name}.` : body.surveyNumber ? `Saved. The survey number is now ${body.surveyNumber}.` : '', bad ? 'err' : 'ok');
+});
+/* payments whose project and survey number do not go together */
+function renderPayCheck(){
+  const wrong = payItems.filter(payWrong), sure = wrong.filter(paySure), box = $('payCheck');
+  if (!wrong.length) payCheckOnly = false;
+  box.hidden = !wrong.length;
+  box.innerHTML = !wrong.length ? '' : `<span><b>${payN(wrong.length, 'payment needs', 'payments need')} checking.</b> The project is not chosen, or the survey number is not one of that project.</span>
+    <button type="button" class="mini" data-paycheck="show">${payCheckOnly ? 'Show all payments' : 'Show only these'}</button>${sure.length ? `<button type="button" class="mini good" data-paycheck="fill">Fill in the project for ${sure.length}</button>` : ''}`;
+}
+$('payCheck').addEventListener('click', async e => {
+  const b = e.target.closest('[data-paycheck]'); if (!b) return;
+  if (b.dataset.paycheck === 'show') { payCheckOnly = !payCheckOnly; return renderPayments(); }
+  const todo = payItems.map(p => [p, paySure(p)]).filter(x => x[1]); let n = 0;
+  if (!confirm(`Fill in the project for ${payN(todo.length, 'payment', 'payments')}? For each one, the survey number belongs to only one of the investor's projects.`)) return;
+  b.disabled = true;
+  for (const [p, id] of todo) { const r = await paySet(p, { projectId: id }); if (!guard(r)) return; if (!r.ok) { renderPayments(); return note($('payNotice'), r.data.error || 'Could not save the project.', 'err'); } p.projectId = id; n++; }
+  renderPayments(); note($('payNotice'), `The project was filled in for ${payN(n, 'payment', 'payments')}.`, 'ok');
 });
 function renderPayments(){
+  paySvCache = new Map(); renderPayCheck();
   const rows = payVisible(), total = rows.filter(p => payKindOf(p) !== 'gst').reduce((a, p) => a + (p.amount || 0), 0);
   const byKind = k => rows.filter(p => payKindOf(p) === k), kSum = k => byKind(k).reduce((a, p) => a + (p.amount || 0), 0);
   const people = new Set(rows.map(p => p.userId)).size;
@@ -3393,7 +3444,7 @@ function renderPayments(){
       <td class="when-d" data-l="Payment date">${esc(payDay(p.paidOn))}</td>
       <td data-l="Investor"><span class="nm">${esc(u ? u.name : 'Investor removed')}</span>${u && u.investorId ? `<span class="sub2">${esc(u.investorId)}</span>` : ''}</td>
       <td data-l="Project">${payProjCell(p, u)}</td>
-      <td data-l="Survey no."><span class="svy">${esc(p.surveyNumber)}</span></td>
+      <td data-l="Survey no.">${paySvCell(p, u)}</td>
       <td data-l="Type"><span class="pk-pill k-${k}">${PAY_KIND_NAME[k]}</span></td>
       <td data-l="Paid by">${p.mode ? esc(p.mode) : '<span class="sub2">—</span>'}${p.reference ? `<span class="sub2">No. ${esc(p.reference)}</span>` : ''}</td>
       <td data-l="Advance amount">${k === 'advance' ? `<span class="amt">${cash(p.amount)}</span>` : '<span class="sub2">—</span>'}</td>

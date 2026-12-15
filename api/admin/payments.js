@@ -6,9 +6,9 @@
             kind 'gst'     — stampDuty, invoiceNumber, invoiceAmount; total amount = stamp duty share + GST invoice amount (worked out here)
                             — one payment for each chosen investor (the same details for all of them)
             projectId? — the project the payment is for (migration 020)
-   PATCH  ?id=<id> { projectId | null }  — set or clear the project of a payment
+   PATCH  ?id=<id> { projectId | null, surveyNumber? }  — set or clear the project of a payment, and correct its survey number (one the investor holds)
    DELETE ?id=<id>          — remove one payment */
-import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
+import { send, onlyMethods, jsonBody, clean, surveyGroups, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
 import { db, T_USERS, T_PROJECTS, T_PAYMENTS, DATA_ENV } from '../_lib/db.js';
 import { SETUP_020, missing } from '../_lib/project-info.js';
 
@@ -57,8 +57,18 @@ export default withErrors(async function handler(req, res) {
   }
   if (req.method === 'PATCH') {
     if (!isUuid(q.id)) return send(res, 400, { error: 'Invalid id' });
+    const set = 'projectId' in b ? { project_id: projectId } : {};
+    if ('surveyNumber' in b) {
+      const [pay] = await db('GET', `${T_PAYMENTS}?select=user_id&id=eq.${q.id}&env=eq.${DATA_ENV}`);
+      if (!pay) return send(res, 404, { error: 'Not found' });
+      const [who] = await db('GET', `${T_USERS}?select=survey_number&id=eq.${pay.user_id}&env=eq.${DATA_ENV}`), key = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+      const held = surveyGroups(who?.survey_number).find(s => key(s) === key(b.surveyNumber));
+      if (!held) return send(res, 400, { error: 'This investor does not have that survey number. Refresh the page and try again.' });
+      set.survey_number = held;
+    }
+    if (!Object.keys(set).length) return send(res, 400, { error: 'Nothing to change.' });
     try {
-      const rows = await db('PATCH', `${T_PAYMENTS}?id=eq.${q.id}&env=eq.${DATA_ENV}`, { project_id: projectId }, { Prefer: 'return=representation' });
+      const rows = await db('PATCH', `${T_PAYMENTS}?id=eq.${q.id}&env=eq.${DATA_ENV}`, set, { Prefer: 'return=representation' });
       return rows && rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Not found' });
     } catch (e) { if (missing(e)) return send(res, 503, { error: SETUP_020, setupNeeded: true }); throw e; }
   }
