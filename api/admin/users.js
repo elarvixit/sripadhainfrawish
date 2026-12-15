@@ -20,7 +20,7 @@
    The admin shares the mobile number and password with the investor. With mustChange the investor
    must replace it with their own password at their first sign-in. */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid, normalizeMobile, hashPassword, verifyPassword, passwordProblem, lockSecret, unlockSecret, surveyGroups } from '../_lib/common.js';
-import { db, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
+import { db, ask, removeObjects, T_USERS, T_USER_PROJECTS, T_DOCUMENTS, T_PROJECTS, DATA_ENV } from '../_lib/db.js';
 import { SETUP_020, SETUP_022, readLand, missing } from '../_lib/project-info.js';
 import '../../assets/validate.js';
 
@@ -29,18 +29,27 @@ const PUBLIC_COLS = `id,name,mobile,email,notes,survey_number,investor_code,aadh
 /* family details live in their own column (migration 018), read separately so the page works before 018 is run */
 async function addFamily(rows, one){
   if (!rows.length) return rows;
+  return addExtras(rows, askExtras(one ? rows[0].id : null));
+}
+/* the three extra questions, sent together */
+const askExtras = id => [
+  ask(`${T_USERS}?select=id,family&${id ? 'id=eq.' + id : 'env=eq.' + DATA_ENV + '&family=not.is.null'}`),
+  ask(`${T_USERS}?select=id,investments&${id ? 'id=eq.' + id : 'env=eq.' + DATA_ENV + '&investments=not.is.null'}`),
+  ask(`${T_USER_PROJECTS}?select=user_id,project_id,land&${id ? 'user_id=eq.' + id + '&' : ''}land=not.is.null`)
+];
+async function addExtras(rows, [qFamily, qInvested, qLand]){
   try {
-    const f = await db('GET', `${T_USERS}?select=id,family&${one ? 'id=eq.' + rows[0].id : 'env=eq.' + DATA_ENV + '&family=not.is.null'}`);
+    const f = await qFamily;
     const m = Object.fromEntries(f.map(x => [x.id, x.family]));
     rows.forEach(r => { r.family = m[r.id] || null; });
   } catch { /* 018 not run yet */ }
   try {                                                    // total investment per project (migration 020)
-    const f = await db('GET', `${T_USERS}?select=id,investments&${one ? 'id=eq.' + rows[0].id : 'env=eq.' + DATA_ENV + '&investments=not.is.null'}`);
+    const f = await qInvested;
     const m = Object.fromEntries(f.map(x => [x.id, x.investments]));
     rows.forEach(r => { r.investments = m[r.id] || null; });
   } catch { /* 020 not run yet */ }
   try {                                                    // land dates that differ from the project's (migration 022)
-    const f = await db('GET', `${T_USER_PROJECTS}?select=user_id,project_id,land&${one ? 'user_id=eq.' + rows[0].id + '&' : ''}land=not.is.null`);
+    const f = await qLand;
     const m = {}; f.forEach(x => { (m[x.user_id] ||= {})[x.project_id] = x.land; });
     rows.forEach(r => { r.lands = m[r.id] || null; });
   } catch { /* 022 not run yet */ }
@@ -278,9 +287,10 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
+    const extras = askExtras(null), qLinks = loginLinks();                  // asked together with the list itself
     const rows = await db('GET', `${T_USERS}?select=${PUBLIC_COLS}&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
-    const links = await loginLinks();
-    await addFamily(rows);
+    const links = await qLinks;
+    await addExtras(rows, extras);
     return send(res, 200, { items: rows.map(r => ({ ...shape(r), loginWith: links.map[r.id] || null })), sharedLogin: links.on });
   }
 

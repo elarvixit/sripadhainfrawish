@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin — Sripadha Infrawish</title>
 <meta name="robots" content="noindex,nofollow">
+<script>/* signed in before on this device: ask for the dashboard's data straight away, while the page itself is still loading */
+window.early = {};
+try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users', 'submissions', 'advance'].forEach(n => { const p = '/api/admin/' + n; (early[p] = fetch(p, { credentials: 'same-origin' })).catch(() => {}); }); } catch { /* private window */ }</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/portal.css?v=2">
 <style>
   /* dashboard additions on top of portal.css */
@@ -1466,7 +1470,7 @@
 
 <header class="p-header">
   <div class="wrap a-wrap">
-    <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/assets/img/logo.webp" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <nav class="hright">
       <span class="who" id="who" hidden></span>
       <button type="button" class="linkbtn" id="btnChangePw" hidden>Change password</button>
@@ -1479,7 +1483,7 @@
 <!-- SIGN IN -->
 <main class="alog" id="viewLogin" hidden>
   <div class="al-pic">
-    <a href="/" class="al-logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <a href="/" class="al-logo" aria-label="Sripadha Infrawish home"><img src="/assets/img/logo.webp" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <div class="al-in">
       <h1>Manage every acre,<br><i>in one place.</i></h1>
       <p>Projects, investors, survey maps, documents and enquiries, all from one private console.</p>
@@ -1535,7 +1539,7 @@
 <div class="admin-shell" id="viewDash" hidden>
   <!-- ===== LEFT MENU ===== -->
   <aside class="side" id="side" aria-label="Admin menu">
-    <a href="/" class="side-logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <a href="/" class="side-logo" aria-label="Sripadha Infrawish home"><img src="/assets/img/logo.webp" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <div class="side-tag">Admin Console</div>
 
     <nav class="side-nav">
@@ -1571,7 +1575,7 @@
   <main class="admin-main">
     <div class="topbar">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
-      <img src="/logo.png" alt="Sripadha Infrawish" class="topbar-logo" width="1520" height="428">
+      <img src="/assets/img/logo.webp" alt="Sripadha Infrawish" class="topbar-logo" width="1520" height="428">
     </div>
     <div class="admin-inner">
     <div class="p-head">
@@ -2519,6 +2523,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 const views = { login: $('viewLogin'), reset: $('viewReset'), dash: $('viewDash') };
 function show(name){
+  if (name === 'login') { try { localStorage.removeItem('siw-admin'); } catch { /* private window */ } }
   Object.entries(views).forEach(([k, el]) => el.hidden = k !== name);
   document.body.classList.toggle('auth', name !== 'dash');
   document.body.classList.toggle('dash', name === 'dash');
@@ -2530,8 +2535,24 @@ function show(name){
 }
 function note(el, text, kind){ el.textContent = text; el.className = 'notice' + (kind ? ' ' + kind : ''); el.hidden = !text; }
 
+/* the project and investor lists are used by nearly every section: kept for a minute, so moving between
+   sections is instant. Anything saved, added or deleted throws them away at once, and so does Refresh. */
+const KEPT = /^\/api\/admin\/(users|projects)(\?deleted=1)?$/, KEEP_MS = 60000, kept = new Map();
+const forget = () => { kept.clear(); window.early = {}; };
 async function api(path, opts = {}){
-  const r = await fetch(path, {
+  const read = !opts.method || opts.method === 'GET';
+  if (!read) { forget(); try { return await call(path, opts); } finally { forget(); } }
+  if (!KEPT.test(path)) return call(path, opts);
+  let k = kept.get(path);
+  if (!k || Date.now() - k.at > KEEP_MS) { k = { at: Date.now(), answer: call(path, opts) }; kept.set(path, k); }
+  const drop = () => { if (kept.get(path) === k) kept.delete(path); };
+  let r; try { r = await k.answer; } catch (e) { drop(); throw e; }
+  if (!r.ok) drop();
+  return { ...r, data: structuredClone(r.data) };          // each section gets its own copy
+}
+async function call(path, opts){
+  const first = !opts.method && window.early[path]; if (first) delete window.early[path];
+  const r = first ? await first : await fetch(path, {
     credentials: 'same-origin',
     ...opts,
     headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }
@@ -2636,6 +2657,7 @@ const LABELS = {
 
 async function openDash(message){
   show('dash');
+  try { localStorage.setItem('siw-admin', '1'); } catch { /* private window */ }
   note($('dashNotice'), '');
   openSection(section);
   if (message) flash(message);
@@ -3729,7 +3751,7 @@ $('secDashboard').addEventListener('click', e => {
   else if (go.startsWith('enq:')) openEnquiries(go.slice(4));
   else openSection(go);
 });
-$('dbRefresh').addEventListener('click', loadDashboard);
+$('dbRefresh').addEventListener('click', () => { forget(); loadDashboard(); });
 
 /* phone: slide-out menu */
 function closeMenu(){ $('side').classList.remove('open'); $('sideBg').hidden = true; }
@@ -5954,6 +5976,8 @@ $('nwList').addEventListener('click', async e => {
   nwItems = nwItems.filter(y => y !== x); renderNews();
 });
 
+/* opened again with the Back button: load it fresh, so nothing from before a sign-out is shown */
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 boot();
 })();
 </script>

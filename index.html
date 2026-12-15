@@ -48,12 +48,13 @@
 </script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" as="image" href="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80" media="(min-width:761px)" fetchpriority="high">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=65" media="(max-width:760px)" fetchpriority="high">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap"></noscript>
 <style>
   /* ============ DESIGN TOKENS ============ */
   :root{
@@ -255,6 +256,8 @@
       url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80') center 62%/cover no-repeat;
     filter:saturate(.9) brightness(1);
   }
+  @media (max-width:760px){.hero-bg{background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=65')}}   /* phones: a smaller copy of the same picture */
+  .js .lazy-bg:not(.in){background-image:none!important}   /* loaded when the visitor scrolls near it */
   .js .hero-bg{transform:scale(1.07);animation:bgIn 2.6s var(--ease) forwards}
   @keyframes bgIn{to{transform:scale(1)}}
   .hero-veil{
@@ -691,7 +694,7 @@
   .opp-feature::before{content:"";position:absolute;inset:0;z-index:0;border-radius:18px;
     background:
       radial-gradient(ellipse 60% 46% at 50% 30%,rgba(253,244,232,.8) 0%,rgba(253,244,232,.38) 55%,rgba(253,244,232,0) 76%),
-      url(assets/ajna-scene.jpg) 60% 100%/cover no-repeat,
+      url(/assets/img/ajna.webp) 60% 100%/cover no-repeat,
       #ecd0b9;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);
     -webkit-mask-composite:source-in;
@@ -777,7 +780,7 @@
       background:
         radial-gradient(ellipse 100% 45% at 50% 30%,rgba(253,246,237,.85) 0%,rgba(253,246,237,.35) 65%,rgba(253,246,237,0) 90%),
         linear-gradient(180deg,#eccfb6 0,#eccfb6 calc(100% - 300px),rgba(236,207,182,0) calc(100% - 210px)),
-        url(assets/ajna-scene.jpg) 63% 100%/auto 300px no-repeat,
+        url(/assets/img/ajna.webp) 63% 100%/auto 300px no-repeat,
         #eccfb6}
     .opp-feature p{font-size:.95rem}
   }
@@ -868,7 +871,7 @@
   .philosophy{
     background:
       linear-gradient(180deg, rgba(22,18,13,.76) 0%, rgba(24,20,14,.66) 45%, rgba(22,19,14,.8) 100%),
-      url('https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1920&q=80') center 60%/cover no-repeat,
+      url('https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1600&q=55') center 60%/cover no-repeat,
       var(--dark);
     color:var(--ink-dark);text-align:center;padding:170px 0;
   }
@@ -1031,8 +1034,7 @@
     .phil-values span + span::before{display:none}
   }
 </style>
-<link rel="preload" as="image" href="assets/villa-coming-soon.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ajna-scene.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/img/ajna-1000.webp">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -1042,7 +1044,7 @@
 <header id="header">
   <div class="wrap nav">
     <a href="#top" class="logo" aria-label="Sripadha Infrawish home">
-      <img src="logo.png" alt="Sripadha Infrawish" class="logo-img" width="1520" height="428">
+      <img src="/assets/img/logo.webp" alt="Sripadha Infrawish" class="logo-img" width="1520" height="428">
     </a>
     <nav class="nav-links" id="navLinks">
       <a href="#about">About</a>
@@ -1285,7 +1287,7 @@
     <div class="opp-slide opp-slide-villa" aria-roledescription="slide" aria-label="2 of 2: Upcoming villa project">
       <figure class="opp-poster">
         <div class="villa-art">
-          <img src="assets/villa-coming-soon.jpg" width="1199" height="957" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
+          <img src="/assets/img/villa.webp" srcset="/assets/img/villa-720.webp 720w, /assets/img/villa.webp 1199w" sizes="(max-width:760px) 92vw, 1100px" width="1199" height="957" loading="lazy" decoding="async" alt="Sripadha Infrawish villa project, coming soon. Artistic impression.">
         </div>
         <button type="button" class="btn btn-solid btn-interest" data-im-project="Upcoming Villa Project" data-im-kicker="Upcoming · Villa Project" data-im-name="our upcoming villa project">I'm Interested <span class="ar">→</span></button>
       </figure>
@@ -1492,7 +1494,7 @@
 </section>
 
 <!-- ================= 13 · PHILOSOPHY + FINAL CTA ================= -->
-<section class="philosophy on-dark">
+<section class="philosophy on-dark lazy-bg">
   <div class="wrap">
     <div class="kicker reveal" style="justify-content:center">Our Philosophy</div>
     <p class="reveal" style="font-family:var(--serif);font-style:italic;font-size:clamp(1.05rem,1.9vw,1.35rem);color:rgba(239,233,219,.9);margin-bottom:26px" data-delay="1">Land is not simply an asset. It is a position in the future of a city.</p>
@@ -1518,7 +1520,7 @@
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="#top" class="logo footer-logo" aria-label="Sripadha Infrawish home"><img src="logo.png" alt="Sripadha Infrawish" width="1520" height="428" loading="lazy"></a>
+        <a href="#top" class="logo footer-logo" aria-label="Sripadha Infrawish home"><img src="/assets/img/logo.webp" alt="Sripadha Infrawish" width="1520" height="428" loading="lazy"></a>
         <p>Strategic land procurement through collective strength — across Bengaluru's growth corridors.</p>
       </div>
       <div>
@@ -1615,7 +1617,7 @@
     <div class="up-grid">
      <div class="up-track" id="upTrack">
       <div class="up-card">
-        <div class="up-pic ajna"><img src="assets/ajna-scene.jpg" width="2400" height="1231" fetchpriority="high" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression."><span class="up-tag">Farmland</span></div>
+        <div class="up-pic ajna"><img src="/assets/img/ajna-1000.webp" width="1000" height="513" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression."><span class="up-tag">Farmland</span></div>
         <div class="up-txt">
           <h4>Ajna, farmland reimagined for well-being</h4>
           <div class="up-loc">Chikkaballapur · Near Isha Adiyogi</div>
@@ -1625,7 +1627,7 @@
         </div>
       </div>
       <div class="up-card">
-        <div class="up-pic"><img src="assets/villa-coming-soon.jpg" width="1199" height="957" fetchpriority="high" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."><span class="up-tag">Villas</span></div>
+        <div class="up-pic"><img src="/assets/img/villa-720.webp" width="720" height="575" alt="Sripadha Infrawish villa project, coming soon. Artistic impression."><span class="up-tag">Villas</span></div>
         <div class="up-txt">
           <h4>Upcoming villa project</h4>
           <div class="up-loc">Bengaluru · Coming soon</div>
@@ -1679,7 +1681,6 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="/assets/validate.js"></script>
 <script>
 /* ---------- header scroll + scroll progress + hero parallax + scroll-spy ---------- */
@@ -1807,12 +1808,6 @@ const locTimes = document.getElementById('locTimes');
 const locMaps = document.getElementById('locMaps');
 const mapMarkers = {};
 
-const map = L.map('presenceMap', { scrollWheelZoom:false, zoomControl:true, attributionControl:true, dragging: !L.Browser.mobile });
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-
 /* property-type symbols for the map pins */
 const TYPE_LABEL = { apartment:'Apartments', villa:'Villas', farmland:'Farmland' };
 const PIN_ICONS = {
@@ -1820,6 +1815,15 @@ const PIN_ICONS = {
   villa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/><path d="M16.5 5.2V7.6"/></svg>',
   farmland: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 2.6-6.8 7-7 .1 4.4-2.8 7-7 7z"/><path d="M12 15.5c0-3.2-2.2-5.4-5.8-5.5-.1 3.5 2.3 5.5 5.8 5.5z"/><path d="M4 21h16"/></svg>'
 };
+
+/* the map itself (Leaflet + its tiles) is only fetched when the visitor comes near it */
+let map = null, CITY_BOUNDS = null, chosen = 'whitefield', mapLoading = null;
+function buildMap(){
+map = L.map('presenceMap', { scrollWheelZoom:false, zoomControl:true, attributionControl:true, dragging: !L.Browser.mobile });
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
 
 LOCATIONS.forEach(loc => {
   const m = L.marker([loc.lat, loc.lng], {
@@ -1829,15 +1833,6 @@ LOCATIONS.forEach(loc => {
   m.bindTooltip(loc.name.split(' – ')[0], { permanent:true, direction:'right', offset:[14,0], className:'map-lbl' });
   m.on('click', () => selectLocation(loc.id));
   mapMarkers[loc.id] = m;
-
-  const chip = document.createElement('button');
-  chip.className = 'loc-chip';
-  chip.type = 'button';
-  chip.dataset.id = loc.id;
-  chip.textContent = loc.name;
-  chip.setAttribute('aria-pressed', 'false');
-  chip.addEventListener('click', () => selectLocation(loc.id));
-  chipsWrap.appendChild(chip);
 });
 
 const pinLegend = L.control({ position:'bottomleft' });
@@ -1851,17 +1846,44 @@ pinLegend.onAdd = () => {
 pinLegend.addTo(map);
 
 /* the city locations frame the map; Ajna sits well north, so the map flies there when it is chosen */
-const CITY_BOUNDS = L.latLngBounds(LOCATIONS.filter(l => l.type !== 'farmland').map(l => [l.lat, l.lng]));
+CITY_BOUNDS = L.latLngBounds(LOCATIONS.filter(l => l.type !== 'farmland').map(l => [l.lat, l.lng]));
 map.fitBounds(CITY_BOUNDS, { padding:[36,36] });
 /* the map panel grows with the spotlight card (Ajna adds drive times), so keep Leaflet's size in step */
 if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('presenceMap'));
 map.on('click', () => map.scrollWheelZoom.enable());
 map.on('mouseout', () => map.scrollWheelZoom.disable());
+selectLocation(chosen);
+}
+LOCATIONS.forEach(loc => {
+  const chip = document.createElement('button');
+  chip.className = 'loc-chip';
+  chip.type = 'button';
+  chip.dataset.id = loc.id;
+  chip.textContent = loc.name;
+  chip.setAttribute('aria-pressed', 'false');
+  chip.addEventListener('click', () => selectLocation(loc.id));
+  chipsWrap.appendChild(chip);
+});
+function loadMap(){
+  return mapLoading ||= new Promise((ok, bad) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.crossOrigin = ''; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    const js = document.createElement('script'); js.crossOrigin = ''; js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    const styled = new Promise(r => { css.onload = css.onerror = r; });
+    js.onload = () => styled.then(() => { buildMap(); ok(); }); js.onerror = () => { mapLoading = null; js.remove(); css.remove(); bad(new Error('map')); };
+    document.head.prepend(css); document.head.append(js);   // its styles come first, so the page's own map styles win
+  });
+}
+/* run once, a little before the element comes on screen */
+const near = (el, run, margin) => { if (!el) return; if (!('IntersectionObserver' in window)) return run(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: margin }); io.observe(el); };
+near(document.getElementById('presenceMap'), () => loadMap().catch(() => {}), '900px');
+document.querySelectorAll('.lazy-bg').forEach(el => near(el, () => el.classList.add('in'), '900px'));
 
 function selectLocation(id){
   const loc = LOCATIONS.find(l => l.id === id);
   if (!loc) return;
-  if (loc.type === 'farmland') {
+  chosen = id;
+  if (!map) { /* the map follows when it has loaded */ }
+  else if (loc.type === 'farmland') {
     map.flyTo([loc.lat, loc.lng], 12, { duration:1.2 });
   } else if (!map.getBounds().contains([loc.lat, loc.lng])) {
     map.flyToBounds(CITY_BOUNDS, { padding:[36,36], duration:1.2 });
@@ -1899,7 +1921,9 @@ document.querySelectorAll('[data-map-location]').forEach(a => {
   a.addEventListener('click', e => {
     e.preventDefault();
     document.getElementById('presence').scrollIntoView({ behavior:'smooth', block:'start' });
-    setTimeout(() => { map.invalidateSize(); selectLocation(a.dataset.mapLocation); }, 650);
+    chosen = a.dataset.mapLocation;
+    const ready = loadMap().catch(() => {});
+    setTimeout(() => ready.then(() => { if (map) map.invalidateSize(); selectLocation(a.dataset.mapLocation); }), 650);
   });
 });
 

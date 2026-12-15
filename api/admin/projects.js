@@ -22,7 +22,7 @@
    DELETE ?id=<id>&forever=1      — permanently delete a project that is in "Recently deleted" */
 import crypto from 'node:crypto';
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
-import { db, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, T_UPDATES, DATA_ENV } from '../_lib/db.js';
+import { db, ask, signedUploadUrl, signedDownloadUrl, objectExists, removeObjects, T_PROJECTS, T_USER_PROJECTS, T_UPDATES, DATA_ENV } from '../_lib/db.js';
 import { SETUP_020, missing, readInfo, readProgress, stageNews, mergeSteps, readLand, SETUP_022 } from '../_lib/project-info.js';
 
 const STATUSES = ['upcoming', 'ongoing', 'completed'];
@@ -129,12 +129,14 @@ export default withErrors(async function handler(req, res) {
 
   if (req.method === 'GET') {
     const deleted = !!req.query?.deleted;
+    // asked together with the list itself
+    const qExtra = ask(`${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&env=eq.${DATA_ENV}`), qLand = ask(`${T_PROJECTS}?select=id,land&env=eq.${DATA_ENV}`);
     const projects = await db('GET', `${T_PROJECTS}?select=id,name,location,status,description,image_path,map_path,map_regions,created_at,deleted_at,${T_USER_PROJECTS}(count)&env=eq.${DATA_ENV}&deleted_at=${deleted ? 'not.is.null' : 'is.null'}&order=${deleted ? 'deleted_at' : 'created_at'}.desc`);
     let extra = {}, ready = true;                                             // information and timeline (migration 020)
-    try { extra = Object.fromEntries((await db('GET', `${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&env=eq.${DATA_ENV}`)).map(x => [x.id, x])); }
+    try { extra = Object.fromEntries((await qExtra).map(x => [x.id, x])); }
     catch (e) { if (!missing(e)) throw e; ready = false; }
     let lands = {};                                                          // land dates (migration 022)
-    try { lands = Object.fromEntries((await db('GET', `${T_PROJECTS}?select=id,land&env=eq.${DATA_ENV}`)).map(x => [x.id, x.land])); } catch (e) { if (!missing(e)) throw e; }
+    try { lands = Object.fromEntries((await qLand).map(x => [x.id, x.land])); } catch (e) { if (!missing(e)) throw e; }
     const [urls, maps] = await Promise.all([Promise.all(projects.map(p => photoUrl(p.image_path))), Promise.all(projects.map(p => photoUrl(p.map_path)))]);
     return send(res, 200, { items: projects.map((p, i) => ({ ...p, imageUrl: urls[i], mapUrl: maps[i], map_regions: p.map_regions || [],
       info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null, progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null, land: lands[p.id] || null, investors: p[T_USER_PROJECTS]?.[0]?.count || 0, [T_USER_PROJECTS]: undefined })), detailsReady: ready });

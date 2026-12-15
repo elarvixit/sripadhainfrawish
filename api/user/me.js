@@ -1,6 +1,6 @@
 /* GET /api/user/me — the signed-in investor, their tagged projects and their documents. */
 import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
-import { db, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
+import { db, ask, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
 import { landOf } from '../_lib/project-info.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
@@ -14,24 +14,44 @@ export default withErrors(async function handler(req, res) {
   const profile = { name: u.name, mobile: u.mobile, email: u.email, surveyNumber: u.survey_number || null, mustReset: u.mustReset };
   if (u.mustReset) return send(res, 200, { ...profile, projects: [], documents: [] });
   // family details (migration 018): asked once after the first sign-in; until 018 is run nothing is asked
-  try { const [f] = await db('GET', `${T_USERS}?select=family&id=eq.${u.id}`); profile.needsFamily = !f?.family; } catch { profile.needsFamily = false; }
+  const qFamily = ask(`${T_USERS}?select=family&id=eq.${u.id}`), qShared = sharedWith(u);
+  try { const [f] = await qFamily; profile.needsFamily = !f?.family; } catch { profile.needsFamily = false; }
 
   // this login may also show other investors (a husband and wife on one mobile number)
-  const people = [u, ...(await sharedWith(u))], shared = people.length > 1;
+  const people = [u, ...(await qShared)], shared = people.length > 1;
   const ids = people.map(p => p.id).join(','), nameOf = Object.fromEntries(people.map(p => [p.id, p.name]));
   if (shared) profile.people = people.map(p => ({ name: p.name, surveyNumber: p.survey_number || null }));
 
+  // everything that only needs the investor's id is asked for together; each answer is read where it is used below
+  const qOwn = ask(`${T_USERS}?select=investor_code,co_investors&id=in.(${ids})&env=eq.${DATA_ENV}`),
+    qInvested = ask(`${T_USERS}?select=id,investments,notices_seen_at&id=in.(${ids})&env=eq.${DATA_ENV}`),
+    qUserLand = ask(`${T_USER_PROJECTS}?select=user_id,project_id,land&user_id=in.(${ids})`),
+    qPayments = ask(T_PAYMENTS + '?select=*&user_id=in.(' + ids + ')&env=eq.' + DATA_ENV + '&order=paid_on.desc,created_at.desc&limit=500'),
+    qAsked = ask(T_REQUESTS + '?select=document_id,status,decided_at&user_id=eq.' + u.id + '&env=eq.' + DATA_ENV),
+    qTypes = ask(`${T_DOCUMENTS}?select=id,doc_type&user_id=in.(${ids})&env=eq.${DATA_ENV}`),
+    qTickets = ask(`${T_TICKETS}?select=*&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=updated_at.desc&limit=100`),
+    qNews = ask(`${T_NEWS}?select=*&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=40`),
+    qNewsPics = qNews.then(rows => signedUrls(rows.flatMap(r => r.photos || [])));
+  qNewsPics.catch(() => {});
   const [allTags, docs] = await Promise.all([
     db('GET', `${T_USER_PROJECTS}?select=${T_PROJECTS}(id,name,location,status,description,image_path,map_path,map_regions,deleted_at),user_id&user_id=in.(${ids})`),
     db('GET', `${T_DOCUMENTS}?select=id,title,content_type,size_bytes,uploaded_at,project_id,user_id,${T_PROJECTS}(name)&user_id=in.(${ids})&env=eq.${DATA_ENV}&order=uploaded_at.desc`)
   ]);
   const seenProject = new Set();
   const tags = allTags.filter(t => { const p = t[T_PROJECTS]; if (!p || seenProject.has(p.id)) return false; seenProject.add(p.id); return true; });   // a project both of them are in is listed once
+  const live = tags.map(t => t[T_PROJECTS]).filter(p => !p.deleted_at), liveIds = live.map(p => p.id).join(',');
+  const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
+  const qInfo = live.length ? ask(`${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&id=in.(${liveIds})&env=eq.${DATA_ENV}`) : null,
+    qUpdates = live.length ? ask(`${T_UPDATES}?select=*&project_id=in.(${liveIds})&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=80`) : null,
+    qUpdatePics = qUpdates ? qUpdates.then(rows => signedUrls(rows.flatMap(r => r.photos || []))) : null,
+    qLand = live.length ? ask(`${T_PROJECTS}?select=id,land&id=in.(${liveIds})&env=eq.${DATA_ENV}`) : null,
+    pics = Object.fromEntries(live.map(p => [p.id, [link(p.image_path), link(p.map_path)]]));
+  qUpdatePics?.catch(() => {});
   // co-investors: the investor sees their NAMES only (never a mobile, Aadhaar, PAN, land or documents),
   // each with the project they share (null when the office has not tied them to a project)
   let coInvestors = [];
   try {
-    const own = await db('GET', `${T_USERS}?select=investor_code,co_investors&id=in.(${ids})&env=eq.${DATA_ENV}`);
+    const own = await qOwn;
     const mineCodes = new Set(own.map(o => o.investor_code).filter(Boolean));
     const projName = Object.fromEntries(tags.map(t => [t[`${T_PROJECTS}`].id, t[`${T_PROJECTS}`].name]));
     const ok = c => typeof c === 'string' && /^[A-Za-z0-9_-]{1,30}$/.test(c) && !mineCodes.has(c);
@@ -52,27 +72,24 @@ export default withErrors(async function handler(req, res) {
   // a plot is the investor's when it is marked with one of their survey numbers ("139-13, 14, 18" as a whole);
   // plots marked earlier with a single piece of it ("139-13") still count
   const mine = people.flatMap(p => [...surveyGroups(p.survey_number), ...String(p.survey_number || '').split(/[,;]+/)]).map(norm).filter(Boolean);
-  const link = path => path ? signedDownloadUrl(path, null, 3600).catch(() => null) : null;
   // information, stages and news of these projects (migration 020; until it is run the portal simply has none to show)
-  const live = tags.map(t => t[T_PROJECTS]).filter(p => !p.deleted_at), liveIds = live.map(p => p.id).join(',');
   const extra = {}, news = {}, invested = {};
   if (live.length) {
-    try { (await db('GET', `${T_PROJECTS}?select=id,info,info_updated_at,progress,progress_updated_at&id=in.(${liveIds})&env=eq.${DATA_ENV}`)).forEach(x => { extra[x.id] = x; }); } catch (e) { console.error('me: project details', e.message); }
+    try { (await qInfo).forEach(x => { extra[x.id] = x; }); } catch (e) { console.error('me: project details', e.message); }
     try {
-      const rows = await db('GET', `${T_UPDATES}?select=*&project_id=in.(${liveIds})&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=80`);
-      const url = await signedUrls(rows.flatMap(r => r.photos || []));
+      const rows = await qUpdates, url = await qUpdatePics;
       rows.forEach(r => (news[r.project_id] ||= []).push({ id: r.id, kind: r.kind, title: r.title, body: r.body || '', video: r.video_url || '', date: r.happened_on, createdAt: r.created_at, photos: (r.photos || []).map(p => url[p]).filter(Boolean) }));
     } catch (e) { console.error('me: project updates', e.message); }
   }
   try {
-    const rows = await db('GET', `${T_USERS}?select=id,investments,notices_seen_at&id=in.(${ids})&env=eq.${DATA_ENV}`);
+    const rows = await qInvested;
     rows.forEach(r => Object.entries(r.investments || {}).forEach(([k, v]) => { if (Number(v) > 0) invested[k] = (invested[k] || 0) + Number(v); }));   // a family on one login: added up
     profile.noticesSeenAt = rows.find(r => r.id === u.id)?.notices_seen_at || null;
   } catch (e) { console.error('me: investments', e.message); }
   // land registration date, JDA and sharing agreement: this investor's own, else the project's (migration 022)
   const lands = {};
   if (live.length) try {
-    const [pl, ul] = await Promise.all([db('GET', `${T_PROJECTS}?select=id,land&id=in.(${liveIds})&env=eq.${DATA_ENV}`), db('GET', `${T_USER_PROJECTS}?select=user_id,project_id,land&user_id=in.(${ids})`)]);
+    const [pl, ul] = await Promise.all([qLand, qUserLand]);
     pl.forEach(p => {
       const each = ul.filter(x => x.project_id === p.id).map(x => ({ owner: nameOf[x.user_id] || null, ...landOf(p.land, x.land) })).filter(x => x.regDate || x.jda || x.sharing);
       const same = new Set(each.map(({ owner, ...x }) => JSON.stringify(x))).size === 1;
@@ -80,7 +97,7 @@ export default withErrors(async function handler(req, res) {
     });
   } catch (e) { console.error('me: land details', e.message); }
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
-    ...p, imageUrl: await link(image_path), mapUrl: await link(map_path),
+    ...p, imageUrl: await pics[p.id][0], mapUrl: await pics[p.id][1],
     plots: map_path ? (map_regions || []).filter(r => !r.kind && mine.includes(norm(r.survey))) : [],
     // the project's land, as one or more outlined areas (shared by every investor in it; no survey numbers)
     areas: map_path ? (map_regions || []).filter(r => r.kind === 'project').map(r => r.points) : [],
@@ -105,7 +122,7 @@ export default withErrors(async function handler(req, res) {
   // payments the office has recorded for this investor (and the family members on this login)
   let payments = [];
   try {
-    const rows = await db('GET', T_PAYMENTS + '?select=*&user_id=in.(' + ids + ')&env=eq.' + DATA_ENV + '&order=paid_on.desc,created_at.desc&limit=500');
+    const rows = await qPayments;
     const num = v => v == null ? null : Number(v);
     payments = rows.map(p => ({ id: p.id, projectId: projectOf(p), project: projName[projectOf(p)] || null, createdAt: p.created_at, surveyNumber: p.survey_number, paidOn: p.paid_on, kind: p.kind || null, mode: p.mode || '', stampDuty: num(p.stamp_duty), invoiceNumber: p.invoice_number || '', invoiceAmount: num(p.invoice_amount), amount: num(p.amount),
       reference: p.reference || '', remarks: p.remarks || '', ...(shared ? { owner: nameOf[p.user_id] || null } : {}) }));
@@ -113,23 +130,22 @@ export default withErrors(async function handler(req, res) {
   // which documents this login has asked to download, and what the office decided (null = the feature is not set up yet)
   let asked = null, allowed = [];
   try {
-    const rows = await db('GET', T_REQUESTS + '?select=document_id,status,decided_at&user_id=eq.' + u.id + '&env=eq.' + DATA_ENV);
+    const rows = await qAsked;
     asked = Object.fromEntries(rows.map(x => [x.document_id, x.status]));
     allowed = rows.filter(x => x.status === 'approved' && x.decided_at);
   } catch (e) { console.error('me: download requests', e.message); }
   let types = {};
-  try { types = Object.fromEntries((await db('GET', `${T_DOCUMENTS}?select=id,doc_type&user_id=in.(${ids})&env=eq.${DATA_ENV}`)).map(x => [x.id, x.doc_type])); } catch { /* 020 not run yet */ }
+  try { types = Object.fromEntries((await qTypes).map(x => [x.id, x.doc_type])); } catch { /* 020 not run yet */ }
   let tickets = null;                                   // null = raising a query is not set up yet
   try {
-    tickets = (await db('GET', `${T_TICKETS}?select=*&user_id=eq.${u.id}&env=eq.${DATA_ENV}&order=updated_at.desc&limit=100`)).map(t => ({
+    tickets = (await qTickets).map(t => ({
       id: t.id, topic: t.topic, projectId: t.project_id, subject: t.subject, status: t.status, messages: t.messages || [], createdAt: t.created_at, updatedAt: t.updated_at }));
   } catch (e) { console.error('me: queries', e.message); }
 
   // general news for every investor, not about their own projects (migration 021; until it is run there is none to show)
   let general = [];
   try {
-    const rows = await db('GET', `${T_NEWS}?select=*&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=40`);
-    const url = await signedUrls(rows.flatMap(r => r.photos || []));
+    const rows = await qNews, url = await qNewsPics;
     general = rows.map(r => ({ id: r.id, topic: r.topic, title: r.title, body: r.body || '', source: r.source || '', link: r.link_url || '', date: r.happened_on, createdAt: r.created_at, photos: (r.photos || []).map(p => url[p]).filter(Boolean) }));
   } catch (e) { console.error('me: news', e.message); }
 

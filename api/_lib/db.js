@@ -55,6 +55,10 @@ async function call(base, method, pathAndQuery, body, extraHeaders) {
 /* db('GET', 'table?select=*&env=eq.production') etc. Returns parsed JSON (or null for empty bodies). */
 export const db = (method, pathAndQuery, body, extraHeaders = {}) => call('rest/v1', method, pathAndQuery, body, extraHeaders);
 
+/* The same, started now and awaited later: several questions travel to the database together.
+   (An error still reaches whoever awaits it; it only isn't reported as "unhandled" meanwhile.) */
+export const ask = pathAndQuery => { const p = db('GET', pathAndQuery); p.catch(() => {}); return p; };
+
 /* ---------- Storage (private bucket) ---------- */
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 

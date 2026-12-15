@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Portfolio — Sripadha Infrawish Investors</title>
 <meta name="robots" content="noindex,nofollow">
+<script>/* ask for the investor's details straight away, while the page itself is still loading */
+window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catch(() => {});</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/portal.css?v=2">
 <link rel="stylesheet" href="/assets/portal-project.css?v=2">
 <style>
@@ -320,7 +323,7 @@
 
 <header class="p-header">
   <div class="wrap">
-    <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/logo.png" alt="Sripadha Infrawish" width="1520" height="428"></a>
+    <a href="/" class="logo" aria-label="Sripadha Infrawish home"><img src="/assets/img/logo.webp" alt="Sripadha Infrawish" width="1520" height="428"></a>
     <nav class="hright">
       <button type="button" class="bell" id="bell" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
       <span class="who"><i id="whoI"></i><span id="who"></span></span>
@@ -436,7 +439,7 @@
       <div class="section-h" id="upcTop"><h2>Upcoming <em>projects.</em></h2><span class="n">Coming soon</span></div>
       <div class="upc">
         <article class="upc-card">
-          <div class="upc-pic ajna"><img src="/assets/ajna-scene.jpg" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression." loading="lazy"><span>Farmland</span></div>
+          <div class="upc-pic ajna"><img src="/assets/img/ajna-1000.webp" alt="Ajna wellness farmland, Chikkaballapur. Artistic impression." loading="lazy"><span>Farmland</span></div>
           <div class="upc-in">
             <h3>Ajna, farmland reimagined for well-being</h3>
             <div class="upc-loc">Chikkaballapur · Near Isha Adiyogi</div>
@@ -445,7 +448,7 @@
           </div>
         </article>
         <article class="upc-card">
-          <div class="upc-pic"><img src="/assets/villa-coming-soon.jpg" alt="Sripadha Infrawish villa project, coming soon. Artistic impression." loading="lazy"><span>Villas</span></div>
+          <div class="upc-pic"><img src="/assets/img/villa-720.webp" alt="Sripadha Infrawish villa project, coming soon. Artistic impression." loading="lazy"><span>Villas</span></div>
           <div class="upc-in">
             <h3>Upcoming villa project</h3>
             <div class="upc-loc">Bengaluru · Coming soon</div>
@@ -553,7 +556,8 @@ const EXT = t => ({ 'application/pdf':'PDF', 'image/jpeg':'JPG', 'image/png':'PN
 const STATUS = { upcoming:'Upcoming', ongoing:'Ongoing', completed:'Completed' };
 function say(el, msg, kind){ el.hidden = !msg; el.textContent = msg || ''; el.className = 'notice' + (kind ? ' ' + kind : ''); }
 async function api(path, body){
-  const r = await fetch(path, { method: body ? 'POST' : 'GET', credentials:'same-origin', headers: body ? { 'Content-Type':'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const first = path === '/api/user/me' && !body && window.early; if (first) window.early = null;
+  const r = first ? await first : await fetch(path, { method: body ? 'POST' : 'GET', credentials:'same-origin', headers: body ? { 'Content-Type':'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   let data = {}; try { data = await r.json(); } catch {}
   return { ok: r.ok, status: r.status, data };
 }
@@ -1247,6 +1251,8 @@ $('pwForm').addEventListener('submit', async e => {
   $('pwModal').hidden = true; say($('notice'), 'Password changed.', 'ok');
 });
 
+/* opened again with the Back button: load it fresh, so nothing from before a sign-out is shown */
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 load();
 })();
 </script>
