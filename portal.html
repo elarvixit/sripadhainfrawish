@@ -364,7 +364,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
       <div class="section-h" id="projTop"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
 
-      <!-- around the project: hospitals, schools, bus stops, metro, railway, airport and malls nearby; a click shows the details and one line to the place -->
+      <!-- around the project: hospitals, schools, bus stops, metro, railway, airport and malls nearby; a click shows the details and the way there by road -->
       <div id="nbSec" hidden>
         <div class="section-h"><h2>Around <em id="nbName">your project.</em></h2><span class="n" id="nbN"></span></div>
         <div class="nb-tabs" id="nbTabs" role="tablist" aria-label="Choose a project"></div>
@@ -376,7 +376,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
             <ol class="nb-list" id="nbList"></ol>
           </div>
         </div>
-        <p class="nb-note">Click a place on the map or in the list to see its details. Distances are approximate, measured in a straight line from the project. Places and other builders' projects from OpenStreetMap.</p>
+        <p class="nb-note">Click a place on the map or in the list to see its details. Distances and times are approximate, by road from the project; a dashed line means no road route was found. Places and other builders' projects from OpenStreetMap.</p>
       </div>
 
       <div class="section-h" id="docsTop"><h2>Your <em>documents.</em></h2><span class="n" id="docsN" hidden></span></div>
@@ -990,13 +990,13 @@ function nbSpot(p){
   if (pts.length) {
     const c = [0, 1].map(i => pts.reduce((t, x) => t + x[i], 0) / pts.length), seen = new Set(), many = {};
     const all = Object.values(nbData).flatMap(d => d.p).filter(x => { const id = x.t + x.n + x.a; return seen.has(id) ? false : seen.add(id); })
-      .map(x => ({ ...x, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= (x.t === 'airport' ? 80 : 25)).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
+      .map(x => ({ ...x, r: null, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= (x.t === 'airport' ? 80 : 25)).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
     if (all.length) return { c, p: all };
   }
   const area = nbKey(p.location); return area ? nbData[area] : null;
 }
 async function nearby(projects){
-  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); } catch { return; }
+  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); Object.keys(nbData).forEach(k => nbData[k].id = k); } catch { return; }
   const list = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);   // only the projects this investor is in
   if (!list.length) return;
   nbProj = list[0];
@@ -1008,11 +1008,53 @@ async function nearby(projects){
   if ('IntersectionObserver' in window) new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { threshold: .25 }).observe($('nbMap'));
   else go();
 }
+/* ---------- the way by road ----------
+   The known areas have their routes saved in /assets/routes.json. For a project placed by its marked land, the OpenStreetMap routing service
+   is asked when needed, at most once a second (its rule). x.r = { m: metres, s: seconds, g: the line }. No answer: a dashed straight line. */
+let nbRoutes = null, nbTurn = 0, nbLast = Promise.resolve();
+const nbAsk = path => nbLast = nbLast.catch(() => {}).then(async () => {
+  const wait = nbTurn + 1100 - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  nbTurn = Date.now();
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+  try { const j = await (await fetch('https://routing.openstreetmap.de/routed-car/' + path, { signal: stop.signal })).json(); if (j.code !== 'Ok') throw new Error(j.code); return j; } finally { clearTimeout(t); }
+});
+const nbLL = a => a[1].toFixed(6) + ',' + a[0].toFixed(6);
+function nbDecode(s){
+  const out = []; let i = 0, p = [0, 0];
+  while (i < s.length) { p = p.map(v => { let b, n = 0, sh = 0; do { b = s.charCodeAt(i++) - 63; n |= (b & 31) << sh; sh += 5; } while (b >= 32); return v + (n & 1 ? ~(n >> 1) : n >> 1); }); out.push([p[0] / 1e5, p[1] / 1e5]); }
+  return out;
+}
+async function nbDistances(d){                       // the road distance of every place, before the list is drawn
+  if (d.asked) return; d.asked = true;
+  if (d.id) {
+    try { nbRoutes = nbRoutes || await (await fetch('/assets/routes.json?v=1', { cache: 'force-cache' })).json(); } catch {}
+    const saved = nbRoutes?.[d.id] || {};
+    d.p.forEach(x => { const r = saved[x.a.join()]; if (r) x.r = { m: r[0], s: r[1], g: nbDecode(r[2]) }; });
+  }
+  const left = d.p.filter(x => !x.r); if (!left.length) return;
+  try {
+    const t = await nbAsk('table/v1/driving/' + [d.c, ...left.map(x => x.a)].map(nbLL).join(';') + '?sources=0&annotations=distance,duration');
+    left.forEach((x, i) => { const m = t.distances[0][i + 1], s = t.durations[0][i + 1]; if (m != null && s != null) x.r = { m, s, g: null }; });
+  } catch {}                                        // straight-line distances stay; a click on a place asks again
+}
+async function nbRoute(d, x){                        // the line itself
+  if (x.r?.g) return x.r.g;
+  const r = (await nbAsk('route/v1/driving/' + nbLL(d.c) + ';' + nbLL(x.a) + '?overview=full&geometries=polyline')).routes[0];
+  x.r = { m: r.distance, s: r.duration, g: nbDecode(r.geometry) }; return x.r.g;
+}
+const nbDist = x => x.r ? +(x.r.m / 1000).toFixed(1) : x.k;
+const nbMins = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
+/* the point halfway along the line, for the distance label */
+function nbMiddle(g){
+  const len = g.slice(1).map((b, i) => nbKm(g[i], b)); let half = len.reduce((a, b) => a + b, 0) / 2, i = 0;
+  while (i < len.length - 1 && half > len[i]) half -= len[i++];
+  const f = len[i] ? half / len[i] : 0; return [0, 1].map(j => g[i][j] + (g[i + 1][j] - g[i][j]) * f);
+}
 /* a place's details: only what OpenStreetMap has for it */
 function nbDetails(it){
   const { x } = it, T = NB_TYPES[x.t], d = x.d || {}, tel = String(d.phone || '').split(/[;,]/)[0].replace(/[^\d+]/g, ''), web = /^https?:\/\//i.test(d.web || '') ? d.web : '';
   const from = nbD.c, line = (k, v) => v ? `<p><b>${k}:</b> ${v}</p>` : '';
-  return `<small>${T.i} ${T.n}</small><h4>${esc(x.n)}</h4><p><b>${x.k} km</b> from ${esc(nbProj.name)}</p>${line('Address', esc(d.addr || ''))}${line('Phone', tel ? `<a href="tel:${esc(tel)}">${esc(String(d.phone).split(/[;,]/)[0].trim())}</a>` : '')}${line('Timings', esc(d.hours || ''))}${line('Run by', esc(d.op || ''))}${line('Website', web ? `<a href="${esc(web)}" target="_blank" rel="noopener">Open website</a>` : '')}
+  return `<small>${T.i} ${T.n}</small><h4>${esc(x.n)}</h4><p><b>${nbDist(x)} km${x.r ? ' by road' : ''}</b> from ${esc(nbProj.name)}${x.r ? '' : ', in a straight line'}</p>${x.r ? line('Drive', 'about ' + nbMins(x.r.s) + ', without traffic') : ''}${line('Address', esc(d.addr || ''))}${line('Phone', tel ? `<a href="tel:${esc(tel)}">${esc(String(d.phone).split(/[;,]/)[0].trim())}</a>` : '')}${line('Timings', esc(d.hours || ''))}${line('Run by', esc(d.op || ''))}${line('Website', web ? `<a href="${esc(web)}" target="_blank" rel="noopener">Open website</a>` : '')}
     <a class="btn btn-solid btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.join(',')}&destination=${x.a.join(',')}">Directions in Google Maps</a>`;
 }
 /* the distance is written on the line only where the line is long enough to carry it */
@@ -1020,51 +1062,65 @@ function nbLabel(a, b){
   const fit = () => { const p = nbMap.latLngToLayerPoint(a), q = nbMap.latLngToLayerPoint(b); document.querySelectorAll('#nbMap .nb-km').forEach(el => { el.style.visibility = p.distanceTo(q) > 130 ? '' : 'hidden'; }); };
   nbMap.off('zoomend moveend', nbFit); nbFit = fit; nbMap.on('zoomend moveend', nbFit); fit();
 }
-/* choose one place: its details, and one large line from the project to it */
-function nbPick(i, move){
-  const it = nbItems[i], from = nbD.c; if (!it) return;
-  const { x } = it, c = NB_TYPES[x.t].c;
+/* the route along the roads; dots join it to the land and the place where they stand away from the road */
+function nbWay(x, g){
+  const from = nbD.c, c = NB_TYPES[x.t].c, add = (pts, o) => L.polyline(pts, { className: 'nb-line', interactive: false, ...o }).addTo(nbLine);
   nbLine.clearLayers();
-  L.polyline([from, x.a], { color: '#fff', weight: 13, opacity: .95, className: 'nb-line', interactive: false }).addTo(nbLine);
-  L.polyline([from, x.a], { color: c, weight: 7, opacity: 1, className: 'nb-line', interactive: false }).addTo(nbLine);
-  L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng([(from[0] + x.a[0]) / 2, (from[1] + x.a[1]) / 2]).setContent(x.k + ' km').addTo(nbLine);
+  if (g) {
+    [[from, g[0]], [g[g.length - 1], x.a]].forEach(e => { if (nbKm(e[0], e[1]) > .015) add(e, { color: c, weight: 5, dashArray: '1 10' }); });
+    add(g, { color: '#fff', weight: 11, opacity: .95 }); add(g, { color: c, weight: 6 });
+  } else add([from, x.a], { color: c, weight: 4, dashArray: '8 10' });
+  L.tooltip({ permanent: true, direction: 'center', className: 'nb-km', interactive: false }).setLatLng(nbMiddle(g || [from, x.a])).setContent(nbDist(x) + ' km').addTo(nbLine);
   nbLabel(from, x.a);
+}
+/* choose one place: its details, and the way to it by road */
+let nbPicked = null;
+function nbPick(i, move){
+  const it = nbItems[i], from = nbD.c, d = nbD; if (!it) return;
+  const { x } = it; nbPicked = it;
+  const fly = g => { if (move) nbMap.flyToBounds(L.latLngBounds([from, x.a, ...(g || [])]), { padding: [60, 60], maxZoom: 16, duration: .8 }); };
+  if (x.r?.g) { nbWay(x, x.r.g); fly(x.r.g); }
+  else {
+    nbLine.clearLayers(); fly();
+    nbRoute(d, x).catch(() => null).then(g => { if (nbPicked !== it) return; nbWay(x, g); fly(g); $('nbInfo').innerHTML = nbDetails(it); });
+  }
   nbItems.forEach(o => o.pin.getElement()?.classList.toggle('on', o === it));
   $('nbList').querySelectorAll('li').forEach(l => { const on = +l.dataset.i === i; l.classList.toggle('on', on); l.setAttribute('aria-pressed', on); });
   $('nbInfo').innerHTML = nbDetails(it);
-  if (move) { nbMap.flyToBounds(L.latLngBounds([from, x.a]), { padding: [60, 60], maxZoom: 16, duration: .8 }); $('nbInfo').parentElement.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (move) { $('nbInfo').parentElement.scrollTo({ top: 0, behavior: 'smooth' }); }
 }
 async function nbDraw(){
   try { await loadLeaflet(); } catch { $('nbMap').innerHTML = '<p style="padding:24px;color:var(--muted)">The map could not be loaded. Check your connection.</p>'; return; }
   const d = nbD = nbProj.d;
   if (!nbMap) {
     nbMap = L.map('nbMap', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nbMap);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Routes: <a href="https://routing.openstreetmap.de/about.html">OSRM, FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>' }).addTo(nbMap);
     nbLine = L.layerGroup().addTo(nbMap); nbLayer = L.layerGroup().addTo(nbMap);
     if (window.ResizeObserver) new ResizeObserver(() => nbMap.invalidateSize()).observe($('nbMap'));
   }
-  nbLayer.clearLayers(); nbLine.clearLayers();
+  nbLayer.clearLayers(); nbLine.clearLayers(); nbPicked = null; nbItems = [];
+  if (!d.asked) { nbMap.setView(d.c, 14); $('nbName').textContent = nbProj.name + '.'; $('nbList').innerHTML = ''; $('nbInfo').hidden = false; $('nbInfo').textContent = 'Finding the roads…'; await nbDistances(d); if (nbD !== d) return; nbLayer.clearLayers(); }
   const types = [...new Set(d.p.map(x => x.t))];
   if (!types.includes(nbOnly)) nbOnly = '';
   $('nbName').textContent = nbProj.name + '.';
   $('nbCats').innerHTML = ['', ...types].map(t => `<button type="button" data-nbt="${t}" aria-pressed="${t === nbOnly}"${t === nbOnly ? ' class="on"' : ''}>${t ? NB_TYPES[t].i + ' ' + NB_TYPES[t].n : 'All'} <b>${t ? d.p.filter(x => x.t === t).length : d.p.length}</b></button>`).join('');
   $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOnly = b.dataset.nbt === nbOnly ? '' : b.dataset.nbt; nbDraw(); $('nbCats').querySelector('.on')?.focus({ preventScroll: true }); if (innerWidth <= 860) $('nbMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };   // only that type; the same button again, or All: everything
-  const places = d.p.filter(x => !nbOnly || x.t === nbOnly).sort((a, b) => a.k - b.k);
+  const places = d.p.filter(x => !nbOnly || x.t === nbOnly).sort((a, b) => nbDist(a) - nbDist(b));
   $('nbN').textContent = nbOnly ? NB_TYPES[nbOnly].n + ': ' + places.length : places.length + ' places nearby';
   // the project, with a pulsing ring
   L.marker(d.c, { icon: L.divIcon({ className: 'nb-pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000, keyboard: false })
     .bindTooltip(esc(nbProj.name), { permanent: true, direction: 'top', offset: [0, -20], className: 'nb-tip' }).addTo(nbLayer);
   // fit the closer places; far ones (an airport 35 km away) are reached by clicking them in the list
-  const within = km => places.filter(x => x.k <= km), near = nbOnly ? places : within(6).length >= 5 ? within(6) : within(15);
+  const within = km => places.filter(x => nbDist(x) <= km), near = nbOnly ? places : within(6).length >= 5 ? within(6) : within(15);
   nbMap.fitBounds(L.latLngBounds([d.c, ...(near.length ? near : places).map(x => x.a)]), { padding: [46, 46], maxZoom: 15, animate: false });
   nbItems = places.map((x, i) => {
     const T = NB_TYPES[x.t], pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [34, 34], iconAnchor: [17, 17] }), title: x.n, alt: x.n, riseOnHover: true }).addTo(nbLayer);
     pin.getElement()?.style.setProperty('--c', T.c);
-    pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${x.k} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
+    pin.bindTooltip(`<b>${esc(x.n)}</b><br>${T.n} · ${nbDist(x)} km`, { direction: 'top', offset: [0, -14], className: 'nb-tip' });
     pin.on('click', () => nbPick(i, true));
     return { x, pin };
   });
-  $('nbList').innerHTML = places.map((x, i) => { const T = NB_TYPES[x.t]; return `<li data-i="${i}" tabindex="0" role="button"><span class="ic" style="--c:${T.c}">${T.i}</span><span class="tx"><b>${esc(x.n)}</b><small>${T.n}</small></span><span class="km">${x.k} km</span></li>`; }).join('');
+  $('nbList').innerHTML = places.map((x, i) => { const T = NB_TYPES[x.t]; return `<li data-i="${i}" tabindex="0" role="button"><span class="ic" style="--c:${T.c}">${T.i}</span><span class="tx"><b>${esc(x.n)}</b><small>${T.n}</small></span><span class="km">${nbDist(x)} km</span></li>`; }).join('');
   $('nbList').onclick = e => { const li = e.target.closest('[data-i]'); if (!li) return; nbPick(+li.dataset.i, true); if (innerWidth <= 860) $('nbMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('nbList').onkeydown = e => { const li = e.target.closest('[data-i]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nbPick(+li.dataset.i, true); } };
   $('nbInfo').hidden = !places.length;
