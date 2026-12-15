@@ -330,7 +330,7 @@
   /* the kind of each box, by its id; a text box that is not listed takes ordinary text */
   const KIND = [
     [/^(inv-name|inv-ref-name|lo-name|im-name|nm|fullName|fb-sname|fb-kn\d+|fm-sname|fm-kn\d+|pd-cname|inv-city)$/, 'name'], [/^relation$/, 'relation'],
-    [/^(iv|dw)-name$/, 'party'], [/^(lo-loc|pj-loc|referredBy)$/, 'place'], [/^(lo-size|dw-area)$/, 'size'], [/^(iv-survey|dw-survey|pd-surveys|mapSurvey)$/, 'survey'],
+    [/^(iv|dw)-name$/, 'party'], [/^(lo-loc|pj-loc|uc-loc|referredBy)$/, 'place'], [/^(lo-size|dw-area)$/, 'size'], [/^(iv-survey|dw-survey|pd-surveys|mapSurvey)$/, 'survey'],
     [/^fl-\d+$/, 'flat'], [/^bankAccount$/, 'bank'], [/^dw-code$/, 'code'], [/^dw-co$/, 'codes'], [/^(txnRef|pc-ref|pg-invno)$/, 'reference'],
     [/^(inv-mobile|inv-ref-mobile|lo-mobile|im-mobile|mb|mobile|idInput|iv-mobile|dw-mobile|pd-cphone)$/, 'phone'], [/^(age|aadhaar|dw-aadhaar)$/, 'digits'], [/^(pan|dw-pan)$/, 'pan'],
     [/^(amount|pa-amount|pc-amount|pg-stamp|pg-invamt|dwi-.+)$/, 'amount'], [/^(mapLL|geoGoIn)$/, 'url'], [/^(iv-pass|dw-pass)$/, '']

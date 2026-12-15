@@ -1,26 +1,24 @@
 /* /api/admin/upcoming — upcoming projects on the website and in the investor portal (migration 024)
    GET                 — all of them, shown and hidden, oldest first (the order on the website)
    POST { step:'image', contentType, size } → { uploadUrl, path }
-   POST { name, kind, location, summary, about, photo, poster, impression, shown }
+   POST { name, kind, location, photo, shown }     (summary, about, poster and impression are columns of the first version: kept as they are, no longer asked)
    PATCH  ?id=<id>     — same fields, or only { shown } to show or hide it
    DELETE ?id=<id>     — remove it and its picture. The two designed into the website (slug) can only be shown or hidden. */
 import { send, onlyMethods, jsonBody, clean, withErrors, requireAdminReady, isUuid } from '../_lib/common.js';
 import { db, removeObjects, T_UPCOMING, DATA_ENV } from '../_lib/db.js';
-import { missing, longText } from '../_lib/project-info.js';
+import { missing } from '../_lib/project-info.js';
 import { photoUpload, readPhotos, uploaded, LOST } from '../_lib/photos.js';
+import '../../assets/validate.js';
 import { DIR, photoLink } from '../upcoming.js';
 
 export const KINDS = ['Apartments', 'Villas', 'Villa plots', 'Farmland', 'Commercial', 'Land'];
 const SETUP_024 = 'Upcoming projects are not set up in the database yet. Run supabase/migrations/024_sripadhainfrawish_upcoming.sql in the Supabase SQL Editor, then try again.';
 
 function read(b) {
-  const row = { name: clean(b.name, 120), kind: clean(b.kind, 60), location: clean(b.location, 120), summary: longText(b.summary, 300).replace(/\s*\n\s*/g, ' '), about: longText(b.about, 4000) || null,
-    poster: b.poster === true, impression: b.impression !== false, shown: b.shown !== false };
-  const word = v => /\p{L}/u.test(v);
-  if (!word(row.name)) return { error: 'Give the project a name in words.' };
+  const row = { name: clean(b.name, 120), kind: clean(b.kind, 60), location: clean(b.location, 120), shown: b.shown !== false }, V = globalThis.SIWCheck;
+  if (V.words(row.name)) return { error: 'Enter the project name in words.' };
   if (!KINDS.includes(row.kind)) return { error: 'Choose the type of project.' };
-  if (!word(row.location)) return { error: 'Enter the location in words, for example Devanahalli, Bengaluru.' };
-  if (!word(row.summary)) return { error: 'Write one or two lines about the project.' };
+  if (V.place(row.location)) return { error: 'Enter the location in words, for example Devanahalli, Bengaluru.' };
   const { photos, error } = readPhotos(b.photo ? [b.photo] : [], DIR, 1); if (error) return { error };
   if (!photos.length) return { error: 'Add a picture of the project.' };
   return { row: { ...row, photo: photos[0] } };
@@ -33,15 +31,15 @@ export default withErrors(async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const rows = await db('GET', `${T_UPCOMING}?select=*&env=eq.${DATA_ENV}&order=created_at.asc&limit=100`);
-      return send(res, 200, { items: rows.map(r => ({ id: r.id, slug: r.slug || '', name: r.name, kind: r.kind, location: r.location, summary: r.summary, about: r.about || '',
-        photo: r.photo || '', photoUrl: photoLink(r.photo), poster: !!r.poster, impression: r.impression !== false, shown: !!r.shown, createdAt: r.created_at })) });
+      return send(res, 200, { items: rows.map(r => ({ id: r.id, slug: r.slug || '', name: r.name, kind: r.kind, location: r.location,
+        photo: r.photo || '', photoUrl: photoLink(r.photo), shown: !!r.shown, createdAt: r.created_at })) });
     }
     if (req.method === 'POST') {
       const b = jsonBody(req, res); if (!b) return;
       if (b.step === 'image') return Number(b.size) > 4e6 ? send(res, 400, { error: 'Choose a picture smaller than 4 MB.' }) : photoUpload(b, res, DIR);   // our own function hands it out, and it can send 4.5 MB
       const { row, error } = read(b); if (error) return send(res, 400, { error });
       if (!(await uploaded([row.photo]))) return send(res, 400, { error: LOST });
-      const [made] = await db('POST', T_UPCOMING, { ...row, env: DATA_ENV }, { Prefer: 'return=representation' });
+      const [made] = await db('POST', T_UPCOMING, { ...row, summary: `${row.kind}, ${row.location}`, env: DATA_ENV }, { Prefer: 'return=representation' });
       return send(res, 200, { ok: true, id: made?.id });
     }
     if (!isUuid(id)) return send(res, 400, { error: 'Invalid id' });

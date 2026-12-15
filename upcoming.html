@@ -91,7 +91,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:.88rem;col
 </main>
 <footer><div class="wrap">Project details and terms are shared individually after due diligence. Nothing on this page is an offer or an assurance of returns.<br>© <span id="yr"></span> Sripadha Infrawish</div></footer>
 <script src="/assets/validate.js"></script>
-<script src="/assets/upcoming.js?v=1"></script>
+<script src="/assets/upcoming.js?v=2"></script>
 <script>
 (async () => {
 const $ = id => document.getElementById(id);
@@ -110,7 +110,7 @@ let p = Object.hasOwn(LIST, want) ? LIST[want] : null;
 if (!p && want) {
   const x = (await SIWUp.ready).items.find(i => i.id === want);
   if (x) p = { key: x.id, title: x.name, tag: 'Upcoming · ' + x.kind, name: x.name, loc: x.location, pic: x.photo, alt: x.name + (x.impression ? '. Artistic impression.' : ''), whole: x.poster, real: !x.impression,
-    about: (x.about || x.summary).split(/\n+/).filter(Boolean), facts: [['Type', x.kind], ['Location', x.location], ['Status', 'Coming soon']], links: [] };
+    about: (x.about || '').split(/\n+/).filter(Boolean), facts: [['Type', x.kind], ['Location', x.location], ['Status', 'Coming soon']], links: [] };
 }
 if (!p) return location.replace('/#opportunities');
 $('main').hidden = false; $('imp').hidden = !!p.real; if (p.whole) $('pic').style.objectFit = 'contain';

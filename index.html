@@ -615,40 +615,21 @@
   }
   @media(max-width:760px) and (prefers-reduced-motion:reduce){ .opp-track{transition:none} }
   .opp-nav[hidden],.opp-dots[hidden],.up-dots[hidden]{display:none}
-  /* slides of projects added in admin: the same box, feathered edges and colours as the two designed ones */
+  /* slides of projects added in admin: like the villa slide, only the picture (whole, edges feathered into the page) and the button on it.
+     --r is the picture's own width / height, set when it has loaded */
   .opp-slide-new{align-self:stretch}
-  .opp-new{position:relative;width:100%;max-width:1120px;min-height:760px;display:flex;flex-direction:column;align-items:center}
+  .opp-new{--r:1.4;position:relative;width:100%;max-width:1120px;height:100%;min-height:760px;container-type:size}
   .opp-new-art{position:absolute;inset:0;overflow:hidden;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);-webkit-mask-composite:source-in;
-    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 95%,transparent 100%);mask-composite:intersect}
-  .opp-new-art .up-fill{position:absolute;inset:0;width:100%;height:100%}
-  .opp-new.photo .opp-new-art::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 50% at 50% 35%,rgba(253,246,236,.95) 0%,rgba(253,246,236,.9) 52%,rgba(253,246,236,.45) 78%,rgba(253,246,236,0) 100%)}
-  .opp-new-txt{position:relative;z-index:1;max-width:640px;padding:104px 24px 0;text-align:center}
-  .opp-new .opp-tag{color:#8c5630;margin-bottom:18px;line-height:1.7}
-  .opp-new h3{font-size:clamp(2rem,3.8vw,3.1rem);line-height:1.12;margin-bottom:18px;color:#4a3324;overflow-wrap:anywhere;text-wrap:balance}
-  .opp-new p{color:#6b4a36;font-size:1.04rem;line-height:1.75;overflow-wrap:anywhere}
-  .opp-new-ctas{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:28px}
-  .opp-new-ctas .btn{padding:18px 34px;justify-content:center;border:0;background:linear-gradient(180deg,#96613a,#7a4723);color:#fff;box-shadow:0 16px 30px -16px rgba(110,60,25,.75)}
-  .opp-new-ctas .btn:hover{background:linear-gradient(180deg,#85522e,#6a3c1b)}
-  .opp-new-ctas .btn-interest{background:linear-gradient(180deg,#2b4f86,#1b3460);font-family:inherit;line-height:inherit;cursor:pointer}
-  .opp-new-ctas .btn-interest:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
-  .opp-new.poster .opp-new-art{position:relative;inset:auto;width:100%;flex:1 1 660px}
-  .opp-new.poster .opp-new-ctas{margin-top:20px}
-  .opp-new .opp-caption{background:rgba(253,246,236,.86);padding:5px 12px;border-radius:999px}
-  .opp-new.poster .opp-caption{position:static;margin-top:14px;padding:0;background:none}
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);mask-composite:intersect}
+  .opp-new-art .up-whole{inset:0!important;margin:auto;width:min(100cqw,calc(100cqh*var(--r)));height:auto;aspect-ratio:var(--r);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+  .opp-new>.btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:2;padding:19px 44px;border:0;background:linear-gradient(180deg,#2b4f86,#1b3460);color:#fff;box-shadow:0 16px 30px -16px rgba(21,42,82,.8);font-family:inherit;line-height:inherit;white-space:nowrap;cursor:pointer}
+  .opp-new>.btn:hover{background:linear-gradient(180deg,#24457a,#152a4f)}
   @media(max-width:760px){
     .opp-slide-new{align-self:flex-start}
-    .opp-new{min-height:0}
-    .opp-new.photo{background:linear-gradient(180deg,transparent 0,#f4e6d5 7%,#f4e6d5 93%,transparent 100%)}
-    .opp-new.photo .opp-new-art{order:3;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;margin-top:22px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 94%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
-    .opp-new.photo .opp-new-art::after{display:none}
-    .opp-new-txt{padding:54px 22px 0}
-    .opp-new .opp-tag{letter-spacing:.2em}
-    .opp-new p{font-size:.95rem}
-    .opp-new-ctas{width:min(340px,calc(100% - 96px));gap:10px;margin-top:22px}
-    .opp-new-ctas .btn{width:100%;max-width:none;padding:15px 8px;letter-spacing:.1em}
-    .opp-new.poster .opp-new-art{flex:none;aspect-ratio:4/3}
-    .opp-new.photo .opp-caption{right:auto;left:16px;bottom:26px}
+    .opp-new{height:auto;min-height:0;aspect-ratio:min(var(--r),1.25)}
+    .opp-new>.btn{padding:13px 24px;font-size:.7rem;letter-spacing:.14em;width:auto;min-height:0}
   }
   .opp-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent-line);background:rgba(255,252,246,.92);color:#6f522c;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px -14px rgba(60,35,15,.6);transition:background .25s,color .25s,transform .25s}
   .opp-nav:hover{background:#8a6a3f;color:#fff}
@@ -982,6 +963,9 @@
   .up-track{display:flex;transition:transform .6s var(--ease)}
   .up-dots{display:flex;justify-content:center;gap:8px;padding-top:14px}
   .up-dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(27,23,18,.2);transition:width .3s,background .3s}
+  /* a project added in admin: its picture and the button, nothing else */
+  .up-card-new{flex-direction:column}.up-card-new .up-pic{width:100%;flex:1 1 auto}
+  .up-card-new .up-go{display:flex;justify-content:center;padding:16px}.up-card-new .up-go .btn{justify-content:center;min-width:min(280px,100%)}
   .up-dots button.on{width:26px;background:var(--accent)}
   .up-card{flex:0 0 100%;background:#fff;border:1px solid rgba(27,23,18,.08);border-radius:14px;overflow:hidden;display:flex}
   .up-pic{position:relative;width:54%;flex:none;min-height:320px;background:#efe6d4;overflow:hidden}
@@ -1012,6 +996,7 @@
     .up-grid{margin:16px 14px 0}
     .up-card{flex-direction:column}
     .up-pic{width:100%;min-height:0;aspect-ratio:16/10}
+    .up-card-new .up-pic{flex:none;aspect-ratio:1}
     .up-txt{padding:16px 16px 16px}
     .up-txt h4{font-size:1.15rem}
     .up-txt p{display:none}
@@ -1696,7 +1681,7 @@
 </div>
 
 <script src="/assets/validate.js"></script>
-<script src="/assets/upcoming.js?v=1"></script>
+<script src="/assets/upcoming.js?v=2"></script>
 <script>
 /* ---------- header scroll + scroll progress + hero parallax + scroll-spy ---------- */
 const header = document.getElementById('header');
@@ -1979,14 +1964,14 @@ document.querySelectorAll('.faq-item').forEach(item => {
 const upcomingReady = SIWUp.ready.then(({ items, hidden }) => {
   const e = SIWUp.esc, ask = (p, cls) => `<button type="button" class="btn ${cls}" data-im-project="${e(p.id)}" data-im-kicker="${e(p.kind + ' · ' + p.location)}" data-im-name="${e(p.name)}">I'm Interested <span class="ar">→</span></button>`;
   hidden.forEach(s => document.querySelectorAll('[data-fixed="' + (s === 'ajna' ? 'ajna' : 'villa') + '"]').forEach(x => x.remove()));
-  document.getElementById('oppTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="opp-slide opp-slide-new" aria-roledescription="slide" aria-label="${e(p.name)}"><div class="opp-new ${p.poster ? 'poster' : 'photo'}">
-    <div class="opp-new-art">${SIWUp.pic(p, true)}</div>
-    ${p.poster ? '' : `<div class="opp-new-txt"><div class="opp-tag">${e(p.kind)} · ${e(p.location)}</div><h3>${e(p.name)}</h3><p>${e(p.summary)}</p></div>`}
-    <div class="opp-new-ctas">${ask(p, 'btn-interest')}<a class="btn" href="/upcoming?project=${e(p.id)}">View details <span class="ar">→</span></a></div>
-    ${p.impression ? '<span class="opp-caption">Artistic impression</span>' : ''}</div></div>`).join(''));
-  document.getElementById('upTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="up-card" data-name="${e(p.name)}"><div class="up-pic">${SIWUp.pic(p)}<span class="up-tag">${e(p.kind)}</span></div>
-    <div class="up-txt"><h4>${e(p.name)}</h4><div class="up-loc">${e(p.location)}</div><p>${e(p.summary)}</p>${ask(p, 'btn-solid')}<a class="btn btn-line" href="/upcoming?project=${e(p.id)}">View details</a></div></div>`).join(''));
+  document.getElementById('oppTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="opp-slide opp-slide-new" aria-roledescription="slide" aria-label="${e(p.name)}"><div class="opp-new"><div class="opp-new-art">${SIWUp.pic(p, true)}</div>${ask(p, 'btn-interest')}</div></div>`).join(''));
+  document.getElementById('upTrack').insertAdjacentHTML('beforeend', items.map(p => `<div class="up-card up-card-new" data-name="${e(p.name)}"><div class="up-pic">${SIWUp.pic(p)}</div><div class="up-go">${ask(p, 'btn-solid')}</div></div>`).join(''));
 });
+/* each picture keeps its own shape */
+upcomingReady.then(() => document.querySelectorAll('.opp-new .up-whole').forEach(i => {
+  const fit = () => { if (i.naturalHeight) i.closest('.opp-new').style.setProperty('--r', (i.naturalWidth / i.naturalHeight).toFixed(4)); };
+  fit(); i.addEventListener('load', fit);
+}));
 /* ---------- opportunities carousel: keeps moving on its own every 5s while on screen; it pauses while the mouse is over it; a click or swipe restarts the count ---------- */
 (() => {
   const track = document.getElementById('oppTrack'); if (!track) return;
