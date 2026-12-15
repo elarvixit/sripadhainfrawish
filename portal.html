@@ -385,7 +385,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
       <div class="section-h" id="projTop"><h2>Your <em>projects.</em></h2><span class="n" id="projN" hidden></span></div>
       <div class="proj-grid" id="projects"></div>
 
-      <!-- around the project: hospitals, schools, bus stops, metro, railway, airport and malls nearby; a click shows the details and the way there by road -->
+      <!-- around the project: hospitals, schools, colleges, malls and other projects nearby; a click shows the details and the way there by road -->
       <div id="nbSec" hidden>
         <div class="section-h"><h2>Around <em id="nbName">your project.</em></h2><span class="n" id="nbN"></span></div>
         <div class="nb-tabs" id="nbTabs" role="tablist" aria-label="Choose a project"></div>
@@ -999,12 +999,12 @@ function mvFitScale(){
   return Math.min(4, Math.max(1, +Math.min(sx, sy).toFixed(2)));
 }
 
-/* ---------- around the project: nearby hospitals, schools, metro, railway, airport, malls ----------
-   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the area. Only the investor's own projects are offered. */
+/* ---------- around the project: nearby hospitals, schools, colleges, malls and other projects ----------
+   A project whose Google Maps link was added in admin comes with its exact point and the places near it (p.place). The others use
+   /assets/nearby.json (taken from OpenStreetMap), keyed by the area. Only the investor's own projects are offered. */
 const NB_TYPES = {
-  apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' },
   hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
-  bus: { n: 'Bus stop', i: '🚌', c: '#ad1457' }, metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping mall', i: '🛍️', c: '#d4730f' }
+  mall: { n: 'Shopping mall', i: '🛍️', c: '#d4730f' }, apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' }
 };
 let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbD = null, nbOnly = '', nbItems = [], nbSeen = false, nbLine = null, nbFit = () => {};
 /* the area of a project, from its name (or location) in any of the usual spellings; the first one mentioned counts */
@@ -1016,18 +1016,19 @@ const nbKey = text => { const t = String(text || '').toLowerCase(); return NB_AR
 const nbKm = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 /* a project's point and the places near it. No area in its name: the land marked on its map is used; else its location. */
 function nbSpot(p){
+  if (p.place) return p.place;
   const key = nbKey(p.name); if (key) return nbData[key];
   const pts = [...(p.geoAreas || []).flat(), ...(p.plots || []).map(r => r.ll).filter(Boolean), ...(p.entrances || [])].filter(x => Array.isArray(x) && x.length === 2);
   if (pts.length) {
     const c = [0, 1].map(i => pts.reduce((t, x) => t + x[i], 0) / pts.length), seen = new Set(), many = {};
     const all = Object.values(nbData).flatMap(d => d.p).filter(x => { const id = x.t + x.n + x.a; return seen.has(id) ? false : seen.add(id); })
-      .map(x => ({ ...x, r: null, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= (x.t === 'airport' ? 80 : 25)).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
+      .map(x => ({ ...x, r: null, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= 25).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
     if (all.length) return { c, p: all };
   }
   const area = nbKey(p.location); return area ? nbData[area] : null;
 }
 async function nearby(projects){
-  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); Object.keys(nbData).forEach(k => nbData[k].id = k); } catch { return; }
+  try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); Object.keys(nbData).forEach(k => { nbData[k].id = k; nbData[k].p = nbData[k].p.filter(x => NB_TYPES[x.t]); }); } catch { nbData = {}; }
   const list = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);   // only the projects this investor is in
   if (!list.length) return;
   nbProj = list[0];
@@ -1131,7 +1132,7 @@ async function nbDraw(){
   }
   nbLayer.clearLayers(); nbLine.clearLayers(); nbPicked = null; nbItems = [];
   if (!d.asked) { nbMap.setView(d.c, 14); $('nbName').textContent = nbProj.name + '.'; $('nbList').innerHTML = ''; $('nbInfo').hidden = false; $('nbInfo').textContent = 'Finding the roads…'; await nbDistances(d); if (nbD !== d) return; nbLayer.clearLayers(); }
-  const types = [...new Set(d.p.map(x => x.t))];
+  const types = Object.keys(NB_TYPES).filter(t => d.p.some(x => x.t === t));
   if (!types.includes(nbOnly)) nbOnly = '';
   $('nbName').textContent = nbProj.name + '.';
   $('nbCats').innerHTML = ['', ...types].map(t => `<button type="button" data-nbt="${t}" aria-pressed="${t === nbOnly}"${t === nbOnly ? ' class="on"' : ''}>${t ? NB_TYPES[t].i + ' ' + NB_TYPES[t].n : 'All'} <b>${t ? d.p.filter(x => x.t === t).length : d.p.length}</b></button>`).join('');
@@ -1141,7 +1142,7 @@ async function nbDraw(){
   // the project, with a pulsing ring
   L.marker(d.c, { icon: L.divIcon({ className: 'nb-pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000, keyboard: false })
     .bindTooltip(esc(nbProj.name), { permanent: true, direction: 'top', offset: [0, -20], className: 'nb-tip' }).addTo(nbLayer);
-  // fit the closer places; far ones (an airport 35 km away) are reached by clicking them in the list
+  // fit the closer places; far ones are reached by clicking them in the list
   const within = km => places.filter(x => nbDist(x) <= km), near = nbOnly ? places : within(6).length >= 5 ? within(6) : within(15);
   nbMap.fitBounds(L.latLngBounds([d.c, ...(near.length ? near : places).map(x => x.a)]), { padding: [46, 46], maxZoom: 15, animate: false });
   nbItems = places.map((x, i) => {

@@ -2,6 +2,7 @@
 import { send, onlyMethods, withErrors, surveyGroups } from '../_lib/common.js';
 import { db, ask, signedDownloadUrl, signedUrls, T_UPDATES, T_TICKETS, T_NEWS, T_USERS, T_USER_PROJECTS, T_PROJECTS, T_DOCUMENTS, T_PAYMENTS, T_REQUESTS, DATA_ENV } from '../_lib/db.js';
 import { landOf } from '../_lib/project-info.js';
+import { placesNear } from '../_lib/places.js';
 import { requireUser, sharedWith } from '../_lib/investor.js';
 
 /* Investors only view documents in the portal's viewer; that works for PDFs and images. */
@@ -48,6 +49,7 @@ export default withErrors(async function handler(req, res) {
     qUpdates = live.length ? ask(`${T_UPDATES}?select=*&project_id=in.(${liveIds})&env=eq.${DATA_ENV}&order=happened_on.desc,created_at.desc&limit=80`) : null,
     qUpdatePics = qUpdates ? qUpdates.then(rows => signedUrls(rows.flatMap(r => r.photos || []))) : null,
     qLand = live.length ? ask(`${T_PROJECTS}?select=id,land&id=in.(${liveIds})&env=eq.${DATA_ENV}`) : null,
+    qPlace = live.length ? ask(`${T_PROJECTS}?select=id,place&id=in.(${liveIds})&env=eq.${DATA_ENV}`) : null,
     pics = Object.fromEntries(live.map(p => [p.id, [link(p.image_path), link(p.map_path)]]));
   qUpdatePics?.catch(() => {});
   // co-investors: the investor sees their NAMES only (never a mobile, Aadhaar, PAN, land or documents),
@@ -99,6 +101,10 @@ export default withErrors(async function handler(req, res) {
       lands[p.id] = same ? each.slice(0, 1).map(({ owner, ...x }) => x) : each;        // a family on one login: named only when they differ
     });
   } catch (e) { console.error('me: land details', e.message); }
+  // the location the team pasted in admin, and the places near it (migration 025)
+  const around = {};
+  if (live.length) try { for (const p of await qPlace) if (p.place?.ll) around[p.id] = { c: p.place.ll, p: await placesNear(p.place.ll) }; }
+  catch (e) { console.error('me: map location', e.message); }
   const projects = await Promise.all(tags.map(t => t[T_PROJECTS]).filter(p => p && !p.deleted_at).map(async ({ image_path, map_path, map_regions, deleted_at, ...p }) => ({
     ...p, imageUrl: await pics[p.id][0], mapUrl: await pics[p.id][1],
     plots: map_path ? (map_regions || []).filter(r => !r.kind && mine.includes(norm(r.survey))) : [],
@@ -110,7 +116,7 @@ export default withErrors(async function handler(req, res) {
     roads: map_path ? (map_regions || []).filter(r => r.kind === 'road').map(r => r.geo) : [],
     info: extra[p.id]?.info || null, infoUpdatedAt: extra[p.id]?.info_updated_at || null,
     progress: extra[p.id]?.progress || null, progressUpdatedAt: extra[p.id]?.progress_updated_at || null,
-    updates: news[p.id] || [], land: lands[p.id] || [], investment: invested[p.id] || null
+    updates: news[p.id] || [], place: around[p.id] || null, land: lands[p.id] || [], investment: invested[p.id] || null
   })));
   /* the project of a payment: the one the office chose; else the investor's only project; else the one project
      whose map has that survey number marked. If none of these settles it, it stays empty: never a guess. */

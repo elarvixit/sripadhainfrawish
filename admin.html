@@ -558,6 +558,10 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   /* detailed project status (8 steps) and land dates, in the project window and in Manage */
   .ds-h{margin:26px 0 4px;font-size:1rem;font-weight:600;color:var(--ink)}
   .ds-p{font-size:.82rem;color:var(--ink-2);margin:0 0 12px;line-height:1.5}
+  .pjm-row{display:flex;gap:8px;align-items:center}.pjm-row input{flex:1;min-width:0}.pjm-row .mini{flex:none;min-height:42px;padding:0 16px}
+  .pjm-help{font-size:.82rem;color:var(--ink-2);margin:8px 0 0;line-height:1.5}
+  .pjm-out{margin-top:10px;padding:12px 14px;border:1px solid #cfdcc0;border-radius:10px;background:#f5f9ef;font-size:.86rem;line-height:1.55;overflow-wrap:anywhere}
+  .pjm-out p{margin:0 0 4px}.pjm-out p:last-child{margin:0}.pjm-out.bad{border-color:#e3b9ae;background:#fdf3f0;color:#8f2f1c}
   .ds-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(27,23,18,.09)}
   .ds-row>i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:600;background:#f1ead9;color:#5d4526}
   .ds-row[data-v=done]>i{background:#4c7a3c;color:#fff}.ds-row[data-v=current]>i{background:#8a6a3f;color:#fff}
@@ -1627,6 +1631,10 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
               <div class="fields">
                 <div class="field full"><label for="pj-name">Project name *</label><input id="pj-name" maxlength="150" placeholder="e.g. Ajna – Chikkaballapur"></div>
                 <div class="field full"><label for="pj-loc">Location</label><input id="pj-loc" maxlength="200" placeholder="e.g. Chikkaballapur, near Isha Adiyogi"></div>
+                <div class="field full"><label for="pj-link">Google Maps link</label>
+                  <div class="pjm-row"><input id="pj-link" maxlength="1500" inputmode="url" placeholder="Paste the link, e.g. https://maps.app.goo.gl/…"><button type="button" class="mini solid" id="pjLinkGo">Find places</button></div>
+                  <p class="pjm-help">Investors see a map around this exact point, with the nearest hospitals, schools, college, shopping malls and projects. They are found automatically.</p>
+                  <div class="pjm-out" id="pjLinkOut" aria-live="polite" hidden></div></div>
               </div>
             </section>
 
@@ -4025,9 +4033,33 @@ async function uploadProjectPhoto(blob){
   if (!put.ok) throw new Error('Photo upload failed (' + put.status + '). Please try again.');
   return start.data.path;
 }
+/* the Google Maps link of a project: what it points to, and the places investors will see around it */
+const PLACE_NAMES = { hospital: ['🏥', 'Hospital'], school: ['🏫', 'School'], college: ['🎓', 'College'], mall: ['🛍️', 'Shopping mall'], apt: ['🏢', 'Nearby project'] };
+let pjLinkTurn = 0;
+function pjLinkClear(){ pjLinkTurn++; $('pjLinkOut').hidden = true; $('pjLinkOut').innerHTML = ''; $('pjLinkGo').disabled = false; $('pjLinkGo').textContent = 'Find places'; }
+async function pjLinkFind(){
+  const link = $('pj-link').value.trim(), out = $('pjLinkOut'); pjLinkClear();
+  if (!link) { $('pj-link').focus(); return; }
+  const turn = pjLinkTurn; $('pjLinkGo').disabled = true; $('pjLinkGo').textContent = 'Finding…';
+  const r = await api('/api/admin/projects', { method: 'POST', body: JSON.stringify({ step: 'place', link }) });
+  if (turn !== pjLinkTurn) return;
+  $('pjLinkGo').disabled = false; $('pjLinkGo').textContent = 'Find places';
+  if (!guard(r)) return;
+  out.hidden = false; out.classList.toggle('bad', !r.ok);
+  if (!r.ok) { out.textContent = r.data.error || 'The link could not be read. Please try again.'; return; }
+  const list = r.data.places;
+  out.innerHTML = `<p><b>Location found:</b> ${r.data.ll.join(', ')} · <a class="lnk" target="_blank" rel="noopener" href="${esc(gmapsUrl(r.data.ll))}">Check it on Google Maps</a></p>` + (list.length
+    ? Object.entries(PLACE_NAMES).map(([t, [i, n]]) => { const l = list.filter(x => x.t === t); return l.length ? `<p><b>${i} ${n} ${l.length}:</b> ${l.map(x => esc(x.n) + ' (' + x.k + ' km)').join(', ')}</p>` : ''; }).join('') + '<p class="sub2">Distances here are in a straight line. Investors see the distance by road.</p>'
+    : '<p>No places were found near this point. Our list covers Bengaluru, Hoskote, Devanahalli and Chikkaballapur. Investors will see the map with only the project on it.</p>');
+}
+$('pjLinkGo').addEventListener('click', pjLinkFind);
+$('pj-link').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pjLinkFind(); } });
+$('pj-link').addEventListener('input', pjLinkClear);
+$('pj-link').addEventListener('paste', () => setTimeout(pjLinkFind, 0));
 function openProjectForm(p){
   editingProject = p ? p.id : null;
   $('projForm').reset();
+  $('pj-link').value = p?.place?.url || ''; pjLinkClear();
   if (p) { $('pj-name').value = p.name; $('pj-loc').value = p.location || ''; $('pj-desc').value = p.description || ''; }
   resetPhoto(p ? p.imageUrl : '');
   $('projSave').textContent = p ? 'Save Changes' : 'Add Project';
@@ -4059,6 +4091,7 @@ window.addEventListener('popstate', () => { if (projPageOpen) backToProjects(); 
 $('projForm').addEventListener('submit', async e => {
   e.preventDefault();
   const body = { name: $('pj-name').value, location: $('pj-loc').value, status: $('pj-status').value, description: $('pj-desc').value, track: stepBody(), announce: $('pjAnn').checked, land: landRead($('pjLand')) };
+  if ($('pj-link').value.trim() !== (projects.find(x => x.id === editingProject)?.place?.url || '')) body.mapLink = $('pj-link').value.trim();
   modalClear();
   if (SIWCheck.words(body.name)) { $('pj-name').focus(); return flash('Enter a project name in words.', 'err'); }
   if (landBad(body.land)) return flash(landBad(body.land), 'err');
