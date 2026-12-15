@@ -202,7 +202,7 @@ function openNews(id){
   const n = (me.news || []).find(x => x.id === id); if (!n) return;
   nvFrom = document.activeElement;
   const link = /^https?:\/\//i.test(n.link) ? `<a class="btn btn-solid btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Read on ${esc(siteOf(n.link))}</a>` : '';
-  $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button>` : ''}<div class="nv-in">${newsTags(n)}<h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
+  $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button><p class="nv-z">Click the picture to see it larger.</p>` : ''}<div class="nv-in">${newsTags(n)}<h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
     ${n.body ? `<p class="nv-b">${esc(n.body)}</p>` : ''}${n.photos.length > 1 ? `<div class="up-ph">${n.photos.slice(1).map((x, i) => `<button type="button" data-nbig="${esc(n.id)}" data-i="${i + 1}" aria-label="Open picture ${i + 2}"><img src="${esc(x)}" alt="Picture ${i + 2}: ${esc(n.title)}" loading="lazy"></button>`).join('')}</div>` : ''}
     ${link ? `<div class="nv-go">${link}</div>` : ''}<p class="nv-n">${!n.to ? 'General news for your information, not about a Sripadha Infrawish project.' : n.to === 'For you' ? 'Our team shared this with you.' : 'Shared with the investors of ' + esc(n.to) + '.'}</p></div>`;
   $('nv').hidden = false; $('nv').scrollTop = 0; document.body.style.overflow = 'hidden'; $('nvClose').focus({ preventScroll: true });
@@ -272,7 +272,7 @@ async function reply(b){
 
 /* ---------- site photos, large ---------- */
 let big = { list: [], i: 0 };
-function showBig(i){ big.i = (i + big.list.length) % big.list.length; $('bigImg').src = big.list[big.i]; $('bigPrev').hidden = $('bigNext').hidden = big.list.length < 2; $('big').hidden = false; }
+function showBig(i){ $('big').classList.remove('zoom'); big.i = (i + big.list.length) % big.list.length; $('bigImg').src = big.list[big.i]; $('bigPrev').hidden = $('bigNext').hidden = big.list.length < 2; $('big').hidden = false; }
 
 /* The page is often left open: coming back to it brings in what the office posted meanwhile, without reloading.
    Only what really changed is drawn again (the photo links are new each time, so they are not compared). */
@@ -300,6 +300,10 @@ function start(){
   $('rmBack').onclick = close; $('supForm').onsubmit = raise;
   $('rmTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; draw(); } };
   $('bigClose').onclick = () => { $('big').hidden = true; }; $('bigPrev').onclick = () => showBig(big.i - 1); $('bigNext').onclick = () => showBig(big.i + 1);
+  $('bigImg').onclick = e => {                       // zoom in where it was clicked, or back to the whole picture
+    const b = $('big'), r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (b.classList.toggle('zoom')) b.scrollTo({ left: x * b.scrollWidth - b.clientWidth / 2, top: y * b.scrollHeight - b.clientHeight / 2, behavior: 'instant' });
+  };
   $('big').onclick = e => { if (e.target === $('big')) $('big').hidden = true; };
   document.addEventListener('click', e => {
     const at = s => e.target.closest(s); let b;

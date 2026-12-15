@@ -1454,13 +1454,13 @@ try { if (localStorage.getItem('siw-admin') === '1') ['me', 'projects', 'users',
   .st.tk-open{background:#fbe9e2;color:#9a3b1f}.st.tk-in_progress{background:#faf0d8;color:#7a5a14}.st.tk-resolved{background:#e6f0e1;color:#3f6a2f}
   .tk-msgs{display:grid;gap:8px;margin-bottom:12px}.tk-m{background:#f7f2e7;border-radius:10px;padding:10px 14px;max-width:680px}.tk-m.team{background:#eaf0e4;margin-left:auto;width:fit-content}.tk-m small{font-size:.74rem;color:var(--muted)}
   .nw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid rgba(27,23,18,.12);border-radius:12px;padding:16px;background:#fff}
-  .nw > img,.nw-no{width:150px;height:112px;border-radius:9px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#f3ead9;color:#a98a5c}.nw-no svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
+  .nw > img,.nw-no{width:150px;height:112px;border-radius:9px;object-fit:contain;display:flex;align-items:center;justify-content:center;background:#f3ead9;color:#a98a5c}.nw-no svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
   .nw h3{font-family:var(--sans);font-size:1.04rem;font-weight:500;overflow-wrap:anywhere}.nw p{font-size:.9rem;color:var(--ink-2);margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
   .nw .acts{display:flex;gap:8px;margin-top:12px}
   .nw-q{border:1px solid rgba(27,23,18,.2);border-radius:9px;padding:10px 14px;font:inherit;font-size:.9rem;background:#fff;min-width:0;width:260px;max-width:100%}
   .nw-who{margin-top:16px}.nw-who-h{font-size:.88rem;color:var(--ink-2);margin-bottom:10px}.nw-to{font-size:.74rem;font-weight:500;color:#fff;background:#2f3a66;border-radius:999px;padding:3px 10px;overflow-wrap:anywhere}
   .nw-prev-h{font-size:.84rem;font-weight:500;color:#6f522c;margin-bottom:10px}
-  .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
+  .nw-prev{border:1px solid rgba(27,23,18,.14);border-radius:14px;overflow:hidden;background:#fff}.nw-prev img{display:block;width:100%;height:auto}.nw-prev > div{padding:16px 18px;display:grid;gap:6px}
   .nw-prev small{font-size:.8rem;color:var(--muted)}.nw-prev b{font-weight:500;font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere}.nw-prev p{font-size:.88rem;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-height:190px;overflow:hidden}.nw-go{color:#7d5a30;font-weight:500;font-size:.88rem}
   @media(max-width:560px){.nw{grid-template-columns:1fr}.nw > img{width:100%;height:170px}.nw-no{display:none}.nw-q{width:100%}}
   .geo-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem}.geo-modes .mini.on{background:#8a6a3f;border-color:#8a6a3f;color:#fff}
@@ -3933,9 +3933,9 @@ function resetPhoto(existingUrl){
   $('pj-photo').value = '';
   showPhoto();
 }
-async function shrinkPhoto(file){
+async function shrinkPhoto(file, most = 1600){
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, most / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Could not read that photo.')), 'image/jpeg', 0.86));
@@ -5785,11 +5785,11 @@ function closeUpdate(){ if ($('updPage').hidden) return; $('updPage').hidden = t
 $('updClose').addEventListener('click', closeUpdate); $('updCancel').addEventListener('click', closeUpdate);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('updPage').hidden) closeUpdate(); });
 $('updPick').addEventListener('click', () => $('un-photos').click());
-async function pickPhotos(input, list, max){
+async function pickPhotos(input, list, max, most){
   for (const f of [...input.files]) {
     if (list.length >= max) { flash(`At most ${max} photos.`, 'err'); break; }
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { flash('Choose JPG, PNG or WEBP photos.', 'err'); continue; }
-    try { const blob = await shrinkPhoto(f); list.push({ blob, url: URL.createObjectURL(blob) }); } catch { flash('One photo could not be read.', 'err'); }
+    try { const blob = await shrinkPhoto(f, most); list.push({ blob, url: URL.createObjectURL(blob) }); } catch { flash('One photo could not be read.', 'err'); }
   }
   input.value = '';
 }
@@ -5975,7 +5975,7 @@ function tryCloseNews(){ if (!nwEdit && ($('nw-title').value.trim() || $('nw-bod
 $('nwClose').addEventListener('click', tryCloseNews); $('nwCancel').addEventListener('click', tryCloseNews);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nwPage').hidden) tryCloseNews(); });
 $('nwPick').addEventListener('click', () => $('nw-photos').click());
-$('nw-photos').addEventListener('change', async () => { await pickPhotos($('nw-photos'), nwPhotos, 6); nwPhotoShow(); });
+$('nw-photos').addEventListener('change', async () => { await pickPhotos($('nw-photos'), nwPhotos, 6, 2600); nwPhotoShow(); });
 $('nwPhotos').addEventListener('click', e => { const b = e.target.closest('[data-uphoto]'); if (!b) return; nwPhotos.splice(+b.dataset.uphoto, 1); nwPhotoShow(); });
 $('nwForm').addEventListener('submit', async e => {
   e.preventDefault(); modalClear();
