@@ -189,11 +189,12 @@ function latestUpdates(){
 /* ---------- general news: cards, and one item opened in full ---------- */
 let allNews = false;
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const webLink = n => /^https?:\/\//i.test(n.link);
 function newsCards(){
   const list = me.news || []; $('newsSec').hidden = $('qNews').hidden = false; $('newsN').hidden = !list.length;
   if (!list.length) { $('nwsMore').hidden = true; $('nws').innerHTML = '<div class="empty">No news yet. News from our team will show here.</div>'; return; }
   $('newsN').textContent = list.length + (list.length === 1 ? ' item' : ' items');
-  $('nws').innerHTML = (allNews ? list : list.slice(0, 3)).map(n => `<button type="button" class="nwc${n.photos[0] ? '' : ' txt'}" data-news="${esc(n.id)}">${n.photos[0] ? `<img src="${esc(n.photos[0])}" alt="" loading="lazy">` : ''}<span class="nwc-in">${newsTags(n)}<b>${esc(n.title)}</b>${n.body ? `<span class="nwc-b">${esc(n.body)}</span>` : ''}<small>${esc([dt(n.date), n.source || siteOf(n.link)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  $('nws').innerHTML = (allNews ? list : list.slice(0, 3)).map(n => `<article class="nwc${n.photos[0] ? '' : ' txt'}">${n.photos[0] ? `<button type="button" class="nwc-p" data-nbig="${esc(n.id)}" data-i="0" aria-label="See the picture large: ${esc(n.title)}"><img src="${esc(n.photos[0])}" alt="" loading="lazy"></button>` : ''}<div class="nwc-in">${newsTags(n)}<b>${esc(n.title)}</b>${n.body ? `<span class="nwc-b">${esc(n.body)}</span>` : ''}<small>${esc([dt(n.date), n.source || siteOf(n.link)].filter(Boolean).join(' · '))}</small>${n.body || webLink(n) ? `<div class="nwc-a">${webLink(n) ? `<a class="btn btn-solid" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Open ${esc(siteOf(n.link))}</a>` : ''}${n.body ? `<button type="button" class="btn btn-line" data-news="${esc(n.id)}">Read more</button>` : ''}</div>` : ''}</div></article>`).join('');
   $('nwsMore').hidden = list.length <= 3; $('nwsMore').textContent = allNews ? 'Show less' : `Show all ${list.length} news items`;
 }
 const newsTags = n => `<span class="nwc-ts"><span class="nwc-t">${esc(n.topic)}</span>${n.to ? `<span class="nwc-t to">${esc(n.to)}</span>` : ''}</span>`;
@@ -201,7 +202,7 @@ let nvFrom = null;
 function openNews(id){
   const n = (me.news || []).find(x => x.id === id); if (!n) return;
   nvFrom = document.activeElement;
-  const link = /^https?:\/\//i.test(n.link) ? `<a class="btn btn-solid btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Read on ${esc(siteOf(n.link))}</a>` : '';
+  const link = webLink(n) ? `<a class="btn btn-solid btn-sm" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Read on ${esc(siteOf(n.link))}</a>` : '';
   $('nvBody').innerHTML = `${n.photos[0] ? `<button type="button" class="nv-main" data-nbig="${esc(n.id)}" data-i="0" aria-label="Open the picture"><img src="${esc(n.photos[0])}" alt="${esc(n.title)}"></button><p class="nv-z">Click the picture to see it larger.</p>` : ''}<div class="nv-in">${newsTags(n)}<h2 id="nvT">${esc(n.title)}</h2><p class="nv-d">${esc([dt(n.date), n.source ? 'Source: ' + n.source : ''].filter(Boolean).join(' · '))}</p>
     ${n.body ? `<p class="nv-b">${esc(n.body)}</p>` : ''}${n.photos.length > 1 ? `<div class="up-ph">${n.photos.slice(1).map((x, i) => `<button type="button" data-nbig="${esc(n.id)}" data-i="${i + 1}" aria-label="Open picture ${i + 2}"><img src="${esc(x)}" alt="Picture ${i + 2}: ${esc(n.title)}" loading="lazy"></button>`).join('')}</div>` : ''}
     ${link ? `<div class="nv-go">${link}</div>` : ''}<p class="nv-n">${!n.to ? 'General news for your information, not about a Sripadha Infrawish project.' : n.to === 'For you' ? 'Our team shared this with you.' : 'Shared with the investors of ' + esc(n.to) + '.'}</p></div>`;
@@ -301,7 +302,7 @@ function start(){
   $('rmTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; draw(); } };
   $('bigClose').onclick = () => { $('big').hidden = true; }; $('bigPrev').onclick = () => showBig(big.i - 1); $('bigNext').onclick = () => showBig(big.i + 1);
   $('bigImg').onclick = e => {                       // zoom in where it was clicked, or back to the whole picture
-    const b = $('big'), r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const b = $('big'), r = $('bigImg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     if (b.classList.toggle('zoom')) b.scrollTo({ left: x * b.scrollWidth - b.clientWidth / 2, top: y * b.scrollHeight - b.clientHeight / 2, behavior: 'instant' });
   };
   $('big').onclick = e => { if (e.target === $('big')) $('big').hidden = true; };
