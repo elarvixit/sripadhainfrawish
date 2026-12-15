@@ -100,6 +100,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   /* around the project map */
   .nb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
   .nb-tabs:empty{display:none}
+  .nb-tabs .g{flex:0 0 100%;font-size:.8rem;font-weight:500;color:#4d4334;margin-top:2px}
   .nb-tabs button,.nb-cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .nb-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
   .nb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 24px 50px -36px rgba(60,40,20,.5)}
@@ -108,7 +109,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   .nb-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:560px;overflow:auto}
   .nb-cats{display:flex;flex-wrap:wrap;gap:6px}
   .nb-cats button{padding:5px 10px;font-size:.72rem}
-  .nb-cats button.off{opacity:.45;text-decoration:line-through}
+  .nb-cats button b{font-weight:600;margin-left:2px}
   .nb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
   .nb-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
   .nb-list li:hover,.nb-list li.on{border-color:#b8925a;background:#fbf6ec;transform:translateX(2px)}
@@ -310,7 +311,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   .map-link{border-color:#b89668;background:linear-gradient(180deg,#fff,#f3eadb);border-radius:9px;min-height:40px;font-weight:500;box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(40,28,14,.14)}
   .gm-row:not(.viewer-t .gm-row) .gm-link{border-color:#b7bdc7;border-radius:9px;min-height:38px;font-weight:500;background:linear-gradient(180deg,#fff,#eef2f8);box-shadow:0 1px 0 #fff inset,0 2px 5px rgba(20,28,44,.12)}
   .nb-tabs button,.nb-cats button,.co-tabs button,.filters button{border-color:#b89668;background:linear-gradient(180deg,#fff,#f7f0e3);color:#5b4120;box-shadow:0 1px 3px rgba(40,28,14,.12);cursor:pointer}
-  .nb-tabs button.on,.co-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
+  .nb-tabs button.on,.nb-cats button.on,.co-tabs button.on{background:#1b1712;border-color:#1b1712;color:#f4eede}
   .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .view-only{border:0;background:#efe9dc;color:#5d5344;font-size:.74rem;letter-spacing:.02em;text-transform:none;padding:9px 14px}   /* a note, not a button */
   @media(max-width:640px){.p-header .hright{gap:8px}.p-header .hlink,.p-header #signout{min-height:38px;padding:8px 11px;font-size:.7rem;letter-spacing:.03em;text-transform:none}}
@@ -366,7 +367,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
 
       <!-- around the project: hospitals, schools, bus stops, metro, railway, airport and malls nearby; a click shows the details and one line to the place -->
       <div id="nbSec" hidden>
-        <div class="section-h"><h2>Around your <em>project.</em></h2><span class="n" id="nbN"></span></div>
+        <div class="section-h"><h2>Around <em id="nbName">your project.</em></h2><span class="n" id="nbN"></span></div>
         <div class="nb-tabs" id="nbTabs" role="tablist" aria-label="Choose a project"></div>
         <div class="nb-wrap">
           <div class="nb-map" id="nbMap" aria-label="Map of places near the project"></div>
@@ -969,21 +970,42 @@ function mvFitScale(){
 }
 
 /* ---------- around the project: nearby hospitals, schools, metro, railway, airport, malls ----------
-   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the project's first word. */
+   The places come from /assets/nearby.json (taken from OpenStreetMap), keyed by the area. An investor's own projects come first, then the other Sripadha projects. */
 const NB_TYPES = {
   apt: { n: 'Nearby project', i: '🏢', c: '#8a5a2e' },
   hospital: { n: 'Hospital', i: '🏥', c: '#c0392b' }, school: { n: 'School', i: '🏫', c: '#2e7d32' }, college: { n: 'College', i: '🎓', c: '#6a1b9a' },
   bus: { n: 'Bus stop', i: '🚌', c: '#ad1457' }, metro: { n: 'Metro', i: '🚇', c: '#1565c0' }, rail: { n: 'Railway', i: '🚆', c: '#455a64' }, airport: { n: 'Airport', i: '✈️', c: '#00838f' }, mall: { n: 'Shopping mall', i: '🛍️', c: '#d4730f' }
 };
-let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbOff = new Set(), nbItems = [], nbSeen = false, nbLine = null, nbFit = () => {};
-const nbKey = name => String(name || '').toLowerCase().split(/[\s–-]+/)[0];
+let nbData = null, nbMap = null, nbLayer = null, nbProj = null, nbD = null, nbOnly = '', nbItems = [], nbSeen = false, nbLine = null, nbFit = () => {};
+/* the area of a project, from its name (or location) in any of the usual spellings; the first one mentioned counts */
+const NB_AREAS = [
+  ['kodathi', 'Kodathi', /kod[ha]*th?i\b/], ['kommasandra', 'Kommasandra', /kom+asandra/], ['gunjur', 'Gunjur', /gunjur/], ['sarjapur', 'Sarjapur', /sarjapur/],
+  ['gattahalli', 'Gattahalli', /gh?at+[ai]h?al+i/], ['siddapura', 'Siddapura', /sid+h?apur/], ['whitefield', 'Whitefield', /white\s*field|soukya/], ['hoskote', 'Hoskote', /hosa?kote/], ['ajna', 'Ajna', /ajna/]
+];
+const nbKey = text => { const t = String(text || '').toLowerCase(); return NB_AREAS.map(([k, , re]) => [k, t.search(re)]).filter(x => x[1] >= 0 && nbData[x[0]]).sort((a, b) => a[1] - b[1])[0]?.[0] || ''; };
+const nbKm = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+/* a project's point and the places near it. No area in its name: the land marked on its map is used; else its location. */
+function nbSpot(p){
+  const key = nbKey(p.name); if (key) return nbData[key];
+  const pts = [...(p.geoAreas || []).flat(), ...(p.plots || []).map(r => r.ll).filter(Boolean), ...(p.entrances || [])].filter(x => Array.isArray(x) && x.length === 2);
+  if (pts.length) {
+    const c = [0, 1].map(i => pts.reduce((t, x) => t + x[i], 0) / pts.length), seen = new Set(), many = {};
+    const all = Object.values(nbData).flatMap(d => d.p).filter(x => { const id = x.t + x.n + x.a; return seen.has(id) ? false : seen.add(id); })
+      .map(x => ({ ...x, k: +nbKm(c, x.a).toFixed(1) })).filter(x => x.k <= (x.t === 'airport' ? 80 : 25)).sort((a, b) => a.k - b.k).filter(x => (many[x.t] = (many[x.t] || 0) + 1) <= 4);
+    if (all.length) return { c, p: all };
+  }
+  const area = nbKey(p.location); return area ? nbData[area] : null;
+}
 async function nearby(projects){
   try { nbData = nbData || await (await fetch('/assets/nearby.json?v=2', { cache: 'force-cache' })).json(); } catch { return; }
-  const list = projects.filter(p => nbData[nbKey(p.name)]);
+  const mine = projects.map(p => ({ id: p.id, name: p.name, d: nbSpot(p) })).filter(p => p.d);
+  const others = NB_AREAS.filter(([k]) => nbData[k] && !mine.some(p => p.d === nbData[k])).map(([k, name]) => ({ id: 'area-' + k, name, d: nbData[k] }));
+  const list = [...mine, ...others];
   if (!list.length) return;
   nbProj = list[0];
-  $('nbTabs').innerHTML = list.length > 1 ? list.map((p, i) => `<button type="button" role="tab" data-nb="${esc(p.id)}"${i ? '' : ' class="on" aria-selected="true"'}>${esc(p.name)}</button>`).join('') : '';
-  $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(); };
+  const tab = p => `<button type="button" role="tab" data-nb="${esc(p.id)}" aria-selected="${p === nbProj}"${p === nbProj ? ' class="on"' : ''}>${esc(p.name)}</button>`;
+  $('nbTabs').innerHTML = (mine.length ? `<span class="g">${mine.length > 1 ? 'Your projects' : 'Your project'}</span>` + mine.map(tab).join('') : '') + (others.length ? `<span class="g">${mine.length ? 'Other Sripadha projects' : 'Sripadha projects'}</span>` + others.map(tab).join('') : '');
+  $('nbTabs').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; nbProj = list.find(p => p.id === b.dataset.nb); nbOnly = ''; $('nbTabs').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); nbDraw(); };
   $('nbSec').hidden = false;
   // the map is built when the section comes into view
   const go = () => { if (nbSeen) return; nbSeen = true; nbDraw(); };
@@ -993,7 +1015,7 @@ async function nearby(projects){
 /* a place's details: only what OpenStreetMap has for it */
 function nbDetails(it){
   const { x } = it, T = NB_TYPES[x.t], d = x.d || {}, tel = String(d.phone || '').split(/[;,]/)[0].replace(/[^\d+]/g, ''), web = /^https?:\/\//i.test(d.web || '') ? d.web : '';
-  const from = nbData[nbKey(nbProj.name)].c, line = (k, v) => v ? `<p><b>${k}:</b> ${v}</p>` : '';
+  const from = nbD.c, line = (k, v) => v ? `<p><b>${k}:</b> ${v}</p>` : '';
   return `<small>${T.i} ${T.n}</small><h4>${esc(x.n)}</h4><p><b>${x.k} km</b> from ${esc(nbProj.name)}</p>${line('Address', esc(d.addr || ''))}${line('Phone', tel ? `<a href="tel:${esc(tel)}">${esc(String(d.phone).split(/[;,]/)[0].trim())}</a>` : '')}${line('Timings', esc(d.hours || ''))}${line('Run by', esc(d.op || ''))}${line('Website', web ? `<a href="${esc(web)}" target="_blank" rel="noopener">Open website</a>` : '')}
     <a class="btn btn-solid btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.join(',')}&destination=${x.a.join(',')}">Directions in Google Maps</a>`;
 }
@@ -1004,7 +1026,7 @@ function nbLabel(a, b){
 }
 /* choose one place: its details, and one large line from the project to it */
 function nbPick(i, move){
-  const it = nbItems[i], from = nbData[nbKey(nbProj.name)].c; if (!it) return;
+  const it = nbItems[i], from = nbD.c; if (!it) return;
   const { x } = it, c = NB_TYPES[x.t].c;
   nbLine.clearLayers();
   L.polyline([from, x.a], { color: '#fff', weight: 13, opacity: .95, className: 'nb-line', interactive: false }).addTo(nbLine);
@@ -1018,7 +1040,7 @@ function nbPick(i, move){
 }
 async function nbDraw(){
   try { await loadLeaflet(); } catch { $('nbMap').innerHTML = '<p style="padding:24px;color:var(--muted)">The map could not be loaded. Check your connection.</p>'; return; }
-  const d = nbData[nbKey(nbProj.name)];
+  const d = nbD = nbProj.d;
   if (!nbMap) {
     nbMap = L.map('nbMap', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nbMap);
@@ -1027,15 +1049,17 @@ async function nbDraw(){
   }
   nbLayer.clearLayers(); nbLine.clearLayers();
   const types = [...new Set(d.p.map(x => x.t))];
-  $('nbN').textContent = d.p.length + ' places nearby';
-  $('nbCats').innerHTML = types.map(t => `<button type="button" data-nbt="${t}" class="${nbOff.has(t) ? 'off' : ''}">${NB_TYPES[t].i} ${NB_TYPES[t].n}</button>`).join('');
-  $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOff.has(b.dataset.nbt) ? nbOff.delete(b.dataset.nbt) : nbOff.add(b.dataset.nbt); nbDraw(); };
-  const places = d.p.filter(x => !nbOff.has(x.t)).sort((a, b) => a.k - b.k);
+  if (!types.includes(nbOnly)) nbOnly = '';
+  $('nbName').textContent = nbProj.name + '.';
+  $('nbCats').innerHTML = ['', ...types].map(t => `<button type="button" data-nbt="${t}" aria-pressed="${t === nbOnly}"${t === nbOnly ? ' class="on"' : ''}>${t ? NB_TYPES[t].i + ' ' + NB_TYPES[t].n : 'All'} <b>${t ? d.p.filter(x => x.t === t).length : d.p.length}</b></button>`).join('');
+  $('nbCats').onclick = e => { const b = e.target.closest('[data-nbt]'); if (!b) return; nbOnly = b.dataset.nbt === nbOnly ? '' : b.dataset.nbt; nbDraw(); $('nbCats').querySelector('.on')?.focus({ preventScroll: true }); if (innerWidth <= 860) $('nbMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };   // only that type; the same button again, or All: everything
+  const places = d.p.filter(x => !nbOnly || x.t === nbOnly).sort((a, b) => a.k - b.k);
+  $('nbN').textContent = nbOnly ? NB_TYPES[nbOnly].n + ': ' + places.length : places.length + ' places nearby';
   // the project, with a pulsing ring
   L.marker(d.c, { icon: L.divIcon({ className: 'nb-pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000, keyboard: false })
     .bindTooltip(esc(nbProj.name), { permanent: true, direction: 'top', offset: [0, -20], className: 'nb-tip' }).addTo(nbLayer);
   // fit the closer places; far ones (an airport 35 km away) are reached by clicking them in the list
-  const near = places.filter(x => x.k <= 15);
+  const within = km => places.filter(x => x.k <= km), near = nbOnly ? places : within(6).length >= 5 ? within(6) : within(15);
   nbMap.fitBounds(L.latLngBounds([d.c, ...(near.length ? near : places).map(x => x.a)]), { padding: [46, 46], maxZoom: 15, animate: false });
   nbItems = places.map((x, i) => {
     const T = NB_TYPES[x.t], pin = L.marker(x.a, { icon: L.divIcon({ className: 'nb-place', html: T.i, iconSize: [34, 34], iconAnchor: [17, 17] }), title: x.n, alt: x.n, riseOnHover: true }).addTo(nbLayer);
