@@ -805,7 +805,7 @@
   .ms-btn.placeholder{color:#6b6252}
   .ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:var(--accent)}
   .ms-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 40px -18px rgba(40,30,15,.35);padding:6px}
-  .ms-list[hidden],.ms-g[hidden]{display:none}
+  .ms-list[hidden],.ms-g[hidden],.field .ms-list .ms-any[hidden]{display:none}
   .ms-list{max-height:340px;overflow:auto}
   .ms-g b{display:block;font-size:.74rem;font-weight:600;letter-spacing:.04em;color:#6b4f2c;padding:10px 10px 2px}
   .ms-g+.ms-g{border-top:1px solid var(--line);margin-top:4px}
@@ -1321,7 +1321,8 @@
                   <div class="ms-g" data-g="Apartments"><b>Apartments</b><label><input type="checkbox" value="Whitefield">Whitefield</label><label><input type="checkbox" value="Sarjapur">Sarjapur</label><label><input type="checkbox" value="Devanahalli">Devanahalli</label><label><input type="checkbox" value="Hoskote">Hoskote</label></div>
                   <div class="ms-g" data-g="Villas"><b>Villas</b><label><input type="checkbox" value="Hoskote">Hoskote</label><label><input type="checkbox" value="Sarjapur">Sarjapur</label><label><input type="checkbox" value="Devanahalli">Devanahalli</label><label><input type="checkbox" value="Whitefield">Whitefield</label></div>
                   <div class="ms-g" data-g="Farmland"><b>Farmland</b><label><input type="checkbox" value="Chikkaballapur">Chikkaballapur</label></div>
-                  <div class="ms-g" data-g=""><b>Other</b><label><input type="checkbox" value="Open to suggestions">Open to suggestions</label></div>
+                  <div class="ms-g" data-g=""><b>Other</b><label><input type="checkbox" value="Open to suggestions" data-free>Open to suggestions</label></div>
+                  <label class="ms-any"><input type="checkbox" value="Any" data-any="all locations">Any <small>(all locations)</small></label>
                 </div>
                 <input type="hidden" id="inv-location">
               </div>
@@ -2002,19 +2003,24 @@ function multiPick(id, text){
   const ms = document.getElementById(id + '-ms'); if (!ms) return null;
   const btn = ms.querySelector('.ms-btn'), list = ms.querySelector('.ms-list'), out = document.getElementById(id), txt = document.getElementById(id + '-val');
   const boxes = [...list.querySelectorAll('input[type=checkbox]')], any = boxes.find(b => 'any' in b.dataset), own = boxes.filter(b => b !== any);
-  const it = { boxes: own, onchange: null };
+  const it = { boxes: own, onchange: null, onany: null };
+  // what "Any" stands for: every choice on show, except the ones that are not a place or type of their own
+  const pool = () => own.filter(b => !('free' in b.dataset) && !b.closest('.ms-g[hidden]'));
+  const say = p => text ? text(p) : p.map(b => b.value).join(', ');
+  it.all = on => { pool().forEach(b => { b.checked = on; }); it.sync(); };
   it.sync = () => {
-    const picked = own.filter(b => b.checked);
-    if (any) any.checked = own.every(b => b.checked);
-    out.value = !picked.length ? '' : any && any.checked ? 'Any (' + own.map(b => b.value).join(', ') + ')' : text ? text(picked) : picked.map(b => b.value).join(', ');
-    txt.textContent = !picked.length ? 'Select one or more' : any && any.checked ? 'Any (all projects)' : out.value;
+    const picked = own.filter(b => b.checked), can = pool(), rest = picked.filter(b => !can.includes(b)).map(b => '; ' + b.value).join('');
+    if (any) { any.closest('label').hidden = can.length < 2; any.checked = can.length > 1 && can.every(b => b.checked); }
+    const every = any && any.checked;
+    out.value = !picked.length ? '' : every ? 'Any (' + say(can) + ')' + rest : say(picked);
+    txt.textContent = !picked.length ? 'Select one or more' : every ? 'Any (' + (any.dataset.any || 'all projects') + ')' + rest : out.value;
     btn.title = out.value;
     btn.classList.toggle('placeholder', !picked.length);
     if (it.onchange) it.onchange(picked.map(b => b.value));
   };
   const open = on => { list.hidden = !on; ms.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
   btn.addEventListener('click', () => open(list.hidden));
-  boxes.forEach(b => b.addEventListener('change', () => { if (b === any) own.forEach(x => { x.checked = any.checked; }); it.sync(); }));
+  boxes.forEach(b => b.addEventListener('change', () => { if (b !== any) return it.sync(); const on = any.checked; it.all(on); if (it.onany) it.onany(on); }));
   document.addEventListener('click', e => { if (!ms.contains(e.target)) open(false); });
   ms.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { open(false); btn.focus(); } });
   // close when keyboard focus moves to another field (a mouse click on an option has no relatedTarget, so it stays open)
@@ -2039,6 +2045,7 @@ pickInterest.onchange = picked => {
   });
   pickLocation.sync();
 };
+pickInterest.onany = on => pickLocation.all(on);      // every type of project: every location too; single ones can still be unticked
 /* a project button ("Register for Brochure") chooses the interest and, when nothing is chosen yet, its location */
 function chooseInterest(v){
   pickInterest.boxes.forEach(b => { b.checked = b.value === v; }); pickInterest.sync();
