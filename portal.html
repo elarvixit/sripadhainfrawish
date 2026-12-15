@@ -14,7 +14,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/portal.css?v=2">
-<link rel="stylesheet" href="/assets/portal-project.css?v=5">
+<link rel="stylesheet" href="/assets/portal-project.css?v=6">
 <style>
   body{background:var(--bg)}
   .p-main{padding:34px 0 70px}
@@ -317,6 +317,26 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
   .p-header .logo{flex:none}
   @media(max-width:640px){.p-header .back-link{width:38px;height:38px;padding:0;justify-content:center;font-size:0;gap:0}}
   @media(max-width:560px){.doc .acts .btn{min-height:46px}.doc .acts .dl-note{flex:1 0 100%}}
+  /* ---------- wider page and larger text (investor page only) ----------
+     Sizes are in rem, so the whole page grows with this one number. */
+  html{font-size:106.25%}
+  body{font-size:1rem}
+  :root{--maxw:1660px}
+  .hero .lead{max-width:44em}
+  .hero .ph-art{max-width:780px}
+  @media(max-width:359px){html{font-size:100%}}                      /* the smallest phones: no room for more */
+  @media(max-width:960px){.p-header .who{display:none}}
+  @media(max-width:760px){.p-header .hright{gap:10px}}
+  @media(min-width:900px){
+    html{font-size:112.5%}
+    .wrap{padding:0 40px}
+    .nb-wrap{grid-template-columns:minmax(0,1fr) 400px}.nb-map{height:620px}.nb-side{max-height:620px}
+    .fam-card{max-width:760px}
+  }
+  @media(min-width:1200px){
+    .proj-grid:not(.one){grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:24px}
+    .proj-grid:not(.one) .proj-img,.lu-c img,.upc-pic{aspect-ratio:auto;height:clamp(240px,20vw,380px)}
+  }
 </style>
 </head>
 <body>

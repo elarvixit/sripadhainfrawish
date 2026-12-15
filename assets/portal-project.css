@@ -18,7 +18,7 @@
 .bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .bell b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b3261e;color:#fff;font-size:.7rem;font-weight:500;line-height:20px;text-align:center}
 .bell b[hidden]{display:none}
-.nt-panel{position:fixed;z-index:30;top:82px;right:max(16px,calc((100vw - 1240px)/2));width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid rgba(138,106,63,.35);border-radius:16px;box-shadow:0 30px 70px -24px rgba(40,28,14,.55);overflow:hidden;animation:ntIn .22s ease}
+.nt-panel{position:fixed;z-index:30;top:82px;right:max(16px,calc((100vw - var(--maxw))/2 + 40px));width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid rgba(138,106,63,.35);border-radius:16px;box-shadow:0 30px 70px -24px rgba(40,28,14,.55);overflow:hidden;animation:ntIn .22s ease}
 .nt-panel[hidden]{display:none}
 @keyframes ntIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .nt-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#1f1a14;color:#f6f1e4}
