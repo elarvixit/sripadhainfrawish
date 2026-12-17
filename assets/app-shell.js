@@ -199,8 +199,8 @@
       { id: 'documents', label: 'Documents', icon: IC.doc, act: () => jump($('#docsTop'), headH('.p-header') + 8) },
       { id: 'account', label: 'Account', icon: IC.person, act: () => openSheet('Account', ($('#who')?.textContent || '').trim(), [
           { label: 'Change password', icon: IC.lock, act: () => $('#pwBtn')?.click() },
-          { label: 'Call our team', icon: IC.phone, href: 'tel:+917032738985' },
-          { label: 'WhatsApp', icon: IC.chat, href: 'https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish' },
+          { label: 'Call our team', icon: IC.phone, href: 'tel:+919964466613' },
+          { label: 'WhatsApp', icon: IC.chat, href: 'https://wa.me/919964466613?text=Hello%20Sripadha%20Infrawish' },
           '-',
           { label: 'View website', icon: IC.globe, href: '/' },
           { label: 'Sign out', icon: IC.out, act: () => $('#signout')?.click() },

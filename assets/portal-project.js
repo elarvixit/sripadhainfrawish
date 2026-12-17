@@ -3,7 +3,7 @@
    Everything shown is what the office filled in; where nothing is filled in, it says so. */
 (() => {
 const $ = id => document.getElementById(id);
-const PHONE = '+917032738985', PHONE_T = '+91 70327 38985', WA = '917032738985';
+const PHONE = '+919964466613', PHONE_T = '+91 99644 66613', WA = '919964466613';
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC = { update: svg('<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'), milestone: svg('<path d="M5 13l4.500 4.500L19 7"/>'), delay: svg('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'),
   document: svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'), payment: svg('<path d="M8 6h8M8 10h8M9 6c5 0 5 8 0 8H8l6 5"/>'), news: svg('<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/>'), query: svg('<path d="M4 5h16v11H9l-5 4z"/>') };

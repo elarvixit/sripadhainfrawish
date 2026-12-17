@@ -455,7 +455,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
             <h3>Ajna, farmland reimagined for well-being</h3>
             <div class="upc-loc">Chikkaballapur · Near Isha Adiyogi</div>
             <p>A wellness-themed farmland community within easy reach of Bengaluru, designed around nature and sustainable living.</p>
-            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=ajna">View details</a></div>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/919964466613?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20Ajna%20farmland%2C%20Chikkaballapur.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=ajna">View details</a></div>
           </div>
         </article>
         <article class="upc-card" data-fixed="villa">
@@ -464,7 +464,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
             <h3>Upcoming villa project</h3>
             <div class="upc-loc">Bengaluru · Coming soon</div>
             <p>A new villa community by Sripadha Infrawish is on the way. Register your interest to get the project details first.</p>
-            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20the%20upcoming%20villa%20project.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=villa">View details</a></div>
+            <div class="upc-ctas"><a class="btn btn-solid btn-sm" href="https://wa.me/919964466613?text=Hello%20Sripadha%20Infrawish%2C%20I'm%20interested%20in%20the%20upcoming%20villa%20project.%20Please%20share%20the%20details." target="_blank" rel="noopener">I'm interested</a><a class="btn btn-line btn-sm" href="/upcoming?project=villa">View details</a></div>
           </div>
         </article>
       </div>
@@ -472,9 +472,8 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
       <section class="help">
         <div><h3>Need a hand?</h3><p>Questions about your project or a document? Our team is happy to help.</p></div>
         <div class="acts">
-          <a class="btn btn-solid btn-sm" href="tel:+917032738985">Call +91 70327 38985</a>
           <a class="btn btn-solid btn-sm" href="tel:+919964466613">Call +91 99644 66613</a>
-          <a class="btn btn-line btn-sm" href="https://wa.me/917032738985?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-line btn-sm" href="https://wa.me/919964466613?text=Hello%20Sripadha%20Infrawish" target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </section>
     </div>
@@ -557,7 +556,7 @@ window.early = fetch('/api/user/me', { credentials: 'same-origin' }); early.catc
 
 <script src="/assets/validate.js"></script>
 <script src="/assets/upcoming.js?v=3"></script>
-<script src="/assets/portal-project.js?v=6"></script>
+<script src="/assets/portal-project.js?v=7"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -568,7 +567,7 @@ const fmtSize = n => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : 
 const EXT = t => ({ 'application/pdf':'PDF', 'image/jpeg':'JPG', 'image/png':'PNG', 'image/webp':'IMG' }[t] || (/word/.test(t || '') ? 'DOC' : /sheet|excel/.test(t || '') ? 'XLS' : 'FILE'));
 /* upcoming projects added in admin; hidden ones leave */
 SIWUp.ready.then(({ items, hidden }) => {
-  const box = document.getElementById('upcList'), wa = p => 'https://wa.me/917032738985?text=' + encodeURIComponent("Hello Sripadha Infrawish, I'm interested in " + p.name + ', ' + p.location + '. Please share the details.');
+  const box = document.getElementById('upcList'), wa = p => 'https://wa.me/919964466613?text=' + encodeURIComponent("Hello Sripadha Infrawish, I'm interested in " + p.name + ', ' + p.location + '. Please share the details.');
   box.querySelectorAll('[data-fixed]').forEach(c => { if (hidden.includes(c.dataset.fixed)) c.remove(); });
   box.insertAdjacentHTML('beforeend', items.map(p => SIWUp.card(p, wa(p))).join(''));
   if (!box.children.length) [box, document.getElementById('upcTop'), document.querySelector('.q-nav a[href="#upcTop"]')].forEach(x => { if (x) x.hidden = true; });

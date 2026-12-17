@@ -121,7 +121,7 @@ p.about.forEach(t => $('about').append(el('p', t)));
 p.facts.forEach(([k, v]) => { const d = document.createElement('div'); d.append(el('small', k), el('b', v)); $('facts').append(d); });
 p.links.forEach(([t, href]) => { const a = el('a', t, 'btn'); a.href = href; $('links').append(a); });
 $('links').hidden = !p.links.length;
-$('wa').href = 'https://wa.me/917032738985?text=' + encodeURIComponent('Hello, I am interested in ' + p.title + '. Please share the details.');
+$('wa').href = 'https://wa.me/919964466613?text=' + encodeURIComponent('Hello, I am interested in ' + p.title + '. Please share the details.');
 $('yr').textContent = new Date().getFullYear();
 /* signed in: back to the portfolio; otherwise: the investor sign-in */
 let inside = false; try { inside = localStorage.getItem('siw-investor') === '1'; } catch { /* private window */ }
